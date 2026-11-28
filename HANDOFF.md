@@ -12,6 +12,62 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-11-28 — `c633687` DDF: Rundenmodus und Fragen-Protokoll, Fragen auf dem Handy
+
+**Auftrag (eilig):** Fragen-Protokoll (wer welche Frage, richtig/falsch) und
+Rundenmodus (Zeitlimit je Runde oder feste Anzahl Fragen je Spieler). Nachgereicht
+von David: Spieler sollen beim Abstimmen auf dem Handy nachlesen können, wie die
+Fragen waren.
+
+- **Gemacht:**
+  - Setup (`index.html`): `ddf-mode` (`alle` = Standard, bisheriges Verhalten /
+    `zeit` / `anzahl`) und `ddf-per-player`. In `ddfSettings` gespeichert.
+  - `js/ddf.js`: Reihum-Modi. Jede Frage geht an einen Spieler (`ddfState.asked`,
+    rotierend über Runden hinweg, `ddfNextAsked`). Host wertet im GM-Panel
+    `✓ Richtig` / `✗ Falsch` (`ddfMark`), dann nächste Frage an den nächsten.
+    Rundenende: `anzahl` nach `lebende × perPlayer` Fragen; `zeit` bei der ersten
+    Wertung nach „Zeit um" (Rundenzeit = vorhandenes Feld `ddf-time`, Start per
+    `⏱ Rundenzeit starten`); immer per `Runde beenden`. Danach Phase `answer` →
+    „Zur Abstimmung" wie bisher.
+  - Protokoll `ddfState.log` `{round, uid, name, q, answer, ok}`; im Modus `alle`
+    landet die Frage beim Aufdecken mit `ok:null`, Name „alle". Anzeige im
+    GM-Panel (`ddfLogHtml`), nach Runde gruppiert, neueste oben — nicht auf der
+    Leinwand (BAUPLAN 4.1). Leinwand zeigt nur „Runde n · Frage an X" in
+    `#ddf-alive` und die vorige Antwort mit ✓/✗ in `#ddf-note`.
+  - Handy (`buzzer/index.html`): `ddfBeginVote` schreibt `log` (Fragen der Runde)
+    nach `buzzer/ddfvote`; das Handy zeigt sie unter der Auswahl in `#vote-log`,
+    escaped, auch nach abgegebener Stimme.
+  - Neuer Zustand `ddf-reihum` in `tools/gemeinsam/aufbau.js`, `shots.js`, Durchgeh-Seite.
+- **Warum so:** DDF war „eine Frage für alle"; Protokoll „wer welche Frage" und
+  „Anzahl je Spieler" setzen Fragen an Einzelne voraus (Format der TV-Show). Das
+  alte Verhalten bleibt Standard, deshalb drei Modi statt zwei. Protokoll im
+  `ddfState`, damit `resume.js` (kopiert den ganzen Zustand) und Undo es ohne
+  eigenen Code mitnehmen. Ein Klick je Frage (Wertung = weiter) statt
+  Aufdecken + Weiter — die Antwort steht dafür eine Frage lang in `#ddf-note`.
+  „Frage an" erst in `.ddf-question` versucht: in B/D/E/I ist das ein
+  Flex-Container, der Text stand neben der Frage → nach `#ddf-alive` verlegt.
+- **Geprüft:** `node check.js` und `--types`: „alles in Ordnung", keine Meldung.
+  `shots.js --shows ddf,ddf-ergebnis,ddf-reihum,buzzer --themes Studio,V,A` und
+  `ddf-reihum` in Studio,B,D,E: keine Befunde, Kontaktbogen angesehen. Ablauftest
+  (Playwright, Ersatz-DB, Skript nur im Scratchpad): 8 Spieler × 2 → Rundenende
+  nach 16, jeder genau 2; GM-Protokoll; Vote-Payload mit 16 Einträgen; Runde 2
+  startet beim nächsten Spieler; Undo nimmt Wertung zurück; `resumeSave` +
+  `resumeGame` stellen 16 Einträge und Modus her; Zeitmodus endet nach „Zeit um";
+  Einstellung gespeichert; Modus `alle` unverändert; Handy rendert Log escaped
+  (`Anna&lt;b&gt;`); 0 JS-Fehler.
+- **Offen / ungeprüft:** Nicht mit echtem Handy/Firebase getestet. GM-Panel-Bild
+  (`gm`-Zustand) nicht für DDF geshootet. Alle 21 Richtungen nicht gelaufen, nur
+  Studio, V, A, B, D, E. Handy-Log ungestylt (Inline-Stil, `max-height:40vh`).
+  Gäste ohne Handy sehen das Protokoll nicht (nur Host). Im Modus `alle` gibt es
+  kein richtig/falsch je Spieler.
+- **Fallstricke:** Bash-Heredoc mit vielen Backticks scheiterte („unexpected EOF") —
+  Python-Patch per Write-Werkzeug in den Scratchpad. `tools/shots` hat
+  `playwright-core`, nicht `playwright`. Ersatz-DB-Pfad fürs Handy ist
+  `buzzer/ddfvote`, nicht `ddfvote`. Fremde Änderung `tools/pihbilder/hol.js`
+  nicht angefasst, Commit mit `git commit -- <pfade>`.
+
+---
+
 ## 2026-11-28 — `0ea1f2c` Ungenutzte Schrift-CSS entfernt
 
 **David:** „Ja, löschen" (auf die Rückfrage aus dem Eintrag zu `a51b143`).
