@@ -12,6 +12,21 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-11-28 — `0ea1f2c` Ungenutzte Schrift-CSS entfernt
+
+**David:** „Ja, löschen" (auf die Rückfrage aus dem Eintrag zu `a51b143`).
+
+- **Gemacht:** `vendor/fonts/luckiest-guy_nunito-bd657c.css` gelöscht. Seit `a51b143` lädt
+  Richtung V `titan-one_luckiest-guy_nunito-27d0e3.css`.
+- **Geprüft:** `git grep` und Suche in *.html/*.js/*.css: keine Verweise mehr. Alle 4 woff2,
+  die die alte Datei nannte, nennt auch die neue (`comm`: 0 fehlen) — keine Schriftdatei
+  verwaist. `node check.js`: „alles in Ordnung".
+- **Offen:** Punkt „ungenutzte Datei" im Eintrag zu `a51b143` damit erledigt.
+- **Fallstricke:** Im selben Arbeitsverzeichnis arbeitete eine andere Session (DDF-Set,
+  `.gitignore`); deshalb nur mit `git commit -- <pfad>` committet.
+
+---
+
 ## 2026-11-28 — `139287f` DDF-Set nur lokal, alle 500 Fragen geprüft
 
 **David:** „du prüfst jetzt alle nach, und die Fragen sollen nicht öffentlich sein und die
