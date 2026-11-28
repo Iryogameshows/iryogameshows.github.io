@@ -43,6 +43,14 @@ let ddfState = {
   tied:null,             // uids bei Gleichstand
   lastCounts:null,       // { uid: Stimmen }
   loser:null,            // uid
+  // Rundenmodus: 'alle' = eine Frage fuer alle (bisheriges Verhalten, Standard),
+  // 'zeit' = Fragen reihum bis die Rundenzeit um ist, 'anzahl' = perPlayer
+  // Fragen je Spieler und Runde. In beiden Reihum-Modi bekommt jede Frage einen
+  // Adressaten (asked), der Host wertet sie mit richtig/falsch.
+  mode:'alle', perPlayer:2,
+  round:1, turn:0, asked:/** @type {string|null} */ (null),
+  /** @type {{round:number, uid:string|null, name:string, q:string, answer:string, ok:boolean|null}[]} */
+  log:[],                // Fragen-Protokoll; ok null bei 'alle'
 };
 
 /* ── Setup ─────────────────────────────────────────────────────────────── */
@@ -72,6 +80,9 @@ function startDdf(){
 
   const lives = Math.max(1, Number(fieldVal('ddf-lives')) || 3);
   const time  = Math.max(0, Number(fieldVal('ddf-time')) || 0);
+  const modeRaw = fieldVal('ddf-mode');
+  const mode  = modeRaw === 'zeit' || modeRaw === 'anzahl' ? modeRaw : 'alle';
+  const perPlayer = Math.max(1, Number(fieldVal('ddf-per-player')) || 2);
 
   ddfState = {
     active:true,
@@ -90,7 +101,9 @@ function startDdf(){
     timer:0, timerInt:null, timeUp:false,
     votes:{}, hostVotes:{},
     runoff:null, tied:null, lastCounts:null, loser:null,
+    mode, perPlayer, round:1, turn:0, asked:null, log:[],
   };
+  if (mode !== 'alle') ddfState.asked = ddfState.players[0].uid;
   // Sonst holt "↩ Undo" im ersten Zug das vorige Spiel samt Spielerliste zurueck.
   ddfUndoStack.reset();
   ddfSaveSettings();
@@ -200,11 +213,20 @@ function ddfRenderRound(){
   if (!q || (ddfAlive().length <= 1 && ddfState.phase !== 'result')) { ddfFinish(); return; }
 
   ddfRenderPlayers(ddfState.phase === 'result' ? ddfState.loser : null);
+  const an = ddfState.asked && ddfState.phase === 'question' ? ddfByUid(ddfState.asked) : null;
+  // Adressat in die Zeile unter den Spielern, nicht in .ddf-question: die ist
+  // in mehreren Richtungen ein Flex-Container und setzte ihn neben die Frage.
+  if (an) setText('ddf-alive', `Runde ${ddfState.round} · Frage an ${an.label}`);
   setHtml('ddf-question', escAttr(q.q));
   const ans = document.getElementById('ddf-answer');
   ans.style.display = ddfAnswerRevealed() ? '' : 'none';
   ans.innerHTML = escAttr(q.answer);
-  setHtml('ddf-note', (ddfAnswerRevealed() && q.note) ? escAttr(q.note) : '');
+  // Reihum: die vorige Antwort samt Wertung bleibt stehen, sonst sieht das
+  // Publikum die richtige Loesung nie (die Frage wechselt mit dem Klick).
+  const last = ddfPerPlayer() && ddfState.phase === 'question' ? ddfRoundLog().slice(-1)[0] : null;
+  setHtml('ddf-note', last
+    ? `${escAttr(last.name)}: ${last.ok ? '✓ richtig' : '✗ falsch'} · Antwort: ${escAttr(last.answer)}`
+    : (ddfAnswerRevealed() && q.note) ? escAttr(q.note) : '');
 
   ddfRenderMediaBar();
   ddfRenderVoteGrid();
@@ -281,7 +303,80 @@ function ddfHostVote(voterKey, candKey){
 
 /* ── Ablauf ────────────────────────────────────────────────────────────── */
 
-function ddfReveal(){ ddfUndoStack.save(); ddfStopTimer(); ddfState.phase = 'answer'; ddfRenderRound(); }
+function ddfReveal(){
+  ddfUndoStack.save(); ddfStopTimer();
+  const q = ddfCurrentQuestion();
+  if (q) ddfLog().push({ round: ddfState.round || 1, uid: null, name: 'alle', q: q.q, answer: q.answer, ok: null });
+  ddfState.phase = 'answer'; ddfRenderRound();
+}
+
+/* ── Reihum-Modi und Fragen-Protokoll ─────────────────────────────────────
+   Das Protokoll liegt in ddfState.log und wird damit von resume.js (kopiert
+   den ganzen Zustand) und vom Undo mitgesichert. Spielstaende von vor dem
+   Protokoll haben kein log - ddfLog() legt es dann an. */
+function ddfPerPlayer(){ return ddfState.mode === 'zeit' || ddfState.mode === 'anzahl'; }
+function ddfLog(){ if (!Array.isArray(ddfState.log)) ddfState.log = []; return ddfState.log; }
+function ddfRoundLog(){ return ddfLog().filter(e => e.round === (ddfState.round || 1)); }
+
+// Naechster lebender Spieler nach uid, in Startreihenfolge. Ueber Runden
+// hinweg fortgesetzt: im Zeitmodus finge sonst jede Runde derselbe an.
+/** @param {string|null} uid */
+function ddfNextAsked(uid){
+  const pl = ddfState.players;
+  const start = pl.findIndex(p => p.uid === uid);
+  for (let k = 1; k <= pl.length; k++){
+    const p = pl[(start + k + pl.length) % pl.length];
+    if (!p.out) return p.uid;
+  }
+  return null;
+}
+
+// Fragenzeiger weiter; sind alle durch, neu mischen - sonst endet das Spiel
+// vor dem letzten Spieler.
+function ddfAdvanceQuestion(){
+  const lastQ = ddfState.order[ddfState.idx];
+  ddfState.idx++;
+  if (ddfState.idx >= ddfState.order.length) { ddfState.order = ddfShuffledOrder(lastQ); ddfState.idx = 0; }
+}
+
+function ddfRoundOver(){
+  if (ddfState.mode === 'anzahl') return ddfState.turn >= ddfAlive().length * ddfState.perPlayer;
+  return ddfState.mode === 'zeit' && ddfState.timeUp;
+}
+
+// Host wertet die Antwort des Adressaten. Danach die naechste Frage an den
+// naechsten Spieler - oder Rundenende (Antwort bleibt stehen, dann Abstimmung).
+// Im Zeitmodus beendet die erste Wertung nach "Zeit um" die Runde: die
+// laufende Frage darf noch beantwortet werden.
+/** @param {boolean} ok */
+function ddfMark(ok){
+  const q = ddfCurrentQuestion(), p = ddfByUid(ddfState.asked);
+  if (!q || !p || ddfState.phase !== 'question') return;
+  ddfUndoStack.save();
+  ddfLog().push({ round: ddfState.round || 1, uid: p.uid, name: p.label, q: q.q, answer: q.answer, ok: !!ok });
+  ddfState.turn = (ddfState.turn || 0) + 1;
+  if (ddfRoundOver()) { ddfStopTimer(); ddfState.phase = 'answer'; }
+  else { ddfAdvanceQuestion(); ddfState.asked = ddfNextAsked(p.uid); activeMediaSlot = null; renderMediaOverlay(null); }
+  ddfRenderRound();
+}
+// Rundenende von Hand, z. B. wenn die Zeit um ist und keiner mehr dran ist.
+function ddfEndRound(){ ddfUndoStack.save(); ddfStopTimer(); ddfState.phase = 'answer'; ddfRenderRound(); }
+
+// Protokoll fuer das GM-Panel, nach Runde gruppiert, neueste oben. Nur hier,
+// nicht auf der Leinwand (BAUPLAN 4.1).
+function ddfLogHtml(){
+  const log = ddfLog();
+  if (!log.length) return '';
+  const runden = [...new Set(log.map(e => e.round))].sort((a, b) => b - a);
+  const farbe = (/** @type {boolean|null} */ ok) => ok === true ? '#22C55E' : ok === false ? '#E8453C' : 'rgba(255,255,255,.4)';
+  const zeichen = (/** @type {boolean|null} */ ok) => ok === true ? '✓' : ok === false ? '✗' : '–';
+  return `<div class="panel"><div class="panel-head"><span>📋 Fragen-Protokoll</span><span class="badge">${log.length}</span></div>` +
+    runden.map(r => `<div class="tm" style="margin:6px 0 2px;">Runde ${r}</div>` +
+      log.filter(e => e.round === r).map(e =>
+        `<div class="money"><span>${escapeHtml(e.name)}: ${escapeHtml(e.q)} <span class="tm">(${escapeHtml(e.answer)})</span></span>
+         <strong style="color:${farbe(e.ok)}">${zeichen(e.ok)}</strong></div>`).join('')
+    ).join('') + `</div>`;
+}
 
 /* ── Abstimmung über die Handys ──────────────────────────────────────────
    Läuft über buzzer/ddfvote, nach demselben Muster wie die Schätzfrage:
@@ -318,6 +413,8 @@ function ddfBeginVote(candidates){
       // key ist die uid: das Handy schickt sie unverändert zurück.
       candidates: cands.map(p => ({ key: p.uid, name: p.label, avatar: p.avatar || null, color: p.color || null })),
       voters: alive.filter(p => p.key).map(p => p.key),
+      // Fragen dieser Runde zum Nachlesen auf dem Handy, nur Text und Wertung.
+      log: ddfRoundLog().map(e => ({ name: e.name, q: e.q, answer: e.answer, ok: e.ok })),
       votes: null,
     }).then(() => ddfVotes.attach()).catch(()=>{});
   }
@@ -427,15 +524,12 @@ function ddfNext(){
   activeMediaSlot = null; renderMediaOverlay(null);
   ddfState.votes = {}; ddfState.hostVotes = {}; ddfState.runoff = null; ddfState.tied = null;
   ddfState.lastCounts = null; ddfState.loser = null;
-  const lastQ = ddfState.order[ddfState.idx];
-  ddfState.idx++;
+  ddfAdvanceQuestion();
   ddfState.phase = 'question';
   ddfState.timeUp = false;
-  if (ddfState.idx >= ddfState.order.length) {
-    // Fragen alle - von vorn, sonst endet das Spiel vor dem letzten Spieler.
-    ddfState.order = ddfShuffledOrder(lastQ);
-    ddfState.idx = 0;
-  }
+  ddfState.round = (ddfState.round || 1) + 1;
+  ddfState.turn = 0;
+  if (ddfPerPlayer()) ddfState.asked = ddfNextAsked(ddfState.asked);
   ddfRenderRound();
 }
 
@@ -617,7 +711,8 @@ ddfLoad();
 // Herzen und Rundenzeit bleiben pro Gerät gemerkt - sonst muss der Host sie
 // vor jeder Show neu eintippen.
 function ddfSaveSettings(){
-  storeSetJson('ddfSettings', { lives: ddfState.maxLives, time: ddfState.roundTime, tourMode: fieldVal('ddf-tour-mode') });
+  storeSetJson('ddfSettings', { lives: ddfState.maxLives, time: ddfState.roundTime, tourMode: fieldVal('ddf-tour-mode'),
+    mode: ddfState.mode, perPlayer: ddfState.perPlayer });
 }
 function ddfLoadSettings(){
   const s = storeGetJson('ddfSettings');
@@ -627,6 +722,8 @@ function ddfLoadSettings(){
   if (lives && s.lives != null) lives.value = String(s.lives);
   if (time  && s.time  != null) time.value  = String(s.time);
   if (s.tourMode === 'team' || s.tourMode === 'einzel') fieldSet('ddf-tour-mode', s.tourMode);
+  if (s.mode === 'alle' || s.mode === 'zeit' || s.mode === 'anzahl') fieldSet('ddf-mode', s.mode);
+  if (s.perPlayer != null) fieldSet('ddf-per-player', s.perPlayer);
 }
 
 
@@ -678,6 +775,8 @@ function showDdfTutorial(){ runTutorial(ddfTutorialSlides()); }
 function ddfTutorialSlides(){
   const lives = Math.max(1, Number(fieldVal('ddf-lives')) || 3);
   const time  = Math.max(0, Number(fieldVal('ddf-time')) || 0);
+  const mode  = fieldVal('ddf-mode');
+  const per   = Math.max(1, Number(fieldVal('ddf-per-player')) || 2);
   const herz = (n) => Array.from({ length: lives }, (_, i) =>
     `<span class="ddf-heart ${i < n ? 'full' : 'empty'}">❤</span>`).join('');
   return [
@@ -694,6 +793,11 @@ function ddfTutorialSlides(){
      <div class="tut-sub">Ein Leben ist weg, wenn die Gruppe gegen dich stimmt.<br>
        Wer keins mehr hat, ist raus.</div>`,
 
+    mode === 'zeit' || mode === 'anzahl' ? `<div class="tut-icon">❓</div>
+     <div class="tut-big tut-white" style="font-size:2.2rem;">Fragen reihum</div>
+     <div class="tut-sub">Jeder bekommt eigene Fragen — ${mode === 'zeit'
+       ? `bis die <b>${time} Sekunden</b> der Runde um sind.` : `<b>${per}</b> pro Runde.`}<br>
+       Beim Abstimmen könnt ihr auf dem Handy nachlesen, wer was gewusst hat.</div>` :
     `<div class="tut-icon">❓</div>
      <div class="tut-big tut-white" style="font-size:2.2rem;">Eine Frage für alle</div>
      <div class="tut-sub">${time ? `Ihr habt <b>${time} Sekunden</b>. ` : ''}Jeder sagt laut, was er glaubt.<br>
@@ -724,7 +828,12 @@ function ddfTutorialSlides(){
 function ddfGmControlsHtml(pfx){
   const s = ddfState;
   let b = '';
-  if (s.phase === 'question'){
+  if (s.phase === 'question' && ddfPerPlayer()){
+    b += `<button class="gm-btn gm-gold" onclick="${pfx}ddfMark(true)">✓ Richtig</button>`;
+    b += `<button class="gm-btn gm-red" onclick="${pfx}ddfMark(false)">✗ Falsch</button>`;
+    if (s.mode === 'zeit' && s.roundTime && !s.timerInt && !s.timeUp) b += `<button class="gm-btn gm-gray" onclick="${pfx}ddfStartTimer()">⏱ Rundenzeit starten</button>`;
+    b += `<button class="gm-btn gm-gray" onclick="${pfx}ddfEndRound()">Runde beenden</button>`;
+  } else if (s.phase === 'question'){
     b += `<button class="gm-btn gm-gold" onclick="${pfx}ddfReveal()">Antwort zeigen</button>`;
     if (s.roundTime) b += `<button class="gm-btn gm-gray" onclick="${pfx}ddfStartTimer()">⏱ Zeit starten</button>`;
   } else if (s.phase === 'answer'){
@@ -761,8 +870,11 @@ function updateGamemasterDdf(){
 
   // Die Antwort steht im GM-Fenster IMMER, auch wenn sie auf der Leinwand noch
   // verdeckt ist - der Host muss wissen, was richtig ist, bevor er aufdeckt.
+  const an = s.asked && s.phase === 'question' ? ddfByUid(s.asked) : null;
   let body = q
-    ? `<div class="question">${escapeHtml(q.q)}</div>
+    ? `${an ? `<div class="hint-line">Runde ${s.round} · Frage an <b>${escapeHtml(an.label)}</b>${
+         s.mode === 'anzahl' ? ` · ${s.turn + 1}/${ddfAlive().length * s.perPlayer}` : ''}</div>` : ''}
+       <div class="question">${escapeHtml(q.q)}</div>
        <div class="hint-line">Antwort: <b style="color:#FFD23F;">${escapeHtml(q.answer)}</b>${
          ddfAnswerRevealed() ? ' <span style="color:#22C55E;">· aufgedeckt</span>' : ' <span style="color:rgba(255,255,255,.35);">· noch verdeckt</span>'}</div>
        ${qNoteHtml(q.note)}
@@ -818,6 +930,7 @@ function updateGamemasterDdf(){
     ${rows}
     <div class="tm">${s.roundTime ? (s.timeUp ? 'Zeit abgelaufen' : s.timerInt ? '⏱ Zeit läuft' : '') : ''}</div>
   </div>
+  ${ddfLogHtml()}
   ${gmNotesPanelHtml()}
   </div>
   </div>

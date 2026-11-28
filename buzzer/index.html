@@ -676,6 +676,7 @@
     <div class="lobby-sub" id="vote-sub">Wer soll ein Herz verlieren?</div>
     <div id="vote-list"></div>
     <div class="lobby-sub" id="vote-hint" style="color:rgba(var(--fg-rgb),.3);"></div>
+    <div id="vote-log" style="width:100%;text-align:left;font-size:.85rem;margin-top:12px;max-height:40vh;overflow:auto;"></div>
   </div>
 
   <!-- BLOCKED -->
@@ -1379,7 +1380,7 @@
   // Der Host öffnet sie über buzzer/ddfvote. Jede Runde hat eine eigene
   // Nummer, damit die Sperre pro Abstimmung zurückgesetzt wird - auch bei
   // einer Stichwahl direkt danach.
-  let voteActive=false, voteRound=0, voteSubmitted=false, voteCands=[], voteVoters=[];
+  let voteActive=false, voteRound=0, voteSubmitted=false, voteCands=[], voteVoters=[], voteLog=[];
   ref.child('ddfvote').on('value', s => {
     const v = s.val() || {};
     const r = v.round || 0;
@@ -1388,6 +1389,7 @@
     if (voteActive) markActive();
     voteCands = Array.isArray(v.candidates) ? v.candidates : [];
     voteVoters = Array.isArray(v.voters) ? v.voters : [];
+    voteLog = Array.isArray(v.log) ? v.log : [];
     if (acc && v.votes && v.votes[acc.key]) voteSubmitted = true;
     refreshRoot();
   });
@@ -1413,6 +1415,12 @@
     list.querySelectorAll('.vote-opt').forEach(b => {
       b.addEventListener('click', () => sendVote(b.dataset.k), { once:true });
     });
+    // Fragen der Runde zum Nachlesen - auch nach der eigenen Stimme sichtbar.
+    const mark = e => e.ok === true ? '✓' : e.ok === false ? '✗' : '';
+    document.getElementById('vote-log').innerHTML = voteLog.length
+      ? '<div style="font-weight:700;margin-bottom:4px;">Fragen dieser Runde</div>' + voteLog.map(e =>
+          `<div style="margin-bottom:6px;"><b>${esc(e.name)}</b> ${esc(mark(e))}<br>${esc(e.q)}<br><span style="opacity:.6;">Antwort: ${esc(e.answer)}</span></div>`).join('')
+      : '';
   }
 
   function sendVote(candKey){

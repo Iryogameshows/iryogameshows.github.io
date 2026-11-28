@@ -214,6 +214,17 @@ const AUFBAU = {
     ddfState.lastCounts = { [pl[3].uid]: 4, [pl[1].uid]: 2, [pl[0].uid]: 1 };
     ddfVoteOut(pl[3].uid);
   },
+  // DDF im Reihum-Modus (2026-11-28): drei Fragen gewertet, vierte an Dieter
+  // offen - Frage an, vorige Antwort samt Wertung, Protokoll im GM-Panel.
+  'ddf-reihum': () => {
+    allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Hugo'].map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C' }));
+    Object.assign(roster('ddf'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
+    fieldSet('ddf-mode', 'anzahl'); fieldSet('ddf-per-player', 2);
+    const mr = Math.random; Math.random = () => 0; startDdf(); Math.random = mr;
+    document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());
+    showScreen('ddf-screen'); ddfMark(true); ddfMark(false); ddfMark(true);
+    fieldSet('ddf-mode', 'alle');
+  },
   pih: () => {
     allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Hugo'].map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C' }));
     Object.assign(roster('pih'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });

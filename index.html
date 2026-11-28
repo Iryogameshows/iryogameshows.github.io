@@ -513,6 +513,20 @@ document.write(new URLSearchParams(location.search).has('stumm')
         </select>
       </div>
     </div>
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Rundenmodus</div>
+        <select id="ddf-mode" class="tour-mode-select">
+          <option value="alle">Eine Frage für alle</option>
+          <option value="zeit">Reihum mit Rundenzeit</option>
+          <option value="anzahl">Reihum, feste Anzahl je Spieler</option>
+        </select>
+      </div>
+      <div class="team-card">
+        <div class="label">Fragen je Spieler und Runde</div>
+        <input type="number" id="ddf-per-player" min="1" max="20" value="2">
+      </div>
+    </div>
 
     <div class="setup-lobby" id="ddf-setup-lobby"></div>
 
