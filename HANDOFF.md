@@ -12,6 +12,36 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-11-28 — `139287f` DDF-Set nur lokal, alle 500 Fragen geprüft
+
+**David:** „du prüfst jetzt alle nach, und die Fragen sollen nicht öffentlich sein und die
+datei soll nur lokal hier liegen".
+
+**Gemacht:**
+- Datei aus dem Repo genommen (`git rm --cached`), liegt lokal unter
+  `sets/privat/ddf-gaming-allgemeinwissen.json`; `sets/privat/` in `.gitignore`.
+  **Gilt nur für Davids Rechner hier** — auf anderen Geräten ist die Datei nicht da.
+- Alle 500 Fragen von Claude gegengelesen (Wissen, keine Websuche): kein sachlicher Fehler
+  gefunden. Geändert lokal: „Hadouken"-Frage → `Ryu (auch Ken)`, Mehrzahl Kaktus →
+  `Kakteen (auch Kaktusse)` (Duden kennt beides), Claude/Anthropic-Frage von
+  „Gaming-Szene" nach „Technik & Internet · Allgemeinwissen" in der Notiz.
+
+**Warum so:** `sets/privat/` statt Einzeldatei in `.gitignore`, damit weitere private Sets
+gleich mit abgedeckt sind. Verlauf **nicht** umgeschrieben: das wäre `--force` auf
+`master`, an dem parallel Sessions und drei Konten arbeiten — erst nach Davids Wort.
+
+**Geprüft:** `git check-ignore` → `.gitignore:20:sets/privat/`. Live nach Deploy:
+`iryo.party/sets/ddf-gaming-allgemeinwissen.json` → siehe Antwort an David. `node check.js`
+„alles in Ordnung".
+
+**Offen:** Datei steckt weiter in Commit `ee6c653` (öffentlich auf GitHub einsehbar), war
+~7 h live. Entfernen nur per Verlaufs-Umschreibung (`git filter-repo` + Force-Push) —
+David entscheidet.
+
+**Fallstricke:** keine.
+
+---
+
 ## 2026-11-28 — `ee6c653` DDF-Set Gaming + Allgemeinwissen
 
 **David:** Tabelle mit 500 Fragen (Nr, Frage, Antwort, Kategorie, Bereich) eingefügt —
