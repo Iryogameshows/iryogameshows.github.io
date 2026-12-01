@@ -39,8 +39,12 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   damit auch live unter `https://iryo.party/sets/dpih-halloween-mit-bildern.json`.
 - **Offen:** Mit leerem Browser-Speicher getestet. Liegen Feud-/Jeopardy-Sets
   mit eigenen Bildern daneben, bleiben nur ~2,8 Mio. Zeichen Luft bis ~5 Mio.
-  Bild auf der Leinwand im laufenden Spiel nicht angesehen. Die Aufrufzeile
-  oben in `hol.js` nennt `--einbetten` nicht, nur der Kommentarblock dazu.
+  Bild auf der Leinwand im laufenden Spiel nicht angesehen.
+- **Nachgereicht `3c5c681`:** Kopfkommentar von `hol.js` nennt jetzt den
+  Aufruf mit `--einbetten` (Zweck, braucht `quellen.json` aus einem Lauf ohne
+  Option); ohne Argument: `Aufruf: node tools/pihbilder/hol.js <set.json>
+  [--einbetten]` (geprüft, exit 2). `--nachsuche` steht weiterhin nur im
+  Kommentar an seiner Stelle im Code, nicht im Kopf.
 - **Fallstricke:** keine.
 
 ---
