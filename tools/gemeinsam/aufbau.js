@@ -20,6 +20,24 @@ const AUFBAU = {
   // (Teamkarten, Lobby, Knoepfe) - vorher in keiner Richtung angesehen.
   menu: () => { showScreen('menu-screen'); },
   setup: () => { showScreen('setup-screen'); },
+  // Die Editoren hinter "Fragen bearbeiten" (2026-12-01: David fand sie in
+  // vielen Richtungen unuebersichtlich - vorher in keinem Lauf angesehen).
+  // Host-Seiten, kommen nie auf den Beamer.
+  'edit-feud': () => { showScreen('edit-screen'); },
+  'edit-jeop': () => { showScreen('jeopardy-edit-screen'); },
+  'edit-wwm':  () => { showScreen('wwm-edit-screen'); },
+  'edit-wwds': () => { showScreen('wwds-edit-screen'); },
+  'edit-ddf':  () => { showScreen('ddf-edit-screen'); },
+  'edit-pih':  () => { showScreen('pih-edit-screen'); },
+  'edit-tp':   () => { showScreen('tp-edit-screen'); },
+  // Feud mit offenem Formular, Jeopardy mit gewaehlter Sorte samt Einstellungen.
+  'edit-feud-form': () => { showScreen('edit-screen'); editQuestion(0); },
+  'edit-jeop-sorte': () => {
+    showScreen('jeopardy-edit-screen');
+    const c = jeopardyClue(0, 0, 0);
+    c.strahl = true; c.strahlUnit = '€';
+    renderJeopardyEditor();
+  },
   feud: () => {
     const mr = Math.random; Math.random = () => 0; startGameActual(); Math.random = mr;
     document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());

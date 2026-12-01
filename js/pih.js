@@ -761,9 +761,9 @@ function renderPihEditor(){
   const box = document.getElementById('pih-editor');
   if (!box) return;
 
-  const fieldCss = 'min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:.85rem;outline:none;';
-  const noteCss  = 'width:100%;box-sizing:border-box;margin-top:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.25);background:rgba(255,210,63,.05);color:#fff;font-family:inherit;font-size:.82rem;outline:none;';
-  const sectCss  = 'display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin:0 0 4px;';
+  const fieldCss = 'min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.14);background:rgba(0,0,0,.25);color:var(--fg);font-family:inherit;font-size:.85rem;outline:none;';
+  const noteCss  = 'width:100%;box-sizing:border-box;margin-top:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.25);background:rgba(var(--gold-rgb),.05);color:var(--fg);font-family:inherit;font-size:.82rem;outline:none;';
+  const sectCss  = 'display:block;font-size:.78rem;font-weight:700;color:rgba(var(--fg-rgb),.62);margin:8px 0 6px;';
   const n = pihData.items.length;
 
   const toolbar = `<div class="editor-toolbar">
@@ -792,15 +792,15 @@ function renderPihEditor(){
     const imgCount = (it.media||[]).filter(Boolean).length;
     const hasExtra = imgCount || (it.note && it.note.trim());
     const bad = it.price == null || !isFinite(it.price);
-    const row = `<div style="display:flex;align-items:center;gap:7px;padding:5px 8px;background:#141A3D;border:1px solid ${isOpen?'rgba(255,210,63,.4)':'rgba(255,255,255,.07)'};border-radius:8px;${isOpen?'border-bottom-left-radius:0;border-bottom-right-radius:0;':''}">
-      <span style="color:#FFD23F;font-weight:700;font-size:.72rem;width:26px;text-align:right;flex-shrink:0;">${i+1}.</span>
+    const row = `<div style="display:flex;align-items:center;gap:7px;padding:5px 8px;background:rgba(var(--fg-rgb),.045);border:1px solid ${isOpen?'rgba(255,210,63,.4)':'rgba(var(--fg-rgb),.12)'};border-radius:8px;${isOpen?'border-bottom-left-radius:0;border-bottom-right-radius:0;':''}">
+      <span style="color:var(--accent-text);font-weight:700;font-size:.72rem;width:26px;text-align:right;flex-shrink:0;">${i+1}.</span>
       <input id="pih-n-${i}" type="text" value="${escAttr(it.name)}" placeholder="Artikel" style="flex:3 1 0;${fieldCss}" oninput="pihData.items[${i}].name=this.value;pihSave()">
       <input type="text" value="${escAttr(pihPriceText(it.price))}" placeholder="Preis €" style="flex:1 1 0;max-width:120px;${fieldCss}${bad?'border-color:#e23b3b;':''}" oninput="pihSetPrice(${i},this)" onkeydown="pihPriceKey(event,${i})">
-      <button tabindex="-1" onclick="pihSetFinalItem(${i})" title="${it.final ? 'Ist der Superpreis fürs Finale — klicken hebt das auf' : 'Als Superpreis fürs Finale markieren'}" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${it.final?'#FFD23F':'#6C74A8'};font-size:.9rem;padding:2px 4px;">${it.final?'★':'☆'}</button>
-      <button tabindex="-1" onclick="pihToggleOpen(${i})" title="Bild &amp; Notiz" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${hasExtra?'#FFD23F':'#6C74A8'};font-size:.85rem;padding:2px 4px;display:inline-flex;align-items:center;gap:2px;">${isOpen?'▾':'▸'}<span style="font-size:.6rem;">${imgCount?('🖼'+imgCount):(it.note&&it.note.trim()?'📝':'')}</span></button>
+      <button tabindex="-1" onclick="pihSetFinalItem(${i})" title="${it.final ? 'Ist der Superpreis fürs Finale — klicken hebt das auf' : 'Als Superpreis fürs Finale markieren'}" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${it.final?'var(--accent-text)':'rgba(var(--fg-rgb),.45)'};font-size:.9rem;padding:2px 4px;">${it.final?'★':'☆'}</button>
+      <button tabindex="-1" onclick="pihToggleOpen(${i})" title="Bild &amp; Notiz" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${hasExtra?'var(--accent-text)':'rgba(var(--fg-rgb),.45)'};font-size:.85rem;padding:2px 4px;display:inline-flex;align-items:center;gap:2px;">${isOpen?'▾':'▸'}<span style="font-size:.6rem;">${imgCount?('🖼'+imgCount):(it.note&&it.note.trim()?'📝':'')}</span></button>
       <button tabindex="-1" class="btn btn-danger" style="padding:5px 9px;font-size:.68rem;flex-shrink:0;" onclick="pihDeleteItem(${i})" title="Löschen">🗑</button>
     </div>`;
-    const body = isOpen ? `<div class="pih-card" style="padding:12px;background:#0F1436;border:1px solid rgba(255,210,63,.25);border-top:none;border-radius:0 0 8px 8px;">
+    const body = isOpen ? `<div class="pih-card" style="padding:12px;background:rgba(var(--fg-rgb),.03);border:1px solid rgba(255,210,63,.25);border-top:none;border-radius:0 0 8px 8px;">
       <label style="${sectCss}">🖼 Bilder zum Artikel (max. ${PIH_MAX_MEDIA}) — das erste steht im Spiel groß auf der Bühne</label>
       ${mediaSlotsHtml(it.media||[], (s,expr) => `pihSetMedia(${i},${s},${expr})`, PIH_MAX_MEDIA)}
       <input type="text" value="${escAttr(it.note||'')}" placeholder="📝 Notiz für den Host (erscheint bei der Auflösung)" style="${noteCss}" oninput="pihData.items[${i}].note=this.value;pihSave()">
@@ -810,7 +810,7 @@ function renderPihEditor(){
 
   box.innerHTML = toolbar + bulk + (n
     ? rows + `<button class="btn btn-secondary" style="width:100%;margin-top:6px;padding:9px;font-size:.75rem;" onclick="pihAddItem()">+ Artikel</button>`
-    : `<div style="text-align:center;color:rgba(255,255,255,.4);font-size:.85rem;padding:20px;">
+    : `<div style="text-align:center;color:rgba(var(--fg-rgb),.55);font-size:.85rem;padding:20px;">
          Noch keine Artikel — „⇊ Mehrere einfügen", „+ Artikel" oder JSON importieren.
        </div>`);
 }

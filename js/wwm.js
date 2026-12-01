@@ -371,25 +371,54 @@ function updateGamemasterWwm(){
 }
 
 // ── WWM EDIT ──
+/* Editor als Liste mit EINER aufgeklappten Frage (2026-12-01).
+
+   Vorher standen alle 15 Fragen ausgeklappt untereinander, je mit vier
+   Antwortfeldern, drei Medienplaetzen und Notiz - 7391 px Seite bei 1280 px
+   Breite, und die Farben als Inline-Style des Studio-Blau (weisse Schrift,
+   #FFD23F, #22C55E). Jetzt: je Frage eine Kurzzeile mit Stufe, Betrag, Frage
+   und richtiger Antwort; ein Klick klappt sie auf, die vorige zu. Farben aus
+   der Richtung (styles.css, "WWM-Editor"). */
+/** Welche Frage im Editor offen ist, -1 = keine. */
+let wwmEditOpen = 0;
+/** @param {number} i */
+function wwmEditToggle(i){ wwmEditOpen = wwmEditOpen === i ? -1 : i; renderWwmEditor(); }
 function renderWwmEditor(){
   const grid = document.getElementById('wwm-editor-grid');
-  grid.innerHTML = wwmData.questions.map((q,i) => `
-    <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06);">
-      <label>Frage ${i+1} <span style="color:#FFD23F;">(${wwmMoney(WWM_LADDER[i]||0)})</span>
-        <button class="btn btn-danger" style="float:right;padding:4px 10px;font-size:.7rem;" onclick="wwmDeleteQuestion(${i})">Del</button>
-      </label>
-      <input type="text" value="${escAttr(q.q)}" onchange="wwmData.questions[${i}].q=this.value;wwmSave()" style="width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;outline:none;margin-bottom:8px;">
-      ${q.answers.map((a,j) => `
-        <div style="display:flex;gap:8px;margin-bottom:5px;align-items:center;">
-          <label style="display:flex;align-items:center;gap:5px;color:${q.correct===j?'#22C55E':'rgba(255,255,255,.4)'};font-size:.8rem;font-weight:700;min-width:52px;">
-            <input type="radio" name="wwm-correct-${i}" ${q.correct===j?'checked':''} onchange="wwmData.questions[${i}].correct=${j};wwmSave();renderWwmEditor();" style="accent-color:#22C55E;"> ${WWM_LETTERS[j]}
-          </label>
-          <input type="text" value="${escAttr(a)}" onchange="wwmData.questions[${i}].answers[${j}]=this.value;wwmSave()" style="flex:1;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:.85rem;outline:none;">
-        </div>`).join('')}
-      <label style="display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin:8px 0 4px;">Einblendungen (0-3 Bilder/Videos)</label>
-      ${mediaSlotsHtml(q.media || (q.media = []), (slot, inputExpr) => `wwmEditMedia(${i},${slot},${inputExpr})`)}
-      <input type="text" placeholder="📝 Notiz für den Host" value="${escAttr(q.note)}" onchange="wwmData.questions[${i}].note=this.value;wwmSave()" style="width:100%;margin-top:6px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.25);background:rgba(255,210,63,.05);color:#fff;font-family:inherit;font-size:.82rem;outline:none;">
-    </div>`).join('');
+  if (!grid) return;
+  grid.innerHTML = wwmData.questions.map((q,i) => {
+    const offen = wwmEditOpen === i;
+    const richtig = q.answers[q.correct];
+    const leer = q.answers.filter(a => !String(a || '').trim()).length;
+    const kopf = `<button type="button" class="wq-head" onclick="wwmEditToggle(${i})" aria-expanded="${offen}">
+        <span class="wq-nr">${i+1}</span>
+        <span class="wq-geld">${wwmMoney(WWM_LADDER[i]||0)}</span>
+        <span class="wq-frage">${escapeHtml(q.q || 'ohne Frage')}</span>
+        ${leer ? `<span class="wq-warn">${leer} leer</span>` : `<span class="wq-richtig" title="Richtige Antwort">${WWM_LETTERS[q.correct]} · ${escapeHtml(richtig)}</span>`}
+        <span class="wq-pfeil">${offen ? '▾' : '▸'}</span>
+      </button>`;
+    if (!offen) return `<div class="wq">${kopf}</div>`;
+    return `<div class="wq open">${kopf}
+      <div class="wq-body">
+        <label>Frage</label>
+        <input type="text" value="${escAttr(q.q)}" onchange="wwmData.questions[${i}].q=this.value;wwmSave();renderWwmEditor()">
+        <label>Antworten - Punkt links = richtige Antwort</label>
+        <div class="wq-antworten">
+          ${q.answers.map((a,j) => `
+          <div class="wq-antwort${q.correct===j ? ' richtig' : ''}">
+            <label class="wq-radio" title="Richtige Antwort">
+              <input type="radio" name="wwm-correct-${i}" ${q.correct===j?'checked':''} onchange="wwmData.questions[${i}].correct=${j};wwmSave();renderWwmEditor();"> ${WWM_LETTERS[j]}
+            </label>
+            <input type="text" value="${escAttr(a)}" onchange="wwmData.questions[${i}].answers[${j}]=this.value;wwmSave();renderWwmEditor()">
+          </div>`).join('')}
+        </div>
+        <label>Einblendungen (0-3 Bilder/Videos)</label>
+        ${mediaSlotsHtml(q.media || (q.media = []), (slot, inputExpr) => `wwmEditMedia(${i},${slot},${inputExpr})`)}
+        <input type="text" class="wq-note" placeholder="📝 Notiz für den Host" value="${escAttr(q.note)}" onchange="wwmData.questions[${i}].note=this.value;wwmSave()">
+        <div class="wq-actions"><button type="button" class="btn btn-danger" onclick="wwmDeleteQuestion(${i})">Frage löschen</button></div>
+      </div>
+    </div>`;
+  }).join('');
 }
 function wwmEditMedia(i,slot,input){
   const q = wwmData.questions[i];
@@ -399,11 +428,12 @@ function wwmEditMedia(i,slot,input){
 
 function wwmAddQuestion(){
   wwmData.questions.push({ q:'Neue Frage', answers:['','','',''], correct:0 });
+  wwmEditOpen = wwmData.questions.length - 1;
   wwmSave();
   renderWwmEditor();
 }
 function wwmDeleteQuestion(i){
-  if (confirm('Frage löschen?')){ wwmData.questions.splice(i,1); wwmSave(); renderWwmEditor(); }
+  if (confirm('Frage löschen?')){ wwmData.questions.splice(i,1); wwmEditOpen = -1; wwmSave(); renderWwmEditor(); }
 }
 function exportWwm(){ downloadJSON(wwmData, 'millionaer-fragen.json'); }
 function importWwm(e){

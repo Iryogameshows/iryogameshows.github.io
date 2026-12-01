@@ -757,10 +757,12 @@ body {
   border: 1px solid rgba(var(--fg-rgb),.08); border-radius: 14px;
   padding: 24px; backdrop-filter: blur(8px);
 }
+/* Feldbeschriftung: 12 px, normale Schreibung. Vorher .65rem (10 px) in
+   Versalien mit 3 px Sperrung - unter der 12-px-Grenze aus BAUPLAN 4.2, und
+   jede Zeile sah gleich laut aus, egal ob "Frage" oder ein Hinweistext. */
 .editor-card label {
-  display: block; font-size: .65rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 3px;
-  color: rgba(var(--fg-rgb),.4); margin-bottom: 6px;
+  display: block; font-size: .78rem; font-weight: 700; letter-spacing: .2px;
+  color: rgba(var(--fg-rgb),.62); margin: 4px 0 6px;
 }
 .note-check-item {
   display: flex; align-items: center; gap: 12px;
@@ -874,31 +876,207 @@ body {
 .player-team-btns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .edit-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
-/* Editor mit fester Button-Spalte daneben (bleibt beim Scrollen stehen). */
-.screen.wide-editor { max-width: 1120px; }
-.editor-layout { display: flex; gap: 16px; align-items: flex-start; width: 100%; }
-.editor-layout > .editor-card, .editor-layout > .editor-main { flex: 1; min-width: 0; }
-.editor-main { display: flex; flex-direction: column; }
+/* Editoren: eine Spalte, Werkzeugleiste oben (2026-12-01).
+
+   Vorher stand neben der Spalte ein Knopfkasten, per sticky + translateY auf
+   halber Fensterhoehe festgenagelt. Er hing damit losgeloest im Raum, der
+   Titel stand mittig ueber Spalte UND Kasten - also nicht ueber der Spalte -,
+   und "Zurueck" war gold, der lauteste Knopf der Seite (BAUPLAN 4.4: Gold ist
+   der Weg nach vorn). David: "unuebersichtlich und nicht cool".
+
+   Jetzt: Titel, Leiste und Inhalt auf derselben Achse. Die Leiste bleibt oben
+   kleben, damit Anlegen/Export auch nach langem Scrollen da sind; "Zurueck"
+   links, still, das Anlegen rechts als einziger lauter Knopf. Die Leiste nimmt
+   --panel der Richtung (in jeder deckend) - sonst liefe die Liste beim
+   Scrollen sichtbar unter ihr durch. */
+.screen.wide-editor { max-width: 960px; }
+.editor-layout { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+.editor-layout > .editor-card, .editor-layout > .editor-main { min-width: 0; }
+.editor-main { display: flex; flex-direction: column; gap: 6px; }
 .editor-side {
-  position: sticky; top: 50%; transform: translateY(-50%); align-self: flex-start;
-  display: flex; flex-direction: column; gap: 8px;
-  width: 190px; flex-shrink: 0; box-sizing: border-box;
-  background: rgba(var(--fg-rgb),.05);
-  border: 1px solid rgba(var(--gold-rgb),.35);
-  border-radius: 14px; padding: 14px;
-  box-shadow: 0 8px 28px rgba(0,0,0,.4);
+  order: -1; position: sticky; top: 8px; z-index: 60;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  width: 100%; box-sizing: border-box; padding: 8px;
+  background: var(--panel); border: 1px solid rgba(var(--fg-rgb),.12); border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.28);
 }
-.editor-side .btn { width: 100%; padding: 12px 14px; text-align: center; box-sizing: border-box; }
-.editor-side .side-label {
-  font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;
-  color: rgba(var(--fg-rgb),.4); margin: 2px 2px 2px; text-align: center;
+.editor-side .btn { padding: 10px 16px; min-height: 40px; box-sizing: border-box; }
+.editor-side .side-label { display: none; }
+/* Zurueck links, alles andere rueckt nach rechts. */
+.editor-side .editor-back { order: -1; margin-right: auto; }
+:root:is([data-theme="B"], [data-theme="D"], [data-theme="L"], [data-theme="O"]) .editor-side { border-radius: 0; }
+@media (max-width: 600px) {
+  .editor-side { position: static; }
+  .editor-side .editor-back { margin-right: 0; }
 }
-@media (max-width: 760px) {
-  .editor-layout { flex-direction: column; }
-  .editor-side { position: static; transform: none; width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
-  .editor-side .btn { width: auto; }
-  .editor-side .side-label { display: none; }
+
+/* Abschnitte innerhalb eines Editors (Feud: Hauptfragen / Finale): Ueberschrift
+   links, die Knoepfe des Abschnitts rechts in derselben Zeile. */
+.editor-section-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 4px; }
+.editor-section-head .page-title { margin-right: auto; }
+.editor-section-head .btn { padding: 8px 14px; font-size: .8rem; }
+/* Was gerade offen ist ("Frage 3 bearbeiten"). */
+.editor-card-title { font-family: var(--font-display); font-size: 1.35rem; color: var(--accent-text); margin: -4px 0 10px; letter-spacing: .5px; }
+/* Beim Oeffnen scrollt der Editor zum Formular - ohne Abstand laege die
+   klebende Werkzeugleiste genau auf der Ueberschrift. */
+#question-editor { scroll-margin-top: 84px; }
+
+/* ── Jeopardy-Editor (js/jeopardy-ui.js, jeopardyClueEditorHtml) ─────────
+   Alles ueber die Variablen der Richtung, nichts Festes: vorher standen hier
+   die Studio-Blau-Farben als Inline-Style im JS. Unter #jeopardy-editor-grid,
+   damit ".editor-card label/input" (Feldbeschriftung, volle Breite) die
+   Schalter und Kurzfelder nicht aufblaest. */
+#jeopardy-editor-grid .je-board-title { margin: 26px 0 10px; }
+#jeopardy-editor-grid .je-board-title:first-child { margin-top: 0; }
+#jeopardy-editor-grid :is(.je-cats, .je-board) { display: grid; gap: 6px; }
+#jeopardy-editor-grid .je-cats { margin-bottom: 8px; }
+#jeopardy-editor-grid .je-cat { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+#jeopardy-editor-grid .je-cat-name {
+  margin: 0; padding: 8px 6px; text-align: center; font-size: .82rem; font-weight: 800;
+  color: var(--accent-text); border-color: rgba(var(--gold-rgb),.35);
 }
+#jeopardy-editor-grid .je-cat-tools { display: flex; gap: 4px; justify-content: center; flex-wrap: wrap; }
+#jeopardy-editor-grid .je-mini {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0;
+  padding: 4px 9px; min-height: 30px; border-radius: 6px; box-sizing: border-box;
+  font-size: .75rem; font-weight: 700; letter-spacing: 0; color: var(--accent-text);
+  background: rgba(var(--fg-rgb),.05); border: 1px solid rgba(var(--fg-rgb),.14); cursor: pointer;
+}
+#jeopardy-editor-grid .je-mini.off { color: rgba(var(--fg-rgb),.45); }
+#jeopardy-editor-grid :is(.je-mini, .je-type) input[type=checkbox] { width: auto; margin: 0; padding: 0; accent-color: var(--accent-text); }
+
+#jeopardy-editor-grid .je-cell {
+  position: relative; min-height: 54px; border-radius: 8px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit;
+  background: rgba(var(--fg-rgb),.03); border: 1px solid rgba(var(--fg-rgb),.1);
+  transition: background .12s, border-color .12s;
+}
+#jeopardy-editor-grid .je-cell.filled { background: rgba(var(--fg-rgb),.07); border-color: rgba(var(--fg-rgb),.18); }
+#jeopardy-editor-grid .je-cell:hover { border-color: rgba(var(--gold-rgb),.6); }
+#jeopardy-editor-grid .je-cell.sel { background: rgba(var(--gold-rgb),.18); border: 2px solid var(--accent-text); }
+#jeopardy-editor-grid .je-val { font-family: var(--font-display); font-size: 1.35rem; line-height: 1; color: rgba(var(--fg-rgb),.4); }
+#jeopardy-editor-grid .je-cell.filled .je-val { color: var(--accent-text); }
+#jeopardy-editor-grid .je-val.own { text-decoration: underline; text-decoration-color: var(--accent-text); text-underline-offset: 3px; }
+#jeopardy-editor-grid .je-badges { position: absolute; top: 3px; right: 4px; display: flex; gap: 1px; font-size: .7rem; line-height: 1; }
+#jeopardy-editor-grid .je-state { position: absolute; bottom: 3px; left: 6px; font-size: .75rem; line-height: 1; color: rgba(var(--fg-rgb),.3); }
+#jeopardy-editor-grid .je-cell.filled .je-state { color: var(--green); }
+
+#jeopardy-editor-grid .je-clue {
+  margin-top: 12px; padding: 16px; border-radius: 12px;
+  background: rgba(var(--fg-rgb),.035); border: 1px solid rgba(var(--gold-rgb),.45);
+}
+#jeopardy-editor-grid .je-clue > input[type=text] { margin-bottom: 8px; }
+#jeopardy-editor-grid .je-clue-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+#jeopardy-editor-grid .je-clue-title { font-family: var(--font-display); font-size: 1.3rem; color: var(--accent-text); margin-right: auto; }
+#jeopardy-editor-grid .je-pts { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .78rem; color: rgba(var(--fg-rgb),.62); }
+#jeopardy-editor-grid .je-pts.on { color: var(--accent-text); }
+#jeopardy-editor-grid .je-pts input { width: 90px; margin: 0; padding: 7px 9px; font-size: .85rem; }
+#jeopardy-editor-grid .je-label { margin: 14px 0 6px; font-size: .78rem; font-weight: 700; color: rgba(var(--fg-rgb),.62); }
+#jeopardy-editor-grid .je-label-hint { font-weight: 500; color: rgba(var(--fg-rgb),.45); margin-left: 6px; }
+#jeopardy-editor-grid .je-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#jeopardy-editor-grid .je-chip {
+  display: inline-flex; align-items: center; gap: 6px; margin: 0;
+  padding: 7px 12px; min-height: 36px; border-radius: 8px; box-sizing: border-box;
+  font-size: .8rem; font-weight: 700; letter-spacing: 0; color: var(--fg);
+  background: rgba(var(--fg-rgb),.06); border: 1px solid rgba(var(--fg-rgb),.16); cursor: pointer;
+}
+#jeopardy-editor-grid .je-chip:hover { border-color: var(--accent-text); }
+/* Sechs Sorten, drei feste Spalten: zwei gleiche Reihen statt eines
+   Umbruchs, der mit jeder Auswahl anders aussah. */
+#jeopardy-editor-grid .je-types { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+#jeopardy-editor-grid .je-type {
+  display: flex; align-items: center; gap: 9px; margin: 0;
+  padding: 9px 12px; min-height: 42px; border-radius: 8px; box-sizing: border-box;
+  font-size: .85rem; font-weight: 700; letter-spacing: 0; color: rgba(var(--fg-rgb),.78);
+  background: rgba(var(--fg-rgb),.035); border: 1px solid rgba(var(--fg-rgb),.12); cursor: pointer;
+}
+#jeopardy-editor-grid .je-type.on { color: var(--fg); background: rgba(var(--gold-rgb),.14); border-color: var(--accent-text); }
+#jeopardy-editor-grid .je-opts {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 8px; padding: 10px 12px; border-radius: 0 8px 8px 0;
+  border-left: 3px solid var(--accent-text); background: rgba(var(--fg-rgb),.035);
+}
+#jeopardy-editor-grid .je-opts-title { font-size: .85rem; font-weight: 800; color: var(--fg); margin-right: 4px; }
+#jeopardy-editor-grid .je-hint { flex-basis: 100%; font-size: .78rem; line-height: 1.45; color: rgba(var(--fg-rgb),.6); }
+#jeopardy-editor-grid .je-line { flex-basis: 100%; display: flex; align-items: center; gap: 6px; }
+#jeopardy-editor-grid .je-line input[type=text] { margin: 0; padding: 8px 10px; font-size: .85rem; }
+#jeopardy-editor-grid .je-line .je-wert { flex: 0 0 110px; width: 110px; }
+#jeopardy-editor-grid .je-unit { width: 150px; margin: 0; padding: 7px 10px; font-size: .82rem; }
+#jeopardy-editor-grid .je-select {
+  padding: 7px 10px; border-radius: 7px; font: inherit; font-size: .8rem; font-weight: 700;
+  color: var(--fg); background: rgba(0,0,0,.25); border: 1px solid rgba(var(--fg-rgb),.18);
+}
+#jeopardy-editor-grid .je-nr { width: 16px; text-align: right; font-size: .8rem; font-weight: 800; color: var(--accent-text); flex-shrink: 0; }
+#jeopardy-editor-grid .je-thumb { display: inline-flex; align-items: center; gap: 4px; }
+#jeopardy-editor-grid .je-sound { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--green); }
+#jeopardy-editor-grid .je-missing { font-size: .78rem; font-weight: 700; color: var(--red); }
+#jeopardy-editor-grid .je-x {
+  min-width: 28px; min-height: 28px; padding: 0 4px; border: 0; border-radius: 6px; cursor: pointer;
+  background: transparent; color: var(--red); font-size: .95rem; line-height: 1;
+}
+#jeopardy-editor-grid .je-x:hover { background: rgba(var(--red-rgb),.14); }
+#jeopardy-editor-grid .je-note { margin: 10px 0 0; border-color: rgba(var(--gold-rgb),.35); }
+:root:is([data-theme="B"], [data-theme="D"], [data-theme="L"], [data-theme="O"]) #jeopardy-editor-grid :is(.je-cell, .je-clue, .je-type, .je-chip, .je-mini, .je-select) { border-radius: 0; }
+@media (max-width: 700px) { #jeopardy-editor-grid .je-types { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+/* ── WWM-Editor (js/wwm.js, renderWwmEditor) ────────────────────────────
+   Je Frage eine Kurzzeile, eine davon offen. Spalten der Kurzzeile fest
+   (Stufe, Betrag, Frage, Antwort), damit Betraege und Antworten aller
+   15 Zeilen untereinander stehen. */
+:is(#wwm-editor-grid, #wwds-editor-grid) { display: flex; flex-direction: column; gap: 4px; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq { border-radius: 10px; border: 1px solid rgba(var(--fg-rgb),.1); background: rgba(var(--fg-rgb),.03); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq.open { border-color: rgba(var(--gold-rgb),.45); background: rgba(var(--fg-rgb),.05); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-head {
+  width: 100%; display: grid; grid-template-columns: 28px 104px minmax(0,1fr) minmax(0,220px) 16px;
+  align-items: center; gap: 10px; padding: 11px 14px; min-height: 44px;
+  font: inherit; color: var(--fg); text-align: left; background: none; border: 0; cursor: pointer;
+}
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-nr { font-weight: 800; color: rgba(var(--fg-rgb),.45); font-size: .85rem; text-align: right; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-geld { font-family: var(--font-display); font-size: 1.1rem; color: var(--accent-text); white-space: nowrap; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-frage { font-size: .9rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-richtig { font-size: .8rem; font-weight: 700; color: var(--green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-warn { font-size: .8rem; font-weight: 800; color: var(--red); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-pfeil { color: rgba(var(--fg-rgb),.45); font-size: .8rem; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-body { padding: 4px 16px 16px; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-antworten { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px 10px; margin-bottom: 8px; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-antwort { display: flex; align-items: center; gap: 8px; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-antwort input[type=text] { margin: 0; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-antwort.richtig input[type=text] { border-color: var(--green); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-radio {
+  display: inline-flex; align-items: center; gap: 5px; margin: 0; min-width: 44px;
+  font-size: .85rem; font-weight: 800; color: rgba(var(--fg-rgb),.55);
+}
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-antwort.richtig .wq-radio { color: var(--green); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-radio input { width: auto; margin: 0; padding: 0; accent-color: var(--green); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-note { margin: 10px 0 0; border-color: rgba(var(--gold-rgb),.35); }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+:is(#wwm-editor-grid, #wwds-editor-grid) .wq-actions .btn { padding: 8px 14px; font-size: .8rem; }
+:root:is([data-theme="B"], [data-theme="D"], [data-theme="L"], [data-theme="O"]) :is(#wwm-editor-grid, #wwds-editor-grid) .wq { border-radius: 0; }
+/* WWDS: Kategoriename statt Betrag (breiter), drei Antworten nebeneinander,
+   Schaetzfragen als Zeile aus Frage, Zahl, Loeschen. */
+#wwds-editor-grid .wq-head { grid-template-columns: 28px 150px minmax(0,1fr) auto 16px; }
+#wwds-editor-grid .wq-geld { overflow: hidden; text-overflow: ellipsis; }
+#wwds-editor-grid .wq-antworten.drei { grid-template-columns: repeat(3, minmax(0,1fr)); }
+#wwds-editor-grid .wq-body > input[type=text] { margin-bottom: 8px; }
+#wwds-editor-grid .wq-tb { display: grid; grid-template-columns: minmax(0,1fr) 130px 36px; gap: 8px; align-items: center; margin-bottom: 6px; }
+#wwds-editor-grid .wq-tb input { margin: 0; }
+#wwds-editor-grid .wq-tb input[type=number] { text-align: center; }
+#wwds-editor-grid .wq-x { min-height: 36px; border: 0; border-radius: 8px; cursor: pointer; background: transparent; color: var(--red); font-size: 1rem; }
+#wwds-editor-grid .wq-x:hover { background: rgba(var(--red-rgb),.14); }
+@media (max-width: 700px) { #wwds-editor-grid .wq-antworten.drei { grid-template-columns: 1fr; } #wwds-editor-grid .wq-head { grid-template-columns: 22px 110px minmax(0,1fr) 14px; } }
+@media (max-width: 700px) {
+  :is(#wwm-editor-grid, #wwds-editor-grid) .wq-head { grid-template-columns: 22px 84px minmax(0,1fr) 14px; }
+  :is(#wwm-editor-grid, #wwds-editor-grid) :is(.wq-richtig, .wq-warn) { display: none; }
+  :is(#wwm-editor-grid, #wwds-editor-grid) .wq-antworten { grid-template-columns: 1fr; }
+}
+
+/* Loeschen in Editor-Listen: eine rote Flaeche je Zeile machte die Liste zur
+   Warnung (BAUPLAN 4.4: Rot steht absichtlich da, soll nicht schreien).
+   Umriss statt Flaeche; Richtungen mit eigenem .btn-danger
+   (B D E I K L O) behalten ihres - D und I setzen nur den Grund, rote Schrift
+   darauf war unlesbar. */
+:root:not(:is([data-theme="B"], [data-theme="D"], [data-theme="E"], [data-theme="I"], [data-theme="K"], [data-theme="L"], [data-theme="O"])) .wide-editor .q-btns .btn-danger { background: transparent; color: var(--red); border: 1px solid rgba(var(--red-rgb),.5); box-shadow: none; }
 
 /* Floating „nach ganz oben"-Button im Editor. */
 #editor-top-btn {

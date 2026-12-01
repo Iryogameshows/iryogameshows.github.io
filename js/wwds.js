@@ -807,67 +807,66 @@ function updateGamemasterTournamentBoard(){
 let wwdsEditOpen = 0;
 function wwdsToggleOpen(i){ wwdsEditOpen = (wwdsEditOpen === i ? -1 : i); renderWwdsEditor(); }
 
+/* Editor (2026-12-01): dieselbe Kurzzeilen-Liste wie bei WWM (styles.css,
+   "WWM-/WWDS-Editor"). Vorher standen die Farben des Studio-Blau als
+   Inline-Style im Code (#141A3D, #1A2150, #0F1436, weisse Schrift) - in
+   Late Night oder den hellen Richtungen also dunkelblaue Kaesten mitten in
+   einer ganz anderen Farbwelt. */
 function renderWwdsEditor(){
   const g = document.getElementById('wwds-editor-grid');
-  const inp = 'width:100%;box-sizing:border-box;padding:8px 11px;border-radius:8px;border:1.5px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:.88rem;outline:none;';
+  if (!g) return;
+  /** @param {any} q @param {string} path @param {number} j */
   const optRow = (q, path, j) => `
-    <div style="display:flex;gap:8px;margin-bottom:5px;align-items:center;">
-      <label style="display:flex;align-items:center;gap:5px;color:${q.correct===j?'#22C55E':'rgba(255,255,255,.4)'};font-size:.8rem;font-weight:700;min-width:44px;">
+    <div class="wq-antwort${q.correct===j ? ' richtig' : ''}">
+      <label class="wq-radio" title="Richtige Antwort">
         <input type="radio" name="wwds-c-${path}" ${q.correct===j?'checked':''}
-          onchange="${path}.correct=${j};renderWwdsEditor();" style="accent-color:#22C55E;"> ${WWDS_LETTERS[j]}
+          onchange="${path}.correct=${j};renderWwdsEditor();"> ${WWDS_LETTERS[j]}
       </label>
-      <input type="text" value="${escAttr(q.answers[j])}"
-        onchange="${path}.answers[${j}]=this.value" style="flex:1;${inp}">
+      <input type="text" value="${escAttr(q.answers[j])}" onchange="${path}.answers[${j}]=this.value;renderWwdsEditor()">
     </div>`;
 
-  g.innerHTML = `<div class="page-title" style="font-size:.8rem;margin-bottom:10px;"><em>Kategorien</em> (Hauptrunde)</div>` +
+  g.innerHTML = `<div class="editor-section-head" style="margin-top:0;"><div class="page-title"><em>Kategorien</em> der Hauptrunde</div></div>` +
     wwdsData.categories.map((c,i) => {
       const p = `wwdsData.categories[${i}]`;
       const isOpen = wwdsEditOpen === i;
       const answered = (c.answers || []).filter(a => a && a.trim()).length;
       const mediaCount = (c.media || []).filter(Boolean).length;
-      const head = `<div onclick="wwdsToggleOpen(${i})" style="display:flex;align-items:center;gap:9px;cursor:pointer;padding:9px 11px;background:${isOpen?'#1A2150':'#141A3D'};border:1px solid ${isOpen?'rgba(255,210,63,.4)':'rgba(255,255,255,.07)'};border-radius:9px;${isOpen?'border-bottom-left-radius:0;border-bottom-right-radius:0;':''}">
-        <span style="color:#6C74A8;font-size:.9rem;">${isOpen?'▾':'▸'}</span>
-        <span style="color:#FFD23F;font-weight:700;font-size:.78rem;flex-shrink:0;">${i+1}.</span>
-        <span style="flex:1;min-width:0;color:${c.cat?'#F0EDE2':'rgba(255,255,255,.4)'};font-size:.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escAttr(c.cat)||'— ohne Namen —'}${c.q?` <span style="color:rgba(255,255,255,.45);font-weight:400;">· ${escAttr(c.q)}</span>`:''}</span>
-        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:.66rem;">
-          ${mediaCount?`<span style="color:#FFD23F;">🖼${mediaCount}</span>`:''}
-          <span style="color:${answered>=3?'#22C55E':'#FFB74D'};">${answered}/3</span>
-        </span>
-      </div>`;
-      const body = isOpen ? `<div style="padding:12px;background:#0F1436;border:1px solid rgba(255,210,63,.25);border-top:none;border-radius:0 0 9px 9px;">
-        <div style="display:flex;gap:8px;margin-bottom:6px;">
-          <input type="text" value="${escAttr(c.cat)}" placeholder="Kategoriename"
-            onchange="${p}.cat=this.value;renderWwdsEditor();" style="flex:1;${inp}">
-          <button class="btn btn-danger" style="padding:4px 10px;font-size:.7rem;flex-shrink:0;" onclick="wwdsDeleteCategory(${i})">Del</button>
+      const kopf = `<button type="button" class="wq-head" onclick="wwdsToggleOpen(${i})" aria-expanded="${isOpen}">
+        <span class="wq-nr">${i+1}</span>
+        <span class="wq-geld">${escapeHtml(c.cat) || 'ohne Namen'}</span>
+        <span class="wq-frage">${escapeHtml(c.q || 'ohne Frage')}</span>
+        <span class="${answered >= 3 ? 'wq-richtig' : 'wq-warn'}">${mediaCount ? `🖼${mediaCount} · ` : ''}${answered}/3 Antworten</span>
+        <span class="wq-pfeil">${isOpen ? '▾' : '▸'}</span>
+      </button>`;
+      if (!isOpen) return `<div class="wq">${kopf}</div>`;
+      return `<div class="wq open">${kopf}
+        <div class="wq-body">
+          <label>Kategorie</label>
+          <input type="text" value="${escAttr(c.cat)}" placeholder="Kategoriename" onchange="${p}.cat=this.value;renderWwdsEditor();">
+          <label>Frage</label>
+          <input type="text" value="${escAttr(c.q)}" placeholder="Frage" onchange="${p}.q=this.value;renderWwdsEditor();">
+          <label>Antworten - Punkt links = richtige Antwort</label>
+          <div class="wq-antworten drei">${[0,1,2].map(j => optRow(c, p, j)).join('')}</div>
+          <label>Einblendungen (0-3 Bilder/Videos)</label>
+          ${mediaSlotsHtml(c.media || (c.media = []), (slot, inputExpr) => `wwdsEditMedia(${i},${slot},${inputExpr})`)}
+          <input type="text" class="wq-note" placeholder="📝 Notiz für den Host" value="${escAttr(c.note)}" onchange="${p}.note=this.value">
+          <div class="wq-actions"><button type="button" class="btn btn-danger" onclick="wwdsDeleteCategory(${i})">Kategorie löschen</button></div>
         </div>
-        <input type="text" value="${escAttr(c.q)}" placeholder="Frage"
-          onchange="${p}.q=this.value;renderWwdsEditor();" style="${inp}margin-bottom:8px;font-weight:600;">
-        ${[0,1,2].map(j => optRow(c, p, j)).join('')}
-        <label style="display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin:8px 0 4px;">Einblendungen (0-3 Bilder/Videos)</label>
-        ${mediaSlotsHtml(c.media || (c.media = []), (slot, inputExpr) => `wwdsEditMedia(${i},${slot},${inputExpr})`)}
-        <input type="text" placeholder="📝 Notiz für den Host" value="${escAttr(c.note)}"
-          onchange="${p}.note=this.value" style="${inp}margin-top:6px;border-color:rgba(255,210,63,.25);background:rgba(255,210,63,.05);">
-      </div>` : '';
-      return `<div style="margin-bottom:7px;">${head}${body}</div>`;
+      </div>`;
     }).join('') +
-    `<div class="page-title" style="font-size:.8rem;margin:18px 0 10px;"><em>Masterfrage</em></div>
-     <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.06);">
-       <input type="text" value="${escAttr(wwdsData.master.q)}" placeholder="Masterfrage"
-         onchange="wwdsData.master.q=this.value" style="${inp}margin-bottom:8px;font-weight:600;">
-       ${[0,1,2].map(j => optRow(wwdsData.master, 'wwdsData.master', j)).join('')}
-       <input type="text" placeholder="📝 Notiz für den Host" value="${escAttr(wwdsData.master.note)}"
-         onchange="wwdsData.master.note=this.value" style="${inp}margin-top:6px;border-color:rgba(255,210,63,.25);background:rgba(255,210,63,.05);">
-     </div>
-     <div class="page-title" style="font-size:.8rem;margin:18px 0 10px;"><em>Schätzfragen</em> (bei Gleichstand)</div>` +
-    wwdsData.tiebreakers.map((t,i) => `
-      <div style="display:flex;gap:8px;margin-bottom:6px;align-items:center;">
-        <input type="text" value="${escAttr(t.q)}" placeholder="Schätzfrage"
-          onchange="wwdsData.tiebreakers[${i}].q=this.value" style="flex:3;${inp}">
-        <input type="number" value="${escAttr(t.answer)}" placeholder="Zahl"
-          onchange="wwdsData.tiebreakers[${i}].answer=Number(this.value)" style="flex:1;${inp}text-align:center;">
-        <button class="btn btn-danger" style="padding:6px 10px;font-size:.7rem;" onclick="wwdsDeleteTiebreaker(${i})">✕</button>
-      </div>`).join('');
+    `<div class="editor-section-head"><div class="page-title"><em>Masterfrage</em></div></div>
+     <div class="wq open"><div class="wq-body" style="padding-top:12px;">
+       <input type="text" value="${escAttr(wwdsData.master.q)}" placeholder="Masterfrage" onchange="wwdsData.master.q=this.value">
+       <div class="wq-antworten drei">${[0,1,2].map(j => optRow(wwdsData.master, 'wwdsData.master', j)).join('')}</div>
+       <input type="text" class="wq-note" placeholder="📝 Notiz für den Host" value="${escAttr(wwdsData.master.note)}" onchange="wwdsData.master.note=this.value">
+     </div></div>
+     <div class="editor-section-head"><div class="page-title"><em>Schätzfragen</em> bei Gleichstand</div></div>` +
+    (wwdsData.tiebreakers.map((t,i) => `
+      <div class="wq-tb">
+        <input type="text" value="${escAttr(t.q)}" placeholder="Schätzfrage" onchange="wwdsData.tiebreakers[${i}].q=this.value">
+        <input type="number" value="${escAttr(t.answer)}" placeholder="Zahl" onchange="wwdsData.tiebreakers[${i}].answer=Number(this.value)">
+        <button type="button" class="wq-x" onclick="wwdsDeleteTiebreaker(${i})" title="Schätzfrage löschen">✕</button>
+      </div>`).join('') || '<div class="q-list-item tour-leer">Keine Schätzfrage - oben „+ Schätzfrage“.</div>');
 }
 function wwdsEditMedia(i, slot, input){
   const c = wwdsData.categories[i];

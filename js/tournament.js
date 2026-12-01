@@ -631,7 +631,7 @@ function renderTournament(){
         <div class="q-btns">
           ${canAutoStart ? `<button class="btn btn-accent" onclick="tournamentStartAt(${i})">▶ Spiel starten</button>` : ''}
           <button class="btn btn-secondary" onclick="tournamentEnterResult(${i})">${g.done ? 'Ergebnis ändern' : 'Ergebnis eintragen'}</button>
-          <button class="btn btn-danger" onclick="tournamentRemoveGame(${i})">Del</button>
+          <button class="btn btn-danger" onclick="tournamentRemoveGame(${i})">Löschen</button>
         </div>
         <div class="tour-stand tour-zeile">${result}${handEintrag ? ' <span class="tour-hinweis">· zählt über die Team-Zuordnung der Teilnehmer</span>' : ''}</div>
       </div>`;

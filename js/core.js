@@ -1597,23 +1597,43 @@ function qNoteHtml(note) {
 }
 
 // ── EDIT ──
+/* Eine Zeile der Fragenliste. Vorher "Edit"/"Del" - die einzigen englischen
+   Knoepfe im ganzen Editor. */
+function feudListRow(q, i, isFinale) {
+  const fin = isFinale ? ',true' : '';
+  return `
+    <div class="q-list-item">
+      <span class="q-label"><span class="q-num">${i+1}.</span>${escapeHtml(q.question)}<span class="q-meta">${q.answers.length} Antworten</span></span>
+      <div class="q-btns">
+        <button class="btn btn-secondary" onclick="editQuestion(${i}${fin})">Bearbeiten</button>
+        <button class="btn btn-danger" onclick="deleteQuestion(${i}${fin})">Löschen</button>
+      </div>
+    </div>`;
+}
 function renderQuestionList() {
-  setHtml('question-list', questions.map((q,i) => `
-    <div class="q-list-item">
-      <span class="q-label"><span class="q-num">${i+1}.</span>${escapeHtml(q.question)}<span class="q-meta">${q.answers.length} Antworten</span></span>
-      <div class="q-btns">
-        <button class="btn btn-secondary" onclick="editQuestion(${i})">Edit</button>
-        <button class="btn btn-danger" onclick="deleteQuestion(${i})">Del</button>
-      </div>
-    </div>`).join(''));
-  setHtml('finale-question-list', finaleQuestions.map((q,i) => `
-    <div class="q-list-item">
-      <span class="q-label"><span class="q-num">${i+1}.</span>${escapeHtml(q.question)}<span class="q-meta">${q.answers.length} Antworten</span></span>
-      <div class="q-btns">
-        <button class="btn btn-secondary" onclick="editQuestion(${i},true)">Edit</button>
-        <button class="btn btn-danger" onclick="deleteQuestion(${i},true)">Del</button>
-      </div>
-    </div>`).join(''));
+  setHtml('question-list', questions.length ? questions.map((q,i) => feudListRow(q, i, false)).join('')
+    : '<div class="q-list-item tour-leer">Noch keine Fragen - oben „+ Neue Frage“.</div>');
+  setHtml('finale-question-list', finaleQuestions.length ? finaleQuestions.map((q,i) => feudListRow(q, i, true)).join('')
+    : '<div class="q-list-item tour-leer">Keine Finale-Fragen - ohne sie endet das Spiel ohne Finale.</div>');
+}
+/* Das Formular steht nur, solange eine Frage offen ist (2026-12-01). Vorher
+   stand es leer und dauerhaft ueber der Liste; "Speichern" ohne vorheriges
+   "Neue Frage" legte trotzdem eine an. Die Ueberschrift sagt, WAS offen ist. */
+function feudOpenForm(title) {
+  setText('feud-edit-title', title);
+  showEl('question-editor', true);
+  const card = document.getElementById('question-editor');
+  if (card && card.scrollIntoView) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  const q = fieldEl('edit-question');
+  if (q) q.focus({ preventScroll: true });
+}
+function feudCloseForm() {
+  state.editingIndex = -1; state.editingFinale = false; state.editingMedia = [];
+  fieldSet('edit-question', '');
+  fieldSet('edit-note', '');
+  setHtml('answer-fields', '');
+  renderFeudMediaSlots();
+  showEl('question-editor', false);
 }
 function newQuestion(isFinale) {
   state.editingIndex = -1;
@@ -1622,9 +1642,9 @@ function newQuestion(isFinale) {
   fieldSet('edit-note', '');
   setHtml('answer-fields', '');
   for (let i = 0; i < 5; i++) addAnswerField();
-  document.getElementById('edit-question').focus();
   state.editingMedia = [];
   renderFeudMediaSlots();
+  feudOpenForm(isFinale ? 'Neue Finale-Frage' : 'Neue Frage');
 }
 function editQuestion(i, isFinale) {
   state.editingIndex = i;
@@ -1634,9 +1654,9 @@ function editQuestion(i, isFinale) {
   fieldSet('edit-note', list[i].note || '');
   setHtml('answer-fields', '');
   list[i].answers.forEach(a => addAnswerField(a.text, a.points));
-  document.getElementById('edit-question').focus();
   state.editingMedia = (list[i].media || []).slice();
   renderFeudMediaSlots();
+  feudOpenForm((isFinale ? 'Finale-Frage ' : 'Frage ') + (i + 1) + ' bearbeiten');
 }
 function feudEditMedia(slot, input) { setMediaSlot(state.editingMedia, slot, input, renderFeudMediaSlots); }
 function renderFeudMediaSlots() {
@@ -1672,14 +1692,12 @@ function saveQuestion() {
     if (state.editingIndex >= 0) list[state.editingIndex] = {question, answers, media, note};
     else list.push({question, answers, media, note});
     saveToStorage(); renderQuestionList();
-    state.editingIndex = -1; state.editingFinale = false; state.editingMedia = [];
-    fieldSet('edit-question', '');
-    fieldSet('edit-note', '');
-    setHtml('answer-fields', '');
-    renderFeudMediaSlots();
+    feudCloseForm();
   } catch(err) { alert('Fehler beim Speichern: ' + err.message); }
 }
-function cancelEdit() { state.editingIndex = -1; state.editingFinale = false; state.editingMedia = []; renderFeudMediaSlots(); }
+// Abbrechen leerte frueher das Formular nicht - der Text blieb stehen und
+// landete beim naechsten "Speichern" als neue Frage.
+function cancelEdit() { feudCloseForm(); }
 function deleteQuestion(i, isFinale) { if(confirm('Löschen?')){(isFinale?finaleQuestions:questions).splice(i,1);saveToStorage();renderQuestionList();} }
 function downloadJSON(data, filename) {
   const a = document.createElement('a');

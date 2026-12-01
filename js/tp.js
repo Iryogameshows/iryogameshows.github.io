@@ -671,6 +671,11 @@ let tpEditOpen = 0;
 
 function tpToggleCat(i){ tpEditOpen = (tpEditOpen === i ? -1 : i); renderTpEditor(); }
 
+/* Der Kasten "Mehrere auf einmal" stand in jeder offenen Kategorie dauerhaft
+   da - ein Textfeld mit acht Zeilen zwischen den Fragen und der naechsten
+   Kategorie. Wie bei DDF und Preis ist heiss jetzt hinter einem Knopf. */
+let tpBulkOpen = false;
+function tpToggleBulk(){ tpBulkOpen = !tpBulkOpen; renderTpEditor(); }
 function renderTpEditor(){
   const html = tpData.categories.map((c, i) => {
     const open = tpEditOpen === i;
@@ -697,10 +702,11 @@ function renderTpEditor(){
       ${open ? `<div style="margin-top:10px;">${rows}
         <div class="panel-row">
           <button class="btn btn-accent btn-sm" onclick="tpAddQuestion(${i})">+ Frage</button>
+          <button class="btn btn-secondary btn-sm" onclick="tpToggleBulk()">${tpBulkOpen ? '✕ Abbrechen' : '⇊ Mehrere einfügen'}</button>
         </div>
-        ${bulkPanelHtml({ id:'tp-bulk-'+i, label:'Mehrere auf einmal (Frage # Antwort)',
+        ${tpBulkOpen ? bulkPanelHtml({ id:'tp-bulk-'+i, label:'Mehrere auf einmal (Frage # Antwort)',
           placeholder:'Wie hoch ist der Eiffelturm? # 330 Meter&#10;Wer schrieb Faust? # Goethe',
-          onAdd:'tpBulkAdd('+i+')' })}
+          onAdd:'tpBulkAdd('+i+')' }) : ''}
       </div>` : ''}
     </div>`;
   }).join('');

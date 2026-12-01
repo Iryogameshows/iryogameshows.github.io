@@ -259,31 +259,35 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div class="page-title"><em>Fragen</em> verwalten</div>
   <div class="editor-layout">
     <div class="editor-main">
-      <div class="editor-card" id="question-editor">
+      <!-- Erst sichtbar, wenn eine Frage angelegt oder bearbeitet wird -
+           vorher stand hier dauerhaft ein leeres Formular ueber der Liste. -->
+      <div class="editor-card" id="question-editor" style="display:none;">
+        <div class="editor-card-title" id="feud-edit-title">Neue Frage</div>
         <label>Frage</label>
         <input type="text" id="edit-question" placeholder="z.B. Nenne etwas, das man im Kühlschrank findet">
-        <label>Antworten (max. 8)</label>
+        <label>Antworten und Punkte (2 bis 8)</label>
         <div id="answer-fields"></div>
         <label>Einblendungen (0-3 Bilder/Videos)</label>
         <div id="feud-media-slots"></div>
-        <label>📝 Notiz (nur für den Host, im GM-Panel & Gamepad sichtbar)</label>
+        <label>📝 Notiz für den Host (GM-Panel und Gamepad)</label>
         <input type="text" id="edit-note" placeholder="z.B. Zusatzinfo, Wertungshinweis, Anekdote…">
         <div class="editor-actions">
-          <button class="btn btn-secondary" onclick="addAnswerField()">+ Antwort</button>
           <button class="btn btn-primary" onclick="saveQuestion()">Speichern</button>
+          <button class="btn btn-secondary" onclick="addAnswerField()">+ Antwort</button>
           <button class="btn btn-secondary" onclick="cancelEdit()">Abbrechen</button>
         </div>
       </div>
+      <div class="editor-section-head" style="margin-top:0;"><div class="page-title"><em>Haupt</em>fragen</div></div>
       <div class="q-list" id="question-list"></div>
-      <div class="page-title" style="margin-top:24px;"><em>Finale</em>-Fragen</div>
-      <div class="q-list" id="finale-question-list"></div>
-      <div class="edit-bar" style="margin-top:12px;">
-        <button class="btn btn-accent" onclick="newQuestion(true)">+ Neue Finale-Frage</button>
+      <div class="editor-section-head">
+        <div class="page-title"><em>Finale</em>-Fragen</div>
         <button class="btn btn-secondary" onclick="exportFinaleQuestions()">Exportieren</button>
         <label class="btn btn-secondary" style="cursor:pointer;">
           Importieren <input type="file" accept=".json" onchange="importFinaleQuestions(event)" style="display:none;">
         </label>
+        <button class="btn btn-accent" onclick="newQuestion(true)">+ Finale-Frage</button>
       </div>
+      <div class="q-list" id="finale-question-list"></div>
     </div>
     <div class="editor-side">
       <div class="side-label">Hauptfragen</div>
@@ -292,7 +296,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <label class="btn btn-secondary" style="cursor:pointer;">
         Importieren <input type="file" accept=".json" onchange="importQuestions(event)" style="display:none;">
       </label>
-      <button class="btn btn-primary" onclick="showScreen('setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -367,7 +371,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
     <div class="editor-side">
       <button class="btn btn-secondary" onclick="exportJeopardy()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importJeopardy(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('jeopardy-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('jeopardy-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -408,7 +412,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-accent" onclick="wwmAddQuestion()">+ Frage</button>
       <button class="btn btn-secondary" onclick="exportWwm()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importWwm(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('wwm-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('wwm-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -471,7 +475,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-secondary" onclick="wwdsAddTiebreaker()">+ Schätzfrage</button>
       <button class="btn btn-secondary" onclick="exportWwds()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importWwds(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('wwds-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('wwds-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -558,7 +562,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-accent" onclick="ddfAddQuestion()">+ Frage</button>
       <button class="btn btn-secondary" onclick="exportDdf()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importDdf(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('ddf-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('ddf-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -657,7 +661,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-accent" onclick="pihAddItem()">+ Artikel</button>
       <button class="btn btn-secondary" onclick="exportPih()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importPih(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('pih-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('pih-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>
@@ -687,7 +691,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-primary" onclick="previewCustomIntro()">▶ Vorschau</button>
       <button class="btn btn-secondary" onclick="exportIntro()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importIntro(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="closeIntroEditor()">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="closeIntroEditor()">← Zurück</button>
     </div>
   </div>
 </div>
@@ -755,7 +759,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-accent" onclick="tpAddCat()">+ Kategorie</button>
       <button class="btn btn-secondary" onclick="exportTp()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importTp(event)" style="display:none;"></label>
-      <button class="btn btn-primary" onclick="showScreen('tp-setup-screen')">Zurück</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('tp-setup-screen')">← Zurück</button>
     </div>
   </div>
 </div>

@@ -584,9 +584,9 @@ function renderDdfEditor(){
 
   // min-width:0 ist hier entscheidend: ein Flex-Element bekommt sonst
   // min-width:auto und darf nicht unter seine Eigenbreite schrumpfen.
-  const fieldCss = 'min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font-family:inherit;font-size:.85rem;outline:none;';
-  const noteCss  = 'width:100%;box-sizing:border-box;margin-top:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.25);background:rgba(255,210,63,.05);color:#fff;font-family:inherit;font-size:.82rem;outline:none;';
-  const sectCss  = 'display:block;font-size:.65rem;color:rgba(255,255,255,.4);margin:0 0 4px;';
+  const fieldCss = 'min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.14);background:rgba(0,0,0,.25);color:var(--fg);font-family:inherit;font-size:.85rem;outline:none;';
+  const noteCss  = 'width:100%;box-sizing:border-box;margin-top:8px;padding:7px 10px;border-radius:6px;border:1px solid rgba(255,210,63,.25);background:rgba(var(--gold-rgb),.05);color:var(--fg);font-family:inherit;font-size:.82rem;outline:none;';
+  const sectCss  = 'display:block;font-size:.78rem;font-weight:700;color:rgba(var(--fg-rgb),.62);margin:8px 0 6px;';
   const n = ddfData.questions.length;
 
   const toolbar = `<div class="editor-toolbar">
@@ -605,14 +605,14 @@ function renderDdfEditor(){
     const isOpen = ddfEditOpen === i;
     const imgCount = (q.qMedia||[]).filter(Boolean).length + (q.aMedia||[]).filter(Boolean).length;
     const hasExtra = imgCount || (q.note && q.note.trim());
-    const row = `<div style="display:flex;align-items:center;gap:7px;padding:5px 8px;background:#141A3D;border:1px solid ${isOpen?'rgba(255,210,63,.4)':'rgba(255,255,255,.07)'};border-radius:8px;${isOpen?'border-bottom-left-radius:0;border-bottom-right-radius:0;':''}">
-      <span style="color:#FFD23F;font-weight:700;font-size:.72rem;width:26px;text-align:right;flex-shrink:0;">${i+1}.</span>
+    const row = `<div style="display:flex;align-items:center;gap:7px;padding:5px 8px;background:rgba(var(--fg-rgb),.045);border:1px solid ${isOpen?'rgba(255,210,63,.4)':'rgba(var(--fg-rgb),.12)'};border-radius:8px;${isOpen?'border-bottom-left-radius:0;border-bottom-right-radius:0;':''}">
+      <span style="color:var(--accent-text);font-weight:700;font-size:.72rem;width:26px;text-align:right;flex-shrink:0;">${i+1}.</span>
       <input id="ddf-q-${i}" type="text" value="${escAttr(q.q)}" placeholder="Frage / Aufgabe" style="flex:3 1 0;${fieldCss}" oninput="ddfData.questions[${i}].q=this.value;ddfSave()">
       <input type="text" value="${escAttr(q.answer)}" placeholder="Antwort" style="flex:2 1 0;${fieldCss}" oninput="ddfData.questions[${i}].answer=this.value;ddfSave()" onkeydown="ddfAnswerKey(event,${i})">
-      <button tabindex="-1" onclick="ddfToggleOpen(${i})" title="Bilder &amp; Notiz" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${hasExtra?'#FFD23F':'#6C74A8'};font-size:.85rem;padding:2px 4px;display:inline-flex;align-items:center;gap:2px;">${isOpen?'▾':'▸'}<span style="font-size:.6rem;">${imgCount?('🖼'+imgCount):(q.note&&q.note.trim()?'📝':'')}</span></button>
+      <button tabindex="-1" onclick="ddfToggleOpen(${i})" title="Bilder &amp; Notiz" style="flex-shrink:0;background:none;border:none;cursor:pointer;color:${hasExtra?'var(--accent-text)':'rgba(var(--fg-rgb),.45)'};font-size:.85rem;padding:2px 4px;display:inline-flex;align-items:center;gap:2px;">${isOpen?'▾':'▸'}<span style="font-size:.6rem;">${imgCount?('🖼'+imgCount):(q.note&&q.note.trim()?'📝':'')}</span></button>
       <button tabindex="-1" class="btn btn-danger" style="padding:5px 9px;font-size:.68rem;flex-shrink:0;" onclick="ddfDeleteQuestion(${i})" title="Löschen">🗑</button>
     </div>`;
-    const body = isOpen ? `<div style="padding:12px;background:#0F1436;border:1px solid rgba(255,210,63,.25);border-top:none;border-radius:0 0 8px 8px;">
+    const body = isOpen ? `<div style="padding:12px;background:rgba(var(--fg-rgb),.03);border:1px solid rgba(255,210,63,.25);border-top:none;border-radius:0 0 8px 8px;">
       <label style="${sectCss}">🖼 Bilder zur Frage (max. ${DDF_MAX_MEDIA})</label>
       ${mediaSlotsHtml(q.qMedia||[], (s,expr) => `ddfSetMedia(${i},'qMedia',${s},${expr})`, DDF_MAX_MEDIA)}
       <label style="${sectCss}">🖼 Bilder zur Antwort (max. ${DDF_MAX_MEDIA})</label>
@@ -624,7 +624,7 @@ function renderDdfEditor(){
 
   box.innerHTML = toolbar + bulk + (n
     ? rows + `<button class="btn btn-secondary" style="width:100%;margin-top:6px;padding:9px;font-size:.75rem;" onclick="ddfAddQuestion()">+ Frage</button>`
-    : `<div class="ddf-card" style="text-align:center;color:rgba(255,255,255,.4);font-size:.85rem;">
+    : `<div class="ddf-card" style="text-align:center;color:rgba(var(--fg-rgb),.55);font-size:.85rem;">
          Noch keine Fragen — „⇊ Mehrere einfügen", „+ Frage" oder JSON importieren.
        </div>`);
 }
