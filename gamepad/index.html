@@ -75,6 +75,12 @@ const statusText = document.getElementById('status-text');
 const frame = document.getElementById('gmFrame');
 const connEl = document.getElementById('conn');
 
+// Ohne Firebase-Skripte (kein Netz) stand hier fuer immer "Verbinde…" - wie
+// beim Handy-Buzzer lieber sagen, woran es liegt (buzzer/index.html).
+if (!window.firebase) {
+  statusText.textContent = 'Keine Verbindung zum Spielserver. Internet prüfen und neu laden.';
+  throw new Error('firebase nicht geladen');
+}
 firebase.initializeApp(FIREBASE_CONFIG);
 const db = firebase.database();
 const ref = db.ref('gmremote/html');

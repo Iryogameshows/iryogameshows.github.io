@@ -695,6 +695,18 @@
     messagingSenderId: "589064661958",
     appId: "1:589064661958:web:1c1024eab161ad8e53e0c7",
   };
+  /* Ohne die beiden Firebase-Skripte von gstatic gibt es kein `firebase`, und
+     diese Zeile beendet den ganzen Block: das Handy zeigte dann das fertige
+     Anmeldeformular, nur tat kein Knopf mehr etwas (die onclick-Namen gab es
+     nie). Genau das passiert im Hotel-WLAN mit Anmeldeseite, bei gesperrtem
+     Netz und im Flugmodus. Ein lesbarer Satz ist besser als ein totes
+     Formular - mehr kann die Seite hier nicht tun, die Datenbank IST die
+     Verbindung zum Host. */
+  if (!window.firebase) {
+    document.body.innerHTML = '<div class="screen active"><h1>🔔 Keller Buzzer</h1>'
+      + '<div class="err">Keine Verbindung zum Spielserver. Internet prüfen und die Seite neu laden.</div></div>';
+    throw new Error('firebase nicht geladen');
+  }
   firebase.initializeApp(firebaseConfig);
   const db = firebase.database();
   const ref = db.ref('buzzer');
@@ -773,9 +785,26 @@
     err.textContent = '';
     if (name.length < 2) { err.textContent = 'Bitte einen Namen (min. 2 Zeichen) eingeben.'; return; }
     if (pin.length < 5) { err.textContent = 'PIN/Passwort muss mind. 5 Zeichen haben.'; return; }
+    /* crypto.subtle gibt es nur im sicheren Kontext - https oder localhost.
+       Wer die Seite über die IP des Show-Rechners öffnet (http://192.168...),
+       bekommt hier sonst einen TypeError und einen Knopf, der nichts tut. */
+    if (!(window.crypto && crypto.subtle)) {
+      err.textContent = 'Diese Seite muss über https:// geöffnet werden (QR-Code vom Host benutzen).';
+      return;
+    }
     const key = keyOf(name);
-    const snap = await db.ref('buzzer/players/'+key).get();
-    const ph = await hashPin(name, pin);
+    /* Lesen und Anmelden hingen bis hierher ohne Netz in der Luft: schlug das
+       get() fehl (Funkloch, Datenbank weg), lief die Zusage ins Leere und auf
+       dem Handy passierte gar nichts - kein Hinweis, kein zweiter Versuch.
+       Ein Satz im vorhandenen Fehlerfeld reicht, erneut drücken geht sofort. */
+    let snap, ph;
+    try {
+      snap = await db.ref('buzzer/players/'+key).get();
+      ph = await hashPin(name, pin);
+    } catch {
+      err.textContent = 'Keine Verbindung. Internet prüfen und noch einmal drücken.';
+      return;
+    }
     if (snap.exists()){
       const p = snap.val();
       if (p.pin !== ph){ err.textContent = 'Falsches PIN/Passwort für diesen Namen.'; return; }
@@ -794,11 +823,22 @@
   async function createAccount(){
     const { name, pin, avatar, color } = signupChoice;
     const key = keyOf(name);
-    const ph = await hashPin(name, pin);
-    await db.ref('buzzer/players/'+key).set({
-      name, pin: ph, avatar, color, team: null, created: TS,
-      stats: { buzzes: 0, bestBuzz: null, wins: 0, games: 0 },
-    });
+    const err = document.getElementById('signup-err');
+    err.textContent = '';
+    /* Dasselbe wie in doLogin: schlug das set() fehl, blieb der Spieler auf
+       dem Profil-Screen stehen und hielt den Knopf für kaputt. Das Feld
+       #signup-err steht seit dem ersten Entwurf im Markup und war bis hierher
+       nie beschrieben. */
+    try {
+      const ph = await hashPin(name, pin);
+      await db.ref('buzzer/players/'+key).set({
+        name, pin: ph, avatar, color, team: null, created: TS,
+        stats: { buzzes: 0, bestBuzz: null, wins: 0, games: 0 },
+      });
+    } catch {
+      err.textContent = 'Account konnte nicht angelegt werden. Internet prüfen und noch einmal drücken.';
+      return;
+    }
     document.getElementById('screen-signup').classList.remove('active');
     loginAs({ key, name, avatar, color }, pin);
   }
@@ -833,7 +873,14 @@
   function closeProfile(){ document.getElementById('screen-profile').classList.remove('active'); refreshRoot(); }
   async function saveProfile(){
     acc.avatar = profileChoice.avatar; acc.color = profileChoice.color;
-    await db.ref('buzzer/players/'+acc.key).update({ avatar: acc.avatar, color: acc.color });
+    /* Avatar und Farbe sind kein Spielstand - scheitert das Schreiben, soll
+       der Spieler nicht im Profil festhängen. Deshalb Hinweis und weiter:
+       lokal gilt die Wahl, beim Host bleibt die alte, bis es wieder geht. */
+    try {
+      await db.ref('buzzer/players/'+acc.key).update({ avatar: acc.avatar, color: acc.color });
+    } catch {
+      alert('Profil konnte nicht gespeichert werden - keine Verbindung.');
+    }
     if (presenceRef) presenceRef.update({ avatar: acc.avatar, color: acc.color });
     try { const s = JSON.parse(localStorage.getItem('buzzAccount')); s.avatar=acc.avatar; s.color=acc.color; localStorage.setItem('buzzAccount', JSON.stringify(s)); } catch {}
     refreshRoot();

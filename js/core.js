@@ -1827,7 +1827,7 @@ function noteNewBuzzes(prevResults, newResults, game){
 // Account-Statistik: Buzz-Anzahl + persönliche Bestzeit, dauerhaft am Account
 // gespeichert (überlebt Geräte, Reloads, sogar Account-Reisen zwischen Events).
 function recordAccountBuzz(accountKey, t){
-  if (!accountKey || !(t >= 0)) return;
+  if (!accountKey || !(t >= 0) || !window.firebase) return;
   const ref = firebase.database().ref('buzzer/players/' + accountKey + '/stats');
   ref.transaction(cur => {
     cur = cur || { buzzes: 0, bestBuzz: null, wins: 0, games: 0 };
@@ -1838,8 +1838,13 @@ function recordAccountBuzz(accountKey, t){
 }
 // Am Spielende: allen Accounts, die aktuell einem der Teams zugeteilt sind,
 // eine Teilnahme gutschreiben, und den Gewinner-Teams zusätzlich einen Sieg.
+/* Ohne Netz gibt es kein `firebase` (CDN), und der Zugriff unten warf einen
+   ReferenceError - die drei Aufrufer (showResults in feud.js, jeopardy-ui.js,
+   wwds.js) rufen das VOR showScreen('result-screen'). Folge: die Show endete
+   ohne Siegerbildschirm, ausgerechnet am Schluss. Gefunden 2026-12-01 mit
+   einem Offline-Lauf ueber alle Zustaende aus tools/gemeinsam/aufbau.js. */
 function recordAccountGameResult(teamNames, scores){
-  if (!teamNames || !teamNames.length) return;
+  if (!teamNames || !teamNames.length || !window.firebase) return;
   const maxScore = Math.max(...scores);
   const winnerTeams = scores.map((s,i) => s === maxScore ? i : -1).filter(i => i >= 0);
   const singleWinner = winnerTeams.length === 1 ? winnerTeams[0] : -1;
