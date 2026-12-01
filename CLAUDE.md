@@ -189,7 +189,7 @@ Statische Seite, **kein Build-Step**. GitHub Pages liefert die Dateien direkt.
 index.html      Markup: alle Screens + die <script>-Tags am Ende
 styles.css      gesamtes CSS
 js/
-  theme.js      Design-Richtung (18 Variablensätze)  ← lädt im <head>, vor allem anderen
+  theme.js      Design-Richtung (20 Variablensätze)  ← lädt im <head>, vor allem anderen
   core.js       Logo-Rendering, showScreen(), Gemeinsames  ← lädt zuerst im <body>
   intro.js      Alle Intros: playIntro(), drei Bühnen, Vorlagen (Keller, Tag 2,
                 Geburtstag), Film-Intros Arcade und Primetime (playFilmIntro,
@@ -289,7 +289,7 @@ Rund eine halbe Minute; nach größeren Änderungen und vor größeren Pushes.
 **Kein Build-Step**: TypeScript liest nur (`noEmit`), ausgeliefert wird
 unverändertes JavaScript.
 
-**Alle 16 Dateien in `js/` melden nichts** — eine neue Meldung gehört also zur
+**Alle 15 Dateien in `js/` melden nichts** — eine neue Meldung gehört also zur
 gerade gemachten Änderung. `checkJs` steht auf `true`, die `// @ts-check`-Marker
 bleiben. **Nie Marker entfernen oder `checkJs` zurückdrehen**, um Meldungen
 loszuwerden; wer eine nicht auflösen kann, fragt.

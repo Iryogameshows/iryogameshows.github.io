@@ -47,7 +47,7 @@ HANDOFF.md (Abschluss-Uebersicht), **dann** auf Davids Ja warten.
 5. **Design** BAUPLAN 4: was das Publikum sieht, nur mit CSS animieren
    (Zuschauerfenster spiegelt nur den DOM). Flaechen ueber die
    Material-Tokens (`var(--tile, …)`, `var(--brd-surface, …)`, Abschnitt
-   "Spielbrett-Material" in `styles.css`) - dann traegt die Show in allen 18
+   "Spielbrett-Material" in `styles.css`) - dann traegt die Show in allen 20
    Richtungen sofort Material. Teamfarben bleiben fest (BAUPLAN 4.4).
 
 ## 4 · Pruefen

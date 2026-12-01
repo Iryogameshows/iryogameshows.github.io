@@ -1,6 +1,6 @@
 ---
 name: design-pruefung
-description: Prueft nach einer Aenderung an styles.css, js/theme.js, dem GM-Panel (GM_SHARED_CSS, themeGmHtml) oder den Handy-Seiten (buzzer/, gamepad/) alle 18 Design-Richtungen plus Studio-Blau mit tools/shots - Kontaktboegen ansehen, Befunde benennen, Studio-Blau gegen eine Basis vergleichen. Vor jedem Commit, der Aussehen oder Layout aendert.
+description: Prueft nach einer Aenderung an styles.css, js/theme.js, dem GM-Panel (GM_SHARED_CSS, themeGmHtml) oder den Handy-Seiten (buzzer/, gamepad/) alle 20 Design-Richtungen plus Studio-Blau mit tools/shots - Kontaktboegen ansehen, Befunde benennen, Studio-Blau gegen eine Basis vergleichen. Vor jedem Commit, der Aussehen oder Layout aendert.
 argument-hint: "[shows, z. B. feud,jeop] [--size 1920x1080]"
 ---
 
