@@ -12,6 +12,79 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-01 — `1495dfb` `0abdec0` `9b81a4a` Durchsicht des ganzen Codes: Offline-Fehler, Handy-Netzfehler, Durchgeh-Seite, totes CSS
+
+**Auftrag:** „schau über den gesamten Code der Seite und überarbeite". Kein
+Einzelauftrag - Durchsicht mit Messwerkzeugen statt Umbau nach Geschmack.
+
+- **Gemacht:**
+  - `1495dfb` **Offline-Siegerbildschirm** (`js/core.js`):
+    `recordAccountGameResult` griff ohne Prüfung auf `firebase` zu. Ohne Netz
+    (CDN weg) ReferenceError - und die drei Aufrufer (`showResults` in
+    `feud.js`, `jeopardy-ui.js`, `wwds.js`) rufen es VOR
+    `showScreen('result-screen')`. Die Show endete offline ohne
+    Siegerbildschirm. Jetzt `!window.firebase` → return; dasselbe in
+    `recordAccountBuzz`.
+  - `1495dfb` **Handy-Buzzer** (`buzzer/index.html`): ohne Firebase-Skripte
+    beendete `firebase.initializeApp` den ganzen Skriptblock - Formular
+    sichtbar, Knöpfe tot. Jetzt Satz „Keine Verbindung zum Spielserver…".
+    `doLogin`, `createAccount`, `saveProfile` hatten `await db…` ohne
+    try/catch: bei Netzfehler passierte auf dem Handy nichts. Jetzt Meldung in
+    `#login-err` bzw. im bisher nie beschriebenen `#signup-err` (Profil:
+    `alert`, Wahl gilt lokal). `doLogin` meldet fehlendes `crypto.subtle`
+    (Seite per `http://<IP>` statt https geöffnet).
+  - `1495dfb` **Gamepad**: ohne Firebase Hinweis statt ewigem „Verbinde…".
+  - `0abdec0` **Durchgeh-Seite**: `RICHTUNGEN` fehlten U (Geisterbahn) und V
+    (Drachenwelt); `theme.js` und `shots.js` haben 20 + Studio-Blau. „× 19" →
+    „× 21". Zahlen in `CLAUDE.md` (15 js-Dateien, 20 Variablensätze) und in
+    den Skills `design-pruefung`, `neue-show` (20 Richtungen).
+  - `9b81a4a` **styles.css**: 10 Klassen ohne jedes Vorkommen entfernt (16
+    Zeilen): `.ts-label`, `.tut-blue`, `.tut-green`, `.game-controls`,
+    `.danger-clue-sign`, `.jeopardy-clue-actions`, `.jbz-dot`, `.jbz-legend`,
+    `.jbz-qr` (+`:hover`, `:focus-visible`), `.tp-controls`.
+- **Warum so / verworfen:**
+  - Kein Umbau der fast gleichen Startfolge in DDF/PIH/TP (`runIntroThen` →
+    Zeichen → Tutorial → Titel): BAUPLAN gibt genau diesen Block als Skelett
+    vor, die Wiederholung ist gewollt.
+  - Top-Level `getElementById(...).addEventListener` in `jeopardy-ui.js`
+    (6 Stellen) nicht umgestellt: `check.js` garantiert die IDs.
+  - Weitere `.then()` ohne `.catch` (buzzer.js 118/199/205) nicht angefasst:
+    nur Host-Lobby-Aktionen, offline nicht erreichbar.
+  - Fixe an der gemeinsamen Stelle (core.js) statt an drei Aufrufern.
+  - Statische Suche fand sonst nichts: 0 doppelte Globale, 0 nie benutzte
+    Funktionen/Variablen (997 Definitionen), 0 `escapeHtml` in Attributen,
+    keine Fremd-URLs ausser Firebase.
+- **Geprüft:**
+  - `node check.js` und `--types`: „alles in Ordnung", 15 Dateien ohne Meldung.
+  - `ablauf.js`: 56 OK, 0 FEHL (vor den Änderungen).
+  - `shots.js` voll (21 Richtungen, Handy-Screens schon mit neuem Code): 612 ×
+    passt, „keine Befunde"; „zu hoch" nur bei den ausgenommenen Host-Seiten
+    (menu, setup, gm-menu, turnier-host).
+  - `shots.js --basis` → CSS löschen → `--vergleich`: 32 Zustände, 1693
+    Elemente, 0 abweichend.
+  - Offline-Lauf (Playwright, alles außer 127.0.0.1 abgewiesen, Skript nur im
+    Scratchpad): vorher 28/29 Zustände aus `aufbau.js` fehlerfrei,
+    `ergebnis` warf `firebase is not defined`; nachher 29/29. F5 mitten in
+    Feud offline: `game-screen`, Punkte 55, 2 aufgedeckt. Handy und Gamepad
+    zeigen den Hinweis.
+  - Anmeldung mit Ersatz-DB: get() kaputt → Satz in `#login-err`; nur set()
+    kaputt → Satz in `#signup-err`, bleibt auf Signup; DB heil → Lobby. 0
+    Seitenfehler.
+- **Offen / ungeprüft:** Kein echtes Handy, kein echtes Firebase.
+  `ablauf.js`/`geraete.js` nach den Änderungen nicht erneut gelaufen.
+  Die Handy-Seite wirft im Offline-Fall absichtlich `Error('firebase nicht
+  geladen')` (stoppt den Skriptblock) - erscheint in der Konsole.
+  `tools/pihbilder/hol.js` (+76 Zeilen, `--einbetten`) lag uncommittet von
+  einer anderen Sitzung im Arbeitsverzeichnis - nicht angefasst, nicht
+  committet.
+- **Fallstricke:** Bash-Heredocs im Werkzeug verschlucken `\\` - ein
+  `'\\b'` im Skript wurde `'\b'` (Backspace), die Suche meldete alles als
+  unbenutzt. Skripte mit Regex über das Write-Werkzeug schreiben.
+  `cut -c` schneidet in Git-Bash Bytes: Box-Zeichen (`─`) erscheinen als `�`,
+  die Datei ist heil.
+
+---
+
 ## 2026-11-28 — `c633687` DDF: Rundenmodus und Fragen-Protokoll, Fragen auf dem Handy
 
 **Auftrag (eilig):** Fragen-Protokoll (wer welche Frage, richtig/falsch) und
