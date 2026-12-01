@@ -1,6 +1,11 @@
 // Bilder fuer ein "Preis ist heiss"-Set von Wikimedia Commons holen.
 //
 //   node tools/pihbilder/hol.js sets/dpih-halloween.json
+//   node tools/pihbilder/hol.js sets/dpih-halloween.json --einbetten
+//
+// --einbetten schreibt zusaetzlich <set>-mit-bildern.json mit den Bildern als
+// Daten-URL im Artikel - zum Import ueber "Importieren" (Abschnitt
+// "Einbetten" unten). Braucht die quellen.json aus einem Lauf ohne Option.
 //
 // Warum Commons und nicht die Bildersuche: hier ist die Lizenz je Datei
 // maschinenlesbar (extmetadata), der Urheber steht dabei und darf in eine
@@ -271,7 +276,7 @@ async function einbetten(setPfad, ziel){
 
 async function main(){
   const setPfad = process.argv[2];
-  if (!setPfad){ console.error('Aufruf: node tools/pihbilder/hol.js <set.json>'); process.exit(2); }
+  if (!setPfad){ console.error('Aufruf: node tools/pihbilder/hol.js <set.json> [--einbetten]'); process.exit(2); }
   const set = JSON.parse(fs.readFileSync(setPfad, 'utf8'));
   if (set.items.length !== SUCHE.length){
     console.error(`Set hat ${set.items.length} Artikel, SUCHE hat ${SUCHE.length} Begriffe - das muss zusammenpassen.`);
