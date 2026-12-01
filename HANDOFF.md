@@ -70,8 +70,10 @@ Einzelauftrag - Durchsicht mit Messwerkzeugen statt Umbau nach Geschmack.
   - Anmeldung mit Ersatz-DB: get() kaputt → Satz in `#login-err`; nur set()
     kaputt → Satz in `#signup-err`, bleibt auf Signup; DB heil → Lobby. 0
     Seitenfehler.
+  - Nachgereicht nach dem Push (Stand `3a34af1`): `ablauf.js` 56 OK, 0 FEHL;
+    `geraete.js` 55 OK, 0 FEHL (iPhone 15/SE in WebKit, Pixel 7, Galaxy S9+,
+    Gamepad, Nachzügler; je 0 JS-Fehler).
 - **Offen / ungeprüft:** Kein echtes Handy, kein echtes Firebase.
-  `ablauf.js`/`geraete.js` nach den Änderungen nicht erneut gelaufen.
   Die Handy-Seite wirft im Offline-Fall absichtlich `Error('firebase nicht
   geladen')` (stoppt den Skriptblock) - erscheint in der Konsole.
   `tools/pihbilder/hol.js` (+76 Zeilen, `--einbetten`) lag uncommittet von
