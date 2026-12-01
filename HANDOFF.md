@@ -25,9 +25,22 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   geändert, damit die Arbeit nicht verloren geht.
 - **Geprüft:** `node --check` ok, `node check.js` „alles in Ordnung" (sieht
   `tools/` nicht). **Nicht ausgeführt** - der Lauf lädt von Wikimedia Commons.
-- **Offen:** Ob `--einbetten` ein importierbares Set liefert und ob es in den
-  localStorage passt, ist ungeprüft. Die Aufrufzeile oben in der Datei nennt
-  `--einbetten` nicht, nur der Kommentarblock dazu.
+- **Nachgereicht (Lauf 2026-12-01):** `node tools/pihbilder/hol.js
+  sets/dpih-halloween.json --einbetten`, 44 s. Breiten: 400 px 7,00 Mio.
+  Zeichen, 340 px 7,00 Mio. (identisch - Commons liefert Vorschaustufen, das
+  240er-Bild kam 250 px breit an), 280 px 3,45 Mio., **240 px 2,19 Mio.** →
+  gewählt, 73 % von `EINBETT_BUDGET`. `sets/dpih-halloween-mit-bildern.json`
+  2,10 MB. Geprüft: 70/70 gültige Bilder (66 JPEG, 4 PNG, Magic Bytes), alle
+  übrigen Felder identisch mit `dpih-halloween.json`. Import über den echten
+  Knopf im Preis-Editor (Playwright, Ersatz-DB, Skript nur im Scratchpad):
+  70 Artikel, 70 mit Bild, `pihData` 2 204 838 Zeichen im localStorage, kein
+  Alert, 0 JS-Fehler; nach Neuladen 70/70, aufgeklapptes Bild lädt.
+  **Die JSON ist nicht committet** (2,1 MB, nicht in `.gitignore`) - liegt
+  nur lokal.
+- **Offen:** Mit leerem Browser-Speicher getestet. Liegen Feud-/Jeopardy-Sets
+  mit eigenen Bildern daneben, bleiben nur ~2,8 Mio. Zeichen Luft bis ~5 Mio.
+  Bild auf der Leinwand im laufenden Spiel nicht angesehen. Die Aufrufzeile
+  oben in `hol.js` nennt `--einbetten` nicht, nur der Kommentarblock dazu.
 - **Fallstricke:** keine.
 
 ---
