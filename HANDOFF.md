@@ -12,6 +12,31 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-01 — `4031933` Editoren: Knopfspalte rechts zurück
+
+- **Gemacht:** David zu `97b445a`: „an sich gut aber du hast den Balken der
+  bleiben sollte weggemacht". Als die rechte Knopfspalte gelesen (sticky,
+  `top:50%`, 190 px), die beim Scrollen stehen bleibt — die Leiste oben ist
+  zurückgenommen, Spalte wie vorher. Behalten: „← Zurück" still und unten in
+  der Spalte (`order:1`), Titel über der Inhaltsspalte
+  (`.screen.wide-editor > .page-title { padding-right:206px }` ab 761 px),
+  „Hauptfragen"-Beschriftung in der Feud-Spalte wieder sichtbar (12 px).
+  Alles andere aus `97b445a` unverändert.
+- **Warum so:** Die Leiste oben klebte nachweislich (nach 884 px Scrollen
+  `top:8`) — sie war also nicht kaputt, sondern nicht gewollt. Lesart
+  „Balken = Knopfspalte" **nicht bestätigt**, aber sie ist das einzige, was
+  der Umbau entfernt hat.
+- **Geprüft:** Playwright, 1280×800, nach dem Scrollen: Spaltenmitte bei
+  400 px in WWM, Jeopardy, Feud. `shots.js --shows edit-* --themes
+  Studio,B,C,D,L,K`: keine Befunde; Kontaktbogen angesehen. `check.js`: in
+  Ordnung.
+- **Offen:** Lesart unbestätigt. Andere 15 Richtungen nach diesem Schritt
+  nicht neu geshootet (Änderung nur im gemeinsamen Rahmen-CSS).
+- **Fallstricke:** Ganzseiten-Aufnahmen zeigen sticky-Elemente an ihrer
+  Ruhestelle — ob etwas klebt, nur mit echtem Scrollen messbar.
+
+---
+
 ## 2026-12-01 — `97b445a` Editoren übersichtlich in allen Richtungen · `374eeec` Zufallsteams
 
 **Auftrag:** „mach bitte die Layouts für alle Designs bei dem Frage-Menü
