@@ -195,6 +195,80 @@ function dateiname(i, artikel){
   return `${nr}_${name}_${preis}.jpg`;
 }
 
+/* ── Einbetten ────────────────────────────────────────────────────────────
+   `--einbetten` schreibt ein zweites Set, in dem die Bilder als Daten-URL im
+   Artikel stecken (`media:[{type,data,name}]`) - genau die Form, die
+   setMediaSlot() im Editor erzeugt und importPih() uebernimmt. Nur so kommen
+   die Bilder mit der JSON mit; der Ordner-Import legt dagegen neue Artikel an
+   und laesst Notiz und Superpreis weg.
+
+   Der Deckel ist der localStorage: pihSave() legt das ganze Set unter
+   "pihData" ab, Chrome gibt je Domain rund 5 Mio. Zeichen. Reisst das, meldet
+   storeSaveData "Speicher voll" und nach dem Neuladen waeren die Artikel weg.
+   EINBETT_BUDGET laesst Platz fuer Buzzer-Stand, Intros und die anderen
+   Spiele. Die Bilder kommen deshalb nicht in 640 px aus dem Ordner, sondern
+   frisch von Commons in kleinerer Breite - der Server skaliert, hier gibt es
+   keine Bildbibliothek. Passt es nicht, wird die naechstkleinere Breite
+   genommen, statt am Ende ein halbes Set zu schreiben. */
+const EINBETT_BUDGET = 3000000;   // Zeichen Base64 ueber alle Bilder
+const EINBETT_BREITEN = [400, 340, 280, 240, 200];
+
+/** Thumb-URLs fuer mehrere Commons-Dateien auf einmal.
+ *  @param {string[]} titel @param {number} breite */
+async function thumbUrls(titel, breite){
+  const raus = new Map();
+  for (let i = 0; i < titel.length; i += 40){
+    const q = new URLSearchParams({
+      action: 'query', format: 'json', formatversion: '2',
+      titles: titel.slice(i, i + 40).join('|'),
+      prop: 'imageinfo', iiprop: 'url|mime', iiurlwidth: String(breite),
+    });
+    const d = JSON.parse(await hol('https://commons.wikimedia.org/w/api.php?' + q, false));
+    for (const s of (d.query && d.query.pages) || []){
+      const ii = s.imageinfo && s.imageinfo[0];
+      if (ii && ii.thumburl) raus.set(s.title, { url: ii.thumburl, mime: ii.mime });
+    }
+  }
+  return raus;
+}
+
+/** @param {string} setPfad @param {string} ziel */
+async function einbetten(setPfad, ziel){
+  const set = JSON.parse(fs.readFileSync(setPfad, 'utf8'));
+  const q = JSON.parse(fs.readFileSync(path.join(ziel, 'quellen.json'), 'utf8'));
+  if (q.bilder.length !== set.items.length)
+    throw new Error(`quellen.json hat ${q.bilder.length} Bilder, das Set ${set.items.length} Artikel`);
+
+  const titel = q.bilder.map(b => b.commons);
+  let gewaehlt = null;
+  for (const breite of EINBETT_BREITEN){
+    const urls = await thumbUrls(titel, breite);
+    const daten = [];
+    let summe = 0;
+    for (const b of q.bilder){
+      const u = urls.get(b.commons);
+      if (!u){ daten.push(null); continue; }
+      const roh = await hol(u.url, true);
+      const mime = /\.png$/i.test(u.url) ? 'image/png' : 'image/jpeg';
+      const data = `data:${mime};base64,` + roh.toString('base64');
+      summe += data.length;
+      daten.push({ type: 'image', data, name: b.datei });
+    }
+    const fehlen = daten.filter(d => !d).length;
+    console.log(`${breite} px: ${(summe / 1e6).toFixed(2)} Mio. Zeichen, ${fehlen} ohne Bild`);
+    if (summe <= EINBETT_BUDGET){ gewaehlt = { breite, daten, summe }; break; }
+  }
+  if (!gewaehlt) throw new Error('Auch bei 200 px passt das Set nicht unter EINBETT_BUDGET.');
+
+  set.items.forEach((it, i) => { it.media = gewaehlt.daten[i] ? [gewaehlt.daten[i]] : []; });
+  const raus = setPfad.replace(/\.json$/, '') + '-mit-bildern.json';
+  fs.writeFileSync(raus, JSON.stringify(set) + '\n');
+  const mb = fs.statSync(raus).size / 1024 / 1024;
+  console.log(`\n${set.items.length} Artikel mit Bild in ${gewaehlt.breite} px`);
+  console.log(`${raus}: ${mb.toFixed(2)} MB, ${(gewaehlt.summe / 1e6).toFixed(2)} Mio. Zeichen Bilddaten`);
+  console.log(`localStorage-Deckel ${(EINBETT_BUDGET / 1e6).toFixed(1)} Mio. Zeichen - ${(100 * gewaehlt.summe / EINBETT_BUDGET).toFixed(0)} % belegt`);
+}
+
 async function main(){
   const setPfad = process.argv[2];
   if (!setPfad){ console.error('Aufruf: node tools/pihbilder/hol.js <set.json>'); process.exit(2); }
@@ -205,6 +279,8 @@ async function main(){
   }
   const ziel = setPfad.replace(/\.json$/, '') + '-bilder';
   fs.mkdirSync(ziel, { recursive: true });
+
+  if (process.argv.includes('--einbetten')) return einbetten(setPfad, ziel);
 
   // --nachsuche: nur die Nummern aus NACHSUCHE neu holen, alles andere so
   // lassen, wie es in quellen.json steht. Spart 65 unnoetige Abfragen und
