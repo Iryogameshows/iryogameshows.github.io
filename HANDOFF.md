@@ -43,8 +43,12 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 - **Nachgereicht `3c5c681`:** Kopfkommentar von `hol.js` nennt jetzt den
   Aufruf mit `--einbetten` (Zweck, braucht `quellen.json` aus einem Lauf ohne
   Option); ohne Argument: `Aufruf: node tools/pihbilder/hol.js <set.json>
-  [--einbetten]` (geprüft, exit 2). `--nachsuche` steht weiterhin nur im
-  Kommentar an seiner Stelle im Code, nicht im Kopf.
+  [--einbetten]` (geprüft, exit 2).
+- **Nachgereicht `5f9aefa`:** auch `--nachsuche` im Kopf, samt Wirkung bei
+  leerer `NACHSUCHE` (nichts geholt, nur `quellen.json`/`LIESMICH.md` neu
+  geschrieben - aus dem Code gelesen, nicht ausgeführt). Fehlermeldung jetzt
+  `[--einbetten | --nachsuche]` (geprüft, exit 2). `--kategorien` und
+  `--aufraeumen` stehen weiterhin nur im Code, nicht im Kopf.
 - **Fallstricke:** keine.
 
 ---
