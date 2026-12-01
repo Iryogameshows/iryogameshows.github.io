@@ -876,38 +876,43 @@ body {
 .player-team-btns { display: inline-flex; gap: 4px; flex-wrap: wrap; }
 .edit-bar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 
-/* Editoren: eine Spalte, Werkzeugleiste oben (2026-12-01).
+/* Editoren: Inhalt links, Knopfspalte rechts daneben (2026-12-01).
 
-   Vorher stand neben der Spalte ein Knopfkasten, per sticky + translateY auf
-   halber Fensterhoehe festgenagelt. Er hing damit losgeloest im Raum, der
-   Titel stand mittig ueber Spalte UND Kasten - also nicht ueber der Spalte -,
-   und "Zurueck" war gold, der lauteste Knopf der Seite (BAUPLAN 4.4: Gold ist
-   der Weg nach vorn). David: "unuebersichtlich und nicht cool".
+   Die Spalte steht per sticky + translateY auf halber Fensterhoehe und bleibt
+   beim Scrollen stehen - Anlegen, Export, Zurueck sind so immer in Reichweite.
+   Ein Versuch, sie durch eine Leiste ueber dem Inhalt zu ersetzen (97b445a),
+   hat David zurueckgewiesen: "den Balken der bleiben sollte weggemacht".
 
-   Jetzt: Titel, Leiste und Inhalt auf derselben Achse. Die Leiste bleibt oben
-   kleben, damit Anlegen/Export auch nach langem Scrollen da sind; "Zurueck"
-   links, still, das Anlegen rechts als einziger lauter Knopf. Die Leiste nimmt
-   --panel der Richtung (in jeder deckend) - sonst liefe die Liste beim
-   Scrollen sichtbar unter ihr durch. */
-.screen.wide-editor { max-width: 960px; }
-.editor-layout { display: flex; flex-direction: column; gap: 14px; width: 100%; }
-.editor-layout > .editor-card, .editor-layout > .editor-main { min-width: 0; }
+   Geblieben aus dem Umbau: "Zurueck" ist still statt gold (BAUPLAN 4.4: Gold
+   ist der Weg nach vorn), und der Titel steht ueber der Inhaltsspalte statt
+   mittig ueber Spalte und Kasten zusammen. */
+.screen.wide-editor { max-width: 1120px; }
+.editor-layout { display: flex; gap: 16px; align-items: flex-start; width: 100%; }
+.editor-layout > .editor-card, .editor-layout > .editor-main { flex: 1; min-width: 0; }
 .editor-main { display: flex; flex-direction: column; gap: 6px; }
 .editor-side {
-  order: -1; position: sticky; top: 8px; z-index: 60;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  width: 100%; box-sizing: border-box; padding: 8px;
-  background: var(--panel); border: 1px solid rgba(var(--fg-rgb),.12); border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0,0,0,.28);
+  position: sticky; top: 50%; transform: translateY(-50%); align-self: flex-start;
+  display: flex; flex-direction: column; gap: 8px;
+  width: 190px; flex-shrink: 0; box-sizing: border-box;
+  background: rgba(var(--fg-rgb),.05);
+  border: 1px solid rgba(var(--gold-rgb),.35);
+  border-radius: 14px; padding: 14px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.4);
 }
-.editor-side .btn { padding: 10px 16px; min-height: 40px; box-sizing: border-box; }
-.editor-side .side-label { display: none; }
-/* Zurueck links, alles andere rueckt nach rechts. */
-.editor-side .editor-back { order: -1; margin-right: auto; }
-:root:is([data-theme="B"], [data-theme="D"], [data-theme="L"], [data-theme="O"]) .editor-side { border-radius: 0; }
-@media (max-width: 600px) {
-  .editor-side { position: static; }
-  .editor-side .editor-back { margin-right: 0; }
+.editor-side .btn { width: 100%; padding: 12px 14px; text-align: center; box-sizing: border-box; }
+.editor-side .side-label {
+  font-size: .75rem; font-weight: 700; letter-spacing: .3px;
+  color: rgba(var(--fg-rgb),.55); margin: 2px 2px 2px; text-align: center;
+}
+/* Zurueck unten, mit etwas Abstand zu den Werkzeugen darueber. */
+.editor-side .editor-back { order: 1; margin-top: 6px; }
+/* Titel ueber der Inhaltsspalte: rechts so viel Luft wie Spalte + Abstand. */
+@media (min-width: 761px) { .screen.wide-editor > .page-title { padding-right: 206px; box-sizing: border-box; width: 100%; text-align: center; } }
+@media (max-width: 760px) {
+  .editor-layout { flex-direction: column; }
+  .editor-side { position: static; transform: none; width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .editor-side .btn { width: auto; }
+  .editor-side .side-label { display: none; }
 }
 
 /* Abschnitte innerhalb eines Editors (Feud: Hauptfragen / Finale): Ueberschrift
@@ -917,9 +922,8 @@ body {
 .editor-section-head .btn { padding: 8px 14px; font-size: .8rem; }
 /* Was gerade offen ist ("Frage 3 bearbeiten"). */
 .editor-card-title { font-family: var(--font-display); font-size: 1.35rem; color: var(--accent-text); margin: -4px 0 10px; letter-spacing: .5px; }
-/* Beim Oeffnen scrollt der Editor zum Formular - ohne Abstand laege die
-   klebende Werkzeugleiste genau auf der Ueberschrift. */
-#question-editor { scroll-margin-top: 84px; }
+/* Beim Oeffnen scrollt der Editor zum Formular - mit etwas Luft darueber. */
+#question-editor { scroll-margin-top: 16px; }
 
 /* ── Jeopardy-Editor (js/jeopardy-ui.js, jeopardyClueEditorHtml) ─────────
    Alles ueber die Variablen der Richtung, nichts Festes: vorher standen hier
