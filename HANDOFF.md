@@ -12,6 +12,26 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-01 — `2f10475` pihbilder/hol.js: `--einbetten` committet
+
+- **Gemacht:** Die +76 Zeilen in `tools/pihbilder/hol.js`, die seit einer
+  anderen Sitzung uncommittet im Arbeitsverzeichnis lagen, auf Davids
+  Anweisung unverändert committet. `node tools/pihbilder/hol.js <set.json>
+  --einbetten` schreibt `<set>-mit-bildern.json`: jeder Artikel trägt sein Bild
+  als `media:[{type:'image',data,name}]` (Form von `setMediaSlot`, wird von
+  `importPih` übernommen). Breite 400 → 200 px, bis alle Bilder zusammen unter
+  `EINBETT_BUDGET` = 3 Mio. Zeichen liegen.
+- **Warum so:** Inhalt nicht von dieser Sitzung - nur übernommen, nichts
+  geändert, damit die Arbeit nicht verloren geht.
+- **Geprüft:** `node --check` ok, `node check.js` „alles in Ordnung" (sieht
+  `tools/` nicht). **Nicht ausgeführt** - der Lauf lädt von Wikimedia Commons.
+- **Offen:** Ob `--einbetten` ein importierbares Set liefert und ob es in den
+  localStorage passt, ist ungeprüft. Die Aufrufzeile oben in der Datei nennt
+  `--einbetten` nicht, nur der Kommentarblock dazu.
+- **Fallstricke:** keine.
+
+---
+
 ## 2026-12-01 — `1495dfb` `0abdec0` `9b81a4a` Durchsicht des ganzen Codes: Offline-Fehler, Handy-Netzfehler, Durchgeh-Seite, totes CSS
 
 **Auftrag:** „schau über den gesamten Code der Seite und überarbeite". Kein
