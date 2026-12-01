@@ -12,6 +12,88 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-01 — `97b445a` Editoren übersichtlich in allen Richtungen · `374eeec` Zufallsteams
+
+**Auftrag:** „mach bitte die Layouts für alle Designs bei dem Frage-Menü
+besser, viel davon war einfach so unübersichtlich und nicht cool. Danach
+Zufallsteams, die ich auch wieder rerollen kann." „Frage-Menü" als die
+Editoren hinter „Fragen bearbeiten" gelesen (Feud, Jeopardy, WWM, Sowas,
+DDF, Preis, TP; Intro-Editor nur über den gemeinsamen Rahmen) — **Annahme,
+nicht nachgefragt.**
+
+- **Gemacht (`97b445a`):**
+  - Rahmen aller 8 Editoren (`styles.css` „Editoren: eine Spalte"): Werkzeug-
+    leiste klebt oben (`position:sticky; top:8px`, Grund `--panel`) statt
+    eines Seitenkastens auf halber Fensterhöhe; Titel, Leiste, Inhalt auf
+    einer Achse (`.screen.wide-editor` max. 960 px). „← Zurück" links,
+    `btn-secondary` statt Gold (BAUPLAN 4.4), Klasse `.editor-back` in
+    `index.html`.
+  - `.editor-card label`: 12 px, normale Schreibung statt 10 px Versalien
+    mit 3 px Sperrung (BAUPLAN 4.2). Wirkt auch im Turnier-Host (siehe
+    Geprüft).
+  - **Jeopardy** (`jeopardyClueEditorHtml`, `renderJeopardyEditor`): alle
+    Inline-Farben raus, Klassen `je-*` unter `#jeopardy-editor-grid` auf
+    `--panel`, `--fg-rgb`, `--accent-text`, `--gold-rgb`. Fragensorten als
+    festes 3er-Raster (2 Reihen), Einstellungen der gewählten Sorte in
+    `.je-opts` darunter. Brett-Felder sind `<button>`. Handler unverändert.
+  - **WWM** (`renderWwmEditor`): Kurzzeile je Frage (Stufe, Betrag, Frage,
+    richtige Antwort bzw. „n leer"), eine offen (`wwmEditOpen`, Start 0,
+    neue Frage öffnet sich, Löschen schließt).
+  - **Sowas** (`renderWwdsEditor`): dieselbe Liste (`.wq-*`, CSS geteilt über
+    `:is(#wwm-editor-grid, #wwds-editor-grid)`), Masterfrage und Schätzfragen
+    als eigene Abschnitte.
+  - **DDF, Preis:** nur feste Farbwerte in den Editor-Funktionen auf
+    Variablen umgestellt (Skript im Scratchpad, je 10 Ersetzungen, 0 Reste).
+  - **Feud:** Formular `#question-editor` nur beim Anlegen/Bearbeiten
+    (`feudOpenForm`/`feudCloseForm`), Überschrift „Frage 3 bearbeiten";
+    `cancelEdit` leert jetzt (vorher blieb der Text stehen); Bearbeiten/
+    Löschen statt Edit/Del; leere Listen sagen, was fehlt.
+  - **TP:** „Mehrere einfügen" hinter Knopf (`tpBulkOpen`).
+  - Löschen in Editor-Listen als Umriss — außer in B D E I K L O, die eigenes
+    `.btn-danger` haben (D und I setzen nur den Grund: rote Schrift auf Rot
+    war unlesbar, beim ersten Lauf gesehen). „Del" auch im Turnier ersetzt.
+  - Neue Zustände `edit-feud`, `edit-feud-form`, `edit-jeop`,
+    `edit-jeop-sorte`, `edit-wwm`, `edit-wwds`, `edit-ddf`, `edit-pih`,
+    `edit-tp` in `aufbau.js`, `shots.js` (auch `HOST_SEITEN`), Durchgeh-Seite.
+- **Gemacht (`374eeec`):** `zufallsTeams`/`zufallsTeamsWuerfeln`/
+  `zufallsTeamsKnopf` in `js/buzzer.js`. Knopf in der Setup-Lobby (verbundene
+  Handys) und in der Teilnehmer-Auswahl von DDF/Preis (wer mitspielt; Gäste
+  ohne Account nicht). Fisher-Yates + reihum → Größen ±1. Danach „🎲 Neu
+  würfeln", bis zu 30 Versuche für eine andere Aufteilung (als Gruppen, Farb-
+  tausch zählt nicht). Zuteilung über `assignPlayerTeam` → am Account.
+- **Warum so / verworfen:** Farben der Richtungen nicht angefasst (Memory
+  „kein Verlaufs-Slop": Identität halten) — die Editoren erben sie jetzt
+  über Variablen. Kein Umbau der Editor-Logik, alle Inline-Handler gleich
+  (check.js: 454 Handler geprüft). Zufallsteams: reiner Zufall je Spieler
+  verworfen (5:1 möglich); „Neu würfeln" ohne Andersheits-Prüfung verworfen
+  (bei 4 Spielern jede 6. Runde gleich, sähe kaputt aus).
+- **Geprüft:**
+  - `node check.js`, `--types`: alles in Ordnung, 15 Dateien ohne Meldung.
+  - `shots.js --shows edit-*` (9 × 21 = 189 Aufnahmen): keine Befunde, 0 JS-
+    Fehler; „zu hoch" ist bei Host-Seiten ausgenommen. Ganzseiten-Bilder
+    vorher/nachher (Scratchpad) in Studio, A, B, C, D, E, F, H, K, L, N, O,
+    U, V angesehen.
+  - `shots.js --vergleich` Studio-Blau: 32 Zustände, 1693 Elemente, 34
+    abweichend — alle in `turnier-host` (Feldbeschriftungen des
+    Turnier-Editors, gewollt; Bild angesehen).
+  - `ablauf.js`: 56 OK, 0 FEHL (nach beiden Änderungen).
+  - Zufallsteams (Playwright, Ersatz-DB, Scratchpad): 14 OK, 0 FEHL — 1000
+    Würfe 7/3 nie schiefer als 1, nie gleiche Aufteilung wie davor; Lobby 6
+    → 3:3, Knopftext wechselt, 10× neu nie gleich, Team am Account; Preis 5
+    → 3:2, Nicht-Mitspieler bleibt ohne Team; 0 JS-Fehler.
+- **Offen / ungeprüft:** Annahme „Frage-Menü = Editoren" nicht bestätigt.
+  Intro-Editor nur Rahmen, nicht inhaltlich überarbeitet. Handy-Breite der
+  Editoren nicht geprüft (Host-Seite). Kein echtes Handy/Firebase für die
+  Zufallsteams. `geraete.js` nicht gelaufen.
+- **Fallstricke:** `editshots.js` (Scratchpad) nimmt Ganzseiten-Bilder; die
+  klebende Leiste erscheint dort an der Scrollstelle. Beim Formular-Öffnen
+  lag sie auf der Überschrift → `#question-editor { scroll-margin-top }`.
+  In Lobby-Tests leert die Ersatz-DB `presence` und `allPlayers` nach
+  `showScreen` asynchron — Bild direkt nach dem Zeichnen aufnehmen.
+  `js/pih.js` hat CRLF im Arbeitsverzeichnis: `'\n}\n'` findet dort nichts.
+
+---
+
 ## 2026-12-01 — `2f10475` pihbilder/hol.js: `--einbetten` committet
 
 - **Gemacht:** Die +76 Zeilen in `tools/pihbilder/hol.js`, die seit einer
