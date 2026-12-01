@@ -35,8 +35,8 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   Knopf im Preis-Editor (Playwright, Ersatz-DB, Skript nur im Scratchpad):
   70 Artikel, 70 mit Bild, `pihData` 2 204 838 Zeichen im localStorage, kein
   Alert, 0 JS-Fehler; nach Neuladen 70/70, aufgeklapptes Bild lädt.
-  **Die JSON ist nicht committet** (2,1 MB, nicht in `.gitignore`) - liegt
-  nur lokal.
+  Die JSON ist auf Davids Wunsch als `d0af91d` committet (2,1 MB) und liegt
+  damit auch live unter `https://iryo.party/sets/dpih-halloween-mit-bildern.json`.
 - **Offen:** Mit leerem Browser-Speicher getestet. Liegen Feud-/Jeopardy-Sets
   mit eigenen Bildern daneben, bleiben nur ~2,8 Mio. Zeichen Luft bis ~5 Mio.
   Bild auf der Leinwand im laufenden Spiel nicht angesehen. Die Aufrufzeile
