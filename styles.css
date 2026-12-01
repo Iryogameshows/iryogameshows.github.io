@@ -4372,6 +4372,9 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    es steht hier schliesslich absichtlich. */
 .setup-lobby .lobby-reset{color:rgba(var(--fg-rgb),.4);}
 .setup-lobby .lobby-reset:hover{color:var(--red);border-color:rgba(var(--red-rgb),.4);}
+/* Zufallsteams: eigene Zeile ueber die volle Breite - ein fuenfter Knopf im
+   Zwei-Spalten-Raster stuende sonst allein halb in der Reihe. */
+.setup-lobby .lobby-zufall{grid-column:1/-1;border-color:rgba(var(--gold-rgb),.45);color:var(--accent-text);}
 
 /* Null ist kein Erfolg. Die Zahl wird erst gruen, wenn wirklich jemand da
    ist - vorher stand dort ein gruenes "0", das Verbundene versprach. */

@@ -209,6 +209,74 @@ function resetAllPlayerTeams(silent){
 }
 // Rückwärtskompatibler Name für alte Aufrufer.
 function resetAllTeams(){ resetAllPlayerTeams(false); }
+
+/* ── Zufallsteams (David, 2026-12-01: "Zufallsteams, die ich auch wieder
+   rerollen kann") ─────────────────────────────────────────────────────────
+   Gemischt (Fisher-Yates, shuffled() in core.js) und reihum verteilt: die
+   Teams unterscheiden sich in der Groesse hoechstens um eins. Ein reiner
+   Zufallswurf je Spieler gaebe bei sechs Leuten auch mal 5:1.
+
+   "Neu wuerfeln" soll sichtbar etwas tun. Bei vier Spielern und zwei Teams
+   kaeme sonst in jedem sechsten Wurf dieselbe Aufteilung zurueck, und der
+   Knopf saehe kaputt aus. Deshalb wird bis zu 30-mal neu gemischt, bis sich
+   die Aufteilung von der bisherigen unterscheidet - als Gruppen betrachtet,
+   nicht nur als Etiketten: Rot/Blau zu tauschen ist kein neues Team. Gibt
+   es keine andere (ein Spieler, ein Team), bleibt es beim Wurf.
+   @param {string[]} keys @param {number} n Teamzahl
+   @param {Record<string, number|null|undefined>} bisher
+   @returns {Record<string, number>} */
+function zufallsTeams(keys, n, bisher){
+  /** @param {Record<string, any>} a */
+  const gruppen = a => {
+    /** @type {string[][]} */
+    const g = Array.from({ length: n }, () => []);
+    keys.forEach(k => { const t = a[k]; if (Number.isInteger(t) && t >= 0 && t < n) g[t].push(k); });
+    return g.map(x => x.sort().join('|')).sort().join('/');
+  };
+  const alt = gruppen(bisher || {});
+  /** @type {Record<string, number>} */
+  let wurf = {};
+  for (let versuch = 0; versuch < 30; versuch++){
+    wurf = {};
+    shuffled(keys).forEach((k, i) => { wurf[k] = i % n; });
+    if (gruppen(wurf) !== alt) break;
+  }
+  return wurf;
+}
+/** Welche Lobby schon einmal gewuerfelt hat - der Knopf heisst danach
+ *  "Neu wuerfeln". @type {Record<string, boolean>} */
+const zufallGewuerfelt = {};
+/** Knopf fuer eine Lobby. @param {string} game */
+function zufallsTeamsKnopf(game){
+  return `<button class="btn btn-secondary lobby-zufall" onclick="zufallsTeamsWuerfeln('${game}')"
+    title="Alle Spieler gleichmäßig und zufällig auf die Teams verteilen">${zufallGewuerfelt[game] ? '🎲 Neu würfeln' : '🎲 Zufallsteams'}</button>`;
+}
+/* Wer verteilt wird: in den Setup-Lobbys die verbundenen Handys, in der
+   Teilnehmer-Auswahl (DDF, Preis ist heiss) die, die mitspielen - Gaeste ohne
+   Account haben keinen Platz fuer ein Team.
+   @param {string} game */
+function zufallsTeamsWuerfeln(game){
+  let keys, namen;
+  if (LOBBY_SETUP[game]){
+    const bz = game === 'jeopardy' ? jeopardyBuzzer : feudBuzzer;
+    keys = (bz.presence || []).map(p => p.id);
+    namen = lobbyTeamNames(game);
+  } else {
+    keys = [...roster(game).selected];
+    namen = rosterTeamNames(game);
+  }
+  if (!keys.length){ alert('Noch niemand da, der verteilt werden könnte.'); return; }
+  /** @type {Record<string, number|null|undefined>} */
+  const bisher = {};
+  keys.forEach(k => {
+    const acc = (allPlayers || []).find(a => a.key === k);
+    const pr = [jeopardyBuzzer, feudBuzzer].map(bz => (bz.presence || []).find(x => x.id === k)).find(Boolean);
+    bisher[k] = acc ? acc.team : (pr ? pr.team : null);
+  });
+  const wurf = zufallsTeams(keys, namen.length, bisher);
+  zufallGewuerfelt[game] = true;
+  keys.forEach(k => assignPlayerTeam(k, wurf[k]));
+}
 // Baut die kleinen Team-Zuweisungs-Buttons neben einem Spieler in der GM-Präsenzliste.
 // prefix ist 'opener.' innerhalb der GM-Popup-Vorlagen, oder leer, wenn direkt
 // auf der Hauptseite gerendert (z.B. im Setup-Screen-Lobby-Panel). p.id ist
@@ -343,6 +411,7 @@ function renderSetupLobby(game){
       <button class="btn btn-secondary" onclick="popOutQR()">🗗 QR als Fenster</button>
       <button class="btn btn-secondary lobby-main" onclick="openPlayersScreen('${cfg.screen}')">👥 Accounts verwalten</button>
       <button class="btn btn-secondary lobby-reset" onclick="resetAllTeams()">↺ Teams zurücksetzen</button>
+      ${buzzer.presence.length ? zufallsTeamsKnopf(game) : ''}
     </div>`;
 }
 

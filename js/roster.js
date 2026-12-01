@@ -119,6 +119,7 @@ function renderRosterLobby(game) {
       <button class="btn btn-secondary" onclick="rosterSelectAll('${game}', false)">Keinen</button>
       <button class="btn btn-secondary" onclick="toggleJeopardyQR()">${document.getElementById('qr-overlay') ? '✕ QR schließen' : '📱 QR-Code'}</button>
       <button class="btn btn-secondary" onclick="openPlayersScreen('${cfg.screen}')">👥 Accounts verwalten</button>
+      ${r.selected.size ? zufallsTeamsKnopf(game) : ''}
     </div>`;
 }
 
