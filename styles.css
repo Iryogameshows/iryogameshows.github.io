@@ -395,11 +395,6 @@ body {
   box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb),.12), 0 0 14px rgba(var(--gold-rgb),.12);
   transform: translateY(-1px);
 }
-.team-strikes .ts-label {
-  font-size: .6rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 2px; color: rgba(var(--fg-rgb),.3); margin-right: 4px;
-}
-.team-strikes.active-strikes .ts-label { color: var(--accent-text); }
 .strike-pip {
   width: 24px; height: 24px;
   display: flex; align-items: center; justify-content: center;
@@ -560,8 +555,6 @@ body {
 .tut-gold { color: var(--accent-text); text-shadow: 0 0 40px rgba(var(--gold-rgb),.3); }
 .tut-white { color: var(--fg); text-shadow: 0 0 30px rgba(255,255,255,.15); }
 .tut-red { color: var(--red); text-shadow: 0 0 30px rgba(var(--red-rgb),.3); }
-.tut-blue { color: var(--blue); text-shadow: 0 0 30px rgba(var(--blue-rgb),.3); }
-.tut-green { color: var(--green); text-shadow: 0 0 30px rgba(var(--green-rgb),.3); }
 
 .tut-sub {
   font-size: 1.1rem; color: rgba(var(--fg-rgb),.45);
@@ -1158,7 +1151,6 @@ body:has(#gm-embed-overlay.visible) #host-quit { display: none !important; }
   .q-text { font-size: .95rem; }
   .tile { min-height: 44px; }
   .tile.open .tile-answer { font-size: .8rem; }
-  .game-controls .btn { padding: 10px 14px; font-size: .75rem; }
   .result-card { padding: 20px; }
   .strike-overlay .big-x { font-size: 10rem; }
   .team-card { min-width: 160px; padding: 20px 16px; }
@@ -1296,7 +1288,6 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   gap: 18px; padding: 40px;
   animation: screenIn .3s ease-out;
 }
-.danger-clue-sign svg { width: 70px; height: auto; filter: drop-shadow(0 0 20px rgba(255,200,0,.4)); margin-bottom: 6px; }
 .danger-intro-sign svg {
   width: 120px; height: auto; opacity: 0;
   filter: drop-shadow(0 0 30px rgba(255,200,0,.4));
@@ -1328,7 +1319,6 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   border: 2px dashed rgba(var(--fg-rgb),.12); border-radius: 12px;
   padding: 30px 60px; min-width: 340px; text-align: center;
 }
-.jeopardy-clue-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 .jeopardy-answer-text {
   font-family: var(--font-display);
   font-size: 3.4rem; color: rgba(var(--fg-rgb),.35); font-weight: 400;
@@ -1647,12 +1637,8 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .jbz-row.first { background: linear-gradient(90deg, rgba(var(--gold-rgb),.22), rgba(var(--gold-rgb),.04)); box-shadow: inset 0 0 0 1px rgba(var(--gold-rgb),.3); }
 @keyframes jbzIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
 .jbz-rank { font-family: var(--font-display); color: var(--accent-text); font-size: 1.15rem; width: 16px; }
-.jbz-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .jbz-name { flex: 1; font-weight: 700; font-size: .8rem; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jbz-time { font-family: var(--font-display); font-size: 1.15rem; color: var(--fg); letter-spacing: 1px; }
-.jbz-legend { font-size: .62rem; color: rgba(var(--fg-rgb),.4); margin-top: 8px; line-height: 1.7; border-top: 1px solid rgba(var(--fg-rgb),.06); padding-top: 6px; }
-.jbz-qr { width: 100%; margin-top: 8px; padding: 8px; border: none; border-radius: 8px; background: linear-gradient(180deg,var(--gold),var(--gold-deep)); color: var(--on-accent); font-family: var(--font-body); font-weight: 800; font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; }
-.jbz-qr:hover { filter: brightness(1.08); }
 /* QR-Overlay */
 #qr-overlay { position: fixed; inset: 0; z-index: 4500; background: rgba(5,8,26,.94); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; cursor: pointer; animation: fadeIn .25s ease; }
 .qr-card { background: #fff; border-radius: 22px; padding: 30px 34px; display: flex; flex-direction: column; align-items: center; gap: 16px; box-shadow: 0 24px 70px rgba(0,0,0,.6); }
@@ -3847,7 +3833,6 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .menu-card:focus-visible,
 .menu-pill:focus-visible,
 #editor-top-btn:focus-visible,
-.jbz-qr:focus-visible,
 .pr-team-btn:focus-visible,
 .media-slot.empty:focus-within {
   outline: 3px solid rgba(var(--gold-rgb), .9);
@@ -4092,7 +4077,6 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 }
 @keyframes tpStealPulse{0%,100%{opacity:1;}50%{opacity:.5;}}
 .tp-hint{color:rgba(var(--fg-rgb),.5);font-size:1rem;line-height:1.5;}
-.tp-controls{display:flex;gap:10px;flex-wrap:wrap;}
 
 .tp-win{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
 .tp-win-title{font-family:var(--font-display);font-size:2.6rem;color:var(--accent-text);letter-spacing:2px;}
