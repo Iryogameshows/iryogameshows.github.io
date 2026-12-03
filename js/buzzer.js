@@ -17,7 +17,6 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "589064661958",
   appId: "1:589064661958:web:1c1024eab161ad8e53e0c7",
 };
-const BUZZER_URL = storeGet('buzzerUrl') || 'http://localhost:3777';
 // Wo die Seite oeffentlich liegt. Wird nur gebraucht, wenn index.html lokal per
 // Doppelklick geoeffnet wurde - dann gibt es kein location.origin, aus dem sich
 // die Buzzer-Adresse fuer den QR-Code ableiten liesse.
@@ -25,7 +24,7 @@ const SITE_URL = 'https://iryo.party';
 const BUZZER_FALLBACK_URL = SITE_URL + '/buzzer';
 let jeopardyBuzzer = {
   armed: false, start: 0, results: [], keys: ['a', 'l', 'b'],
-  connected: false, joinUrl: '', es: null, mode: 'none', fbRef: null, round: 0,
+  connected: false, joinUrl: '', mode: 'none', fbRef: null, round: 0,
   excluded: [],       // Namen, die für die aktuelle Frage gesperrt sind (falsch geantwortet)
   presenceRef: null, presence: [], // verbundene Handys (Firebase-Presence)
   hidden: false,      // manuell vom GM ausgeblendet
@@ -517,31 +516,13 @@ function jeopardyBuzzConnect(){
     updateGamemaster();
     return;
   }
-  // 2) Lokaler Node-Server (SSE)
-  if (jeopardyBuzzer.es) return;
-  try {
-    const es = new EventSource(BUZZER_URL + '/events');
-    jeopardyBuzzer.es = es;
-    jeopardyBuzzer.mode = 'sse';
-    es.onopen = () => { jeopardyBuzzer.connected = true; renderBuzzer(); updateGamemaster(); };
-    es.onerror = () => { jeopardyBuzzer.connected = false; renderBuzzer(); };
-    es.onmessage = (e) => {
-      try {
-        const s = JSON.parse(e.data);
-        jeopardyBuzzer.connected = true;
-        jeopardyBuzzer.armed = s.armed;
-        jeopardyBuzzer.results = s.buzzes || [];
-        if (s.ip) jeopardyBuzzer.joinUrl = 'http://' + s.ip + ':' + s.port + '/';
-        renderBuzzer();
-        updateGamemaster();
-      } catch {}
-    };
-  } catch { jeopardyBuzzer.connected = false; }
+  // 2) Ohne Firebase (kein Netz): mode bleibt 'none', gebuzzert wird per Tastatur.
+  // Hier stand bis 2026-12 ein Pfad zu einem lokalen Node-Server (SSE an
+  // localhost:3777) - den Server gab es im Repo nie.
 }
 
 function jeopardyBuzzDisconnect(){
   buzzerUnlisten(jeopardyBuzzer);   // gezielt, siehe buzzerListen
-  if (jeopardyBuzzer.es) { jeopardyBuzzer.es.close(); jeopardyBuzzer.es = null; }
   jeopardyBuzzer.connected = false;
   jeopardyBuzzer.mode = 'none';
   jeopardyBuzzer.presence = [];

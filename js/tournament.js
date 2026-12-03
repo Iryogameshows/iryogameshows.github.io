@@ -451,7 +451,7 @@ function tournamentReportTeamless(gameName, players, punkteVon, modus){
 }
 
 function tournamentCreate(){
-  const name = fieldVal('tour-name').trim() || 'Keller-Turnier';
+  const name = fieldVal('tour-name').trim() || 'Turnier';
   const teams = [1,2,3].map(i => fieldVal('tour-team'+i).trim()).filter(Boolean);
   if (teams.length < 2) return alert('Mindestens 2 Teams eingeben!');
   tournament = { name, teams, games: [], created: Date.now() };
@@ -599,7 +599,7 @@ function renderTournament(){
     el.innerHTML = `
       <div class="editor-card">
         <label>Turniername</label>
-        <input type="text" id="tour-name" placeholder="z.B. Die große Keller Gameshow 2026">
+        <input type="text" id="tour-name" placeholder="z.B. Spieleabend 2026">
         <label>Teams (feste Teams für alle Tage, min. 2)</label>
         <input type="text" id="tour-team1" placeholder="Team 1">
         <input type="text" id="tour-team2" placeholder="Team 2">

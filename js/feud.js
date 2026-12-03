@@ -76,11 +76,11 @@ function afterStar() { runIntroThen(showWelcomeIntro); }
 
 // toggleIntroPicker steht in js/intro.js - die Auswahl gilt fuer alle Shows.
 
-// Anpassbarer Show-Name im Intro: "___ Feud". Default "Keller".
+// Anpassbarer Show-Name im Intro: "___ Feud". Leer: "Family".
 function getFeudName() {
   const v = storeGet('feudShowName');
-  if (v !== null) return v.trim() || 'Keller';
-  return 'Keller';
+  if (v !== null) return v.trim() || 'Family';
+  return 'Family';
 }
 function saveFeudName() {
   const v = fieldVal('feud-show-name');
@@ -103,8 +103,8 @@ function showTutorialThenGame() {
 // Name des Geburtstagskinds im Intro (wie getFeudName: merkbar, überschreibbar)
 function getBdayName() {
   const v = storeGet('bdayName');
-  if (v !== null) return v.trim() || 'Ajdin';
-  return 'Ajdin';
+  if (v !== null) return v.trim() || 'Geburtstagskind';
+  return 'Geburtstagskind';
 }
 function saveBdayName() {
   storeSet('bdayName', fieldVal('bday-name'));

@@ -208,7 +208,7 @@ js/
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)
   resume.js     Spielstand sichern und fortsetzen
 buzzer/index.html   Handy-Buzzer
-datenschutz/index.html  Datenschutzhinweis (verlinkt: Host-Sperre, Hauptmenü, Buzzer-Login, Voting)
+datenschutz/index.html  Datenschutzhinweis (verlinkt: Host-Sperre, Hauptmenü, Buzzer-Login)
 gamepad/index.html  Handy-Gamepad
 mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selbst nichts aus)
   aufdecken.js  Jeopardy-Flug, vom Beamer selbst gespielt (GSAP, BAUPLAN 4.8)

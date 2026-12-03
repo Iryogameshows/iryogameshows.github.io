@@ -12,8 +12,6 @@ function jeopardyBuzzPrepare(){
   jeopardyBuzzer.poppedForQuestion = false; // Anzeige wieder verdeckt, bis jemand buzzert
   if (jeopardyBuzzer.mode === 'firebase' && jeopardyBuzzer.fbRef){
     jeopardyBuzzer.fbRef.update({ round: jeopardyBuzzer.round, live: true, armed: false, armStart: 0, buzzes: null, excluded: null }).catch(()=>{});
-  } else if (jeopardyBuzzer.mode === 'sse' && jeopardyBuzzer.connected){
-    fetch(BUZZER_URL + '/prepare', { method:'POST' }).catch(()=>{});
   }
   jeopardyBuzzer.armed = false; jeopardyBuzzer.results = [];
   renderBuzzer();
@@ -24,9 +22,6 @@ function jeopardyBuzzPrepare(){
 function jeopardyBuzzArm(){
   if (jeopardyBuzzer.mode === 'firebase' && jeopardyBuzzer.fbRef){
     jeopardyBuzzer.fbRef.update({ round: jeopardyBuzzer.round, live: true, armed: true, armStart: firebase.database.ServerValue.TIMESTAMP, buzzes: null }).catch(()=>{});
-    jeopardyBuzzer.armed = true; jeopardyBuzzer.results = [];
-  } else if (jeopardyBuzzer.mode === 'sse' && jeopardyBuzzer.connected){
-    fetch(BUZZER_URL + '/arm', { method:'POST' }).catch(()=>{});
     jeopardyBuzzer.armed = true; jeopardyBuzzer.results = [];
   } else {
     // Offline-Fallback: Tastatur
@@ -96,8 +91,6 @@ function jeopardyBuzzClose(){
   jeopardyBuzzer.poppedForQuestion = false;
   if (jeopardyBuzzer.mode === 'firebase' && jeopardyBuzzer.fbRef){
     jeopardyBuzzer.fbRef.update({ live: false, armed: false, armStart: 0, buzzes: null, excluded: null }).catch(()=>{});
-  } else if (jeopardyBuzzer.mode === 'sse' && jeopardyBuzzer.connected){
-    fetch(BUZZER_URL + '/close', { method:'POST' }).catch(()=>{});
   }
   jeopardyBuzzer.armed = false; jeopardyBuzzer.results = [];
   renderBuzzer();

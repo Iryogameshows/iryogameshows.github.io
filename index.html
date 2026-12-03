@@ -234,13 +234,13 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <button class="btn btn-secondary btn-sm" id="intro-edit-btn" style="display:none;"
               onclick="openIntroEditor()">✏ Intro bearbeiten</button>
       <label for="bday-name" id="bday-name-label" style="white-space:nowrap;display:none;">Name:</label>
-      <input type="text" id="bday-name" placeholder="z.B. Ajdin" oninput="saveBdayName()" value="Ajdin" style="display:none;flex:1;min-width:110px;max-width:200px;">
+      <input type="text" id="bday-name" placeholder="Name" oninput="saveBdayName()" style="display:none;flex:1;min-width:110px;max-width:200px;">
     </div>
   </div>
   <div class="intro-slot" id="feud-intro-slot"></div>
   <div class="team-toggle" style="gap:10px;">
     <label for="feud-show-name" style="white-space:nowrap;">Name im Intro:</label>
-    <input type="text" id="feud-show-name" placeholder="z.B. Keller" oninput="saveFeudName()" style="flex:1;min-width:120px;max-width:220px;" value="Keller">
+    <input type="text" id="feud-show-name" placeholder="Family" oninput="saveFeudName()" style="flex:1;min-width:120px;max-width:220px;">
     <span style="opacity:.7;white-space:nowrap;">Feud</span>
   </div>
   <div class="wwds-sub" id="feud-setup-info"></div>

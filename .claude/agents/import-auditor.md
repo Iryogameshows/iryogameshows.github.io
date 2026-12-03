@@ -21,7 +21,7 @@ Suche und prüfe jede dieser Sorten, ohne eine auszulassen:
 2. **localStorage**: alle Aufrufer von `storeGetJson`. Gespeichertes ist genauso unvertraut wie eine Datei, es kann aus einem alten Stand oder von Hand stammen.
 3. **Firebase**: Spielernamen, Antworten und Schätzungen von Handys (`js/buzzer.js`, `buzzer/index.html`, `gamepad/index.html`, `js/roster.js`, `js/tournament.js`). Das sind fremde Eingaben, auch wenn sie "nur" von Mitspielern kommen. Die Datenbankregeln sind offen.
 4. **Editorfelder**: Texte, die der Host tippt, und später in einer anderen Ansicht (Zuschauerfenster, `mainscreen/`) ausgegeben werden.
-5. Nebenseiten: `voting/`, `mainscreen/`, `designs/` nur lesen und melden, wenn dort Firebase- oder URL-Daten in HTML laufen.
+5. Nebenseiten: `mainscreen/`, `designs/` nur lesen und melden, wenn dort Firebase- oder URL-Daten in HTML laufen.
 
 ## Senken (wo es gefährlich wird)
 

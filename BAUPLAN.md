@@ -51,9 +51,11 @@ Animationen auf der Leinwand neu anfangen.
 eigene Logik. Es hängt an einem Beobachter auf dem Haupt-`<body>`, gebündelt
 über `requestAnimationFrame` (`startBoardMirror`, `scheduleBoardMirror`).
 
-**Dreistufige Degradation beim Buzzer.** Firebase → lokaler Server über
-Server-Sent Events → Tastatur. Steht als `mode: 'firebase' | 'sse' | 'none'`
-in `js/buzzer.js` und wird in `js/jeopardy-ui.js` an jeder Stelle abgefragt.
+**Zweistufige Degradation beim Buzzer.** Firebase → Tastatur. Steht als
+`mode: 'firebase' | 'none'` in `js/buzzer.js` und wird in `js/jeopardy-ui.js`
+an jeder Stelle abgefragt. Die frühere Mittelstufe (lokaler Node-Server über
+Server-Sent Events an `localhost:3777`) ist 2026-12 entfallen: den Server gab
+es im Repo nie, offline lief nur ein vergeblicher Verbindungsversuch.
 
 **Proxy-basierter Remote Procedure Call.** Das Handy-Gamepad hat kein echtes
 `window.opener`. Also wird eins vorgetäuscht:

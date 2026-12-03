@@ -1999,7 +1999,7 @@ function introDrBum(n, t, weite, farben){
 function introDracheHtml(tx){
   const P = INTRO_DR, R = introZufall, F = introF;
   const s = (/** @type {number} */ t) => `${t}s`;
-  const name = (getBdayName() || 'Geburtstagskind').toUpperCase();
+  const name = getBdayName().toUpperCase();
   const logoTx = { ...tx, titelKlein: 'Happy Birthday', titel1: name, titel2: '', titelZeile: 'Die große Geburtstagsshow', preis: '' };
 
   const wolken = Array.from({ length: 6 }, (_, k) =>

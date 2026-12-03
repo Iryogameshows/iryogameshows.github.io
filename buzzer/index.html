@@ -3,13 +3,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="color-scheme" content="dark">
-<title>Keller Buzzer</title>
+<title>Iryo Buzzer</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <!-- Vorschau, wenn der Link in WhatsApp oder Discord geteilt wird. Sonst steht
      dort nur die nackte Adresse. Kein SEO-Zweck - die Seite soll nicht
      gefunden werden, sie wird verschickt. -->
 <meta name="description" content="Dein Buzzer fuer den Spieleabend. Name eintippen, Team waehlen, druecken wenn du die Antwort hast.">
-<meta property="og:title" content="Keller Buzzer">
+<meta property="og:title" content="Iryo Buzzer">
 <meta property="og:description" content="Dein Buzzer fuer den Spieleabend. Name eintippen, Team waehlen, druecken wenn du die Antwort hast.">
 <meta property="og:image" content="../share.png">
 <meta property="og:type" content="website">
@@ -562,7 +562,7 @@
 
   <!-- LOGIN -->
   <div id="screen-login" class="screen active">
-    <h1>🔔 Keller Buzzer</h1>
+    <h1>🔔 Iryo Buzzer</h1>
     <div class="hint">Melde dich an oder erstelle einen Account.<br>Dein Account (und dein Team) folgt dir auf jedes Gerät.<br><a href="../datenschutz/" style="color:inherit">Datenschutz</a></div>
     <input id="login-name" placeholder="Spielername" autocomplete="off" maxlength="24">
     <input id="login-pin" type="password" placeholder="PIN oder Passwort" maxlength="32" autocomplete="off">
@@ -703,7 +703,7 @@
      Formular - mehr kann die Seite hier nicht tun, die Datenbank IST die
      Verbindung zum Host. */
   if (!window.firebase) {
-    document.body.innerHTML = '<div class="screen active"><h1>🔔 Keller Buzzer</h1>'
+    document.body.innerHTML = '<div class="screen active"><h1>🔔 Iryo Buzzer</h1>'
       + '<div class="err">Keine Verbindung zum Spielserver. Internet prüfen und die Seite neu laden.</div></div>';
     throw new Error('firebase nicht geladen');
   }
