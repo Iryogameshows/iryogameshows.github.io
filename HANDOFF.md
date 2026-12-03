@@ -12,6 +12,90 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-03 — `e4ee6a9` Aufräumen: toter Buzzer-Server-Pfad, Voting, Halloween-Set, Keller-Vorgaben
+
+**Auftrag:** „durchsuch den code auf toten code, oder rückstände von alten
+Fragen/shows und entferne die".
+
+- **Gesucht (Skript im Scratchpad `tot.js`):** jede `function` und jede
+  Top-Level-`const/let/var` in `js/`, `mainscreen/`, Handy-, Gamepad- und
+  Beamerseite gegen alle ausgelieferten Seiten, `tools/gemeinsam`, `tools/shots`
+  und `check.js`: **0 von 1114 unbenutzt**. CSS: 5 von 910 Klassen ohne
+  wörtliches Vorkommen — alle zur Laufzeit gebaut (`ka-sp${i}`, `m${k+1}` in
+  `js/intro.js`), also lebendig. 0 von 57 CSS-IDs tot. Kein auskommentierter
+  Code, kein `if(false)`. Alle 31 Screens erreichbar, alle 14 Lobby-GIFs
+  benutzt, alle localStorage-Schlüssel gelesen und geschrieben. Eingebaute
+  Startfragen je Show (`questions` in `core.js`, `ddfData`, `pihData` …) sind
+  Beispiele für den leeren Browser, keine Altlast — bleiben.
+- **Gemacht:**
+  - **Toter Code:** Jeopardy-Buzzer hatte eine Mittelstufe „lokaler
+    Node-Server“ (`BUZZER_URL` = `localhost:3777`, EventSource, drei
+    `fetch`-Zweige in `jeopardy-ui.js`, `mode:'sse'`, Feld `es`). Der Server
+    war in keinem Commit je im Repo (`git log --all --name-only`). Offline
+    lief nur ein vergeblicher Verbindungsversuch, danach Tastatur. Entfernt;
+    BAUPLAN „Zweistufige Degradation“.
+  - **Gelöscht auf Davids Wahl:** `voting/` (Design-Voting, beendet),
+    `designs/polish/` (einmalige, nicht idempotente Politur-Skripte, Quelle
+    nicht im Repo), `sets/dpih-halloween.json`,
+    `sets/dpih-halloween-mit-bildern.json` (2,1 MB), `sets/dpih-halloween-
+    bilder/{LIESMICH.md,quellen.json}` und `tools/pihbilder/hol.js` — dessen
+    `SUCHE`-Liste galt nur diesem Set (Kürbisse, Halloween-Süßkram),
+    **nicht ausdrücklich gefragt**, als Teil des Sets gelesen.
+  - **Vorgaben neutral (Davids Wahl):** Feud-Name `value="Keller"` → leer,
+    Rückfall `getFeudName` „Family“ („Willkommen zu Family Feud“);
+    Geburtstagsname `value="Ajdin"` → leer, Rückfall `getBdayName`
+    „Geburtstagskind“ (vorher stand der Rückfall nur im Drachenflug-Intro,
+    dort jetzt entfernt); Turnier-Rückfall „Keller-Turnier“ → „Turnier“,
+    Platzhalter „z.B. Spieleabend 2026“ (**Turnier nicht ausdrücklich
+    gefragt**, gleiche Art Vorgabe). Handy-Seite: 4× „Keller Buzzer“ →
+    „Iryo Buzzer“ (Titel, `og:title`, zwei Überschriften).
+  - Doku: Datenschutz-Absatz Voting bleibt, als „beendet“ markiert;
+    `CLAUDE.md` (Datenschutz-Verlinkung), Agent `import-auditor`.
+- **Warum so / verworfen:**
+  - Datenschutz-Absatz nicht gelöscht: die Stimmen liegen weiter in Firebase
+    (Knoten `votes`), solange sie da sind, muss der Hinweis bleiben.
+  - Nicht angefasst, bewusst: Firebase-Projekt `keller-buzzer` und PIN-Salz
+    `'keller:'` (Änderung bricht jede Anmeldung), Intros Keller/Tag 2/
+    Geburtstag/Geisterbahn/Drachenflug (David: „Tag 2“ nicht abgewählt),
+    `jeopardyMigrateBoard`/`estimateText` (liest alte Board-Dateien),
+    `buzzer.html` (Weiterleitung für alte Lesezeichen), `designs/s/` (Galerie
+    der Design-Auswahl, `js/theme.js`), `.gitignore`-Zeilen für
+    `sets/*-bilder/` (lokale Bilder liegen noch, s. Offen).
+  - `HOST_PASSWORD = 'keller2024'` ist aktive Host-Sperre, keine Altlast.
+- **Geprüft:**
+  - `node check.js` und `--types`: „alles in Ordnung“.
+  - `ablauf.js`: 56 OK, 0 FEHL (nach dem SSE-Ausbau).
+  - Offline-Test Jeopardy-Buzzer (Playwright, alles außer 127.0.0.1
+    abgewiesen, Skript danach gelöscht), vorher/nachher per `git stash`:
+    vorher `mode 'sse'`, nachher `'none'`; beide Male `jeopardyBuzzArm` und
+    `jeopardyBuzzReopenAll` → `armed:true` (Tastatur), `Close` → `false`,
+    0 JS-Fehler.
+  - `shots.js --shows buzzer-login,setup,turnier-host` (21 Richtungen):
+    keine Befunde, „zu hoch“ nur `turnier-host` (Host-Seite, ausgenommen).
+    Kontaktbögen `buzzer-login` (überall „IRYO BUZZER“) und `setup`
+    (Feld zeigt Platzhalter „Family“) angesehen.
+- **Offen / ungeprüft:**
+  - Feud-Logo heißt weiter **„KELLER FEUD“** (`renderLogo('KELLER','FEUD')`,
+    `js/core.js`) — passt nicht mehr zum neuen Rückfall „Family“. Nicht
+    geändert, weil nicht gefragt: David entscheiden lassen.
+  - Firebase-Knoten `votes` (Namen + Stimmen aus dem Voting) liegt noch live;
+    löschen nur auf Davids Wort, danach Datenschutz-Absatz streichen.
+  - Lokal (gitignored, nicht im Repo): `sets/dpih-halloween-bilder/` mit
+    14 MB Bildern auf diesem Gerät — nicht gelöscht.
+  - `pages.yml` erwähnt im Kommentar noch „Voting-Seite“ und räumt
+    `graphify-out` weg — Workflow-Dateien lassen sich ohne `workflow`-Token
+    nicht pushen (siehe CLAUDE.md).
+  - Host-Browser mit gespeichertem `feudShowName`/`bdayName` behalten ihren
+    Wert — gewollt.
+  - Intro „Geburtstag“ ohne Namen nicht angesehen (Text wird
+    „GEBURTSTAGSKINDS GEBURTSTAGSSHOW“).
+- **Fallstricke:** Python-`str.replace` im Heredoc fand die Zeilen in
+  `jeopardy-ui.js` nicht (Ursache nicht geklärt, Datei LF) — mit dem
+  Edit-Werkzeug ging es. `git stash -- js` für Vorher-Tests: danach
+  `stash pop` nicht vergessen.
+
+---
+
 ## 2026-12-01 — `4031933` Editoren: Knopfspalte rechts zurück
 
 - **Gemacht:** David zu `97b445a`: „an sich gut aber du hast den Balken der
