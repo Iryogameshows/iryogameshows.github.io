@@ -24,13 +24,13 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   Alles andere aus `97b445a` unverändert.
 - **Warum so:** Die Leiste oben klebte nachweislich (nach 884 px Scrollen
   `top:8`) — sie war also nicht kaputt, sondern nicht gewollt. Lesart
-  „Balken = Knopfspalte" **nicht bestätigt**, aber sie ist das einzige, was
+  „Balken = Knopfspalte" **von David bestätigt** (2026-12-03: „Ja, passt"); sie war das einzige, was
   der Umbau entfernt hat.
 - **Geprüft:** Playwright, 1280×800, nach dem Scrollen: Spaltenmitte bei
   400 px in WWM, Jeopardy, Feud. `shots.js --shows edit-* --themes
   Studio,B,C,D,L,K`: keine Befunde; Kontaktbogen angesehen. `check.js`: in
   Ordnung.
-- **Offen:** Lesart unbestätigt. Andere 15 Richtungen nach diesem Schritt
+- **Offen:** Andere 15 Richtungen nach diesem Schritt
   nicht neu geshootet (Änderung nur im gemeinsamen Rahmen-CSS).
 - **Fallstricke:** Ganzseiten-Aufnahmen zeigen sticky-Elemente an ihrer
   Ruhestelle — ob etwas klebt, nur mit echtem Scrollen messbar.
