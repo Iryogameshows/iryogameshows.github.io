@@ -5153,7 +5153,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 :root[data-theme="B"] :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), textarea, select) { border-radius: 0 !important; }
 :root[data-theme="B"] .pih-price:empty { display: none; }
 /* Show-Logos: Press Start fuellt das ganze Geviert, die Zeilen im SVG sind
-   fuer Bebas gerechnet (Versalhoehe ~0,7) - "KELLER" lag sonst im Symbol,
+   fuer Bebas gerechnet (Versalhoehe ~0,7) - "FAMILY" lag sonst im Symbol,
    zwei gleich grosse Zeilen ineinander. Jede Zeile wird um ihre eigene
    Grundlinie verkleinert, so passt es fuer alle Show-Logos auf einmal. */
 :root[data-theme="B"] #main-logo .logo-word { transform: scale(.7); transform-box: fill-box; transform-origin: 50% 100%; }
