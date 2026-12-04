@@ -12,6 +12,24 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-04 — `e9bef2e` Feud-Logo: FAMILY FEUD
+
+- **Gemacht:** David auf den offenen Punkt aus `e4ee6a9`: „Ja, FAMILY FEUD".
+  `renderLogo('KELLER','FEUD')` → `renderLogo('FAMILY','FEUD')` in
+  `js/core.js` (`showScreen`, Rückfallzweig = alle Feud-Screens). Kommentar
+  in `styles.css` (Richtung B, Logo-Skalierung) mitgezogen.
+- **Warum so:** passt zum Rückfall des Intro-Namens „Family". Gleich viele
+  Buchstaben wie „KELLER", die Logo-Maße je Richtung bleiben gültig.
+- **Geprüft:** `node check.js` „alles in Ordnung". `shots.js --shows
+  setup,edit-feud` (21 Richtungen): keine Befunde; Kontaktbogen `setup`
+  angesehen — überall „FAMILY FEUD", nichts läuft ins Symbol.
+- **Offen:** Richtung Q (Riso) trägt in der Menü-Wortmarke
+  (`js/theme.js`, Logo Q) „AUSGABE 8 · IM KELLER" — nicht angefasst, nicht
+  gefragt. Keller-Intros bleiben (David).
+- **Fallstricke:** keine.
+
+---
+
 ## 2026-12-03 — `e4ee6a9` Aufräumen: toter Buzzer-Server-Pfad, Voting, Halloween-Set, Keller-Vorgaben
 
 **Auftrag:** „durchsuch den code auf toten code, oder rückstände von alten
