@@ -1,0 +1,231 @@
+/* ═══ KRONENJAGD — Film-Intro „Brettspiel" (#kgk) ═════════════════════════
+   Beim Einbau als eigener Block hinter die übrigen Film-Intros in
+   styles.css (nach Outrun). Setzt voraus, was dort schon steht:
+   #kg-overlay, #kg-overlay.film, .ifw mit ifAn/ifAus.
+
+   Alle Zeiten kommen als --t/--d/--u/--a/--b aus js (KJ_ZEIT), hier wird
+   nur damit gerechnet. Grundregel für jede Animation: der Grundzustand
+   des Elements ist sein ENDzustand, die Keyframes beschreiben nur den Weg
+   dorthin (meist nur `from`). Dann zeigt „Bewegung reduzieren" (alle
+   Animationen aus) von selbst das fertige Bild jeder Einstellung.
+
+   Flächen sind bewusst NICHT über die Material-Tokens (--tile …) gebaut:
+   ein Intro hat wie Arcade und Primetime sein eigenes, festes Bild und
+   wechselt nicht mit der Design-Richtung.
+   ════════════════════════════════════════════════════════════════════════ */
+
+#kgk{position:relative;width:100%;height:100%;overflow:hidden;isolation:isolate;background:#000;color:#fff;
+  font-family:'Bungee',var(--font-body,Inter),sans-serif;}
+#kgk .ifw{overflow:hidden;}
+
+/* ── 1 · Wurf ── */
+#kgk .kj-schwarz{background:#000;}
+#kgk .kj-schwarz::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 34% 46% at 50% 48%,rgba(60,72,170,.55) 0%,rgba(20,26,80,.35) 45%,transparent 75%);
+  animation:kjAuf .9s ease-out .15s both;}
+#kgk .kj-wurf{position:absolute;left:50%;top:44%;width:16vh;height:16vh;margin:-8vh 0 0 -8vh;perspective:110vh;}
+#kgk .kj-roll{position:absolute;inset:0;animation:kjRoll 1.16s linear .3s both;}
+@keyframes kjRoll{
+  0%  {transform:translate(-78vw,-16vh);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  22% {transform:translate(-46vw,0);animation-timing-function:cubic-bezier(0,.4,.5,1)}
+  39% {transform:translate(-27vw,-6vh);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  56% {transform:translate(-12vw,0);animation-timing-function:cubic-bezier(0,.4,.5,1)}
+  69% {transform:translate(-5vw,-2vh);animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  82% {transform:translate(-1.5vw,0);animation-timing-function:ease-out}
+  100%{transform:none}}
+#kgk .kj-w{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-32deg);
+  animation:kjDreh 1.16s cubic-bezier(.25,.55,.3,1) .3s both;}
+@keyframes kjDreh{from{transform:rotateX(-744deg) rotateY(508deg) rotateZ(180deg)}}
+#kgk .kj-ws{position:absolute;inset:0;border-radius:2.2vh;backface-visibility:hidden;
+  background:linear-gradient(150deg,#fffdf6 0%,#efe8d6 60%,#d9cfb6 100%);box-shadow:inset 0 0 2.4vh rgba(90,70,20,.25);}
+#kgk .kj-ws.v{transform:translateZ(8vh);}
+#kgk .kj-ws.h{transform:rotateY(180deg) translateZ(8vh);}
+#kgk .kj-ws.r{transform:rotateY(90deg) translateZ(8vh);}
+#kgk .kj-ws.l{transform:rotateY(-90deg) translateZ(8vh);}
+#kgk .kj-ws.o{transform:rotateX(90deg) translateZ(8vh);}
+#kgk .kj-ws.u{transform:rotateX(-90deg) translateZ(8vh);}
+#kgk .kj-ws i{position:absolute;width:2.9vh;height:2.9vh;border-radius:50%;
+  left:calc(2.2vh + var(--px) * 4.35vh);top:calc(2.2vh + var(--py) * 4.35vh);
+  background:radial-gradient(circle at 40% 35%,#3a4286,#0b0e2c 70%);}
+#kgk .kj-wschatten{position:absolute;left:-15%;right:-15%;top:100%;height:5vh;margin-top:1vh;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);animation:kjSchatten 1.16s cubic-bezier(.2,.6,.35,1) .3s both;}
+@keyframes kjSchatten{from{transform:translateX(-78vw) scale(.6);opacity:0}}
+#kgk .kj-vorab{position:absolute;left:0;right:0;top:66%;text-align:center;
+  font-family:var(--font-body,Inter),sans-serif;font-weight:700;font-size:min(4.6vh,3.4vw);letter-spacing:.22em;padding-left:.22em;color:#ffe8a8;
+  animation:kjAuf .8s ease-out var(--t) both;}
+
+/* ── Gemeinsamer Tisch für Brett, Münzen, Kronenfeld ── */
+#kgk .kj-tisch{background:radial-gradient(ellipse 90% 80% at 50% 58%,#1f2870 0%,#0d1238 62%,#04051a 100%);}
+#kgk .kj-tisch::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 2px,transparent 2px 7px);}
+#kgk .kj-schlag{position:absolute;left:0;right:0;top:8%;z-index:80;padding:0 5vw;text-align:center;
+  font-size:min(9vh,6.4vw);line-height:1.1;color:#FFE27A;
+  text-shadow:0 .07em 0 #8a5a00,0 .14em .25em rgba(0,0,0,.6);
+  animation:kjStempel .45s cubic-bezier(.2,1.6,.4,1) var(--t) both;}
+
+/* ── 2 · Brett ── */
+#kgk .kj-brettkam{position:absolute;inset:0;animation:kjAnflug 1.3s cubic-bezier(.2,.8,.3,1) var(--t) both;}
+@keyframes kjAnflug{from{transform:scale(1.7) translateY(14vh) rotate(-9deg);opacity:0}}
+#kgk .kj-kurs{position:absolute;}
+#kgk .kj-k1{left:6%;right:6%;top:27%;bottom:3%;}
+/* Ein Feld: ::before ist die Seitenkante, ::after die Oberseite. */
+#kgk .kj-f{position:absolute;width:calc(7.4vw * var(--s));height:calc(4.3vw * var(--s));
+  margin:calc(-2.15vw * var(--s)) 0 0 calc(-3.7vw * var(--s));}
+#kgk .kj-f::before,#kgk .kj-f::after{content:'';position:absolute;left:0;right:0;border-radius:calc(1.1vw * var(--s));background-color:var(--c);}
+#kgk .kj-f::before{top:22%;bottom:-22%;filter:brightness(.45);}
+#kgk .kj-f::after{top:0;bottom:0;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 55%,rgba(0,0,0,.12));
+  animation:kjLauf 2.4s linear calc(var(--t) + var(--i) * .12s) infinite;}
+@keyframes kjLauf{0%,14%,100%{filter:none}5%{filter:brightness(1.8) drop-shadow(0 0 .9vw rgba(255,255,255,.8))}}
+#kgk .kj-fk::after{box-shadow:0 0 2.4vw .4vw rgba(255,226,122,.75);animation:kjPuls 1.2s ease-in-out var(--t) infinite alternate;}
+@keyframes kjPuls{from{box-shadow:0 0 1vw 0 rgba(255,226,122,.4)}}
+
+/* Figur: b positioniert, u zeichnet (::before Kopf, ::after Körper) und hüpft. */
+#kgk .kj-fig{position:absolute;display:block;width:calc(3vw * var(--s));height:calc(5.2vw * var(--s));
+  margin:calc(-4.7vw * var(--s)) 0 0 calc(-1.5vw * var(--s));transform-origin:50% 100%;}
+#kgk .kj-fig u{position:absolute;inset:0;display:block;transform-origin:50% 100%;}
+#kgk .kj-fig u::before{content:'';position:absolute;left:21%;right:21%;top:0;aspect-ratio:1;border-radius:50%;z-index:1;
+  background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 42%),var(--c);
+  box-shadow:inset 0 -.3vw .4vw rgba(0,0,0,.3);}
+#kgk .kj-fig u::after{content:'';position:absolute;left:0;right:0;top:40%;bottom:0;
+  border-radius:50% 50% 16% 16% / 75% 75% 16% 16%;
+  background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,0) 35%,rgba(255,255,255,.3) 62%,rgba(0,0,0,.32)),var(--c);
+  box-shadow:0 .5vh .8vh rgba(0,0,0,.55);}
+#kgk .kj-hupf{animation:kjHupf .5s linear var(--d) both;}
+@keyframes kjHupf{
+  0%  {transform:translateY(-62vh);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.7)}
+  8%  {opacity:1}
+  76% {transform:translateY(0) scale(1.18,.78);animation-timing-function:ease-out}
+  88% {transform:translateY(-1.4vh) scale(.96,1.05)}
+  100%{transform:none}}
+
+/* ── 3 · Münzen ── */
+#kgk .kj-regen i{position:absolute;top:-12vh;width:calc(5vh * var(--s));height:calc(5vh * var(--s));border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 40% 35%,#FFF1B0,#E2AE2A 55%,#9c6c08);
+  animation:kjRegen var(--u) linear var(--d) infinite;}
+@keyframes kjRegen{0%{transform:translateY(0) rotateY(0);opacity:.5}100%{transform:translateY(130vh) rotateY(var(--r));opacity:.5}}
+#kgk .kj-muenzbild{position:absolute;inset:0;animation:kjWeg .5s cubic-bezier(.6,0,.9,.45) var(--weg) forwards;}
+@keyframes kjWeg{to{transform:translateY(-110vh)}}
+#kgk .kj-stapel{position:absolute;left:41%;bottom:18%;width:24vh;height:30vh;margin-left:-12vh;}
+#kgk .kj-stapel i{position:absolute;left:0;width:24vh;height:7vh;bottom:calc(var(--i) * 2.4vh);z-index:var(--i);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 38%,#FFF3B8 0%,#F5CD5E 34%,#D49C16 72%,#B07E0C 100%);
+  box-shadow:0 1.3vh 0 #8a5d06,0 1.3vh .2vh .1vh rgba(0,0,0,.4),inset 0 0 0 .5vh rgba(255,255,255,.22);
+  animation:kjMuenzFall .3s linear var(--d) both;}
+#kgk .kj-stapel i::before{content:'';position:absolute;inset:20% 16%;border-radius:50%;border:.45vh solid rgba(138,93,6,.55);}
+@keyframes kjMuenzFall{
+  0%  {transform:translateY(-75vh);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  10% {opacity:1}
+  66% {transform:none;animation-timing-function:ease-out}
+  82% {transform:translateY(-.9vh)}
+  100%{transform:none}}
+#kgk .kj-zaehler{position:absolute;left:57%;top:40%;}
+#kgk .kj-zif{height:20vh;overflow:hidden;font-size:17vh;line-height:20vh;color:#FFE27A;
+  text-shadow:0 .06em 0 #8a5a00;}
+#kgk .kj-zif span{display:block;height:20vh;transform:translateY(-200vh);animation:kjZaehl var(--u) steps(10,end) var(--d) both;}
+@keyframes kjZaehl{from{transform:none}}
+#kgk .kj-zaehler small{display:block;margin-top:.6vh;font-family:var(--font-body,Inter),sans-serif;font-weight:700;
+  font-size:min(3.6vh,2.6vw);letter-spacing:.14em;color:rgba(255,255,255,.8);}
+
+/* ── 4 · Kronenfeld ── */
+#kgk .kj-nacht{background:radial-gradient(ellipse 80% 70% at 50% 60%,#1a2160 0%,#080b28 60%,#010210 100%);}
+#kgk .kj-zoom{position:absolute;inset:0;transform-origin:50% 55%;animation:kjZoom var(--u) cubic-bezier(.45,0,.9,.6) var(--t) forwards;}
+@keyframes kjZoom{to{transform:scale(1.32)}}
+#kgk .kj-goldfeld{position:absolute;left:50%;top:62%;width:32vw;height:16vw;margin:-8vw 0 0 -16vw;border-radius:2.4vw;z-index:50;
+  background:linear-gradient(180deg,#FFF3B8 0%,#F2C443 42%,#C48C0C 100%);
+  box-shadow:0 1.5vw 0 #7d5605,0 0 7vw 1.4vw rgba(255,210,80,.5);}
+#kgk .kj-goldfeld i{position:absolute;inset:0;border-radius:inherit;border:.4vw solid #FFE27A;opacity:0;
+  animation:kjHalo 1.4s ease-out var(--t) infinite;}
+#kgk .kj-goldfeld i:nth-child(2){animation-delay:calc(var(--t) + .47s);}
+#kgk .kj-goldfeld i:nth-child(3){animation-delay:calc(var(--t) + .94s);}
+@keyframes kjHalo{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+#kgk .kj-umriss{position:absolute;left:50%;top:16%;width:24vh;height:24vh;margin-left:-12vh;z-index:51;
+  filter:drop-shadow(0 0 1.2vh rgba(255,226,122,.8));animation:kjSchwebe 1.6s ease-in-out var(--t) infinite alternate;}
+#kgk .kj-umriss svg{width:100%;height:100%;overflow:visible;}
+#kgk .kj-umriss svg *{fill:none;stroke:#FFE27A;stroke-width:1.5;stroke-dasharray:3 2.4;}
+@keyframes kjSchwebe{from{transform:translateY(1.6vh)}}
+#kgk .kj-ran{left:50%;top:62%;transform:translate(calc(var(--x) * .44),calc(var(--y) * .38));
+  animation:kjRan 2.5s cubic-bezier(.3,.15,.5,1) var(--d) both;}
+@keyframes kjRan{from{transform:translate(var(--x),var(--y))}}
+#kgk .kj-ran u{animation:kjHops .3s ease-in-out var(--d) infinite alternate;}
+@keyframes kjHops{to{transform:translateY(-2.4vh) scale(.95,1.05)}}
+
+/* ── 5 · Titelkarte ── */
+#kgk .kj-titelkarte{background:radial-gradient(ellipse 80% 70% at 50% 34%,#2b358c 0%,#10164a 46%,#04051a 100%);}
+#kgk .kj-strahlen{position:absolute;left:50%;top:22%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,226,122,.11) 0deg 6deg,transparent 6deg 16deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 40%);mask-image:radial-gradient(circle,#000 0,transparent 40%);
+  animation:kjAuf .9s ease-out var(--t) both,kjDrehen 70s linear var(--t) infinite;}
+@keyframes kjDrehen{to{transform:rotate(360deg)}}
+#kgk .kj-boden{position:absolute;left:-10%;right:-10%;bottom:-38vh;height:78vh;opacity:.32;animation:kjAuf 1.4s ease-out calc(var(--t) + .4s) both;}
+#kgk .kj-boden.kj-boden{opacity:.32;}
+#kgk .kj-k2{inset:0;}
+#kgk .kj-wackel{position:absolute;inset:0;animation:kjWackel .55s linear var(--t);}
+@keyframes kjWackel{0%{transform:translateY(2.6vh)}18%{transform:translate(-1.2vw,-1.2vh)}36%{transform:translate(1vw,.8vh)}
+  54%{transform:translate(-.6vw,-.5vh)}72%{transform:translate(.3vw,.3vh)}100%{transform:none}}
+#kgk .kj-welle{position:absolute;left:50%;top:21%;width:10vh;height:10vh;margin:-5vh 0 0 -5vh;border-radius:50%;
+  border:1.2vh solid #FFE27A;opacity:0;animation:kjWelle 1s cubic-bezier(.1,.6,.3,1) var(--t) both;}
+@keyframes kjWelle{0%{transform:scale(.5);opacity:1}100%{transform:scale(16);opacity:0;border-width:.1vh}}
+#kgk .kj-krone{position:absolute;left:50%;top:5%;width:25vh;height:25vh;margin-left:-12.5vh;transform-origin:50% 92%;z-index:5;
+  filter:drop-shadow(0 0 3vh rgba(255,210,80,.55)) drop-shadow(0 1.2vh 0 rgba(0,0,0,.35));
+  animation:kjFall var(--u) cubic-bezier(.55,0,1,.5) var(--t) both,kjNach .55s cubic-bezier(.2,1.4,.4,1) calc(var(--t) + var(--u)) both;}
+#kgk .kj-krone svg{width:100%;height:100%;display:block;animation:kjSchimmer 3.6s ease-in-out calc(var(--t) + 2.4s) infinite;}
+@keyframes kjFall{from{transform:translateY(-72vh) scale(1.6) rotate(-14deg)}}
+@keyframes kjNach{0%{transform:scale(1.28,.68)}40%{transform:scale(.92,1.1)}70%{transform:scale(1.03,.97)}100%{transform:none}}
+@keyframes kjSchimmer{0%,70%,100%{filter:none}82%{filter:brightness(1.35)}}
+#kgk .kj-funken,#kgk .kj-flug{position:absolute;left:50%;top:22%;width:0;height:0;z-index:4;}
+#kgk .kj-funken i{position:absolute;width:1.1vh;height:1.1vh;margin:-.55vh;border-radius:50%;opacity:0;
+  background:var(--c);box-shadow:0 0 1.2vh var(--c);
+  animation:kjFunke var(--u) cubic-bezier(.15,.7,.4,1) var(--d) both;}
+@keyframes kjFunke{0%{transform:none;opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + var(--g))) scale(.3);opacity:0}}
+#kgk .kj-flug i{position:absolute;width:4.6vh;height:4.6vh;margin:-2.3vh;border-radius:50%;opacity:0;
+  background:radial-gradient(circle at 40% 35%,#FFF1B0,#E2AE2A 55%,#9c6c08);box-shadow:inset 0 0 0 .4vh rgba(138,93,6,.5);
+  animation:kjMuenzflug 1.7s linear var(--d) both;}
+@keyframes kjMuenzflug{
+  0%  {transform:none;opacity:1;animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  40% {transform:translate(calc(var(--x) * .75),var(--y)) rotate(calc(var(--r) * .4));opacity:1;animation-timing-function:cubic-bezier(.6,0,1,.6)}
+  100%{transform:translate(var(--x),95vh) rotate(var(--r));opacity:1}}
+
+#kgk .kj-titel{position:absolute;left:0;right:0;top:35%;z-index:6;display:flex;flex-direction:column;align-items:center;text-align:center;}
+#kgk .kj-klein{font-family:var(--font-body,Inter),sans-serif;font-weight:700;font-size:min(3.6vh,2.6vw);letter-spacing:.3em;padding-left:.3em;
+  color:#ffe8a8;margin-bottom:1.8vh;animation:kjAuf .6s ease-out var(--t) both;}
+#kgk .kj-tz{display:flex;justify-content:center;white-space:nowrap;}
+#kgk .kj-tz.l1{font-size:min(12.5vh,calc(88vw / var(--n) / 1.16));}
+#kgk .kj-tz.l2{font-size:min(8vh,calc(88vw / var(--n) / 1.16));margin-top:1.6vh;}
+/* Jeder Buchstabe ein Spielfeld; die Unterkante in Spielerfarbe. */
+#kgk .kj-bs{position:relative;display:inline-flex;align-items:center;justify-content:center;width:1.04em;height:1.22em;margin:0 .05em;
+  border-radius:.16em;background:linear-gradient(180deg,#2a3478 0%,#151b4e 100%);border:.045em solid rgba(255,226,122,.75);
+  box-shadow:0 .11em 0 var(--c),0 .24em .28em rgba(0,0,0,.55);transform-origin:50% 100%;
+  animation:kjFeld .42s linear calc(var(--titel) + var(--i) * var(--ta)) both;}
+#kgk .kj-bs b{font-weight:400;line-height:1;padding-top:.06em;color:transparent;
+  background:linear-gradient(180deg,#FFF6E0 0%,#F5CD5E 30%,#DDA828 66%,#A97A10 100%);
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 .035em 0 #5a3c02);}
+@keyframes kjFeld{
+  0%  {transform:translateY(-42vh) rotate(var(--r));opacity:0;animation-timing-function:cubic-bezier(.5,0,1,.6)}
+  12% {opacity:1}
+  72% {transform:scale(1.1,.85);animation-timing-function:ease-out}
+  86% {transform:translateY(-.08em)}
+  100%{transform:none}}
+#kgk .kj-luft{display:inline-block;width:.42em;}
+#kgk .kj-zeile{margin-top:3.6vh;font-family:var(--font-body,Inter),sans-serif;font-weight:700;font-size:min(3.2vh,2.2vw);
+  letter-spacing:.12em;color:#f3ecff;white-space:pre;animation:kjAuf .7s ease-out var(--t) both;}
+#kgk .kj-preis{margin-top:2.8vh;display:flex;align-items:center;gap:1.2vw;padding:1.1vh 2.4vw;border-radius:99px;
+  background:rgba(255,226,122,.1);border:2px solid rgba(255,226,122,.55);animation:kjStempel .5s cubic-bezier(.2,1.6,.4,1) var(--t) both;}
+#kgk .kj-preis small{font-family:var(--font-body,Inter),sans-serif;font-weight:700;font-size:min(2.4vh,1.7vw);letter-spacing:.12em;color:#efe6ff;}
+#kgk .kj-preis span{font-size:min(5vh,3.6vw);color:#FFE27A;}
+#kgk .kj-hinweis{position:absolute;left:0;right:0;bottom:5vh;z-index:7;text-align:center;
+  font-family:var(--font-body,Inter),sans-serif;font-weight:700;font-size:min(2.3vh,1.7vw);letter-spacing:.2em;color:rgba(255,243,196,.55);
+  animation:kjAuf .8s ease-out var(--t) both,kjAtmen 2.6s ease-in-out calc(var(--t) + .8s) infinite;}
+@keyframes kjAtmen{50%{opacity:.4}}
+#kgk .kj-blitz{position:absolute;inset:0;z-index:30;background:#fff;opacity:0;pointer-events:none;animation:kjBlitz .6s ease-out var(--t) both;}
+@keyframes kjBlitz{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+
+/* ── Allgemein ── */
+@keyframes kjAuf{from{opacity:0;transform:translateY(1.6vh)}}
+@keyframes kjStempel{from{transform:scale(2.3);opacity:0}}
+
+/* ── Bewegung reduzieren: jede Einstellung erscheint fertig, Schnitte
+   bleiben (die .ifw laufen weiter), nichts fliegt, blitzt oder dreht. ── */
+@media (prefers-reduced-motion: reduce){
+  #kgk *:not(.ifw),#kgk *::before,#kgk *::after{animation:none !important;}
+  #kgk .kj-regen,#kgk .kj-funken,#kgk .kj-flug,#kgk .kj-welle,#kgk .kj-blitz,#kgk .kj-goldfeld i{display:none !important;}
+}

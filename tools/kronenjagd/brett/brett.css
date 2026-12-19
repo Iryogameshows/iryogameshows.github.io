@@ -1,0 +1,292 @@
+/* KRONENJAGD - Spielbrett (Prototyp). Alles mit Praefix kj-, damit es beim
+   Einbau neben styles.css nichts trifft. Masseinheit --u = 1px bei 1280x720:
+   die Buehne skaliert als Ganzes mit dem Beamer (container query units), bei
+   1920x1080 ist --u = 1.5px. Flaechen kommen aus den Material-Tokens von
+   styles.css (--tile, --brd-surface, ...) mit Studio-Rueckfallwert.
+   Spielerfarben und Feldtyp-Farben sind fest (BAUPLAN 4.4). */
+
+.kj-buehne {
+  --u: calc(100cqw / 1280);
+  container-type: size;
+  position: relative;
+  width: min(100vw, calc(100vh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  color: var(--fg, #fff);
+  font-family: var(--font-body, 'Inter', sans-serif);
+}
+.kj-buehne * { box-sizing: border-box; }
+
+.kj-layout {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 364);
+  gap: calc(var(--u) * 14);
+  padding: calc(var(--u) * 16);
+}
+
+/* ── Brett ─────────────────────────────────────────────────────────────── */
+.kj-brett {
+  position: relative;
+  align-self: center; justify-self: center;
+  display: grid;
+  grid-template-columns: repeat(10, calc(var(--u) * 86));
+  grid-template-rows: repeat(8, calc(var(--u) * 86));
+  padding: 0;
+}
+/* Wegband unter den Feldern: macht den Rundkurs als EINEN Weg lesbar, auch in
+   Richtungen, deren Felder transparent sind. */
+.kj-weg {
+  position: absolute; pointer-events: none;
+  border: calc(var(--u) * 10) solid rgba(var(--fg-rgb, 255,255,255), .07);
+  border-radius: calc(var(--u) * 18);
+  inset: calc(var(--u) * 38);
+}
+.kj-weg--schleich {
+  inset: auto;
+  left: calc(var(--u) * (4 * 86 + 38)); width: calc(var(--u) * 10);
+  top: calc(var(--u) * 43); height: calc(var(--u) * (7 * 86));
+  border: 0; border-radius: 0;
+  background: repeating-linear-gradient(180deg, rgba(var(--fg-rgb, 255,255,255), .14) 0 calc(var(--u) * 10), transparent 0 calc(var(--u) * 18));
+}
+
+/* Ein Feld. Drei Ebenen: Unterlage (--panel, falls --tile transparent ist),
+   Material (--tile), Feldtyp-Toenung. */
+.kj-feld {
+  --typ: #888;
+  position: relative;
+  margin: calc(var(--u) * 3);
+  border-radius: var(--tile-radius, calc(var(--u) * 12));
+  background: var(--panel, #101538);
+  box-shadow: var(--tile-edge, inset 0 1px 0 rgba(255,255,255,.12), 0 4px 10px rgba(0,0,0,.45));
+  isolation: isolate;
+}
+.kj-feld::before {               /* Material */
+  content: ''; position: absolute; inset: 0; z-index: -2; border-radius: inherit;
+  background: var(--tile, linear-gradient(180deg, #1d2a6b, #142052));
+}
+.kj-feld::after {                /* Feldtyp: Toenung + Farbband unten */
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background:
+    linear-gradient(0deg, var(--typ) 0 calc(var(--u) * 8), transparent 0),
+    radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--typ) 34%, transparent), color-mix(in srgb, var(--typ) 10%, transparent));
+  box-shadow: inset 0 0 0 calc(var(--u) * 2) color-mix(in srgb, var(--typ) 55%, transparent);
+}
+.kj-feld[data-typ="start"]      { --typ: #E9EDF5; }
+.kj-feld[data-typ="muenzen"]    { --typ: #F2C230; }
+.kj-feld[data-typ="pech"]       { --typ: #E2445C; }
+.kj-feld[data-typ="ereignis"]   { --typ: #A78BFA; }
+.kj-feld[data-typ="duell"]      { --typ: #FB923C; }
+.kj-feld[data-typ="laden"]      { --typ: #2DD4BF; }
+.kj-feld[data-typ="abstimmung"] { --typ: #60A5FA; }
+
+.kj-symbol {
+  position: absolute; left: 50%; top: 46%;
+  width: calc(var(--u) * 50); height: calc(var(--u) * 50);
+  transform: translate(-50%, -50%);
+  color: var(--typ);
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 2) rgba(0,0,0,.55));
+  transition: all var(--t-med, .25s) var(--ease-out, ease);
+}
+/* Helle Richtungen: Gelb/Tuerkis auf Creme braucht eine dunkle Kontur. */
+:root[data-theme-hell] .kj-symbol { filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(0,0,0,.9)); }
+
+/* Mit Figuren: Symbol klein nach oben, Figuren unten. */
+.kj-feld.kj-belegt .kj-symbol { top: calc(var(--u) * 19); width: calc(var(--u) * 30); height: calc(var(--u) * 30); }
+
+/* Weiche: Pfeil nach unten auf der Kante zum Schleichweg. */
+.kj-weiche-pfeil {
+  position: absolute; left: 50%; bottom: calc(var(--u) * -17); z-index: 3;
+  width: calc(var(--u) * 30); height: calc(var(--u) * 30); transform: translateX(-50%);
+  color: var(--fg, #fff);
+  filter: drop-shadow(0 calc(var(--u) * 2) calc(var(--u) * 3) rgba(0,0,0,.8));
+}
+.kj-maut {
+  position: absolute; left: 50%; top: calc(var(--u) * 16); transform: translateX(-50%);
+  z-index: 3; white-space: nowrap;
+  font: 700 calc(var(--u) * 14)/1 var(--font-body, 'Inter', sans-serif);
+  padding: calc(var(--u) * 3) calc(var(--u) * 7);
+  border-radius: calc(var(--u) * 99);
+  background: var(--bg, #0b0e2c); color: var(--fg, #fff);
+  box-shadow: 0 0 0 calc(var(--u) * 2) #F2C230;
+}
+.kj-feld[data-weg="schleich"] { margin: calc(var(--u) * 7); }
+
+/* ── Kronenfeld ────────────────────────────────────────────────────────── */
+.kj-feld.kj-krone { z-index: 2; transform: scale(1.1); }
+.kj-feld.kj-krone::after {
+  background:
+    radial-gradient(110% 90% at 50% 25%, rgba(255,226,120,.55), rgba(255,190,40,.18) 70%);
+  box-shadow: inset 0 0 0 calc(var(--u) * 3) #FFD23F;
+}
+.kj-feld.kj-krone {
+  box-shadow: 0 0 0 calc(var(--u) * 3) #2A1C00, 0 0 calc(var(--u) * 26) calc(var(--u) * 4) rgba(255,210,63,.75);
+  animation: kjKroneGlut 1.8s var(--ease-in-out, ease-in-out) infinite alternate;
+}
+.kj-feld.kj-krone .kj-symbol { color: #FFD23F; width: calc(var(--u) * 56); height: calc(var(--u) * 56); top: 42%; }
+.kj-feld.kj-krone.kj-belegt .kj-symbol { width: calc(var(--u) * 34); height: calc(var(--u) * 34); top: calc(var(--u) * 19); }
+.kj-preis {
+  position: absolute; left: 50%; bottom: calc(var(--u) * -13); transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: calc(var(--u) * 3);
+  font: calc(var(--u) * 22)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  padding: calc(var(--u) * 3) calc(var(--u) * 8) calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 99);
+  background: #FFD23F; color: #2A1C00;
+  box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) rgba(0,0,0,.6);
+}
+.kj-preis svg { width: calc(var(--u) * 16); height: calc(var(--u) * 16); }
+@keyframes kjKroneGlut {
+  from { box-shadow: 0 0 0 calc(var(--u) * 3) #2A1C00, 0 0 calc(var(--u) * 16) calc(var(--u) * 2) rgba(255,210,63,.5); }
+  to   { box-shadow: 0 0 0 calc(var(--u) * 3) #2A1C00, 0 0 calc(var(--u) * 34) calc(var(--u) * 8) rgba(255,210,63,.95); }
+}
+
+/* ── Figuren ───────────────────────────────────────────────────────────────
+   Bis 8 auf einem Feld. Die Groesse haengt an der Anzahl (data-n), die Figuren
+   duerfen sich ab 5 ueberlappen - eine Reihe aus vier Kreisen bleibt so
+   gross genug fuer die Ziffer. */
+.kj-figuren {
+  position: absolute; left: 50%; bottom: calc(var(--u) * 12); transform: translateX(-50%);
+  z-index: 5;
+  display: grid; justify-content: center; align-content: end;
+  --fg-size: calc(var(--u) * 40);
+  grid-template-columns: repeat(var(--sp, 1), var(--fg-size));
+  gap: calc(var(--u) * 2);
+}
+.kj-figuren[data-n="1"] { --fg-size: calc(var(--u) * 42); }
+.kj-figuren[data-n="2"] { --sp: 2; --fg-size: calc(var(--u) * 36); }
+.kj-figuren[data-n="3"], .kj-figuren[data-n="4"] { --sp: 2; --fg-size: calc(var(--u) * 28); gap: 0; bottom: calc(var(--u) * 10); }
+.kj-figuren[data-n="5"], .kj-figuren[data-n="6"],
+.kj-figuren[data-n="7"], .kj-figuren[data-n="8"] {
+  --sp: 4; --fg-size: calc(var(--u) * 27); gap: 0 0; column-gap: calc(var(--u) * -5); row-gap: calc(var(--u) * -2);
+  bottom: calc(var(--u) * 6);
+}
+/* 3er: die dritte mittig unter die beiden oberen. */
+.kj-figuren[data-n="3"] .kj-figur:nth-child(3) { grid-column: 1 / span 2; justify-self: center; }
+
+.kj-figur {
+  width: var(--fg-size); height: var(--fg-size);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.55), transparent 45%),
+    var(--sf, #888);
+  color: var(--si, #fff);
+  border: calc(var(--fg-size) * .09) solid #fff;
+  box-shadow: 0 calc(var(--u) * 2) calc(var(--u) * 4) rgba(0,0,0,.7), 0 0 0 calc(var(--u) * 1) rgba(0,0,0,.55);
+  font: calc(var(--fg-size) * .62)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  padding-top: calc(var(--fg-size) * .06);
+}
+.kj-figur.kj-amzug { outline: calc(var(--u) * 3) solid var(--gold, #FFD23F); outline-offset: calc(var(--u) * 1); z-index: 1; }
+
+/* ── Mitte: Runde und Buehne ───────────────────────────────────────────── */
+.kj-mitte {
+  margin: calc(var(--u) * 10);
+  border-radius: var(--brd-radius, calc(var(--u) * 16));
+  background: var(--brd-surface, linear-gradient(180deg, #0f1745, #0a0f30));
+  box-shadow: var(--brd-frame, inset 0 0 0 1px rgba(255,255,255,.08));
+  padding: calc(var(--u) * 14);
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  color: var(--brd-fg, var(--fg, #fff));
+  overflow: hidden; position: relative;
+}
+.kj-mitte::before { content: ''; position: absolute; inset: 0; background: var(--brd-tex, none); pointer-events: none; }
+.kj-label {
+  font: 700 calc(var(--u) * 16)/1 var(--font-body, 'Inter', sans-serif);
+  letter-spacing: .18em; text-transform: uppercase; color: var(--muted, #8c93bd);
+}
+.kj-runde {
+  font: calc(var(--u) * 76)/0.95 var(--font-display, 'Bebas Neue', sans-serif);
+  margin: calc(var(--u) * 6) 0 calc(var(--u) * 4);
+}
+.kj-runde small { font-size: .5em; color: var(--muted, #8c93bd); }
+.kj-finale {
+  font: calc(var(--u) * 22)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  letter-spacing: .06em; color: var(--accent-text, #FFD23F);
+}
+.kj-legende {
+  list-style: none; margin: auto 0 0; padding: 0; width: 100%;
+  display: grid; gap: calc(var(--u) * 5);
+}
+.kj-legende li {
+  display: grid; grid-template-columns: calc(var(--u) * 30) 1fr; align-items: center; gap: calc(var(--u) * 10);
+  text-align: left; font: 600 calc(var(--u) * 19)/1.1 var(--font-body, 'Inter', sans-serif);
+}
+.kj-legende svg { width: calc(var(--u) * 30); height: calc(var(--u) * 30); color: var(--typ); filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+.kj-legende b { font-weight: 800; }
+
+.kj-ereignis-titel {
+  font: calc(var(--u) * 26)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  letter-spacing: .05em; color: var(--muted, #8c93bd);
+}
+.kj-ereignis-symbol { width: calc(var(--u) * 150); height: calc(var(--u) * 150); color: var(--typ); margin: auto 0 calc(var(--u) * 6); filter: drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 10) rgba(0,0,0,.6)); }
+.kj-ereignis-text {
+  font: calc(var(--u) * 46)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  margin-bottom: auto;
+}
+.kj-ereignis-text .kj-name { color: var(--sf); filter: brightness(1.15); }
+
+/* ── Seitenleiste: 8 Spieler ───────────────────────────────────────────── */
+.kj-leiste {
+  display: grid; grid-template-rows: repeat(8, 1fr); gap: calc(var(--u) * 6);
+  min-height: 0;
+}
+.kj-sp {
+  --sf: #888; --si: #fff;
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 24) calc(var(--u) * 48) 1fr calc(var(--u) * 92);
+  align-items: center; gap: calc(var(--u) * 8);
+  padding: 0 calc(var(--u) * 12) 0 calc(var(--u) * 10);
+  border-radius: calc(var(--u) * 12);
+  background: var(--panel, #101538);
+  box-shadow: inset calc(var(--u) * 7) 0 0 var(--sf), inset 0 0 0 1px var(--line, #2b3160);
+  min-height: 0; overflow: hidden;
+}
+.kj-sp.kj-amzug {
+  background: var(--panel-hi, #141a46);
+  box-shadow: inset calc(var(--u) * 7) 0 0 var(--sf), inset 0 0 0 calc(var(--u) * 3) var(--gold, #FFD23F);
+}
+.kj-platz {
+  font: calc(var(--u) * 26)/1 var(--font-display, 'Bebas Neue', sans-serif);
+  color: var(--muted, #8c93bd); text-align: right;
+}
+.kj-sp .kj-figur { --fg-size: calc(var(--u) * 46); }
+.kj-sp-mitte { min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u) * 5); }
+.kj-sp-name {
+  font: calc(var(--u) * 32)/0.95 var(--font-display, 'Bebas Neue', sans-serif);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--fg, #fff);
+}
+.kj-items { display: flex; gap: calc(var(--u) * 5); }
+.kj-item {
+  width: calc(var(--u) * 26); height: calc(var(--u) * 26);
+  border-radius: calc(var(--u) * 6);
+  display: grid; place-items: center;
+  background: rgba(var(--fg-rgb, 255,255,255), .12);
+  color: var(--fg, #fff);
+}
+.kj-item svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); }
+.kj-item.kj-leer { background: transparent; box-shadow: inset 0 0 0 calc(var(--u) * 1.5) rgba(var(--fg-rgb, 255,255,255), .22); }
+.kj-werte { display: grid; justify-items: end; gap: calc(var(--u) * 2); }
+.kj-wert { display: flex; align-items: center; gap: calc(var(--u) * 5); font-family: var(--font-display, 'Bebas Neue', sans-serif); line-height: 1; }
+.kj-wert--kronen { font-size: calc(var(--u) * 40); color: var(--fg, #fff); }
+.kj-wert--kronen svg { width: calc(var(--u) * 30); height: calc(var(--u) * 30); color: #FFD23F; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+.kj-wert--muenzen { font-size: calc(var(--u) * 26); color: var(--fg, #fff); opacity: .9; }
+.kj-wert--muenzen svg { width: calc(var(--u) * 20); height: calc(var(--u) * 20); color: #F2C230; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); }
+/* BAUPLAN 4.5: 0 Kronen ist kein Erfolg - grau statt Gold. */
+.kj-wert--kronen.kj-null { color: var(--muted, #8c93bd); }
+.kj-wert--kronen.kj-null svg { color: var(--muted, #8c93bd); opacity: .6; }
+
+/* Fonts der Show passen nicht alle in eine Bebas-Hoehe: Press Start ist breit. */
+:root[data-theme="B"] .kj-sp-name { font-size: calc(var(--u) * 18); line-height: 1.2; }
+:root[data-theme="B"] .kj-figur { font-size: calc(var(--fg-size) * .38); }
+:root[data-theme="B"] .kj-wert--kronen { font-size: calc(var(--u) * 26); }
+:root[data-theme="B"] .kj-wert--muenzen { font-size: calc(var(--u) * 16); }
+:root[data-theme="B"] .kj-runde { font-size: calc(var(--u) * 44); line-height: 1.2; }
+:root[data-theme="B"] .kj-ereignis-text { font-size: calc(var(--u) * 26); line-height: 1.3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kj-feld.kj-krone { animation: none; }
+  .kj-symbol { transition: none; }
+}

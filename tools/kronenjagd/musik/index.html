@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronenjagd · Musik durchhören</title>
+<style>
+  :root { color-scheme: dark; --bg:#14121c; --tile:#221e30; --brd:#3a3450; --tx:#f1ecff; --mut:#a49cc0; --gold:#f4c542; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.4 system-ui, sans-serif; background:var(--bg); color:var(--tx); padding:24px; }
+  h1 { margin:0 0 4px; font-size:28px; letter-spacing:.04em; }
+  h1 b { color:var(--gold); }
+  p.unter { margin:0 0 20px; color:var(--mut); }
+  section { background:var(--tile); border:1px solid var(--brd); border-radius:12px; padding:16px; margin-bottom:16px; }
+  h2 { margin:0 0 12px; font-size:15px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); }
+  .reihe { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  button { font:inherit; color:var(--tx); background:#2d2840; border:1px solid var(--brd); border-radius:8px; padding:10px 14px; cursor:pointer; }
+  button:hover { border-color:var(--gold); }
+  button.an { background:var(--gold); color:#1a1400; border-color:var(--gold); font-weight:600; }
+  label { color:var(--mut); }
+  input[type=range] { width:220px; }
+  #status { font:14px/1.5 ui-monospace, monospace; color:var(--mut); white-space:pre; }
+  .hinweis { color:var(--mut); font-size:14px; margin-top:8px; }
+</style>
+</head>
+<body>
+<h1>KRONEN<b>JAGD</b> · Musik</h1>
+<p class="unter">Prototyp zum Durchhören. Alles WebAudio-Synthese, keine Dateien. Erster Klick startet den Ton.</p>
+
+<section>
+  <h2>Stücke</h2>
+  <div class="reihe" id="stuecke"></div>
+  <div class="reihe" style="margin-top:10px">
+    <label>Überblendung <input type="range" id="blende" min="0" max="5" step="0.1" value="1.5"> <span id="blendeW">1.5 s</span></label>
+    <label><input type="checkbox" id="amTakt"> am Taktanfang wechseln</label>
+    <button id="stop">■ Stop</button>
+  </div>
+</section>
+
+<section>
+  <h2>Minispiel-Spannung</h2>
+  <div class="reihe">
+    <label>Spannung <input type="range" id="spann" min="0" max="1" step="0.01" value="0"> <span id="spannW">0.00</span></label>
+    <button id="count">⏱ Countdown 20 s simulieren</button>
+  </div>
+  <p class="hinweis">Ab 0,25 Kick, 0,4 Klatschen + Anlauf, 0,5 Arpeggio, 0,6 schnelleres Ticken, 0,8 Snare-Wirbel. Tempo 124 → 150 bpm.</p>
+</section>
+
+<section>
+  <h2>Pause · Lautstärke · Ducking</h2>
+  <div class="reihe">
+    <button id="pause">⏸ Pause</button>
+    <button id="weiter">▶ Fortsetzen</button>
+    <label>Lautstärke <input type="range" id="laut" min="0" max="1" step="0.01"></label>
+    <button id="stumm">🔇 Stumm</button>
+  </div>
+  <div class="reihe" style="margin-top:10px">
+    <button id="duckHalten">Ducking halten (gedrückt)</button>
+    <button id="duckKurz">Ducking 2 s + Test-Piep</button>
+  </div>
+</section>
+
+<section>
+  <h2>Status</h2>
+  <div id="status">–</div>
+</section>
+
+<script src="musik.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const M = window.KJMusik;
+  const knoepfe = {};
+  M.stuecke().forEach((s) => {
+    const b = document.createElement('button');
+    b.textContent = s.titel;
+    b.onclick = () => M.spiele(s.name, {
+      blende: Number($('blende').value), amTakt: $('amTakt').checked,
+      danach: s.name === 'sieg' ? 'lobby' : undefined,
+    });
+    $('stuecke').appendChild(b); knoepfe[s.name] = b;
+  });
+  $('blende').oninput = () => { $('blendeW').textContent = Number($('blende').value).toFixed(1) + ' s'; };
+  $('stop').onclick = () => M.stop(Number($('blende').value));
+  $('spann').oninput = () => { M.spannung(Number($('spann').value)); };
+  let cd = null;
+  $('count').onclick = () => {
+    M.spiele('spannung', { blende: 1 });
+    clearInterval(cd);
+    const t0 = performance.now(), gesamt = 20;
+    cd = setInterval(() => {
+      const rest = Math.max(0, gesamt - (performance.now() - t0) / 1000);
+      $('spann').value = String(M.countdown(rest, gesamt));
+      if (rest <= 0) { clearInterval(cd); }
+    }, 100);
+  };
+  $('pause').onclick = () => M.pausieren();
+  $('weiter').onclick = () => M.fortsetzen();
+  $('laut').value = String(M.lautstaerke());
+  $('laut').oninput = () => M.lautstaerke(Number($('laut').value));
+  $('stumm').onclick = () => M.stumm(!M.stumm());
+  let los = null;
+  const an = () => { if (!los) los = M.duck(0.25); };
+  const aus = () => { if (los) { los(); los = null; } };
+  $('duckHalten').addEventListener('pointerdown', an);
+  ['pointerup', 'pointerleave'].forEach((e) => $('duckHalten').addEventListener(e, aus));
+  $('duckKurz').onclick = () => {
+    M.duckKurz(2, 0.25);
+    const c = M.ctx; if (!c) return;
+    // Platzhalter für einen Soundeffekt: drei kurze Töne direkt auf den Ausgang
+    [0, 0.25, 0.5].forEach((d, i) => {
+      const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + 0.15 + d;
+      o.frequency.value = [660, 880, 1100][i]; o.type = 'triangle';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35);
+    });
+  };
+  setInterval(() => {
+    const s = M.status();
+    $('spannW').textContent = s.spannung.toFixed(2);
+    $('stumm').textContent = s.stumm ? '🔊 Ton an' : '🔇 Stumm';
+    Object.keys(knoepfe).forEach((k) => knoepfe[k].classList.toggle('an', k === s.stueck));
+    $('status').textContent =
+      `Stück:    ${s.titel || '–'}\nTakt:     ${s.takt}   Tempo: ${s.bpm} bpm\nSpannung: ${s.spannung.toFixed(2)}\n` +
+      `Laut:     ${s.laut.toFixed(2)}${s.stumm ? ' (stumm)' : ''}   Ducking: ${s.duck}\nSpieler:  ${s.laufend}   Kontext: ${s.kontext}`;
+  }, 150);
+</script>
+</body>
+</html>

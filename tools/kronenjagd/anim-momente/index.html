@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronenjagd · Große Momente (Prototyp)</title>
+<link href="../../../vendor/fonts/bebas-neue_inter_luckiest-guy_bungee_tilt-neon_press-start-2-335996.css" rel="stylesheet">
+<link href="../../../styles.css" rel="stylesheet">
+<link href="momente.css" rel="stylesheet">
+<script src="../../../js/theme.js"></script>
+<style>
+  /* Nur der Prototyp: Leiste oben, darunter eine 16:9-Buehne als Leinwand. */
+  body { display: block; min-height: 100vh; padding: 0; margin: 0; }
+  .leiste {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 14px; background: #05060c; color: #e8e8f0; font: 14px/1.2 system-ui, sans-serif;
+    border-bottom: 1px solid #222;
+  }
+  .leiste button, .leiste select, .leiste label {
+    min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #333;
+    background: #14161f; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .leiste button:hover { border-color: #888; }
+  .leiste button.an { border-color: #FFD23F; color: #FFD23F; }
+  .leiste .trenn { width: 1px; height: 26px; background: #333; margin: 0 4px; }
+  .rahmen { padding: 14px; display: grid; place-items: center; }
+  .kj-buehne {
+    position: relative; width: min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9;
+    overflow: hidden; background: var(--bg); background-image: var(--bg-img); background-size: var(--bg-size);
+    container-type: size; box-shadow: 0 0 0 1px #333;
+  }
+  /* Angedeutetes Brett hinter dem Moment, damit man die Abdunkelung sieht. */
+  .brett { position: absolute; inset: 8cqh 10cqw; display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(6, 1fr); gap: 1cqh; }
+  .brett i { background: var(--tile, #1b2260); border-radius: var(--tile-radius, 1cqh); opacity: .9; }
+  .brett i:nth-child(n+12):nth-child(-n+19), .brett i:nth-child(n+22):nth-child(-n+29), .brett i:nth-child(n+32):nth-child(-n+39), .brett i:nth-child(n+42):nth-child(-n+49) { visibility: hidden; }
+</style>
+</head>
+<body>
+<div class="leiste" id="leiste">
+  <button data-mo="krone">Krone gewonnen</button>
+  <button data-mo="dieb">Diebstahl</button>
+  <button data-mo="verrat">Verrat aufgedeckt</button>
+  <button data-mo="duell">Duell</button>
+  <button data-mo="minispiel">Minispiel-Titel</button>
+  <button data-mo="ergebnis">Minispiel-Ergebnis</button>
+  <button data-mo="wahl">Abstimmung</button>
+  <button data-mo="finale">Finale beginnt</button>
+  <button data-mo="pause">Pause</button>
+  <button data-mo="sieg">Siegerehrung</button>
+  <span class="trenn"></span>
+  <button id="raus">Ausklang</button>
+  <label>Spieler <select id="anzahl"></select></label>
+  <label>Richtung <select id="richtung"></select></label>
+  <label><input type="checkbox" id="ruhig"> Bewegung reduzieren</label>
+</div>
+<div class="rahmen"><div class="kj-buehne" id="buehne"><div class="brett" id="brett"></div><div id="kj-halter"></div></div></div>
+
+<script src="momente.js"></script>
+<script>
+/* Testdaten: acht Namen, verschieden lang (auch ein langer). */
+const NAMEN = ['Mara', 'Jonas', 'Leonie', 'Ben', 'Aylin', 'Konstantin', 'Sofie', 'Emre'];
+let anzahl = 8;
+const sp = i => ({ name: NAMEN[i], nr: i });
+function stand() {
+  const k = [3, 3, 2, 2, 1, 1, 0, 0], m = [14, 9, 21, 6, 17, 3, 12, 0];
+  return NAMEN.slice(0, anzahl).map((_, i) => ({ spieler: sp(i), kronen: k[i], muenzen: m[i] }));
+}
+const DATEN = {
+  krone:     () => ({ spieler: sp(2), kronen: 3 }),
+  dieb:      () => ({ von: { ...sp(0), muenzen: 14 }, nach: { ...sp(5), muenzen: 6 }, anzahl: 5 }),
+  verrat:    () => ({ spieler: sp(4), was: 'hat das Bündnis mit Jonas gebrochen und seine Krone verkauft' }),
+  duell:     () => ({ a: sp(1), b: sp(6), worum: 'Schnellfrage am Handy, Einsatz 5 Münzen' }),
+  minispiel: () => ({ nr: 4, von: 12, titel: 'Schätzhammer', regel: 'Wie viele Stufen hat der Eiffelturm? Wer am nächsten liegt, gewinnt.', handy: 'Zahl am Handy eintippen', sekunden: 30 }),
+  ergebnis:  () => ({ titel: 'Schätzhammer: Ergebnis', plaetze: NAMEN.slice(0, anzahl).map((_, i) => ({ spieler: sp((i + 3) % anzahl), wert: [1665, 1710, 1500, 1980, 1200, 2400, 900, 400][i], lohn: [8, 5, 3, 2, 1, 0, 0, 0][i] })) }),
+  wahl:      () => ({ frage: 'Wer verliert 5 Münzen?', folge: 'verliert 5 Münzen', kandidaten: NAMEN.slice(0, Math.min(anzahl, 8)).map((_, i) => ({ spieler: sp(i), stimmen: [1, 3, 0, 2, 0, 1, 1, 0][i] })) }),
+  finale:    () => ({ runden: [10, 11, 12], regel: 'Letzte drei Runden: jedes Feld zählt doppelt, das Kronenfeld kostet 15 Münzen.' }),
+  pause:     () => ({ runde: 7, von: 12, stand: stand() }),
+  sieg:      () => ({ stand: stand() }),
+};
+
+const halter = document.getElementById('kj-halter');
+let zuletzt = 'krone';
+function spiele(art) {
+  zuletzt = art;
+  /* Wie im Hauptfenster: Markup setzen, fertig. */
+  halter.innerHTML = kjMomentHtml(art, DATEN[art]());
+  document.querySelectorAll('[data-mo]').forEach(b => b.classList.toggle('an', b.getAttribute('data-mo') === art));
+}
+document.querySelectorAll('button[data-mo]').forEach(b => b.onclick = () => spiele(b.getAttribute('data-mo')));
+document.getElementById('raus').onclick = () => {
+  const m = halter.querySelector('.kj-mo'); if (!m) return;
+  m.classList.add('kj-raus'); setTimeout(() => m.remove(), 450);
+};
+const selA = document.getElementById('anzahl');
+for (let n = 3; n <= 8; n++) selA.add(new Option(String(n), String(n), n === 8, n === 8));
+selA.onchange = () => { anzahl = +selA.value; spiele(zuletzt); };
+const selR = document.getElementById('richtung');
+selR.add(new Option('Studio-Blau (keine)', ''));
+DESIGN_THEMES.forEach(t => selR.add(new Option(t.key + ' · ' + t.name, t.key)));
+selR.onchange = () => { applyThemeToDoc(document, selR.value); spiele(zuletzt); };
+document.getElementById('ruhig').onchange = e => document.body.classList.toggle('kj-ruhig', e.target.checked);
+document.getElementById('brett').innerHTML = '<i></i>'.repeat(60);
+
+/* Fuer Pruefungen: alle Animationen bei t Sekunden anhalten. */
+window.zeige = function (t) {
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; });
+};
+const q = new URLSearchParams(location.search);
+if (q.get('r')) { selR.value = q.get('r'); applyThemeToDoc(document, q.get('r')); }
+if (q.get('n')) { anzahl = +q.get('n'); selA.value = q.get('n'); }
+spiele(q.get('mo') || 'krone');
+if (q.get('t')) requestAnimationFrame(() => zeige(+q.get('t')));
+</script>
+</body>
+</html>
