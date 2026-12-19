@@ -47,10 +47,13 @@ const KJ_ZEIT = {
   musik: 13.9, ende: 21.9,
 };
 
-/* Feste Spielerfarben für acht Figuren. Vorschlag - sobald die Show eine
-   zentrale Palette hat, diese hier durch sie ersetzen. Reihenfolge so,
-   dass Nachbarn sich deutlich unterscheiden. */
-const KJ_FARBEN = ['#E8453C', '#3B82F6', '#FACC15', '#22C55E', '#EC4899', '#14B8A6', '#F97316', '#8B5CF6'];
+/* Spielerfarben = KJ_SPIELERFARBEN aus brett/brett-daten.js (BRIEF,
+   Entscheidung 3). Reihenfolge im Intro so umgestellt, dass Nachbarn sich
+   deutlich unterscheiden: rot, blau, gelb, gruen, pink, tuerkis, orange, lila.
+   Rueckfall auf dieselben Werte, falls die Datei nicht geladen ist. */
+const KJ_FARBEN = (typeof KJ_SPIELERFARBEN !== 'undefined')
+  ? [0, 1, 3, 2, 6, 7, 5, 4].map(i => KJ_SPIELERFARBEN[i].hex)
+  : ['#E8453C', '#3B82F6', '#FACC15', '#22C55E', '#EC4899', '#06B6D4', '#F97316', '#A855F7'];
 
 /* Feldtypen des Rundkurses: Farbe der Oberseite. Nur Andeutung - das echte
    Brett baut der Brett-Bereich. */

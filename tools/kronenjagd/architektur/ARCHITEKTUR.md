@@ -1,6 +1,6 @@
 # KRONENJAGD — Einbauplan (Architektur)
 
-Stand 2026-12-19, gelesen gegen `origin/master` = `c160655` (lokal gleichauf,
+Stand 2026-12-19, gelesen gegen `origin/master` = `c160655`, Zeilen der elf Anmeldungen nachgeprüft gegen `504e6b9` (lokal gleichauf,
 `git fetch` vor dem Lesen). Alle Zeilennummern unten sind **heutige** Zeilen
 und verschieben sich, sobald eine Scheibe eingebaut ist — beim Einbau jeweils
 frisch per `grep` nachsehen, nicht blind auf die Zahl springen.
@@ -9,6 +9,36 @@ Dieser Plan legt fest, **wo** was hinkommt und **in welcher Reihenfolge**.
 Regeln, Feldtexte, Minispiele, Handy-Bildschirme, Animationen und Ton
 entwerfen andere Agents; hier steht nur der Rahmen, in den ihre Ergebnisse
 passen müssen.
+
+## 0 · Eingearbeitete Entscheidungen (BRIEF.md, nach Runde 1)
+
+Nachgetragen 2026-12-19. Wo der übrige Text davon abwich, ist er angepasst.
+
+1. **Handy-Kanal nach `handy/HANDY.md`.** Vier Knoten unter `buzzer/kj/`:
+   `stand`, `leute`, `p/<key>`, `act`; Antworten unter
+   `kj/act/a/<round>/<key>` per `transaction`. Minispiele, Gegenstände
+   (Einsatz reist mit dem Wurf) und Abstimmungen laufen alle über `kj/act`.
+   Die frühere Form dieses Plans (`buzzer/kj` + `buzzer/kjstand`) ist
+   ersetzt — Abschnitte 3, 5, 6, 8, 10, 11.
+2. **Ausgefallenes Handy: Frist, Stellvertretung, Standardantwort.** Jede
+   Eingabe hat eine Frist (`act.dauer` + `act.ab`, Server-Zeit, steht bei
+   Pause). Bis dahin kann der Host im GM-Panel „Für <Name> …“ eingeben
+   (`kjHostEingabe(uid, wert)`, landet in `eingabe.hostAntworten`). Läuft
+   die Frist ab, setzt der Host für alle Fehlenden die feste
+   Standardantwort (`KJ_STANDARDANTWORT`, Abschnitt 6). Gäste ohne Handy
+   sind derselbe Fall, nur von Anfang an.
+3. **Spielerfarben = `KJ_SPIELERFARBEN`** aus
+   `tools/kronenjagd/brett/brett-daten.js` (8 Einträge `{key, hex, ink,
+   name}`, die ersten drei = Teamfarben). Der frühere Platzhalter
+   `KJ_FARBEN` entfällt; `KjSpieler.farbe` und `kj/leute/<key>/c` sind
+   Indizes darin.
+
+Nicht entschieden, aber beim Abgleich aufgefallen: das Brett
+(`brett/brett-daten.js`) benutzt Feld-IDs als Zeichenkette, ein 10×8-Raster
+und `next[]` mit Weiche (Schleichweg) — nicht Feldnummern im Kreis und
+viewBox-Koordinaten wie `KjFeld`/`KjBrett` unten. Beim Bau gilt die
+Brett-Form; `KjBrett` wird dann `typeof KJ_BRETT` + `krone: string[]`
+(Balance empfiehlt 3–4 gleichzeitige Kronenfelder, `balance/BALANCE.md`).
 
 ---
 
@@ -104,7 +134,8 @@ sie **nicht** — dort ist `geraete.js`/`ablauf.js` die Prüfung.
  1 · @typedef  KjFeldTyp, KjFeld, KjBrett, KjGegenstandId, KjGegenstandDef,
                KjSpieler, KjUhr, KjEingabe, KjSpielRunde, KjState, KjFrage…
  2 · let kjData = { schaetzfragen:[], quizfragen:[], mehrheitsfragen:[], … }
-     const KJ_FELDTYPEN, KJ_GEGENSTAENDE, KJ_FARBEN (8), KJ_SPIELE = {}
+     const KJ_FELDTYPEN, KJ_GEGENSTAENDE, KJ_SPIELERFARBEN (8),
+           KJ_STANDARDANTWORT, KJ_SPIELE = {}
  3 · let kjState = { active:false, phase:'brett', … }
      const kjUndoStack = makeUndo(() => kjState, [], kjNachUndo)
      /* Laufzeit-Griffe AUSSERHALB von kjState: */ let kjUhrInt, kjAblaufTimer
@@ -115,8 +146,8 @@ sie **nicht** — dort ist `geraete.js`/`ablauf.js` die Prüfung.
                         Gegenstände, Laden, Krone, Minispiel-Rahmen,
                         Rundenende, Finale, Bonuskronen, kjFinish
      ── Pause und Uhr ──  kjPause, kjFortsetzen, kjUhrStart/Stop/Rest
-     ── Handy-Kanäle ──   kjEingabe = makeRoundChannel('buzzer/kj', …),
-                          kjStandSenden() → buzzer/kjstand
+     ── Handy-Kanäle ──   kjCh = makeRoundChannel('buzzer/kj/act', 'a', …),
+                          kjStandSenden() → kj/stand, kj/p/<key>
  7 · (Anzeige → kj-ui.js; hier nur kjRender() als Weiche)
  8 · (Editor → kj-ui.js)
  9 · ── Speichern ──  kjSave/kjLoad/exportKj/importKj (readJsonFile!),
@@ -205,7 +236,7 @@ Grundsätze, jeweils mit Anlass im Bestand:
  *    key: string|null,       // Account-Schlüssel, null = Gast ohne Handy
  *    label: string,          // eindeutiger Anzeigename (rosterLabelFor)
  *    name: string, avatar: string|null,
- *    farbe: number,          // Index in KJ_FARBEN (0..7), fest ab Start
+ *    farbe: number,          // Index in KJ_SPIELERFARBEN (0..7), fest ab Start
  *    feld: number,           // Feldnummer
  *    muenzen: number, kronen: number,
  *    inventar: KjGegenstandId[],   // max. 3
@@ -219,12 +250,14 @@ Grundsätze, jeweils mit Anlass im Bestand:
  *  @typedef {{ dauer: number, bis: number|null, rest: number, um: boolean }} KjUhr */
 
 /** Die gerade offene Handy-Eingabe (eine zur Zeit, Abschnitt 6).
+ *  art wie kj/act/art in handy/HANDY.md 1.1.
  *  @typedef {{
- *    art: 'wurf'|'wahl'|'spiel',
- *    runde: number,                 // nextRoundId
+ *    art: 'wurf'|'ziel'|'laden'|'krone'|'abstimmung'|'zahl'|'wahl'|'text'|'reaktion',
+ *    runde: number,                 // nextRoundId = kj/act/round
  *    wer: string[],                 // uids, die antworten dürfen
- *    antworten: Record<string, any>,     // von den Handys (Firebase spiegelt herein)
- *    hostAntworten: Record<string, any>, // vom Host für Gäste eingetragen
+ *    antworten: Record<string, any>,     // von den Handys (kj/act/a/<round>/<key>)
+ *    hostAntworten: Record<string, any>, // "Für <Name> …" im GM-Panel (Entscheidung 2)
+ *    dauer: number, ab: number|null,     // Frist; ab = Server-Zeit des Öffnens, null in Pause
  *    daten: any                     // art-spezifisch: Optionen, Frage, Grenzen
  *  }} KjEingabe */
 
@@ -284,7 +317,7 @@ angepasst, die Form `{ sorte: Eintrag[] }` bleibt.
  *    sorte: keyof KjData | null,      // woraus es eine Frage zieht, null = keine
  *    eingabe: 'zahl'|'wahl'|'text'|'gebot'|'ziel',
  *    vorbereiten(s: KjState): any,    // Frage ziehen, Optionen bauen → spiel.frage
- *    handy(frage: any): any,          // was in buzzer/kj/daten steht (KEINE Lösung!)
+ *    handy(frage: any): any,          // was in buzzer/kj/act/opt steht (KEINE Lösung!)
  *    auswerten(frage: any, antworten: Record<string, any>, s: KjState)
  *              : { platz: Record<string, number>, zeilen: any[] },
  *    buehne(sr: KjSpielRunde, phase: KjPhase): string,   // Markup für #kj-stage
@@ -293,7 +326,7 @@ angepasst, die Form `{ sorte: Eintrag[] }` bleibt.
  *  }} KjSpiel */
 ```
 
-`handy()` liefert nie die Lösung — `buzzer/kj` ist offen lesbar
+`handy()` liefert nie die Lösung — `buzzer/kj/act` ist offen lesbar
 (`database.rules.json`: `.read: true`).
 
 ---
@@ -329,12 +362,12 @@ Das hält das Gamepad bedienbar: ein großer Goldknopf.
 | 2 | `index.html:684` (nach dem PIH-Spiel-Screen `670–682`, vor `<!-- EIGENES INTRO - EDITOR -->`) | `kj-setup-screen`, `kj-edit-screen` (`class="screen wide-editor"`), `kj-screen` |
 | 3 | `index.html:137–141` (PIH-Menükachel) | Kachel danach: `onclick="showScreen('kj-setup-screen')"`, `<div class="menu-card-icon" data-game="kj">`; im Setup-Screen `<div class="intro-slot" id="kj-intro-slot">` (Vorbild `index.html:643`) |
 | 4 | `js/core.js:560` `logoIconMarkup()`, neuer `case 'kj':` nach `case 'pih'` (596) | Krone als 80×80-SVG mit `url(#goldGrad)` — `gameCardIcon` (698) ersetzt die ID dann selbst |
-| 5 | `js/core.js:950` `showScreen()` | nach Z. 967: `if (id === 'kj-edit-screen') renderKjEditor();` und `if (id === 'kj-setup-screen') { kjLoadSettings(); renderRosterInputs('kj'); ensureRosterConnected('kj'); }`; Logo-Zweig nach Z. 1009 `else if (id.startsWith('kj-')) renderLogo('KRONEN', 'JAGD', 22, 'kj');`; `kj-setup-screen`,`kj-edit-screen` in `bigLogo` (1015) |
+| 5 | `js/core.js:950` `showScreen()` | nach Z. 967: `if (id === 'kj-edit-screen') renderKjEditor();` und `if (id === 'kj-setup-screen') { kjLoadSettings(); renderRosterInputs('kj'); ensureRosterConnected('kj'); }`; Logo-Zweig nach Z. 1010 (TP-Zweig, vor dem `else` in 1011) `else if (id.startsWith('kj-')) renderLogo('KRONEN', 'JAGD', 22, 'kj');`; `kj-setup-screen`,`kj-edit-screen` in `bigLogo` (1015) |
 | 6 | `js/intro.js:2478` `INTRO_SLOTS` | `'kj-setup-screen': 'kj-intro-slot',` |
 | 7 | `js/feud.js:884` `BOARD_PUBLIC_SCREENS` | **nur** `'kj-screen'` (Z. 887 dazu) |
 | 8 | `js/feud.js:1272` `updateGamemaster()` | nach 1293: `if (kjState.active) return updateGamemasterKj();` — und nach 1299: `if (screenActive('kj-screen')) return updateGamemasterKj();` (sonst hängt das Panel nach `kjFinish` auf dem letzten Knopf, Anlass steht im Kommentar 1294–1297) |
-| 9 | `js/feud.js:2045` `updateGMBar()` | nach dem WWDS-Zweig (2062–2065): `if (kjState.active) { bar.innerHTML = '<span class="gm-label">Kronenjagd</span>' + kjGmControlsHtml(''); return; }`. DDF und PIH haben hier keinen Zweig (geprüft) — die Leiste geht bei ihnen nie auf, weil das Auto-Öffnen in Z. 2194 nur Feud/Jeopardy/WWM kennt. Für KJ empfohlen: `kjActive` in 2190–2194 aufnehmen, damit der Host auch ohne GM-Fenster weiterkommt |
-| 10 | `js/buzzer.js:742` `GM_REMOTE_ALLOWED_FNS` | Block `// Kronenjagd` nach Z. 761: `kjWeiter, kjWurfOeffnen, kjAufloesen, kjPause, kjFortsetzen, kjUndo, kjQuit, kjHostEingabe, kjDuellUrteil, kjKroneKaufen, kjSpielUeberspringen, kjUhrNeu, kjMusik` — endgültige Liste beim Bau per `grep -o "pfx}kj[A-Za-z]*\|opener\.kj[A-Za-z]*" js/kj*.js` abgleichen (Anlass im Kommentar 762–765) |
+| 9 | `js/feud.js:2045` `updateGMBar()` | nach dem WWDS-Zweig (2062–2065): `if (kjState.active) { bar.innerHTML = '<span class="gm-label">Kronenjagd</span>' + kjGmControlsHtml(''); return; }`. DDF und PIH haben hier keinen Zweig (geprüft) — die Leiste geht bei ihnen nie auf, weil das Öffnen in `handleLogoClick()` (Z. 2190–2195) nur Feud/Jeopardy/WWM kennt. Für KJ empfohlen: `kjActive` dort aufnehmen, damit der Host auch ohne GM-Fenster weiterkommt |
+| 10 | `js/buzzer.js:742` `GM_REMOTE_ALLOWED_FNS` | Block `// Kronenjagd` nach Z. 763 (Ende TP-Block; PIH 760–761): `kjWeiter, kjWurfOeffnen, kjAufloesen, kjPause, kjFortsetzen, kjUndo, kjQuit, kjHostEingabe, kjDuellUrteil, kjKroneKaufen, kjSpielUeberspringen, kjUhrNeu, kjMusik` — endgültige Liste beim Bau per `grep -o "pfx}kj[A-Za-z]*\|opener\.kj[A-Za-z]*" js/kj*.js` abgleichen (Anlass im Kommentar 764–767) |
 | 11 | `js/roster.js:13` `ROSTERS` | `kj: { lobby: 'kj-setup-lobby', inputs: 'kj-player-inputs', screen: 'kj-setup-screen' },` |
 
 **Was die elf nicht abdecken, aber nötig ist** (das sind die Stellen, die
@@ -343,10 +376,10 @@ bei PIH nachträglich auffielen):
 | Datei → Stelle | Eintrag |
 |---|---|
 | `js/resume.js` | fünf Stellen, Abschnitt 7 |
-| `js/buzzer.js:81` `RUNDEN_ZU` | `'kj/active': false, 'kjstand/pause': false` — sonst hält ein beim Neuladen offener KJ-Kanal die Handys in der nächsten Show fest (Anlass im Kommentar 70–80, „Sony hat gedreht") |
+| `js/buzzer.js:80` `RUNDEN_ZU` | `'kj/act/active': false, 'kj/stand/aktiv': false, 'kj/stand/pause': false` — sonst hält ein beim Neuladen offener KJ-Kanal (oder eine stehen gebliebene Pause) die Handys in der nächsten Show fest (Anlass im Kommentar davor, Z. 77 „Sony hat gedreht") |
 | `js/buzzer.js:356` `contextTeamNames` | nichts: ohne Eintrag fällt `kj` auf die Turnier-Teams zurück — genau richtig für eine teamlose Show |
-| `buzzer/index.html:18–22` | `<script src="kj.js" defer>`? — **nein, ohne `defer`, am Ende nach dem Inline-Block** (nach Z. 1684 `</script>`), damit `ref`, `acc`, `refreshRoot` schon stehen |
-| `buzzer/index.html:1137` `refreshRoot` | ein Haken vor der Abstimmung: `if (typeof kjHandyVorrang === 'function' && kjHandyVorrang()) return;` |
+| `buzzer/index.html:18–22` | `<script src="kj.js" defer>`? — **nein, ohne `defer`, am Ende nach dem Inline-Block** (Z. 1684: zwischen `</script>` und `</body>`), damit `ref`, `acc`, `refreshRoot` schon stehen |
+| `buzzer/index.html:1126` `refreshRoot` | ein Haken vor dem Schätz-Zweig (Z. 1137): `if (typeof kjHandyVorrang === 'function' && kjHandyVorrang()) return;` |
 | `.github/workflows/pages.yml:41–45` | Cache-Buster für `buzzer/kj.js` (Abschnitt 9) |
 | `styles.css` | eigener Abschnitt `/* ── KRONENJAGD ── */`, Flächen nur über `var(--tile, …)`, `var(--brd-surface, …)` (Doku `styles.css:75–101`); **keine** Regeln je Richtung, wenn es sich vermeiden lässt — PIH hat heute über 200 Zeilen je-Richtung-Regeln in `styles.css` |
 | `CLAUDE.md` „Struktur", BAUPLAN 0 („sieben Shows", „14 Dateien") | Zahlen und Liste nachziehen |
@@ -370,43 +403,66 @@ die eine Zeile in `kjFinish`.
 
 ---
 
-## 6 · Handy-Kanäle (Rahmen; Inhalt beim Agent „handy")
+## 6 · Handy-Kanäle (Entscheidung 1 und 2; Einzelheiten `handy/HANDY.md`)
 
-**Zwei Knoten, beide unter `buzzer/`:**
+**Vier Knoten unter `buzzer/kj/`**, das Handy hört gezielt auf jeden
+einzeln, nie auf `buzzer/kj` als Ganzes (BAUPLAN 3.6):
 
 | Pfad | Wer schreibt | Was |
 |---|---|---|
-| `buzzer/kj` | Host öffnet (`set`), Handys schreiben nur `answers/<acc.key>` | die **eine** offene Eingabe: `{ active, round, art, wer:[keys], daten, answers }` — `makeRoundChannel('buzzer/kj', 'answers', …)`, `round = nextRoundId(…)` |
-| `buzzer/kjstand` | nur Host | `{ pause, runde, rundenZahl, spieler: { <key>: { muenzen, kronen, inventar, feld, farbe } } }` — Handys hören gezielt auf `kjstand/pause` und `kjstand/spieler/<eigener key>`, nie auf den ganzen Knoten (BAUPLAN 3.6) |
+| `kj/stand` | Host (`update`) | `{ aktiv, runde, max, finale, pause, phase }` — `pause:true` schlägt auf jedem Handy alles |
+| `kj/leute` | Host, einmal je Spielstart / Host-Reload | `{ <key>: { n, a, c } }`, `c` = Index in `KJ_SPIELERFARBEN` |
+| `kj/p/<key>` | Host (`update`) | nur fürs eigene Handy: Münzen, Kronen, Inventar, Feld, Platz, letzter Wurf |
+| `kj/act` | Host (`set`, immer ganz) | die **eine** offene Eingabe: `{ active, round, art, wer, titel, info, opt, max, dauer, ab, a:null }` |
+| `kj/act/a/<round>/<key>` | **nur das eine Handy**, per `transaction` (einmal schreiben) | die Antwort |
 
-Warum **ein** Eingabe-Kanal statt einer je Interaktion: im Ablauf ist immer
-nur eine Eingabe offen (Würfeln — Feld — Minispiel folgen nacheinander).
-Ein Kanal heißt ein Listener, ein `RUNDEN_ZU`-Eintrag, eine
-Rundennummer-Logik auf dem Handy. Gegenstand-Einsatz läuft **mit** dem
-Würfeln (`art:'wurf'`, Antwort `{ wurf:true, gegenstand, ziel }`), nicht als
-eigener Schritt — sonst bei 8 Spielern zwei Wartephasen pro Runde.
+Host-Seite: `makeRoundChannel('buzzer/kj/act', 'a', cb)`,
+`round = nextRoundId(…)`. Warum **ein** Eingabe-Kanal statt einer je
+Interaktion: im Ablauf ist immer nur eine Eingabe offen (Würfeln — Feld —
+Minispiel folgen nacheinander). Ein Kanal heißt ein Listener, ein
+`RUNDEN_ZU`-Eintrag, eine Rundennummer-Logik auf dem Handy.
+**Gegenstand-Einsatz reist mit dem Wurf** (`art:'wurf'`, Antwort
+`{ wurf:true, gegenstand, ziel }`) — sonst bei 8 Spielern zwei Wartephasen
+pro Runde. Minispiele und Abstimmungen sind weitere `art`-Werte.
 
-**Der Host würfelt, das Handy tippt nur.** Die Augen zieht der Host
-(`Math.random` beim Eingang des Tipps). Ein Handy, das selbst würfelt, ist
-offen beschreibbar und damit fälschbar; außerdem müsste sonst jedes Handy
-dieselbe Würfelanimation zeitgleich zeigen.
+**Der Host würfelt, das Handy tippt nur.** Die Augen zieht der Host beim
+Eingang des Tipps und schreibt sie nach `kj/p/<key>/w`. Ein Handy, das
+selbst würfelt, wäre offen beschreibbar und damit fälschbar.
 
-Wer-zuerst-Fälle (falls die Regeln einen bringen, z. B. „schnellster
-Finger"): `transaction` wie `tpspin/by` — `fbshared.js:70` kann das schon
-für `ablauf.js`.
+### Frist, Stellvertretung, Standardantwort (Entscheidung 2)
 
-Gäste ohne Handy: wie PIH/DDF — `kjEingabe.hostAntworten`, Eingabe im
-GM-Panel über `kjHostEingabe(uid, wert)` (Vorbild `pihHostBidValue`,
-`js/pih.js:1039`). Würfeln für Gäste: ein Knopf „für Gäste würfeln". Mit
-acht Gästen ist die Show spielbar, aber langsam; das Setup sollte zählen und
-warnen („3 von 7 ohne Handy").
+- Jede Eingabe hat eine Frist: `act.dauer` (ms) ab `act.ab`
+  (`ServerValue.TIMESTAMP`). Pause setzt `ab:null` und merkt den Rest;
+  Fortsetzen schreibt `act` mit **derselben** `round` und neuem `ab`
+  neu (keine neue Runde, sonst verlieren die Handys ihre Eingabe).
+- Bis zum Ablauf zeigt das GM-Panel je fehlendem Spieler „Für <Name> …“
+  (`kjHostEingabe(uid, wert)`, Vorbild `pihHostBidValue`,
+  `js/pih.js:1039`). Die Host-Antwort landet in `eingabe.hostAntworten`
+  und schlägt eine später eintreffende Handy-Antwort desselben Spielers
+  nicht — wer zuerst da ist, zählt; der Host sieht, was gilt.
+- Bei Ablauf (Host-Uhr, `kjAblaufTimer`) füllt `kjFristAus()` alle
+  Fehlenden mit `KJ_STANDARDANTWORT[art]`:
+
+| `art` | Standardantwort |
+|---|---|
+| `wurf` | würfeln, kein Gegenstand |
+| `ziel`, `laden`, `krone` | nichts (kein Ziel → Feld verfällt, kein Kauf) |
+| `abstimmung` | keine Stimme |
+| `zahl`, `wahl`, `text`, `reaktion` (Minispiel) | letzter Platz |
+
+- Gäste ohne Handy sind derselbe Fall von Anfang an: für sie zeigt das GM
+  die Eingabe sofort. Knopf „für alle Gäste würfeln“. Das Setup zählt und
+  warnt („3 von 7 ohne Handy“).
+
+Wer-zuerst-Fälle (z. B. „schnellster Finger“): `transaction` wie
+`tpspin/by` — `fbshared.js:70` kann das schon für `ablauf.js`.
 
 Beitrittssperre: **keine** `lockBuzzerJoins` — PIH und DDF sperren auch
-nicht; wer mitspielt, steht in `wer:[keys]`. Ein nicht beteiligtes Handy
-sieht `screen-wait`.
+nicht; wer mitspielt, steht in `kj/leute` und `act.wer`. Ein nicht
+beteiligtes Handy sieht `act.info` bzw. `screen-wait`.
 
 **Handy-Vorrang** (`buzzer/kj.js`): `kjHandyVorrang()` liefert `true`, wenn
-`kjstand/pause` steht (Pausenbild, schlägt alles) oder eine KJ-Eingabe für
+`kj/stand/pause` steht (Pausenbild, schlägt alles) oder eine KJ-Eingabe für
 mich offen ist; dann hat sie den Screen gesetzt. Sonst `false`, und
 `refreshRoot` macht weiter wie heute — die übrigen Shows bleiben unberührt.
 
@@ -482,15 +538,15 @@ läuft; Wache: `if (!kjState.active || kjState.pause) return;`.
    `#kj-screen.kj-pausiert * { animation-play-state: paused }`, darüber die
    Pausenkarte (Zwischenstand) als Teil von `kj-screen` — der Spiegel trägt
    beides zum Beamer, kein Eigenskript nötig.
-4. Handys: `kjstand/pause = true` → Vorrang-Bildschirm „Pause".
+4. Handys: `kj/stand/pause = true` → Vorrang-Bildschirm „Pause".
    Eingaben werden auf dem Handy gesperrt; was in der Sekunde davor noch
    ankommt, zählt (der Host schließt nicht).
 5. Ton: `KjTon.pause()` (Musik ausblenden, nicht stoppen).
 6. `updateGamemaster()` — GM zeigt nur noch „▶ Weiter" und „Beenden".
 
 `kjFortsetzen()` spiegelt das: `uhr.bis = now + rest*1000`, Intervall neu,
-geparkten Schritt ausführen, Klasse weg, `kjstand/pause = false`,
-`KjTon.weiter()`. Handys bekommen den neuen Rest über `buzzer/kj/daten.rest`
+geparkten Schritt ausführen, Klasse weg, `kj/stand/pause = false`,
+`KjTon.weiter()`. Handys bekommen die neue Frist über `kj/act` (`ab` neu)
 mit derselben `round` (keine neue Runde, sonst verlieren sie ihre Eingabe).
 
 **Warum eine eigene Uhr statt `startRoundClock`** (`core.js:93`): die setzt
@@ -602,7 +658,7 @@ showScreen('kj-screen');
 - `GM_SHOWS` (Z. 50): `gm-kj`.
 - Handy-Zustände `buzzer-kj-wurf`, `buzzer-kj-wahl`, `buzzer-kj-pause`:
   eigene Zweige in `handySeite()` (Z. 118–143) — sie setzen per `__fbSet`
-  die Knoten `kj`/`kjstand` statt Screens von Hand, damit der echte
+  die Knoten `kj/stand`, `kj/act`, `kj/p/<key>` statt Screens von Hand, damit der echte
   Vorrang-Weg in `refreshRoot` mitgeprüft wird (BAUPLAN 5.1, zweite Regel).
 
 ### `tools/durchgang/index.html`
@@ -668,9 +724,9 @@ dem Fehler rot geworden (BAUPLAN 5.1).
 
 ### S4 · Handy-Grundkanal
 
-- `buzzer/kj` + `buzzer/kjstand` (Host), `buzzer/kj.js` mit Würfeln-Tippen,
+- `kj/stand`, `kj/leute`, `kj/p/<key>`, `kj/act` (Host), `buzzer/kj.js` mit Würfeln-Tippen,
   Stand-/Inventaranzeige, Pausenbild; Haken in `refreshRoot`; Script-Tag;
-  Gäste-Würfeln im GM.
+  Frist mit Standardantwort und „Für <Name> …“ im GM (Entscheidung 2).
 - Prüfen: `ablauf.js` (Teil Würfeln, Pause, F5 Host, Beenden →
   Folgeshow in der Lobby); `geraete.js` mit iPhone/WebKit für das Tippen;
   Handy neu laden mitten in der Würfelphase → kann noch tippen;
@@ -726,7 +782,7 @@ dem Fehler rot geworden (BAUPLAN 5.1).
 
 1. **`updateGMBar` hat für DDF/PIH keinen Zweig** (`feud.js:2045–2170`),
    obwohl BAUPLAN 2.3 #9 ihn verlangt — die Leiste öffnet sich für sie
-   nie (`feud.js:2194`). Für KJ nicht abschreiben, sondern einbauen.
+   nie (`handleLogoClick`, `feud.js:2190–2195`). Für KJ nicht abschreiben, sondern einbauen.
 2. **`buehne.js` fehlt im Cache-Buster** (`pages.yml:43`).
 3. **Globales `querySelector` trifft fremde Screens** (BAUPLAN 5.1) — in
    `kj-ui.js` immer von `#kj-screen` aus suchen; das Brett-SVG hat feste
@@ -734,10 +790,10 @@ dem Fehler rot geworden (BAUPLAN 5.1).
 4. **Gradient-IDs im Brett-SVG** müssen je Rendern eindeutig sein oder in
    `<defs>` einmalig außerhalb liegen — sonst trifft `url(#…)` das erste
    Vorkommen (Anlass `core.js:701–704`).
-5. **Teamfarben sind belegt** (BAUPLAN 4.4: 0 rot, 1 blau, 2 grün). Die
-   8-Spieler-Palette `KJ_FARBEN` sollte damit nicht verwechselbar sein,
-   wenn gleichzeitig Turnier-Teams angezeigt werden — Entscheidung beim
-   Design-Agent.
+5. **Teamfarben sind belegt** (BAUPLAN 4.4: 0 rot, 1 blau, 2 grün).
+   Entschieden (BRIEF 3): `KJ_SPIELERFARBEN` übernimmt sie bewusst als
+   Plätze 0–2. Im Turnier deshalb Spieler nie nur über die Farbe einem Team
+   zuordnen — Name/Figurnummer steht immer dabei.
 6. **`excluded: {}` schreibt Firebase nicht** — leere Listen als `null`.
 7. **Handy-Code ist für `check.js` unsichtbar.** Umbenennungen in
    `buzzer/kj.js` fallen nur in `geraete.js`/`ablauf.js` auf.
@@ -759,7 +815,11 @@ Beamer-Skript, Cache-Buster, Prüfwerkzeuge, neun Scheiben mit Prüfschritten.
 - Welche Fragensorten, Gegenstände, Minispiele und Feldregeln es am Ende
   gibt, kommt von den anderen Agents; `KjData`, `KjGegenstandId` und das
   GM-Allowlist-Set sind entsprechend nachzuziehen.
-- Kanalform (`buzzer/kj` + `buzzer/kjstand`) mit dem Handy-Agent abgleichen.
+- Kanalform: erledigt, Entscheidung 1 (Abschnitt 0 und 6).
+- Zeilennummern der elf Anmeldungen am 2026-12-19 per `grep` gegen
+  `origin/master` = `504e6b9` geprüft; korrigiert: #5 Logo-Zweig 1010,
+  #9 `handleLogoClick` 2190–2195, #10 nach 763 / Kommentar 764–767,
+  `RUNDEN_ZU` 80, `refreshRoot` 1126.
 
 **Empfehlung für den Einbau:** Scheiben S1–S3 zuerst und am Stück — danach
 ist die Show ohne einzigen Handy-Code spielbar und pausierbar, und jede

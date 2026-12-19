@@ -364,12 +364,15 @@
 
 /* ── 8 · Finale beginnt ───────────────────────────────────────────────── */
 .kj-mo[data-mo="finale"] .kj-mo-grund { background: color-mix(in srgb, var(--bg, #000) 96%, transparent); }
-.kj-band {
-  position: absolute; left: -10cqw; right: -10cqw; top: 33cqh; height: 34cqh; z-index: -1;
-  background: var(--kj-gold); transform: rotate(-4deg);
+/* Das Band haengt am Wort (::before), nicht fest auf 33-67cqh: so liegt es
+   immer hinter "FINALE" und verdeckt nicht die goldenen Rundenkreise darunter. */
+.kj-wort { position: relative; isolation: isolate; }
+.kj-wort::before {
+  content: ''; position: absolute; z-index: -1; left: -70cqw; right: -70cqw; top: -4cqh; bottom: -4cqh;
+  background: var(--kj-gold); transform-origin: left;
   animation: kjBand .55s cubic-bezier(.7,0,.25,1) .2s both;
 }
-@keyframes kjBand { from { transform: rotate(-4deg) scaleX(0); transform-origin: left; } }
+@keyframes kjBand { from { transform: scaleX(0); } }
 .kj-finale { display: grid; justify-items: center; gap: 4cqh; }
 .kj-wort { display: flex; font-family: var(--kj-schrift); font-size: 30cqh; line-height: .85; color: var(--on-accent, #1a1200); transform: rotate(-4deg); }
 .kj-wort span { display: inline-block; animation: kjBuchstabe .4s cubic-bezier(.3,1.6,.5,1) calc((.6 + var(--i) * .08) * 1s) both; }

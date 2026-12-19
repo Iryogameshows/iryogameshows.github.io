@@ -159,7 +159,7 @@ function renderBrett() {
     const hier = z.spieler.map((s, i) => ({ s, i })).filter(o => o.s.feld === f.id);
     const krone = z.krone === f.id;
     const symbol = krone ? 'kj-i-krone' : b.typen[f.typ].symbol;
-    const cls = ['kj-feld', krone && 'kj-krone', hier.length && 'kj-belegt'].filter(Boolean).join(' ');
+    const cls = ['kj-feld', krone && 'kj-krone', hier.length && 'kj-belegt', hier.length >= 5 && 'kj-voll'].filter(Boolean).join(' ');
     h += `<div class="${cls}" data-feld="${f.id}" data-typ="${f.typ}"${f.weg ? ` data-weg="${f.weg}"` : ''}
       style="grid-column:${f.x + 1};grid-row:${f.y + 1}">
       ${ico(symbol, 'class="kj-symbol"')}

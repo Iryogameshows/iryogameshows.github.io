@@ -25,7 +25,7 @@
   .leiste .trenn { width: 1px; height: 26px; background: #333; margin: 0 4px; }
   .rahmen { padding: 14px; display: grid; place-items: center; }
   .kj-buehne {
-    position: relative; width: min(100%, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9;
+    position: relative; width: min(100%, calc((100vh - var(--leiste-h, 60px) - 30px) * 16 / 9)); aspect-ratio: 16 / 9;
     overflow: hidden; background: var(--bg); background-image: var(--bg-img); background-size: var(--bg-size);
     container-type: size; box-shadow: 0 0 0 1px #333;
   }
@@ -78,6 +78,9 @@ const DATEN = {
   sieg:      () => ({ stand: stand() }),
 };
 
+/* Leiste bricht um: ihre Hoehe als --leiste-h, damit die Buehne ganz ins Fenster passt. */
+function leistenHoehe() { document.documentElement.style.setProperty('--leiste-h', document.getElementById('leiste').offsetHeight + 'px'); }
+leistenHoehe(); addEventListener('resize', leistenHoehe);
 const halter = document.getElementById('kj-halter');
 let zuletzt = 'krone';
 function spiele(art) {

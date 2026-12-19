@@ -8,6 +8,7 @@
      Sie setzt Variablen am <html>, laedt die Schriften aus vendor/fonts und
      braucht weder Firebase noch core.js. -->
 <script src="../../../js/theme.js"></script>
+<script src="../brett/brett-daten.js"></script>
 <style>
 /* ── Tokens ────────────────────────────────────────────────────────────────
    Grundwerte = Studio-Blau wie in buzzer/index.html. Eine Richtung aus
@@ -48,7 +49,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 /* ── Prototyp-Leiste (gehoert nicht zur Show) ─────────────────────────── */
 #proto{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;gap:6px;align-items:center;
        padding:6px 8px;background:#000c;backdrop-filter:blur(6px);font:13px/1.2 system-ui,sans-serif;color:#fff;}
-#proto select,#proto label{height:30px;border-radius:6px;background:#222;color:#fff;border:1px solid #444;font-size:13px;padding:0 4px;min-width:0;}
+#proto select,#proto label,#proto button{height:30px;border-radius:6px;background:#222;color:#fff;border:1px solid #444;font-size:13px;padding:0 4px;min-width:0;}
 #proto select{flex:1 1 0;}
 #proto label{display:flex;align-items:center;gap:4px;padding:0 6px;flex:none;}
 body.bild #proto{display:none;}
@@ -294,6 +295,7 @@ body:not(.bild){--toast-top:50px;}
   <select id="p-richtung" aria-label="Design-Richtung"></select>
   <select id="p-spieler" aria-label="Wer bin ich"></select>
   <label title="Vibration bei Druck (nur Android)"><input type="checkbox" id="p-haptik" checked> Haptik</label>
+  <button type="button" id="p-host" title="Host gibt im GM-Panel stellvertretend ein (BRIEF, Entscheidung 2)">Host</button>
 </div>
 
 <div id="app">
@@ -306,10 +308,11 @@ body:not(.bild){--toast-top:50px;}
 <script>
 'use strict';
 /* ── Fake-Daten ────────────────────────────────────────────────────────────
-   Farben = COLORS aus buzzer/index.html (Profil-Farbe beim Anmelden), in
-   derselben Reihenfolge. Die ersten drei sind zugleich die festen
-   Team-Farben aus BAUPLAN 4.4. */
-const FARBEN = ['#E8453C','#F97316','#FFD23F','#22C55E','#3B82F6','#8B5CF6','#EC4899','#14B8A6'];
+   Farben = KJ_SPIELERFARBEN aus ../brett/brett-daten.js (BRIEF, Entscheidung
+   3), Spieler i bekommt Farbe i. Rueckfall nur, falls die Datei fehlt. */
+const FARBEN = (typeof KJ_SPIELERFARBEN !== 'undefined')
+  ? KJ_SPIELERFARBEN.map(f=>f.hex)
+  : ['#E8453C','#3B82F6','#22C55E','#FACC15','#A855F7','#F97316','#EC4899','#06B6D4'];
 const SPIELER = [
   {n:'Lena',  a:'🦊', k:2, m:14, f:17},
   {n:'Jonas', a:'🐼', k:3, m:6,  f:9},
@@ -682,6 +685,16 @@ function leiste(){
   $('p-richtung').onchange = e=>{ applyThemeToDoc(document, e.target.value); setze('r', e.target.value); };
   $('p-spieler').onchange = e=>{ S.me=+e.target.value; setze('p', S.me); geh(S.z); };
   $('p-haptik').onchange = e=>{ S.haptik=e.target.checked; };
+  /* Stellvertretende Eingabe: der Host hat im GM-Panel „Für <Name> …" gedrückt.
+     Das Handy zeigt dann denselben Fertig-Zustand wie nach eigener Eingabe. */
+  $('p-host').onclick = ()=>{
+    const L=S.lokal; if (!['abstimmung','schaetzen','quiz','mehrheit','duell'].includes(S.z) || L.ab!=null) { toast('Hier gibt es nichts einzutragen'); return; }
+    if (S.z==='abstimmung') { L.wahl = andere()[0].i; L.ab = true; }
+    else if (S.z==='schaetzen') { L.wert = '500'; L.ab = true; }
+    else if (S.z==='mehrheit') { L.wahl = 0; L.ab = true; }
+    else { L.ab = 0; L.zeit = '–'; }
+    zeitStopp(); zeichne(); toast('Der Host hat für dich eingetragen');
+  };
 }
 function setze(k,v){ const q=new URLSearchParams(location.search); if(v===''||v==null) q.delete(k); else q.set(k,v); history.replaceState(null,'','?'+q.toString()+location.hash); }
 

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kronenjagd · Film-Intro (Prototyp)</title>
+<link href="../../../vendor/fonts/bebas-neue_inter_luckiest-guy_bungee_tilt-neon_press-start-2-335996.css" rel="stylesheet">
+<!-- styles.css bringt #kg-overlay, #kg-overlay.film und .ifw (ifAn/ifAus) mit,
+     genau wie in der Show. intro.css ist der Block, der beim Einbau dahinter kommt. -->
+<link href="../../../styles.css" rel="stylesheet">
+<link href="intro.css" rel="stylesheet">
+<style>
+  /* Nur der Prototyp: Startseite mit Showzeichen und Knöpfen. */
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #07081a; color: #eee; font-family: Inter, system-ui, sans-serif; }
+  .start { display: grid; justify-items: center; gap: 22px; text-align: center; padding: 24px; }
+  .start .zeichen { display: flex; gap: 28px; align-items: end; }
+  .start .zeichen svg { width: 160px; height: 160px; }
+  .start .zeichen svg.klein { width: 48px; height: 48px; }
+  .start h1 { font: 400 44px/1 'Bungee', sans-serif; margin: 0; letter-spacing: .02em; }
+  .start p { margin: 0; opacity: .7; max-width: 560px; line-height: 1.45; }
+  .start .knoepfe { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .start button { min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #3a3e86; background: #1b1e4a; color: inherit; font: 600 15px Inter, sans-serif; cursor: pointer; }
+  .start button.haupt { background: #F2C14E; border-color: #F2C14E; color: #1b1606; }
+  .start button:focus-visible { outline: 2px solid #F2C14E; outline-offset: 2px; }
+  .start code { background: #15173a; padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="start" id="start">
+  <div class="zeichen" id="zeichen"></div>
+  <h1>Kronenjagd</h1>
+  <p>Film-Intro „Brettspiel", reines CSS, Ton per WebAudio, rund 22 s.
+     Klick ins Intro beendet es. Ohne Ton an eine Stelle springen:
+     <code>zeige(sekunden)</code> in der Konsole oder <code>?t=13</code>.</p>
+  <div class="knoepfe">
+    <button class="haupt" id="los">Intro abspielen (mit Ton)</button>
+    <button id="stumm">Ohne Ton</button>
+  </div>
+</div>
+
+<script src="../brett/brett-daten.js"></script>
+<script src="shim.js"></script>
+<script src="zeichen.js"></script>
+<script src="intro.js"></script>
+<script>
+'use strict';
+/* Texte wie IntroTexte in der Show (introTexte). Der Name steckt nur hier. */
+const TEXTE = {
+  vorab: 'Heute Abend',
+  titelKlein: 'Die Brettspiel-Show',
+  titel1: 'Kronen',
+  titel2: 'jagd',
+  titelZeile: 'Würfeln · Zocken · Krone holen',   // · trennt die drei Schlagzeilen
+  preis: 'die Krone',
+};
+
+document.getElementById('zeichen').innerHTML =
+  kronenjagdZeichenSvg('kjz_gross') + kronenjagdZeichenSvg('kjz_klein', 'klein');
+
+/* Wie playFilmIntro() in js/intro.js, nur ohne runKgIntro: Overlay rein,
+   Ton einplanen, Klick blendet aus. */
+function spiele(mitTon) {
+  const alt = document.getElementById('kg-overlay'); if (alt) alt.remove();
+  const ov = document.createElement('div');
+  ov.id = 'kg-overlay'; ov.className = 'film';
+  ov.innerHTML = introKronenjagdHtml(TEXTE);
+  document.body.appendChild(ov);
+  if (mitTon && SFX.enabled) { const t0 = INTRO_TON.neu(); if (t0 >= 0) introKronenjagdTon(t0, INTRO_TON); }
+  ov.addEventListener('click', () => {
+    if (ov.classList.contains('leaving')) return;
+    ov.classList.add('leaving'); INTRO_TON.ausblenden();
+    setTimeout(() => ov.remove(), 800);
+  });
+  return ov;
+}
+document.getElementById('los').onclick = () => spiele(true);
+document.getElementById('stumm').onclick = () => spiele(false);
+
+/* Prüfhilfe: Intro (falls nötig) stumm starten und alle Animationen bei
+   t Sekunden anhalten. */
+window.zeige = function (t) {
+  if (!document.getElementById('kg-overlay')) spiele(false);
+  document.getAnimations().forEach(a => { a.pause(); a.currentTime = t * 1000; });
+};
+const q = new URLSearchParams(location.search);
+if (q.has('t')) requestAnimationFrame(() => zeige(+q.get('t')));
+</script>
+</body>
+</html>

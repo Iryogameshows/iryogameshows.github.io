@@ -23,7 +23,8 @@
   .pult button:focus-visible { outline: 2px solid #F2C14E; outline-offset: 2px; }
   .pult .info { margin-left: auto; font-size: 13px; opacity: .75; }
   main { padding: 14px; display: grid; gap: 14px; }
-  #quelle { width: min(100%, calc((100vh - 90px) * 16 / 9)); margin: 0 auto; }
+  /* Buehne passt ganz ins Fenster: Hoehe der (umbrechenden) Leiste kommt als --pult-h */
+  #quelle { width: min(100%, calc((100vh - var(--pult-h, 90px) - 30px) * 16 / 9)); margin: 0 auto; }
   body.spiegel main { grid-template-columns: 38fr 62fr; align-items: start; }
   body.spiegel #quelle { width: 100%; }
   body.spiegel figure { margin: 0; }
@@ -62,6 +63,8 @@
                'plus', '', 'duell', 'plus', 'pech', '', 'plus', 'laden', '', 'plus',
                'pech', 'duell', 'plus', '', 'plus', 'pech', '', 'laden', 'plus', 'duell', '', 'plus'];
   var spiegel = /spiegel=1/.test(location.search);
+  function pultHoehe() { document.documentElement.style.setProperty('--pult-h', document.querySelector('.pult').offsetHeight + 'px'); }
+  pultHoehe(); addEventListener('resize', pultHoehe);
   document.body.classList.toggle('spiegel', spiegel);
   document.querySelectorAll('.nur-spiegel').forEach(function (n) { n.hidden = !spiegel; });
 
@@ -116,8 +119,10 @@
 
   /* ── Spiegel-Probe: morphMirror 1:1 aus js/feud.js (ohne Typ-Kommentare),
      ausgeloest wie dort per MutationObserver -> requestAnimationFrame. */
-  function morphMirror(target, source) {
-    if (target.nodeType === 1 && source.nodeType === 1) {
+  /* nurKinder: Attribute der Wurzel nicht abgleichen. Ohne das bekam #ziel
+     id="quelle", verlor seine Breite und der Beamer blieb schwarz. */
+  function morphMirror(target, source, nurKinder) {
+    if (!nurKinder && target.nodeType === 1 && source.nodeType === 1) {
       var ta = target.attributes;
       for (var i = ta.length - 1; i >= 0; i--) { var nm = ta[i].name; if (!source.hasAttribute(nm)) target.removeAttribute(nm); }
       for (var j = 0; j < source.attributes.length; j++) { var at = source.attributes[j]; if (target.getAttribute(at.name) !== at.value) target.setAttribute(at.name, at.value); }
@@ -141,7 +146,7 @@
     var quelle = document.getElementById('quelle');
     function spiegeln() {
       if (geplant || !ziel) return; geplant = true;
-      requestAnimationFrame(function () { geplant = false; morphMirror(ziel, quelle); window.__spiegelZaehler++; });
+      requestAnimationFrame(function () { geplant = false; morphMirror(ziel, quelle, true); window.__spiegelZaehler++; });
     }
     ifr.addEventListener('load', function () {
       ziel = ifr.contentDocument.getElementById('ziel');

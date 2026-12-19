@@ -34,6 +34,7 @@
 <div class="leiste">
   <label>Lautstärke <input id="laut" type="range" min="0" max="1" step=".05" value=".8"></label>
   <label><input id="stumm" type="checkbox"> stumm</label>
+  <label><input id="musik" type="checkbox"> Musik dazu (Ducking hören)</label>
   <span id="status">aktiv: 0</span>
   <span id="duck"></span>
 </div>
@@ -48,6 +49,7 @@
 <div class="leiste"><button id="messen">Alle Effekte offline messen</button></div>
 <pre id="mess">–</pre>
 
+<script src="../musik/musik.js"></script>
 <script src="sfx.js"></script>
 <script>
 (function(){
@@ -101,6 +103,10 @@
   knopf('proben', 'Alle stoppen', 'alleStoppen()', 'leise', () => S.alleStoppen());
 
   document.getElementById('laut').addEventListener('input', e => S.lautstaerke(+e.target.value));
+  document.getElementById('musik').addEventListener('change', e => {
+    const M = window.KJMusik; if (!M) return;
+    if (e.target.checked) M.spiele('brett', { blende: 1 }); else M.stop(1);
+  });
   document.getElementById('stumm').addEventListener('change', e => S.stumm(e.target.checked));
   setInterval(() => { document.getElementById('status').textContent = 'aktiv: ' + S.aktiv(); }, 200);
   window.addEventListener('kronensfx:duck', e => {

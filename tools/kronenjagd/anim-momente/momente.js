@@ -8,16 +8,17 @@
 
    Beim Einbau: kjEsc durch escapeHtml aus js/core.js ersetzen. */
 
-/** Acht feste Spielerfarben (c) mit lesbarer Schrift darauf (f). */
+/** Acht feste Spielerfarben (c) mit lesbarer Schrift darauf (f) =
+ *  KJ_SPIELERFARBEN (brett/brett-daten.js: hex -> c, ink -> f). */
 const KJ_FARBEN = [
   { c: '#E8453C', f: '#FFFFFF' },  // rot
   { c: '#3B82F6', f: '#FFFFFF' },  // blau
-  { c: '#22C55E', f: '#06240F' },  // gruen
+  { c: '#22C55E', f: '#06210F' },  // gruen
   { c: '#FACC15', f: '#2A2000' },  // gelb
   { c: '#A855F7', f: '#FFFFFF' },  // violett
-  { c: '#F97316', f: '#2A1000' },  // orange
+  { c: '#F97316', f: '#2A1100' },  // orange
   { c: '#EC4899', f: '#FFFFFF' },  // pink
-  { c: '#14B8A6', f: '#032A26' },  // tuerkis
+  { c: '#06B6D4', f: '#002A33' },  // tuerkis
 ];
 
 /** @typedef {{name:string, nr:number}} KjSpieler  nr = Platz in KJ_FARBEN */
@@ -177,7 +178,7 @@ const KJ_MOMENTE = {
   finale(d) {
     const wort = Array.from('Finale').map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join('');
     const runden = (d.runden || []).map((r, i) => `<span class="kj-runde" style="--i:${i}">${kjN(r)}</span>`).join('');
-    return kjHuelle('finale', `<div class="kj-band"></div><div class="kj-finale">
+    return kjHuelle('finale', `<div class="kj-finale">
       <div class="kj-wort">${wort}</div>
       <div class="kj-runden">${runden}</div>
       <div class="kj-unter">${kjEsc(d.regel)}</div></div>`);

@@ -24,9 +24,9 @@
 @property --zahl { syntax: '<integer>'; inherits: false; initial-value: 0; }
 
 .kj-buehne {
-  /* feste Spielerfarben, 8 Plaetze. 0-2 = Teamfarben aus BAUPLAN 4.4. */
-  --kj-p0: #E8453C; --kj-p1: #3B82F6; --kj-p2: #22C55E; --kj-p3: #F5B300;
-  --kj-p4: #A855F7; --kj-p5: #EC4899; --kj-p6: #14B8A6; --kj-p7: #F97316;
+  /* feste Spielerfarben, 8 Plaetze = KJ_SPIELERFARBEN (brett/brett-daten.js). */
+  --kj-p0: #E8453C; --kj-p1: #3B82F6; --kj-p2: #22C55E; --kj-p3: #FACC15;
+  --kj-p4: #A855F7; --kj-p5: #F97316; --kj-p6: #EC4899; --kj-p7: #06B6D4;
   --kj-gold: #F2C14E; --kj-gold-dunkel: #A9771B; --kj-rot: #E8453C;
   --schritt: .34s;               /* Dauer eines Feldes beim Laufen (JS liest denselben Wert) */
 

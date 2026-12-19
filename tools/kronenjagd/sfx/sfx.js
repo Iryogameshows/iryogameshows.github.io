@@ -539,8 +539,11 @@
     try {
       if (duckHook) duckHook(staerke, dauer, name);
       else {
-        const m = /** @type {any} */ (window).KronenMusik;
-        if (m && typeof m.duck === 'function') m.duck(staerke, dauer);
+        // Standard: Musik aus ../musik/musik.js (window.KJMusik), falls geladen.
+        // staerke 1 = Musik weicht ganz -> KJMusik-Tiefe = Restpegel (1 = unveraendert).
+        // Untergrenze .2, damit die Musik nie ganz wegbricht.
+        const m = /** @type {any} */ (window).KJMusik;
+        if (m && typeof m.duckKurz === 'function') m.duckKurz(dauer, 1 - .8 * Math.max(0, Math.min(1, staerke)));
       }
       window.dispatchEvent(new CustomEvent('kronensfx:duck', { detail: { staerke, dauer, name } }));
     } catch (e) { console.warn('KronenSfx: Ducking-Hook warf', e); }

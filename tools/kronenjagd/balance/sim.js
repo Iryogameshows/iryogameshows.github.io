@@ -35,6 +35,9 @@ const DEFAULTS = {
   minispielTeilnahme: 1,  // Trostmünze für alle übrigen
   finaleFaktor: 2,        // Finale: Felder, Duell, Abstimmung ×Faktor
   finaleMinispiel: 1,     // 1 = auch Minispiel-Münzen im Finale ×Faktor
+  finaleFelder: 1,        // 1 = Felder, Duell, Abstimmung im Finale ×Faktor (REGELN 4.4: nein)
+  finaleKronenfelder: 0,  // zusätzliche Kronenfelder ab der ersten Finalrunde (REGELN 4.4: 1)
+  startBonus: 0,          // Münzen beim Überqueren/Landen auf Start (REGELN 4.2: 5, Brett: 3)
   bonusKronen: 3,         // Anzahl Bonuskronen = die ersten N aus bonusArten
   bonusArten: ['minispiel', 'muenzen', 'pech'], // minispiel | muenzen (Höchststand) | pech | felder (gelaufen)
   bonusGleichstandAlle: 1,// 1 = bei Gleichstand bekommen alle Gleichen die Bonuskrone
@@ -138,7 +141,8 @@ function playGame(c) {
 
   for (let r = 1; r <= c.runden; r++) {
     const fin = r > c.runden - c.finaleRunden;
-    const F = fin ? c.finaleFaktor : 1;
+    const F = fin && c.finaleFelder ? c.finaleFaktor : 1;
+    if (r === c.runden - c.finaleRunden + 1) for (let j = 0; j < c.finaleKronenfelder; j++) { krone.push(-1); moveCrown(krone.length - 1); }
     st.zeit += c.tWuerfeln;
     const start = (r - 1) % n;
     for (let s = 0; s < n; s++) {
@@ -170,6 +174,7 @@ function playGame(c) {
       st.zeit += c.tZug;
       for (let k = 1; k <= steps; k++) {
         p.pos = (p.pos + 1) % L;
+        if (p.pos === 0 && c.startBonus) gain(p, c.startBonus);
         const last = k === steps;
         const j = krone.indexOf(p.pos);
         if (j >= 0 && (c.vorbeiziehen || last)) {
@@ -430,15 +435,32 @@ function report(brief) {
   return o.join('\n');
 }
 
+// Abgleich 2026-12-19: Brett (brett/brett-daten.js), regeln/REGELN.md 2-4 und
+// 6.1, items/items.json. Was die Simulation nicht kennt (Pakte, Geschenke,
+// Hofrat-Erlasse, Raubfelder im Finale, Schleichweg, Kronenauktion), fehlt.
+const REGELN = {
+  feldPlus: 12, feldMinus: 5, feldEreignis: 6, feldDuell: 4, feldLaden: 2, feldAbstimmung: 3, feldBonus: 0,
+  plus: 3, minus: 3, startBonus: 5, startMuenzen: 10, wuerfel: 6, kronenpreis: 10, kronenfelder: 1,
+  finaleKronenfelder: 1, finaleFaktor: 2, finaleFelder: 0, finaleMinispiel: 1,
+  minispiel: [8, 5, 3, 2, 1], minispielSkalieren: 0, minispielTeilnahme: 0,
+  bonusKronen: 3, bonusArten: ['minispiel', 'pech', 'felder'],
+  preisDoppel: 5, preisDieb: 6, diebMenge: 5, preisSchild: 5, preisTausch: 7, preisRaub: 0,
+  // Zeitmodell aus REGELN 3 (dort selbst als ungeprüft markiert)
+  tWuerfeln: 35, tZug: 18, tDuell: 30, tAbstimmung: 35, tLaden: 0, tEreignis: 0, tKrone: 10,
+  tMinispiel: 100, tZwischenstand: 30, tFix: 960,
+};
+
 // ---------- main ----------
 const raw = parseArgs(process.argv.slice(2));
 if (raw.hilfe || raw.help) {
   console.log('Parameter (Standardwert = BRIEF-Annahme):');
   for (const [k, v] of Object.entries(DEFAULTS)) console.log(`  --${k} ${Array.isArray(v) ? v.join(',') : v}`);
   console.log('  --empfehlung 1   Empfehlung als Grundlage: ' + JSON.stringify(EMPFEHLUNG));
+  console.log('  --regeln 1       Stand REGELN.md/Brett/items.json als Grundlage');
   process.exit(0);
 }
-const cfg = withOpts(raw.empfehlung === '1' ? { ...DEFAULTS, ...EMPFEHLUNG } : DEFAULTS, raw);
+const basis = raw.regeln === '1' ? { ...DEFAULTS, ...REGELN } : raw.empfehlung === '1' ? { ...DEFAULTS, ...EMPFEHLUNG } : DEFAULTS;
+const cfg = withOpts(basis, raw);
 if (raw.spieler || raw.runden || raw.einzeln) {
   const s = simulate(cfg);
   console.log(table(STD_HEAD, [stdRow(`${cfg.spieler} Sp., ${cfg.runden} R.`, s)]));

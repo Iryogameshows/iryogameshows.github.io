@@ -57,6 +57,8 @@
   <div class="reihe" style="margin-top:10px">
     <button id="duckHalten">Ducking halten (gedrückt)</button>
     <button id="duckKurz">Ducking 2 s + Test-Piep</button>
+    <button id="sfxKrone">SFX Krone (duckt selbst)</button>
+    <button id="sfxGong">SFX Duell-Gong (duckt selbst)</button>
   </div>
 </section>
 
@@ -66,6 +68,7 @@
 </section>
 
 <script src="musik.js"></script>
+<script src="../sfx/sfx.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const M = window.KJMusik;
@@ -114,6 +117,9 @@
       o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.35);
     });
   };
+  const S = window.KronenSfx;
+  $('sfxKrone').onclick = () => { if (S) { S.entsperren(); S.kroneGewonnen(); } };
+  $('sfxGong').onclick = () => { if (S) { S.entsperren(); S.duellGong(); } };
   setInterval(() => {
     const s = M.status();
     $('spannW').textContent = s.spannung.toFixed(2);

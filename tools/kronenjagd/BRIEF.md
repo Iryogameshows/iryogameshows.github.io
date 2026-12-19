@@ -73,3 +73,22 @@ Zuerst lesen: `CLAUDE.md`, `BAUPLAN.md` (Abschnitte 1–4 mindestens).
   Einbau empfiehlst.
 - Prototypen als eigenständige `index.html` im eigenen Ordner, im Browser
   direkt per Datei oder lokalem Server lauffähig.
+
+## Entscheidungen nach Runde 1 (2026-12-19, verbindlich)
+
+1. **Handy-Kanal:** der Entwurf aus `handy/HANDY.md` gilt (`buzzer/kj/stand`,
+   `kj/leute`, `kj/p/<key>`, `kj/act` mit Antworten unter
+   `kj/act/a/<round>/<key>` per transaction). Minispiele, Gegenstände
+   (Einsatz wird mit dem Wurf geschickt) und Abstimmungen laufen darüber.
+   Die abweichenden Vorschläge in `minispiele/`, `regeln/`, `items/` sind
+   damit erledigt.
+2. **Ausgefallenes Handy:** jede Eingabe hat eine Frist. Bis dahin kann der
+   Host im GM-Panel stellvertretend eingeben („Für <Name> …"). Läuft die
+   Frist ab, greift die feste Standardantwort (würfeln, kein Gegenstand,
+   keine Stimme, im Minispiel letzter Platz).
+3. **Spielerfarben:** `KJ_SPIELERFARBEN` aus `brett/brett-daten.js`.
+4. **Name:** bleibt Arbeitstitel KRONENJAGD, Code-Kürzel `kj`. Den Namen
+   entscheidet David.
+5. **Sparsam lesen:** Runde 1 hat das Nutzungskontingent gesprengt. Nur den
+   eigenen Ordner, diese Datei und gezielt die genannten Stellen lesen;
+   nicht CLAUDE.md, BAUPLAN.md oder große js-Dateien komplett.
