@@ -12,6 +12,55 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-19 — `61a2387` Kronenjagd-Entwürfe Runde 2: die 9 abgebrochenen Bereiche fertig
+
+**Auftrag (David):** „kannst du den rest zusammenfassen, und auf weniger
+Agents aufteilen?" → 3 Agents statt 9, Lesen auf eigene Ordner begrenzt.
+
+- **Gemacht:** Widersprüche aus Runde 1 entschieden und in `BRIEF.md`
+  („Entscheidungen nach Runde 1") festgeschrieben: Handy-Kanal nach
+  `handy/HANDY.md` (`buzzer/kj/…`), ausgefallenes Handy = Frist + Host gibt
+  stellvertretend ein, danach Standardantwort; Farben `KJ_SPIELERFARBEN`
+  (`brett/brett-daten.js`); Name bleibt Arbeitstitel, Kürzel `kj`.
+  Agents: (1) Brett + Balancing + Architektur, (2) Handy-UI + Animationen
+  Brett/Momente + Intro, (3) Musik + SFX.
+- **Ergebnisse (laut Agent-Berichten):**
+  - Brett: 8 Figuren pro Feld passen (neue Klasse `kj-voll`), `brett.json`.
+  - Balance: mit **einem** Kronenfeld nur ~4,6 Kronen in 10 Runden, 32–42 %
+    ohne Krone. Empfehlung: 3 Kronenfelder (4 bei 7–8 Spielern, +1 im
+    Finale), Preis 12, Runden 10 (6 Sp.) / 8 (8 Sp.), Minispiel 6/4/3/2/1.
+    Dann 13–17 % ohne Krone. Dauer 70–94 min je Zeitmodell, ungemessen.
+  - Architektur: Entscheidungen eingearbeitet, Zeilennummern der elf
+    Anmeldungen gegen `504e6b9` per grep geprüft, 5 korrigiert.
+  - Handy-UI: 13 Zustände bei 375×812, „Host"-Knopf für Stellvertretung.
+  - anim-brett: Spiegel-Probe-Fehler behoben (Beamer blieb schwarz),
+    Abweichung Spiegel ≤ 0,007 % nach einer Runde.
+  - anim-momente: 10 Momente, reduced-motion → 0 laufende Animationen.
+  - Intro: `index.html` fehlte, neu; Standbilder 2,2–20 s angesehen.
+  - Musik/SFX: Ducking-Aufruf in sfx.js zeigte auf nicht vorhandenes
+    `KronenMusik.duck` — jetzt `KJMusik.duckKurz`. 8 Würfel Spitze 0,912.
+- **Geprüft (von mir):** `node --check` aller geänderten JS ohne Fehler,
+  `brett.json` parst, grep auf fetch/XHR/firebase/eval in neuen und
+  geänderten Dateien: nichts. `node check.js` „alles in Ordnung". Die
+  Browser-Prüfungen stammen aus den Agent-Berichten, nicht von mir
+  wiederholt. Ton von niemandem angehört.
+- **Offen:** REGELN.md und items.json (`kronenPreisStandard`) tragen noch die
+  alten Zahlen; `KJ_BRETT` kennt nur ein Kronenfeld; Brett-Datenmodell passt
+  nicht ganz zu `KjBrett` (ARCHITEKTUR Abschnitt 0); andere
+  Design-Richtungen, 1920×1080, echter Beamer, iOS ungeprüft; Intro: Krone
+  berührt bei 11 s die Schlagzeile; abgebrochener Trommelwirbel lässt die
+  Musik bis zum Plan-Ende abgesenkt. Name offen.
+- **Fallstricke:** headless-Chrome startet auf diesem Rechner nicht (kein
+  Chrome, msedge nicht startbar) — `tools/shots` läuft hier vermutlich
+  nicht; Agents haben im Browser-Pane geprüft. Runde 2 kostete ~570k Token
+  für 3 Agents.
+- **Nächste Schritte:** (1) Gesamtplan mit Namensvorschlag an David;
+  (2) nach Freigabe Einbau nach `architektur/ARCHITEKTUR.md`, Scheiben
+  S1–S3 zuerst (Automat ohne Handy, spielbar und pausierbar); Zahlen dabei
+  aus `balance/BALANCE.md` übernehmen.
+
+---
+
 ## 2026-12-19 — `b0c1daa` Neue Show (Arbeitstitel Kronenjagd): Entwürfe, Abbruch am Nutzungslimit
 
 **Auftrag (David):** eigene Gameshow „in die Richtung Magic the Noah"
