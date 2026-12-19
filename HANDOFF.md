@@ -12,6 +12,67 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-19 — `b0c1daa` Neue Show (Arbeitstitel Kronenjagd): Entwürfe, Abbruch am Nutzungslimit
+
+**Auftrag (David):** eigene Gameshow „in die Richtung Magic the Noah"
+(YouTuber, selbstgebaute Gameshows mit Freunden). Einzelspieler, mind. 6
+müssen mitspielen können (3–8), Handys aktiv mit vielen Mechaniken
+(tippen, abstimmen, Ziele wählen), 60–90 min, jederzeit pausierbar.
+Gestaltung komplett freigegeben. Ausdrücklich gewünscht: viele Agents
+parallel (Konzept, Mechanik, Animation, Musik „usw.").
+
+- **Gemacht:** gemeinsamer Auftrag `tools/kronenjagd/BRIEF.md`, dann 16
+  Agents parallel, je eigener Ordner unter `tools/kronenjagd/`. Nichts in
+  `js/`, `index.html`, `styles.css`, `buzzer/`, `mainscreen/` geändert.
+- **Fertig (mit Abschlussbericht):** `regeln/` (Phasen-Automat, 23 Phasen,
+  Pakte/Hofrat/Kopfgeld, Finale, Namensvorschlag THRONRAUB), `minispiele/`
+  (19 Spiele, erste Welle: Zahlennebel, Herdentrieb, Blitzrunde,
+  Einzelgänger, Tresor, Spiegelbild, Lichtschranke, Zündschnur), `inhalte/`
+  (fragen.json, 311 Einträge, nur 3 Zahlen im Netz geprüft — Schätzfragen
+  vor dem ersten Abend gegenlesen), `items/` (19 Gegenstände, 39
+  Ereigniskarten, Auflösung in 6 festen Klassen), `handy/` (Kanal
+  `buzzer/kj`, Antworten per transaction unter Rundennummer), `host/`
+  (Tutorial, GM-Panel je Phase, Moderationskarten, Mockup gm.html), `qa/`
+  (33 Risiken, 27 Abnahmepunkte, Skizzen für ablauf.js/geraete.js).
+- **Abgebrochen** (5-Stunden-Limit, Agents mitten im Lauf beendet, Stand
+  wie hinterlassen, kein Abschlussbericht): `brett/`, `balance/` (sim.js
+  lief, ergebnis.md hat Zahlen), `architektur/` (ARCHITEKTUR.md bis zur
+  Empfehlung geschrieben: Scheiben S1–S3 zuerst), `handy-ui/`, `anim-brett/`,
+  `anim-momente/`, `intro/`, `musik/`, `sfx/`.
+- **Geprüft:** alle 7 JS-Dateien der abgebrochenen Ordner `node --check`
+  ohne Fehler; grep auf Netzaufrufe/Firebase/eval: nur relative Verweise auf
+  vendor-Schriften, styles.css, theme.js; musik.js speichert Lautstärke in
+  localStorage. Prototypen **nicht** im Browser angesehen. `node check.js`
+  „alles in Ordnung" (prüft tools/ nicht).
+- **Widersprüche, beim Zusammenführen zu entscheiden:**
+  1. Handy-Kanal: `handy/` will einen Knoten `kj/act` + transaction je
+     Runde; `minispiele/` will `kj/state` + `kj/in/{key}` ohne transaction;
+     `regeln/` schlägt `kj/view` + `kj/eingaben` vor; `items/` eigene
+     `buzzer/kjitem`/`kjreact`. → einen wählen (Empfehlung: `handy/`).
+  2. Ausgefallenes Handy: `regeln/` lässt automatisch weiterspielen,
+     `qa/` und `host/` lassen den Host stellvertretend eingeben.
+  3. Spielerfarben (8): `host/` und `brett/` haben je einen Vorschlag.
+- **Fallstricke:** 16 Agents gleichzeitig haben Davids 5-Stunden-Kontingent
+  in einem Zug verbraucht. Künftig höchstens 3–4 gleichzeitig, und
+  abgebrochene per SendMessage fortsetzen statt neu starten.
+- **Aktueller Stand / Stopppunkt:** Entwürfe liegen, nichts eingebaut,
+  kein Zusammenführungs-Plan, keine Freigabe von David.
+- **Kreative Ansätze:** Party-Brettspiel am Beamer (Rundkurs ~32 Felder,
+  wanderndes Kronenfeld), alle würfeln gleichzeitig am Handy, Minispiel je
+  Runde, Gegenstände im Handy-Inventar, Pakte mit „Treu oder Dolch",
+  Hofrat alle 4 Runden als eingebaute Pause, Chaos-Regler, Finale mit
+  Kronenauktion. Namen im Raum: Kronenjagd, Thronraub, Königsmacher,
+  Kronkorken, Thronräuber, Kronenfieber. Nichts von Magic the Noah kopiert.
+- **Nächste Schritte:** (1) nach Reset die 9 abgebrochenen Ordner sichten,
+  nur die nötigen fertigstellen (Brett, Architektur zuerst), einzeln statt
+  parallel; (2) Widersprüche oben entscheiden, einen Plan mit Namen an David;
+  (3) nach Freigabe Einbau in Scheiben nach `architektur/ARCHITEKTUR.md`.
+- **Nebenbei:** lokale Änderung an `tools/keller/hol.js` liegt im Stash
+  („hol.js lokal, vor Merge"), weil `tools/keller/` upstream in `72b4213`
+  gelöscht wurde.
+
+---
+
 ## 2026-12-04 — `e9bef2e` Feud-Logo: FAMILY FEUD
 
 - **Gemacht:** David auf den offenen Punkt aus `e4ee6a9`: „Ja, FAMILY FEUD".
