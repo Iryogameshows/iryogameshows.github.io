@@ -12,6 +12,35 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `288e2ed` `7970002` Jury-Bühne: zwei Agents, Bildqualität „wie gefilmt"
+
+**David:** Feinschliff mit zwei Agents (einer schlägt vor und baut, einer
+prüft auf höchstem Standard). Messlatte ist die QUALITÄT eines TikToks
+(Universum in 10 s, reiner Code), nicht dessen Kamerafahrt. Nur Arbeitsbranch.
+
+- **Runde 0 (Prüfer: 6/10):** Kellen erschienen aus dem Nichts, Tomate nie in
+  der Hand, Tafel vor Köpfen, Kamerasprung bei 13,2 s.
+- **Runde 1 `288e2ed` (7/10):** alle vier behoben, neue Pointe (Wecker klingelt
+  im Dackel). Befund danach: alles gleich hell und gleich detailreich; 4 % fast
+  schwarze Fläche gegen 32 % in der Referenz.
+- **Runde 2 `7970002`:** eine seitliche Lampe mit abstandsabhängigem Schatten, dunkle
+  ruhige Wand, Schein um die Birne, farbiges Rücklicht, Durchscheinen,
+  Bewegungsunschärfe, keine Nachschärfung. Stufe `guete('film')` (mehrere
+  Teilbilder je Bild, nur zum Rendern). Ton: `ton.mjs` + Ereignisliste in
+  `probe.mjs`, `ton-wav.mjs` schreibt die WAV. `film.mjs` rendert.
+  Von mir: Omas Hinterkopf hatte keine Haare und eine Texturkante.
+- **Gemessen vom Bauer:** Gesicht zu Wand 3,2–5,5, 19 % unter Wert 25,
+  Pixelmuster weg (Nase −0,08 → 0,74), Kontraste 7,2–10,2. Kosten ohne
+  Grafikkarte: hoch +8 %, mittel +29 %, spar +22 %.
+- **Verworfen:** Vorspann als eine Kamerafahrt (Missverständnis meinerseits).
+- **Offen:** Nachprüfung Runde 2; Ton von niemandem gehört; Bildrate auf echter
+  Grafikkarte; Live-Stufen ohne eigene Unschärfe an Armen und Konfetti;
+  Testseite noch ohne Ton; die Pointe passt nur zum Probetext.
+- **Fallstricke:** Beide Agents zusammen über 880 000 Token. Filmstufe braucht
+  ~31 s je Bild und Fenster in 720p (16 Teilbilder).
+
+---
+
 ## 2026-12-22 — `49aee27` Jury-Bühne: Feinschliff, Gütestufen, Testseite
 
 **David:** „Der Look is okay denk ich aber nicht perfekt" (ohne Einzelpunkte).
