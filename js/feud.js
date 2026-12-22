@@ -891,10 +891,13 @@ const BOARD_PUBLIC_SCREENS = [
   'tournament-board-screen',
 ];
 /** Die CSS-Regel dazu: `.screen`, die keiner der erlaubten IDs entspricht.
+ *  Ausgenommen `.cs`: so heissen die Stufen der Intros (introSlideHtml), und sie sind auch
+ *  `.screen`. Ohne die Ausnahme lief das Keller- und Geburtstags-Intro am Beamer ohne
+ *  Text - am Host fiel es nicht auf (gefunden 2026-12-22 mit tools/shots/intros.js).
  *  @returns {string} */
 function boardHiddenScreensCss(){
   const raus = BOARD_PUBLIC_SCREENS.map(id => `:not(#${id})`).join('');
-  return `.screen${raus}{display:none!important;}`;
+  return `.screen:not(.cs)${raus}{display:none!important;}`;
 }
 
 /* Das Zuschauerfenster von Hand aufmachen, ohne ein Spiel zu starten.

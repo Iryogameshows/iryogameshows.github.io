@@ -340,6 +340,8 @@ function playIntro(daten, onDone){
   const overlay = document.createElement('div');
   overlay.id = 'kg-overlay';
   overlay.innerHTML = buehne;
+  overlay.dataset.film = stage.key;
+  overlay.dataset.takt = JSON.stringify({ dur, n: slides.length });
   const buehnenEl = /** @type {HTMLElement} */ (overlay.firstElementChild);
   if (stage.key === 'geburtstag') introBalloons(buehnenEl);
   if (stage.key !== 'neon') introDust(buehnenEl);
@@ -2221,13 +2223,13 @@ function introDracheTon(t0, A){
 }
 
 const INTRO_FILME = {
-  drache:    { name:'Drachenflug', html: introDracheHtml, ton: introDracheTon, bday: true },
-  geisterbahn: { name:'Geisterbahn', html: introGeisterbahnHtml, ton: introGeisterbahnTon },
-  arcade:    { name:'Arcade',    html: introArcadeHtml,    ton: introArcadeTon },
-  primetime: { name:'Primetime', html: introPrimetimeHtml, ton: introPrimetimeTon },
-  regie:     { name:'Regie',     html: introRegieHtml,     ton: introRegieTon },
-  tresor:    { name:'Tresor',    html: introTresorHtml,    ton: introTresorTon },
-  outrun:    { name:'Outrun',    html: introOutrunHtml,    ton: introOutrunTon },
+  drache:    { name:'Drachenflug', html: introDracheHtml, takt: INTRO_DR, ton: introDracheTon, bday: true },
+  geisterbahn: { name:'Geisterbahn', html: introGeisterbahnHtml, takt: INTRO_GB, ton: introGeisterbahnTon },
+  arcade:    { name:'Arcade',    html: introArcadeHtml,    takt: {}, ton: introArcadeTon },
+  primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT, ton: introPrimetimeTon },
+  regie:     { name:'Regie',     html: introRegieHtml,     takt: INTRO_RG, ton: introRegieTon },
+  tresor:    { name:'Tresor',    html: introTresorHtml,    takt: INTRO_TR, ton: introTresorTon },
+  outrun:    { name:'Outrun',    html: introOutrunHtml,    takt: INTRO_OR, ton: introOutrunTon },
 };
 
 /** Spielt ein Film-Intro. Der Rahmen (Klick zum Beenden, Ausblenden,
@@ -2240,6 +2242,9 @@ function playFilmIntro(key, onDone){
   const overlay = document.createElement('div');
   overlay.id = 'kg-overlay';
   overlay.className = 'film';
+  // Fuer die 3D-Kulisse am Beamer (mainscreen/introwelt.js): welches Intro, welche Zeiten.
+  overlay.dataset.film = key;
+  overlay.dataset.takt = JSON.stringify(film.takt);
   overlay.innerHTML = film.html(introTexte);
   runKgIntro(overlay, onDone);
   if (SFX.enabled){
@@ -2514,9 +2519,17 @@ function toggleIntroPicker(){
   introSaveChoice();
 }
 
+/** Schluessel der Kulisse zum gewaehlten Intro: Film oder eine der drei Buehnen. */
+function introKulisse(){
+  const v = fieldVal('intro-variant');
+  return INTRO_FILME[v] ? v : v === 'bday' ? 'geburtstag' : v === 'custom' ? introStage() : 'buehne';
+}
+
 /* Die Auswahl ueberlebt das Neuladen. Ohne das muesste der Host sie vor jeder
    Show neu setzen - und bei einem Neuladen mitten im Abend waere sie weg. */
 function introSaveChoice(){
+  // Der Beamer uebersetzt die 3D-Kulisse schon jetzt (mainscreen/introwelt.js), nicht erst beim Start.
+  document.body.dataset.intro = fieldChecked('enable-gameshow-intro') ? introKulisse() : '';
   storeSetJson('introChoice', {
     on: fieldChecked('enable-gameshow-intro'),
     variant: fieldVal('intro-variant') || 'keller',
@@ -2528,6 +2541,7 @@ function introLoadChoice(){
   const box = fieldEl('enable-gameshow-intro');
   if (box) box.checked = !!c.on;
   fieldSet('intro-variant', c.variant || 'keller');
+  document.body.dataset.intro = c.on ? introKulisse() : '';
 }
 
 /** Spielt das eingestellte Intro und ruft danach onDone. Ist keins gewaehlt,
