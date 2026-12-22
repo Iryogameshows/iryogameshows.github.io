@@ -12,6 +12,30 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `765b3ca` Alle Shows auf Jury-Niveau: Plan und Pilot Family Feud
+
+**David:** „rework bitte alles Gameshows, und alle Designs + alle Intros auf einem
+ähnlichen Niveau". Nur Arbeitsbranch. Der Plan unten ist ein Vorschlag, David hat ihn
+noch nicht bestätigt.
+
+- **Bestand angesehen:** sieben Shows in Studio, Studio-Gold, Late Night, Bauhaus:
+  überall flache Karten auf Farbflächen, die 20 Richtungen färben vor allem um.
+- **Leitidee:** je Show ein echter Ort mit einer echten Maschine, die die Spielmechanik
+  IST. Feud: Mehrzweckhalle, Fallblatt-Tafel. Jeopardy: Elektroladen, Wand aus
+  Röhrenfernsehern. WWM: Tresorraum, Schließfächer als Gewinnleiter. WWDS:
+  Museumsmagazin, Kategorien sind Schubladen. DDF: Jahrmarkt, Falltüren. PIH:
+  Supermarkt nach Ladenschluss, Kasse druckt den Preis. TP: Konditorei, das Rad ist eine Torte.
+- **Designs:** nicht 7 × 20 Bühnen. Vorschlag: Richtungen bleiben für Menü, Handys,
+  Rückfall und geben der Bühne höchstens Licht und Farbe.
+- **Intros:** je Show eine Fahrt in den eigenen Ort bis zur Titelkarte.
+- **Pilot:** `tools/buehnen/halle.mjs` (Szene), `bild.mjs` (rendert ein Standbild).
+- **Geprüft:** nur Standbilder in 720p mit 34 aufsummierten Durchgängen (rund 1 s je
+  Durchgang ohne Grafikkarte). Nichts bewegt, nichts im Spiel, kein Ton.
+- **Offen:** Davids Urteil zur Richtung; Bildrate auf dem Show-PC (auch für die Jury
+  nie gemessen); Spiegelboden und weiche Schatten müssen live günstiger werden.
+- **Fallstricke:** Feud-Antworten sind länger als 12 Zeichen; die Tafel braucht eine
+  Regel für lange Texte (zweizeilig oder schmalere Blätter).
+
 ## 2026-12-22 — `6c4585c` Die Jury spinnt: 3D-Bühne im echten Spiel
 
 **David:** „Bühne einbauen". Nur Arbeitsbranch, noch nicht live.
