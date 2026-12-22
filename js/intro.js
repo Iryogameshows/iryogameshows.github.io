@@ -341,7 +341,7 @@ function playIntro(daten, onDone){
   overlay.id = 'kg-overlay';
   overlay.innerHTML = buehne;
   overlay.dataset.film = stage.key;
-  overlay.dataset.takt = JSON.stringify({ dur, n: slides.length });
+  overlay.dataset.takt = JSON.stringify({ dur });
   const buehnenEl = /** @type {HTMLElement} */ (overlay.firstElementChild);
   if (stage.key === 'geburtstag') introBalloons(buehnenEl);
   if (stage.key !== 'neon') introDust(buehnenEl);
@@ -2525,11 +2525,19 @@ function introKulisse(){
   return INTRO_FILME[v] ? v : v === 'bday' ? 'geburtstag' : v === 'custom' ? introStage() : 'buehne';
 }
 
+/** @param {boolean} an */
+function introVorab(an){
+  const k = an ? introKulisse() : '', d = document.body.dataset;
+  // Die Buehnen haben je Text einen anderen Takt; vorab reicht der Standard, der Rest kommt beim Start.
+  d.introTakt = !k ? '' : JSON.stringify(INTRO_FILME[k] ? INTRO_FILME[k].takt : { dur: fieldVal('intro-variant') === 'custom' ? introSeconds() : INTRO_PRESETS.keller.daten().seconds });
+  d.intro = k;
+}
+
 /* Die Auswahl ueberlebt das Neuladen. Ohne das muesste der Host sie vor jeder
    Show neu setzen - und bei einem Neuladen mitten im Abend waere sie weg. */
 function introSaveChoice(){
   // Der Beamer uebersetzt die 3D-Kulisse schon jetzt (mainscreen/introwelt.js), nicht erst beim Start.
-  document.body.dataset.intro = fieldChecked('enable-gameshow-intro') ? introKulisse() : '';
+  introVorab(fieldChecked('enable-gameshow-intro'));
   storeSetJson('introChoice', {
     on: fieldChecked('enable-gameshow-intro'),
     variant: fieldVal('intro-variant') || 'keller',
@@ -2541,7 +2549,7 @@ function introLoadChoice(){
   const box = fieldEl('enable-gameshow-intro');
   if (box) box.checked = !!c.on;
   fieldSet('intro-variant', c.variant || 'keller');
-  document.body.dataset.intro = c.on ? introKulisse() : '';
+  introVorab(!!c.on);
 }
 
 /** Spielt das eingestellte Intro und ruft danach onDone. Ist keins gewaehlt,
