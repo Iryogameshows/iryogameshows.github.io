@@ -10018,6 +10018,19 @@ body:has(#jury-screen.active) { height: 100vh; }
 .jury-borte { position: absolute; z-index: 8; top: 0; left: 0; right: 0; height: 6.4cqh; pointer-events: none;
   background: radial-gradient(ellipse 50% 100% at 50% 0, var(--stoff) 0 84%, #E9C25A 86% 98%, transparent 100%) 0 0 / 8.333cqw 100%; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
 
+/* ── Echtes Material am Beamer (mainscreen/welt.js setzt html.welt-an) ──
+   Die Wand dahinter ist jetzt unruhig: matte Schrift bekommt einen dunklen
+   Hof, sonst verschwindet sie auf den Ziegeln. */
+html.welt-an { background: #0A0608 !important; }
+html.welt-an[data-theme="K"] { --muted: #DCC9CE !important; }
+html.welt-an[data-theme="K"] :is(.screen.active, #jeopardy-clue-ov) { text-shadow: 0 0 3px #0A0507, 0 0 8px #0A0507, 0 0 15px #0A0507; }
+/* Dunkle Schrift auf hellem Grund (Kassenzettel, Farbschilder) bleibt ohne Hof. */
+html.welt-an[data-theme="K"] :is(.pih-bid-grid, [class*="chip"], [class*="badge"], .tp-cat, .tp-wheel) { text-shadow: none; }
+/* Die Jeopardy-Frage deckte alles zu: jetzt haengt sie an derselben Wand. */
+html.welt-an[data-theme="K"] #jeopardy-clue-ov { background: none; backdrop-filter: none; }
+html.welt-an[data-theme="K"] body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
+html.welt-an[data-theme="K"] .tile.open .tile-inner { background: rgba(8,4,7,.5); }
+
 /* ── 3D-Buehne am Beamer (mainscreen/jury.js setzt html.jury3d) ──
    Sie fuellt den ganzen Schirm. Von der CSS-Buehne bleibt nur, was man lesen
    muss: Listen, Indizien, Zeit und Wertung - auf Pappe geschrieben wie alles

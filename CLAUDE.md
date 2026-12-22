@@ -215,6 +215,8 @@ gamepad/index.html  Handy-Gamepad
 mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selbst nichts aus)
   jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
+  welt.js       echtes Material und Licht hinter den Richtungen (WebGL2, bisher K
+                Neon-Bar): liest aus dem DOM, was leuchtet, und beleuchtet die Wand
   aufdecken.js  Jeopardy-Flug, vom Beamer selbst gespielt (GSAP, BAUPLAN 4.8)
   buehne.js     grosse Momente je Richtung (Antwort, X, Runde, Punkte) + lebende
                 Stadt in Late Night - ebenfalls vom Beamer selbst
@@ -337,6 +339,7 @@ node shots.js --basis              # vor einer Änderung: Studio-Blau merken
 node shots.js --vergleich          # danach: Studio-Blau unverändert?
 node shots.js --reduced            # mit „Bewegung reduzieren“: läuft noch etwas?
 node jury3d.js                     # 3D-Bühne der Jury im echten Beamerfenster (Standbilder, ~2 min ohne Grafikkarte)
+node beamer.js --shows feud --themes K  # echtes Beamerfenster je Show und Richtung (welt.js, buehne.js)
 node ablauf.js                     # Host + Handy + Gamepad: welcher Screen wann (48 Punkte)
 node geraete.js                    # echte Geräteprofile, iPhones in WebKit (55–57 Punkte, ~1,5 min)
 npx playwright@1.64.1 install webkit   # einmal pro Gerät, für geraete.js
