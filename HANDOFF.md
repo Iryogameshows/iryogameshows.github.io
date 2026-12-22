@@ -12,6 +12,45 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `82692f7` `bb8507a` Neue Show „Die Jury spinnt" — in Arbeit, NICHT live
+
+**Auftrag (David):** statt Kronenjagd ein paar Jackbox-artige Spiele, keine
+Nachbauten, sondern selbst ausgedachte. Idee „Jury" von mir gewählt („was
+immer du meinst"). Danach: „mach das richtig hochwertig mit krassen
+Animationen", erste Bühne abgelehnt („sieht zu billig aus").
+
+**Stand: nur auf dem Branch `claude/serene-ramanujan-21ceoo`, nicht auf master.**
+
+- **Spiel:** drei Puppen mit je einer geheimen Regel (20 Regeln als Funktionen,
+  Note 0–3), alle schreiben am Handy einen Satz, Publikumsstimme, Entlarven
+  (früh viel Punkte, falsch −2). Alles in `js/jury.js`, Kopfkommentar erklärt warum.
+- **Gemacht (`82692f7`):** Spiellogik, Editor, GM-Panel, Handy-Screen (`screen-jury`,
+  Kanal `buzzer/jury`: `kopf` vom Host, `answers/<konto>` je Handy, Entwurf wird
+  beim Tippen mitgeschickt), alle Anmeldestellen, Turnier, Fortsetzen,
+  Datenschutz, Zustände in `aufbau.js`.
+- **Gemessen:** erste Regelfassung gab bei 20 Beispieltexten in Inhalt/Form
+  80–95 % null Punkte, Runde 1 verriet nichts. Deshalb `juryFund` (ein Treffer =
+  2 Punkte) und je Jury fest Länge + Buchstabe + eine harte Nuss.
+- **Verworfen:** CSS-Kasperletheater mit flachen SVG-Puppen (steht noch im
+  Code: `styles.css` am Ende, `juryRender`). In allen 21 Richtungen angesehen,
+  technisch in Ordnung, David aber zu billig. Wird durch die 3D-Szene ersetzt.
+- **Neu (`bb8507a`):** `tools/jury3d/szene.mjs` (three.js): Klappmaulpuppen mit Fell in
+  Schalentechnik, Federn statt fester Kurven, Samt, Scheinwerfer mit Schatten,
+  Kamera. `probe.mjs` ist die Probeszene. three.js liegt NICHT im Repo.
+- **Geprüft:** `node check.js` und `--types` ohne Meldung (Stand `82692f7`). 3D nur
+  als Standbilder mit Software-Rendering.
+- **Offen:** Davids Urteil zur Probeszene; Bildrate auf dem echten Rechner
+  (hier keine Grafikkarte); Handy-Teil und Ablauf nur gebaut, nicht mit
+  `ablauf.js`/`geraete.js` durchgespielt; fünf weitere Puppen in 3D; Ton.
+- **Fallstricke:** WebGL kommt durch die Spiegelung nicht an — die Szene muss
+  der Beamer selbst abspielen (BAUPLAN 4.8, Vorbild `aufdecken.js`).
+  `AUFBAU`-Funktionen werden als Quelltext in die Seite geschickt, Variablen von
+  außen gibt es dort nicht (deshalb `new Function` bei den Jury-Zuständen).
+- **Nächste Schritte:** nach Freigabe three.js fest nach `vendor/`, Szene als
+  Beamer-Skript an die Spielphasen hängen, alte CSS-Bühne löschen, Durchläufe.
+
+---
+
 ## 2026-12-22 — `a64d460` Kronenjagd verworfen und gelöscht
 
 **Auftrag (David):** „kronenjagd wird komplett zurück gesetzet und gelöscht".
