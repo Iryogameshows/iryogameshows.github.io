@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-22 — `30ce8d1` `b2e2439` Jury-Bühne: neuer Ton, Sprechblasen, Stimmen in Auswahl
+## 2026-12-22 — `30ce8d1` `b2e2439` `8fda2c1` Jury-Bühne: neuer Ton, Sprechblasen, Stimmen als Dinge
 
 **David:** Bild „sehr gut", nur der Ton: Punktesounds zu generisch, Stimmen
 brauchen ein Alleinstellungsmerkmal; gern Gebrabbel, dazu Sprechblasen. Zu den
@@ -24,16 +24,18 @@ Stimmen aus `30ce8d1`: „viel schlimmer geworden". Nur Arbeitsbranch.
 - **Sprechblasen (`blase` in `szene.mjs`):** Pappe am Draht, je Puppe eine.
 - **Stimmen, verworfen:** Formantsynthese (Spracherkennung verstand kaum ein
   Wort); echte CC0-Sprecher mit pyworld stark verformt (David: viel schlimmer).
-- **Stimmen, zur Wahl (`STIMME=A|B|C` für `ton-wav.mjs`):** A Dinge (Posaune mit
-  Plümpel, Quietschente, Partytröte), B alter Kamm mit weit getrennten Lagen und
-  Ticks, C echte Sprecher nur schneller oder langsamer.
+- **Stimmen, gewählt aus drei („joa a is ganz gut“):** jede Puppe ist ein Ding, Kroko
+  Posaune mit Plümpel, Oma Quietschente, König Partytröte (`DINGE` und `SILBEN` in
+  `ton.mjs`). Nicht gewählt und in `8fda2c1` entfernt: Kamm mit getrennten Lagen, echte
+  Sprecher nur schneller oder langsamer. Beides steht in `b2e2439`.
 - **Bild:** Stumpf des Gitterstabs unter der Dackeluhr entfernt (Befund Prüfer).
 - **Prüfer Runde 2: 8/10.** Offen daraus: Wandhelligkeit springt 45 % über den
   Dackelschnitt, Schattenseiten der Gesichter zu orange, Mundinnenseiten hart.
-- **Geprüft:** check.js in Ordnung; Spitzen A −1,1, B −1,3, C −1,3 dBFS; Blasen auf
-  Probebildern außer „Hicks." und „Oh-oh.". Gehört hat den Ton nur David.
-- **Offen:** Davids Wahl, danach die zwei anderen Wege samt `stimmen*.mjs/py`
-  entfernen; Film mit Blasen rendert.
+- **Geprüft:** check.js in Ordnung; Tonspitze −1,3 dBFS; alle acht Blasen in
+  Filmbildern angesehen; Nahtstellen zwischen alten und neuen Bildern ohne Sprung (PSNR
+  wie bei den Nachbarbildern). Gehört hat den Ton nur David.
+- **Offen:** Davids Urteil zu den Punktesounds; Blase „Oh-oh." steckt oben knapp hinter
+  der Tafel; Einbau der Bühne ins Spiel.
 - **Fallstricke:** Filmstufe dauert ~30 s je Bild und Fenster; nur geänderte
   Bereiche rendern (`VON`/`BIS`), der Rest liegt als Einzelbild vor.
 
