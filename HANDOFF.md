@@ -12,6 +12,25 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `c82e055` Jury-Bühne: mehr los im Hintergrund
+
+**David zum Kellergericht:** „Gut an sich, ich hätte nur gerne dass im
+Hintergrund mehr los is". Look damit im Grundsatz angenommen. Nur Arbeitsbranch.
+
+- **Gemacht:** `keller()` in `tools/jury3d/szene.mjs`. Gehweg vor dem
+  Kellerfenster (Fußgänger, Dackel, Radfahrer), Modelleisenbahn mit Dampf,
+  Waschmaschine, Röhrenfernseher mit Fußball, Maus auf dem Rohr, Socken im Zug,
+  Motten. Zwei Werte steuern Reaktionen: `jubel` (Bahn schneller,
+  Schleudergang, Socken) und `schreck` (Maus flitzt weg).
+- **Versteckte Witze:** Besen ohne Borsten (die trägt der König), Krokos
+  zweite Socke auf der Leine, Dackel passend zum Probetext.
+- **Verworfen:** Wäschekorb auf der Maschine (verdeckte die Bahn).
+- **Geprüft:** acht Standbilder angesehen; `node check.js` in Ordnung.
+- **Offen:** wie im Eintrag darunter; der Hintergrund kostet zusätzlich
+  Rechenzeit, auf echter Grafikkarte ungemessen.
+
+---
+
 ## 2026-12-22 — `e7dc9ef` Jury-Bühne: „sieht zu sehr nach AI aus" → Kellergericht
 
 **Auftrag (David):** Look viel mehr polieren. Nur auf dem Arbeitsbranch.
