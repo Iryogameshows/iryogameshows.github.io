@@ -4,7 +4,14 @@
    AudioContext: live oder OfflineAudioContext. Bild und Ton haben damit dieselben Zeiten.
    Klangidee: was im Keller herumsteht, macht Musik - verstimmtes Klavier hinter der Wand,
    Kamm mit Butterbrotpapier, Blechdosen, Pappe. Kein Trailer, keine Synthesizerflaeche.
-   Die Puppen sprechen Kauderwelsch auf dem Kamm; zu verstehen ist nur der Tonfall. */
+
+   Punkte bekommen KEINEN Jingle, man zaehlt sie mit: Kroko schlaegt sie mit dem Kochloeffel
+   auf die Tuer, beim Koenig ploppt je Punkt eine Buegelflasche. Bei null Punkten verstummt
+   der ganze Keller, und irgendwo tropft es. Die Puppen brabbeln mit eigenen Stimmen
+   (stimmen.mjs); vorher einmal `await laden(ctx)`, sonst bleiben sie stumm. */
+import { STIMMEN } from './stimmen.mjs';
+const brabbel = new Map();
+export const laden = ctx => Promise.all(Object.entries(STIMMEN).map(async ([k, v]) => { brabbel.set(k, await ctx.decodeAudioData(Uint8Array.from(atob(v), z => z.charCodeAt(0)).buffer)); }));
 const TAU = Math.PI * 2, hz = n => 440 * 2 ** ((n - 69) / 12), klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut = 1, ziel = ctx.destination, dauer = 30 } = {}) {
   let saat = 11; const zu = () => (saat = saat * 16807 % 2147483647) / 2147483647, um = (a, b) => a + (b - a) * zu(), rate = ctx.sampleRate;
@@ -15,6 +22,8 @@ export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut 
   /** Wo ein Ort im Stereobild sitzt und wie laut er ist, vom Kamerastand aus. */
   const lage = (ort, t) => { if (!blick || !ort) return { pan: 0, g: 1 }; const k = blick(t), o = typeof ort === 'function' ? ort(t) : ort, dx = k.z.x - k.p.x, dz = k.z.z - k.p.z, l = Math.hypot(dx, dz) || 1, r = [-dz / l, dx / l], q = [o[0] - k.p.x, o[1] - k.p.y, o[2] - k.p.z], d = Math.hypot(...q); return { pan: klemm((q[0] * r[0] + q[2] * r[1]) / d * 2.6, -.85, .85), g: 14 / (6 + d) }; };
   const platz = (t, ort, g = 1, nass = .5) => { const v = ctx.createGain(), p = ctx.createStereoPanner(), n = ctx.createGain(), a = lage(ort, t); v.gain.value = g * a.g; p.pan.value = a.pan; n.gain.value = nass; v.connect(p); p.connect(summe); p.connect(n); n.connect(hallW); return v; };
+  /** Wie platz, aber an der Summe vorbei: bleibt hoerbar, wenn alles andere verstummt. */
+  const allein = (t, ort, g, nass) => { const v = ctx.createGain(), p = ctx.createStereoPanner(), n = ctx.createGain(); v.gain.value = g; p.pan.value = lage(ort, t).pan; n.gain.value = nass; v.connect(p); p.connect(begr); p.connect(n); n.connect(hallW); return v; };
   const osz = (typ, f, t, d, z) => { const o = ctx.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f, t); o.connect(z); o.start(t); o.stop(t + d); return o; };
   const huelle = (z, t, an, d, h = 1) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(h, t + an); g.gain.exponentialRampToValueAtTime(.0008 * Math.max(.05, h), t + an + d); g.gain.setValueAtTime(0, t + an + d + .001); g.connect(z); return g; };
   const filter = (z, typ, f, q = .8) => { const b = ctx.createBiquadFilter(); b.type = typ; b.frequency.value = f; b.Q.value = q; b.connect(z); return b; };
@@ -26,7 +35,18 @@ export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut 
   const dose = (z, t, f = 520, g = .16, d = .22) => { [1, 1.52, 2.27, 3.41, 4.6].forEach((m, i) => osz(i ? 'sine' : 'triangle', f * m * um(.99, 1.01), t, d + .05, huelle(z, t, .001, d / (1 + i * .45), g / (1 + i * .8)))); rausch(filter(huelle(z, t, .001, .035, g), 'highpass', 2500), t, .06); };
   const dumpf = (z, t, f = 85, g = .5, d = .2) => { const o = osz('sine', f * 1.9, t, d + .05, huelle(z, t, .002, d, g)); o.frequency.exponentialRampToValueAtTime(f, t + .05); rausch(filter(huelle(z, t, .001, .05, g * .5), 'lowpass', 700), t, .08); };
   const wisch = (z, t, d, f0, f1, g = .2) => { const h = ctx.createGain(); h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(g, t + d * .55); h.gain.linearRampToValueAtTime(0, t + d); h.connect(z); const b = filter(h, 'bandpass', f0, 1.1); b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(f1, t + d * .6); b.frequency.exponentialRampToValueAtTime(f0, t + d); rausch(b, t, d + .02); };
+  /** Kochloeffel auf Tuerblatt: Holz auf Holz, dahinter der hohle Kasten der Tuer. */
+  const holz = (z, t, f = 1, g = 1) => { [[168, .16, .75], [415, .075, .5], [903, .04, .32], [1730, .022, .2]].forEach(([h, d, a]) => { const o = osz('sine', h * f * 1.12, t, d + .06, huelle(z, t, .0008, d, a * g)); o.frequency.exponentialRampToValueAtTime(h * f, t + .02); }); rausch(filter(huelle(z, t, .0005, .014, .9 * g), 'bandpass', 2300, .8), t, .03); };
+  /** Buegelflasche: Draht schnappt, Korken ploppt, Kohlensaeure. */
+  const buegel = (z, t, f = 1) => { rausch(filter(huelle(z, t - .045, .0005, .016, .5), 'bandpass', 3900, 3), t - .045, .03); const o = osz('sine', 250 * f, t, .16, huelle(z, t, .002, .1, 1.1)); o.frequency.exponentialRampToValueAtTime(720 * f, t + .045); o.frequency.exponentialRampToValueAtTime(480 * f, t + .11); rausch(filter(huelle(z, t, .0008, .03, .8), 'bandpass', 1300 * f, 1.4), t, .05); rausch(filter(huelle(z, t + .02, .015, .32, .16), 'highpass', 5200), t + .02, .4); };
+  /** In den Flaschenhals geblasen: fast reiner Ton mit viel Luft. */
+  const flasche = (z, t, n, d = .3, g = .2) => { const f = hz(n), h = ctx.createGain(); h.gain.setValueAtTime(0, t); h.gain.linearRampToValueAtTime(g, t + .045); h.gain.setValueAtTime(g * .85, t + d * .75); h.gain.linearRampToValueAtTime(0, t + d); h.connect(z); const o = osz('sine', f * .97, t, d + .02, h); o.frequency.linearRampToValueAtTime(f, t + .06); osz('sine', f * 3.02, t, d + .02, leiser(h, .05)); rausch(filter(leiser(h, 2.4), 'bandpass', f, 9), t, d); rausch(filter(leiser(h, .22), 'bandpass', 2600, .6), t, d); };
   // ── Ereignisse ──
+  /** Punkte zum Mitzaehlen. e = { wer, n, takt } */
+  const punkte = (t, e) => { const k = e.takt || .3;
+    if (!e.n) { const s = summe.gain; s.setValueAtTime(1, t); s.linearRampToValueAtTime(.0001, t + .05); s.setValueAtTime(.0001, t + .62); s.linearRampToValueAtTime(1, t + .95); const v = allein(t, [1.5, 3, -3], .34, 1.6), o = osz('sine', 780, t + .3, .09, huelle(v, t + .3, .001, .07, .7)); o.frequency.exponentialRampToValueAtTime(1650, t + .355); return; }
+    const v = platz(t, e.ort, e.wer === 'koenig' ? .75 : 1.15, .8); for (let i = 0; i < e.n; i++) { const q = t + i * k; if (e.wer === 'koenig') buegel(v, q, 1 + i * .16); else if (e.wer === 'oma') { [2350, 5230, 8100].forEach((f, j) => osz('sine', f * (1 + i * .06), q, .9, huelle(v, q, .0008, .7 / (1 + j), .22 / (1 + j * 1.4)))); } else holz(v, q, 1 - i * .06, .9 + i * .15); }
+    const n = t + e.n * k; if (e.wer === 'kroko') for (let i = 0; i < 5; i++) dose(v, n - k + .05 + i * .034, 1500 + i * 90, .05 / (i + 1), .03); if (e.wer === 'koenig') for (let i = 0; i < e.n; i++) [0, .19, .3, .36, .395].forEach((q, j) => dose(v, n + .1 + i * .17 + q, 3300 + i * 280, .07 / (1 + j * .6), .06)); };
   const A = {
     // Dauertoene
     keller: (t, e) => { const z = platz(t, null, .05, 0), h = huelleLang(z, t, e.d); rausch(filter(h, 'lowpass', 240), t, e.d, braun); },
@@ -55,8 +75,12 @@ export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut 
     wecker: (t, e) => { // zwei Glocken, Kloeppel neunmal je Sekunde hin und her - gedaempft durch einen Dackel
       const v = platz(t, e.ort, e.fern ? 1.3 : 2.2, .7), d = filter(v, 'lowpass', e.fern ? 2300 : 3400, .6), b = filter(d, 'peaking', 420, 1); b.gain.value = 7; for (let q = 0, i = 0; q < e.d; q += .0545, i++) [1, 2.41, 3.88, 5.3].forEach((m, k) => osz('sine', (i % 2 ? 1180 : 1310) * m, t + q, .2, huelle(b, t + q, .001, .16 / (1 + k * .5), .17 / (1 + k * .9)))); rausch(filter(huelle(b, t, .02, e.d, .12), 'bandpass', 160, 1.4), t, e.d); },
     wuff: (t, e) => { const v = platz(t, e.ort, .6), h = huelle(v, t, .012, .13, .5), f = filter(h, 'bandpass', 900, 1.2), o = osz('sawtooth', 300, t, .16, f); o.frequency.linearRampToValueAtTime(620, t + .05); o.frequency.exponentialRampToValueAtTime(330, t + .15); },
-    /** Kauderwelsch auf dem Kamm: silben = [Versatz, Dauer, Tonhoehe], alt = Grundton der Figur. */
-    stimme: (t, e) => { const v = platz(t, e.ort, e.g || .8), grund = { kroko: 45, oma: 62, koenig: 54 }[e.wer]; e.silben.forEach(([q, d, n]) => { const a = t + q, h = ctx.createGain(); h.gain.setValueAtTime(0, a); h.gain.linearRampToValueAtTime(.34, a + .02); h.gain.setValueAtTime(.28, a + d * .6); h.gain.linearRampToValueAtTime(0, a + d); h.connect(v); const mund = filter(h, 'bandpass', 380, 3.2), m2 = filter(h, 'bandpass', 1500, 4), f = hz(grund + n), o = osz('sawtooth', f * .94, a, d + .03, mund); o.connect(m2); o.frequency.linearRampToValueAtTime(f * 1.04, a + d * .3); o.frequency.linearRampToValueAtTime(f * .9, a + d); mund.frequency.setValueAtTime(330, a); mund.frequency.linearRampToValueAtTime(e.wer === 'oma' ? 620 : 860, a + d * .35); mund.frequency.linearRampToValueAtTime(360, a + d); m2.frequency.setValueAtTime(1100, a); m2.frequency.linearRampToValueAtTime(e.wer === 'oma' ? 2100 : 1500, a + d * .4); const s = osz('square', e.wer === 'kroko' ? 31 : 54, a, d + .03, (() => { const g = ctx.createGain(); g.gain.value = f * .02; g.connect(o.frequency); return g; })()); rausch(filter(leiser(h, .05), 'bandpass', 3200, .8), a, d); }); },
+    /** Gebrabbel (stimmen.mjs) mit dem Tick der Figur: Kroko klappern die Holzzaehne nach. */
+    stimme: (t, e) => { const b = brabbel.get(e.wort); if (!b) return; const v = platz(t, e.ort, (e.g || .8) * 1.25, .35), q = ctx.createBufferSource(); q.buffer = b; q.connect(v); q.start(t); if (e.wer === 'kroko') [0, .085].forEach((k, i) => { const z = t + b.duration + .02 + k; rausch(filter(huelle(v, z, .0005, .02, .5 - i * .2), 'bandpass', 1750 + i * 260, 6), z, .03); osz('sine', 1180 + i * 120, z, .04, huelle(v, z, .0005, .022, .16)); }); },
+    punkte,
+    /** Ein Topfdeckel kommt zur Ruhe: das Eiern wird immer schneller und bricht ab. */
+    auslauf: (t, e) => { const v = platz(t, e.ort, .5, .8); let q = 0, k = .15; for (let i = 0; q < 1.25; i++) { dose(v, t + q, 640 + (i % 2) * 85 + i * 5, .085 * (1 - q / 1.9), .055); rausch(filter(huelle(v, t + q, .001, .025, .12), 'bandpass', 2100, 1.5), t + q, .04); q += k; k = Math.max(.021, k * .9); } },
+    flaschen: (t, e) => { const v = platz(t, [2.4, 1, -1], (e.g || .7) * 1.6, .7), s = 60 / (e.bpm || 150); e.noten.forEach(([b, n, d = .5]) => [].concat(n).forEach(x => flasche(v, t + b * s + um(0, .012), x, d * s, .16))); },
     // ── Musik: Kapelle aus Geruempel ──
     noten: (t, e) => { const v = platz(t, [-1, 2, -5], (e.g || .75) * 2.1, .7), s = 60 / (e.bpm || 132); (e.klavier || []).forEach(([b, n, d = .8]) => [].concat(n).forEach(x => klavier(v, t + b * s + um(0, .012), x, d, .2))); (e.kamm || []).forEach(([b, n, d = .5]) => kamm(v, t + b * s, n, d * s, .13)); (e.dose || []).forEach(([b, f = 520, g = .12]) => dose(v, t + b * s + um(0, .008), f, g, .14)); (e.trommel || []).forEach(b => dumpf(v, t + b * s, 78, .4, .16)); },
   };
