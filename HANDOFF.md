@@ -12,6 +12,28 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `49aee27` Jury-Bühne: Feinschliff, Gütestufen, Testseite
+
+**David:** „Der Look is okay denk ich aber nicht perfekt" (ohne Einzelpunkte).
+Nur Arbeitsbranch.
+
+- **Gemacht:** Oma aus sichtbarem Feinstrumpf mit Laufmasche statt glatter
+  Haut; Pappe mit Knicken und Flecken; Bierdeckel mit Druckrand; Laken
+  ausgewaschener; Wurf ohne Arm im Gesicht; Fleck neben dem Text; neues Ende
+  (Oma besteht auf der Null, die anderen gehen in Deckung). Schärfung begrenzt
+  (zog schwarze Ringe um die Birne), Helligkeit gedeckelt (weiße Sprenkel).
+- **Gütestufen** `guete('hoch'|'mittel'|'spar')`: 3 oder 1 Schattenlicht,
+  Unschärfe 96/36/12 Punkte, Bildgröße 100/80/66 %.
+- **Testseite:** `tools/jury3d/seite.html` + `baue-seite.mjs`, als privates
+  Artefakt für David veröffentlicht, nicht auf iryo.party. Misst je Stufe 4,5 s.
+- **Geprüft:** Seite im Chromium mit Software-Rendering: startet, alle drei
+  Stufen, Messung läuft durch, keine JS-Fehler. Bildraten von hier (0–2) sagen
+  nichts über echte Rechner.
+- **Offen:** Messwert von Davids Rechner — er entscheidet, welche Stufe der
+  Beamer bekommt. Rest wie in den Einträgen darunter.
+
+---
+
 ## 2026-12-22 — `c82e055` Jury-Bühne: mehr los im Hintergrund
 
 **David zum Kellergericht:** „Gut an sich, ich hätte nur gerne dass im
