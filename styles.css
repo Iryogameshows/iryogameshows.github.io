@@ -10040,7 +10040,7 @@ html.welt-an:not([data-theme="K"], [data-theme="O"]) :is(#round-info, .round-inf
 html.welt-an:is([data-theme="V"], [data-theme="L"], [data-theme="O"]) body::before, html.welt-an[data-theme="O"] body::after { display: none; }
 html.welt-an[data-theme="K"] { --muted: #DCC9CE !important; }
 html.welt-an[data-theme="K"] :is(.screen.active, #jeopardy-clue-ov) { text-shadow: 0 0 3px #0A0507, 0 0 8px #0A0507, 0 0 15px #0A0507; }
-html.welt-an[data-theme="D"] .round-bar::before, html.welt-an[data-theme="I"] .round-bar :is(b, strong, #round-pts) { text-shadow: none; }
+html.welt-an[data-theme="D"] .round-bar::before, html.welt-an[data-theme="D"] .round-bar *::before, html.welt-an[data-theme="I"] .round-bar :is(b, strong, #round-pts) { text-shadow: none; }
 /* Dunkle Schrift auf hellem Grund (Kassenzettel, Farbschilder) bleibt ohne Hof. */
 html.welt-an[data-theme="K"] :is(.pih-bid-grid, [class*="chip"], [class*="badge"], .tp-cat, .tp-wheel) { text-shadow: none; }
 /* Die Jeopardy-Frage deckte alles zu: jetzt haengt sie an derselben Wand. */

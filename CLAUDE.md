@@ -215,8 +215,9 @@ gamepad/index.html  Handy-Gamepad
 mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selbst nichts aus)
   jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
-  welt.js       echtes Material und Licht hinter den Richtungen (WebGL2, bisher K
-                Neon-Bar): liest aus dem DOM, was leuchtet, und beleuchtet die Wand
+  welt.js       echtes Material und Licht fuer alle Richtungen (WebGL2): liest aus dem DOM,
+                was leuchtet und was eine Flaeche hat; aendert an styles.css nichts
+  stoffe.js     die Stoffe dazu, je Richtung ein Eintrag (Relief, Farbe, Bewegung als GLSL)
   aufdecken.js  Jeopardy-Flug, vom Beamer selbst gespielt (GSAP, BAUPLAN 4.8)
   buehne.js     grosse Momente je Richtung (Antwort, X, Runde, Punkte) + lebende
                 Stadt in Late Night - ebenfalls vom Beamer selbst
