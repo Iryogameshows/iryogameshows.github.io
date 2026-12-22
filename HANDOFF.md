@@ -12,6 +12,33 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `e7dc9ef` Jury-Bühne: „sieht zu sehr nach AI aus" → Kellergericht
+
+**Auftrag (David):** Look viel mehr polieren. Nur auf dem Arbeitsbranch.
+
+- **Befund:** die 3D-Fassung davor bestand aus lauter Erstbestem (roter Samt,
+  Gold, blau-pinkes Kantenlicht, Kugelköpfe, Glühen, Pergament). Politur hätte
+  daran nichts geändert, deshalb neue Idee statt Nachbessern.
+- **Gemacht:** `tools/jury3d/szene.mjs` neu. Ein Gericht aus Kellergerümpel:
+  Bettlaken an der Wäscheleine, ausgehängte Tür als Richterbank, Waage aus
+  Kleiderbügel und Dosen, Papptafel, Bierdeckel am Kochlöffel, Summe auf einem
+  Topfdeckel. Puppen: Kroko = Stricksocke, Wischmopp, Müllsack, Kaffeefilter;
+  Oma = Strumpfhose, Knopfaugen, Stricknadeln, Geschirrtuch; König = Frottee,
+  Besenborsten, Wackelaugen, Krone aus Kronkorken.
+- **Regeln (stehen im Dateikopf):** nichts mittig, gerade oder doppelt gleich,
+  kein Teil leuchtet; Augen sind Dinge, geschaut wird mit dem Kopf; eine Birne,
+  ein Fenster; lange Brennweite mit Unschärfe.
+- **Verworfen:** Neutral-Tonemapping (zu orange, Schwarz lief zu); AgX bei
+  Belichtung 1,5 (Tomate rosa, Edding braun). Jetzt AgX 1,02.
+- **Geprüft:** Standbilder 960×540 aus allen Einstellungen angesehen.
+- **Offen:** Davids Urteil; Bildrate auf echter Grafikkarte (drei
+  Schattenlichter, Kontaktschatten, 96-Punkte-Unschärfe — für schwache Rechner
+  braucht es eine Sparstufe); Rest wie im Eintrag darunter.
+- **Fallstricke:** Zufall ist fest gesät (`saat`), Reihenfolge der `zufall()`-
+  Aufrufe nicht ändern, wenn Bilder vergleichbar bleiben sollen.
+
+---
+
 ## 2026-12-22 — `82692f7` `bb8507a` Neue Show „Die Jury spinnt" — in Arbeit, NICHT live
 
 **Auftrag (David):** statt Kronenjagd ein paar Jackbox-artige Spiele, keine
