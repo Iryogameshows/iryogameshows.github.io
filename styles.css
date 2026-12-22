@@ -10022,13 +10022,19 @@ body:has(#jury-screen.active) { height: 100vh; }
    Die Wand dahinter ist jetzt unruhig: matte Schrift bekommt einen dunklen
    Hof, sonst verschwindet sie auf den Ziegeln. */
 html.welt-an { background: #0A0608 !important; }
+html.welt-an body { background: transparent !important; }
+/* Zeilen, die frei auf dem Material stehen, bekommen einen Hof in der Grundfarbe. */
+html.welt-an:not([data-theme="K"], [data-theme="O"]) :is(#round-info, .round-info, .jeopardy-board-info, .wwds-status, .wwm-info, .ddf-info, .pih-hint, .tp-status, .round-bar, .round-line) { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg), 0 0 14px var(--bg); }
+/* Was die Stoffe jetzt wirklich zeigen, braucht keinen gemalten Ersatz mehr. */
+html.welt-an:is([data-theme="V"], [data-theme="L"], [data-theme="O"]) body::before, html.welt-an[data-theme="O"] body::after { display: none; }
 html.welt-an[data-theme="K"] { --muted: #DCC9CE !important; }
 html.welt-an[data-theme="K"] :is(.screen.active, #jeopardy-clue-ov) { text-shadow: 0 0 3px #0A0507, 0 0 8px #0A0507, 0 0 15px #0A0507; }
+html.welt-an[data-theme="D"] .round-bar::before, html.welt-an[data-theme="I"] .round-bar :is(b, strong, #round-pts) { text-shadow: none; }
 /* Dunkle Schrift auf hellem Grund (Kassenzettel, Farbschilder) bleibt ohne Hof. */
 html.welt-an[data-theme="K"] :is(.pih-bid-grid, [class*="chip"], [class*="badge"], .tp-cat, .tp-wheel) { text-shadow: none; }
 /* Die Jeopardy-Frage deckte alles zu: jetzt haengt sie an derselben Wand. */
-html.welt-an[data-theme="K"] #jeopardy-clue-ov { background: none; backdrop-filter: none; }
-html.welt-an[data-theme="K"] body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
+html.welt-an #jeopardy-clue-ov { background: none; backdrop-filter: none; }
+html.welt-an body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
 html.welt-an[data-theme="K"] .tile.open .tile-inner { background: rgba(8,4,7,.5); }
 
 /* ── 3D-Buehne am Beamer (mainscreen/jury.js setzt html.jury3d) ──
