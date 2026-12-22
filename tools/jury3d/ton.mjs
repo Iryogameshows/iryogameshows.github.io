@@ -7,11 +7,11 @@
 
    Punkte bekommen KEINEN Jingle, man zaehlt sie mit: Kroko schlaegt sie mit dem Kochloeffel
    auf die Tuer, beim Koenig ploppt je Punkt eine Buegelflasche. Bei null Punkten verstummt
-   der ganze Keller, und irgendwo tropft es. Die Puppen brabbeln mit eigenen Stimmen
-   (stimmen.mjs); vorher einmal `await laden(ctx)`, sonst bleiben sie stumm. */
-import { STIMMEN } from './stimmen-c.mjs';
-const brabbel = new Map();
-export const laden = ctx => Promise.all(Object.entries(STIMMEN).map(async ([k, v]) => { brabbel.set(k, await ctx.decodeAudioData(Uint8Array.from(atob(v), z => z.charCodeAt(0)).buffer)); }));
+   der ganze Keller, und irgendwo tropft es.
+
+   Jede Puppe IST ein Ding aus dem Keller: Kroko eine Posaune mit Pluempel, Oma eine
+   Quietschente, der Koenig eine Partytroete. Was sie meinen, steht auf der Sprechblase.
+   Verworfen (David): alle drei auf dem Kamm, verformte echte Sprecherstimmen. */
 const TAU = Math.PI * 2, hz = n => 440 * 2 ** ((n - 69) / 12), klemm = (x, a, b) => Math.min(b, Math.max(a, x));
 export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut = 1, ziel = ctx.destination, dauer = 30 } = {}) {
   let saat = 11; const zu = () => (saat = saat * 16807 % 2147483647) / 2147483647, um = (a, b) => a + (b - a) * zu(), rate = ctx.sampleRate;
@@ -48,17 +48,11 @@ export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut 
   const gleit = (o, f, n, m, a, d) => { o.frequency.setValueAtTime(f * 2 ** (n / 12), a); o.frequency.exponentialRampToValueAtTime(f * 2 ** (m / 12), a + d); };
   const bogen = (z, a, d, h, an = .018) => { const g = ctx.createGain(); g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(h, a + an); g.gain.setValueAtTime(h * .8, a + d * .7); g.gain.linearRampToValueAtTime(0, a + d); g.connect(z); return g; };
   const wah = (b, a, d, lo, hi) => { b.frequency.setValueAtTime(lo, a); b.frequency.exponentialRampToValueAtTime(hi, a + d * .4); b.frequency.exponentialRampToValueAtTime(lo, a + d); };
-  /** A: jede Figur IST ein Ding. Kroko: Posaune mit Pluempel. Oma: Quietschente. Koenig: Partytroete. */
+  /** Kroko: Posaune mit Pluempel. Oma: Quietschente. Koenig: Partytroete. */
   const DINGE = {
     kroko: (v, a, d, n, m) => { const h = bogen(v, a, d, .9, .03), b = filter(h, 'lowpass', 300, 5), c = filter(leiser(h, .5), 'peaking', 1100, 2); wah(b, a, d, 230, 1250); c.gain.value = 8; const o = osz('sawtooth', 73, a, d + .02, b), o2 = osz('sawtooth', 73, a, d + .02, b); o.connect(c); gleit(o, 73.4, n, m, a, d); gleit(o2, 73.9, n, m, a, d); rausch(filter(leiser(h, .05), 'bandpass', 700, 1), a, d); },
     oma: (v, a, d, n, m) => { const h = bogen(v, a, d, .5, .012), p = filter(h, 'bandpass', 2300, 2.2), q = filter(h, 'bandpass', 1150, 3), o = osz('square', 600, a, d + .02, p); o.connect(q); const f = 560; o.frequency.setValueAtTime(f * .7, a); o.frequency.exponentialRampToValueAtTime(f * 2 ** (n / 12) * 1.12, a + d * .3); o.frequency.exponentialRampToValueAtTime(f * 2 ** (m / 12), a + d); const w = osz('sine', 31, a, d + .02, leiser(o.frequency, 26)); void w; rausch(filter(leiser(h, .3), 'highpass', 3000), a, d); rausch(filter(huelle(v, a + d, .01, .1, .1), 'bandpass', 2600, 1), a + d, .12); },
     koenig: (v, a, d, n, m) => { const h = bogen(v, a, d, .5, .008), b = filter(h, 'bandpass', 1050, 1.4), c = filter(h, 'bandpass', 2700, 2), o = osz('sawtooth', 220, a, d + .02, b); o.connect(c); gleit(o, 196, n, m, a, d); const r = osz('square', 42, a, d + .02, leiser(o.frequency, 11)); void r; rausch(filter(leiser(h, .12), 'bandpass', 3600, .8), a, d); rausch(filter(huelle(v, a, .001, .02, .3), 'bandpass', 1500, 1), a, .03); } };
-  /** B: der Kamm von vorher, aber weit auseinander und jeder mit Tick. */
-  const kammStimme = (v, a, d, f, n, m, lo, hi, hoch, brumm, tiefe) => { const h = bogen(v, a, d, .6), b = filter(h, 'bandpass', lo, 3.2), c = filter(h, 'bandpass', hoch, 4), o = osz('sawtooth', f, a, d + .02, b); o.connect(c); gleit(o, f, n, m, a, d); wah(b, a, d, lo, hi); osz('square', brumm, a, d + .02, leiser(o.frequency, f * tiefe)); };
-  const KAMM = {
-    kroko: (v, a, d, n, m) => { kammStimme(v, a, d, 82, n, m, 260, 720, 1200, 27, .05); [0, .07].forEach(k => { rausch(filter(huelle(v, a + d + k, .0005, .02, .35), 'bandpass', 1750, 6), a + d + k, .03); osz('sine', 1180, a + d + k, .04, huelle(v, a + d + k, .0005, .022, .12)); }); },
-    oma: (v, a, d, n, m) => { kammStimme(v, a, Math.min(d, .3), 330, n, m, 700, 1500, 2600, 9, .035); },
-    koenig: (v, a, d, n, m) => { const k = d > .25 ? d * .55 : d; kammStimme(v, a, k, 165, n, m, 380, 1000, 1700, 54, .02); if (k < d) kammStimme(v, a + k, d - k, 330, n, m, 700, 1500, 2300, 54, .02); } };
   // ── Ereignisse ──
   /** Punkte zum Mitzaehlen. e = { wer, n, takt } */
   const punkte = (t, e) => { const k = e.takt || .3;
@@ -93,9 +87,7 @@ export function plane(ctx, liste, { start = ctx.currentTime, blick = null, laut 
     wecker: (t, e) => { // zwei Glocken, Kloeppel neunmal je Sekunde hin und her - gedaempft durch einen Dackel
       const v = platz(t, e.ort, e.fern ? 1.3 : 2.2, .7), d = filter(v, 'lowpass', e.fern ? 2300 : 3400, .6), b = filter(d, 'peaking', 420, 1); b.gain.value = 7; for (let q = 0, i = 0; q < e.d; q += .0545, i++) [1, 2.41, 3.88, 5.3].forEach((m, k) => osz('sine', (i % 2 ? 1180 : 1310) * m, t + q, .2, huelle(b, t + q, .001, .16 / (1 + k * .5), .17 / (1 + k * .9)))); rausch(filter(huelle(b, t, .02, e.d, .12), 'bandpass', 160, 1.4), t, e.d); },
     wuff: (t, e) => { const v = platz(t, e.ort, .6), h = huelle(v, t, .012, .13, .5), f = filter(h, 'bandpass', 900, 1.2), o = osz('sawtooth', 300, t, .16, f); o.frequency.linearRampToValueAtTime(620, t + .05); o.frequency.exponentialRampToValueAtTime(330, t + .15); },
-    stimme: (t, e) => { const v = platz(t, e.ort, (e.g || .8) * (globalThis.STIMMART === 'A' ? .85 : globalThis.STIMMART === 'B' ? 1.3 : 1.1), .4), art = globalThis.STIMMART;
-      if (art === 'C') { const b = brabbel.get(e.wort), q = ctx.createBufferSource(); q.buffer = b; q.connect(v); q.start(t); return; }
-      SILBEN[e.wort].forEach(([q, d, n, zu2 = n - 2]) => (art === 'A' ? DINGE : KAMM)[e.wer](v, t + q, d, n, zu2)); },
+    stimme: (t, e) => { const v = platz(t, e.ort, (e.g || .8) * .85, .4); SILBEN[e.wort].forEach(([q, d, n, m = n - 2]) => DINGE[e.wer](v, t + q, d, n, m)); },
     punkte,
     /** Ein Topfdeckel kommt zur Ruhe: das Eiern wird immer schneller und bricht ab. */
     auslauf: (t, e) => { const v = platz(t, e.ort, .5, .8); let q = 0, k = .15; for (let i = 0; q < 1.25; i++) { dose(v, t + q, 640 + (i % 2) * 85 + i * 5, .085 * (1 - q / 1.9), .055); rausch(filter(huelle(v, t + q, .001, .025, .12), 'bandpass', 2100, 1.5), t + q, .04); q += k; k = Math.max(.021, k * .9); } },
