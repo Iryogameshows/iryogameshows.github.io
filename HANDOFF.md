@@ -12,6 +12,31 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `ab7fc29` Designs aufwerten: Neon-Bar als erstes
+
+**David** zum Turnhallen-Pilot: „nein nein nein du sollst nicht einfach etwas was da is
+mit was ersetzen, du sollst die vorhandenen themes aufwerten". Der Plan im Eintrag
+darunter ist damit **verworfen**, `tools/buehnen` gelöscht. Nur Arbeitsbranch.
+
+- **Regel ab jetzt:** Aufbau, Farben, Schrift und Idee einer Richtung bleiben. Aufgewertet
+  wird das Material (was behauptet ist, wird echt) und die Reaktion auf das Spiel.
+- **Gemacht (`mainscreen/welt.js`):** Der Beamer liest aus dem DOM, was leuchtet (Rand,
+  Linie oder Text mit Schein), und beleuchtet damit eine gebackene Wand mit Relief. Keine
+  Liste je Show, deshalb gilt es sofort für alle. Neue Felder springen flackernd an und
+  fluten die Wand, verdeckte Felder und X-Kästen sind Röhren ohne Strom.
+- **Warum kein three.js:** Eine Wand braucht zwei Dreiecke. Licht in Viertelauflösung,
+  30 Bilder je Sekunde, Auflösung sinkt bei Rucklern von selbst.
+- **Weitere Richtungen:** je ein Eintrag in `STOFFE` (Relief und Farbe als GLSL) plus
+  wenige CSS-Regeln unter `html.welt-an`. Helle Richtungen (Papier, Pop, Bauhaus) haben
+  nichts Leuchtendes und brauchen stattdessen Schatten; das kann `welt.js` noch nicht.
+- **Geprüft:** neues `tools/shots/beamer.js` (echtes Popup) mit zwölf Spielzuständen
+  ohne Fehler; Designwechsel K/A/K/Studio/K/J/K räumt sauber auf; „Bewegung reduzieren"
+  lässt den alten Hintergrund; `shots.js` für drei Zustände in Studio/K/A ohne Befund;
+  `check.js` und `--types` in Ordnung.
+- **Offen:** Davids Urteil; 19 weitere Richtungen und alle Intros; Bildrate auf echter
+  Grafikkarte; kleine graue Zeilen („Joker frei") sind auf den Ziegeln schwach; PIH-Preis
+  und Siegermoment nur mitten in der Animation gesehen.
+
 ## 2026-12-22 — `765b3ca` Alle Shows auf Jury-Niveau: Plan und Pilot Family Feud
 
 **David:** „rework bitte alles Gameshows, und alle Designs + alle Intros auf einem
