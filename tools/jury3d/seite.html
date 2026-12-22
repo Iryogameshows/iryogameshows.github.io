@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Kellergericht: Probelauf</title>
+<meta name="claude:search" content="Probelauf einer 3D-Puppenbühne, live im Browser gerechnet: drei gebastelte Handpuppen urteilen in einem Keller über einen Satz. Man sieht die Szene bildschirmfüllend, spielt sie noch einmal ab, wechselt zwischen drei Qualitätsstufen und misst, wie flüssig sie auf dem eigenen Rechner läuft. Eine Mischung aus Grafik-Benchmark und Puppentheater.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/*FONT*/
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#14100c;color:#f3e6cd;font:16px/1.45 'Patrick Hand',system-ui,sans-serif;overflow:hidden}
+#buehne{position:fixed;inset:0;display:grid;place-items:center}canvas{display:block;width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
+#leiste{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:12px 16px;background:linear-gradient(transparent,rgba(12,9,6,.86) 38%);transition:opacity .4s}
+body.ruhe #leiste{opacity:0}body.ruhe{cursor:none}
+button{min-height:44px;padding:0 16px;border:2px solid #c99a5b;border-radius:4px;background:#2a1f15;color:#f3e6cd;font:inherit;font-size:18px;cursor:pointer}button:hover{background:#45321f}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button[aria-pressed=true],#messen{background:#d9a04f;color:#1c130a;border-color:#d9a04f}button:disabled{opacity:.5;cursor:default}
+#bps{margin-left:auto;font-size:20px;font-variant-numeric:tabular-nums}
+#zettel{position:fixed;inset:0;display:grid;place-items:center;padding:20px;overflow:auto;background:rgba(10,7,4,.7)}#zettel[hidden]{display:none}#zettel>div{max-width:520px;padding:26px 28px;background:#d8c48e;color:#1b1512;rotate:-.7deg;font-size:19px}
+h1{margin:0 0 8px;font:400 32px/1.1 'Permanent Marker',cursive;text-wrap:balance}p{margin:0 0 12px}table{width:100%;border-collapse:collapse;margin:0 0 14px;font-variant-numeric:tabular-nums}td,th{padding:5px 0;text-align:left;border-bottom:1px solid rgba(0,0,0,.25);font-weight:400}td+td,th+th{text-align:right}#zettel button{background:#1b1512;border-color:#1b1512}.k{display:flex;flex-wrap:wrap;gap:8px}#geraet{font-size:15px;overflow-wrap:anywhere}
+</style></head><body>
+<div id="buehne"></div>
+<div id="leiste"><button id="nochmal">Nochmal von vorn</button><button data-g="hoch">Hoch</button><button data-g="mittel">Mittel</button><button data-g="spar">Sparsam</button><button id="voll">Vollbild</button><button id="messen">Rechner testen</button><span id="bps" role="status"></span></div>
+<div id="zettel"><div id="inhalt"><h1>Das Gericht wird aufgebaut</h1><p>Dauert ein paar Sekunden.</p></div></div>
+<script>/*SZENE*/</script>
+<script>{
+const $=i=>document.getElementById(i),D=innerWidth/innerHeight,px=Math.min(devicePixelRatio||1,2);
+let bu,guete='hoch',letzt=0,zeiten=[],mess=null,ruhe;
+const zettel=h=>{$('zettel').hidden=!h;if(h)$('inhalt').innerHTML=h};
+const mass=()=>{const b=Math.min(innerWidth,innerHeight*16/9)*px;const w=Math.max(640,Math.min(1920,Math.round(b)));return[w,Math.round(w*9/16)]};
+const stufe=g=>{guete=g;bu.guete(g,...mass());document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));zeiten=[]};
+const bauen=()=>new Promise(ok=>{zettel('<h1>Das Gericht wird aufgebaut</h1><p>Dauert ein paar Sekunden.</p>');setTimeout(()=>{try{if(bu){const r=bu.r;bu=null;r.dispose();r.forceContextLoss()}const c=document.createElement('canvas');$('buehne').replaceChildren(c);bu=window.probe(c,...mass());stufe(guete);for(let i=0;i<4;i++)bu.schritt(1/120);bu.bild();letzt=0;zettel('');ok()}catch(e){bu=null;zettel('<h1>Hier geht es nicht</h1><p>Der Browser kann keine 3D-Grafik (WebGL 2) anzeigen. In Chrome oder Edge: Einstellungen, System, „Grafikbeschleunigung verwenden“ einschalten und neu laden.</p>');console.error(e)}},60)});
+const wert=z=>{if(!z.length)return{mittel:0,schlecht:0};const s=[...z].sort((a,b)=>a-b),m=z.reduce((a,b)=>a+b,0)/z.length;return{mittel:1000/m,schlecht:1000/s[Math.min(s.length-1,Math.floor(s.length*.95))]}};
+const lauf=t=>{requestAnimationFrame(lauf);if(!bu)return;const d=letzt?t-letzt:16;letzt=t;if(d>0&&(d<2000||mess))zeiten.push(d);if(zeiten.length>90&&!mess)zeiten.shift();
+ let n=Math.min(12,Math.round(Math.min(d,100)/1000*120));while(n--)bu.schritt(1/120);bu.bild();
+ if(zeiten.length&&Math.floor(t/400)!==Math.floor((t-d)/400))$('bps').textContent=Math.round(wert(zeiten).mittel)+' Bilder pro Sekunde';
+ if(mess)mess(t)};
+$('nochmal').onclick=bauen;$('voll').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{$('bps').textContent='Vollbild ist hier gesperrt'})};
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(bu&&!mess)stufe(b.dataset.g)});
+$('messen').onclick=async()=>{if(mess)return;const kn=document.querySelectorAll('#leiste button');kn.forEach(b=>b.disabled=true);guete='hoch';await bauen();if(!bu){kn.forEach(b=>b.disabled=false);return}
+ const L=[['hoch','Hoch'],['mittel','Mittel'],['spar','Sparsam']],erg=[];let i=0,ab=0;
+ mess=t=>{if(!ab)ab=t;const v=t-ab;if(v<1800){zeiten=[];return}if(v<6300)return;erg.push([L[i][1],wert(zeiten),mass()]);i++;ab=0;if(i<3){stufe(L[i][0]);return}
+  mess=null;kn.forEach(b=>b.disabled=false);const gut=erg.findIndex(e=>e[1].mittel>=50&&e[1].schlecht>=38),x=gut<0?2:gut;stufe(L[x][0]);
+  const gl=bu.r.getContext(),ex=gl.getExtension('WEBGL_debug_renderer_info'),ka=ex?String(gl.getParameter(ex.UNMASKED_RENDERER_WEBGL)):'unbekannt',[w,h]=mass();
+  const txt=erg.map(e=>e[0]+': '+Math.round(e[1].mittel)+' (schwächste Stellen '+Math.round(e[1].schlecht)+')').join(', ')+' | '+w+'x'+h+' | '+ka;
+  zettel('<h1>'+(gut<0?'Zu schwach, auch sparsam':gut?'Läuft flüssig auf „'+erg[x][0]+'“':'Läuft flüssig in voller Qualität')+'</h1><table><tr><th>Bilder pro Sekunde</th><th>im Schnitt</th><th>schwächste Stellen</th></tr>'+erg.map(e=>'<tr><td>'+e[0]+'</td><td>'+Math.round(e[1].mittel)+'</td><td>'+Math.round(e[1].schlecht)+'</td></tr>').join('')+'</table><p id="geraet"></p><div class="k"><button id="kop">Ergebnis kopieren</button><button id="zu">Weiter ansehen</button></div>');
+  $('geraet').textContent=w+' × '+h+', '+ka;$('zu').onclick=()=>zettel('');$('kop').onclick=()=>navigator.clipboard.writeText(txt).then(()=>{$('kop').textContent='Kopiert'},()=>{$('geraet').textContent=txt;$('kop').textContent='Bitte von Hand markieren'})}};
+const wach=()=>{document.body.classList.remove('ruhe');clearTimeout(ruhe);ruhe=setTimeout(()=>{if($('zettel').hidden)document.body.classList.add('ruhe')},3500)};['pointermove','pointerdown','keydown','focusin'].forEach(e=>addEventListener(e,wach));wach();
+let gr;addEventListener('resize',()=>{clearTimeout(gr);gr=setTimeout(()=>{if(bu&&!mess)stufe(guete)},250)});
+document.addEventListener('visibilitychange',()=>{letzt=0});
+document.fonts.load("40px 'Permanent Marker'").catch(()=>{}).then(bauen).then(()=>requestAnimationFrame(lauf));
+}</script></body></html>
