@@ -12,6 +12,38 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `35b1373` `2da2f61` Alle 21 Designs aufgewertet (echtes Material am Beamer)
+
+**David:** „Ja, alle genauso" (nach der Neon-Bar). Nur Arbeitsbranch.
+
+- **Gemacht:** `mainscreen/stoffe.js` hat je Richtung einen Stoff: Studio-Blau
+  Lackpaneele, Studio gebürstetes Metall mit Scheinwerfern, Arcade und Terminal
+  Bildröhre, Pop Aufkleber, Late Night Regen am Fenster, 70er Nussbaum, Comic
+  Rasterdruck, Bauhaus Putz und Atelierlicht, Salon Filz, Kreide Schiefer, New York
+  Zeitung mit Jalousie, Aurora Nordlicht, Papier Schichtlandschaft, Memphis
+  Kunststoffteile, Riso Raster, Jazz drehende Platte, Art déco Marmor und Messing,
+  Geisterbahn Bretter mit Augen und Blitz, Drachenwelt Inseln und Drache.
+- **`welt.js` neu:** Felder mit Hintergrund werden zu Platten mit Kante, Glanz, Körnung,
+  Schatten. Die obere Ebene deckt nur ab und hellt auf, die Farben kommen weiter aus
+  `styles.css`. Verworfen: Hintergründe per CSS ausblenden und selbst malen (hätte jede
+  Farbregel verdoppelt).
+- **Schatten je Verschachtelungsebene:** erst alle Schatten, dann Flächen freiräumen, dann
+  beleuchten. Sonst fällt der Schatten jedes Felds auf seinen Nachbarn (linke Spalten waren dunkler).
+- **Lesbarkeit:** graue Zeilen kräftiger, durchsichtige Flächen decken wieder,
+  Turnierstand auf einer Tafel, sichere Millionärsstufen auf Weiß nicht mehr hellgelb.
+- **Geprüft im echten Beamerfenster:** Feud in allen 21; Jeopardy und Millionär in 20
+  (ohne K, dort schon vorher); WWDS, DDF, PIH, TP, Turnier, Jeopardy-Frage nur
+  stichprobenweise (je 3 bis 8 Richtungen); überall 0 Fehler. `ablauf.js` 56 OK,
+  `shots.js` 18 Bilder ohne Befund, `check.js` und `--types` in Ordnung.
+- **Offen:** alle Intros; Bildrate auf echter Grafikkarte (aufwendig: Drachenwelt,
+  Geisterbahn, Memphis, Papier, Regen); Finale und Siegerbild kaum angesehen;
+  sechseckige Felder in Aurora bekommen keine Kante (clip-path wird übersprungen);
+  Handys, Host-Fenster und Menüs sehen aus wie vorher.
+- **Fallstricke:** `beamer.js` setzt `window.__weltFest`, sonst senkt `welt.js` ohne
+  Grafikkarte die Auflösung und die Prüfbilder sind pixelig. Radius in Prozent bezieht
+  sich auf die ganze Seite, 50 % ist rund. Ein GLSL-Fehler schaltet nur `welt.js` ab
+  (Meldung „Welt aus" in der Konsole), die Show läuft weiter.
+
 ## 2026-12-22 — `ab7fc29` Designs aufwerten: Neon-Bar als erstes
 
 **David** zum Turnhallen-Pilot: „nein nein nein du sollst nicht einfach etwas was da is
