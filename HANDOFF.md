@@ -12,6 +12,31 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `30ce8d1` `b2e2439` Jury-Bühne: neuer Ton, Sprechblasen, Stimmen in Auswahl
+
+**David:** Bild „sehr gut", nur der Ton: Punktesounds zu generisch, Stimmen
+brauchen ein Alleinstellungsmerkmal; gern Gebrabbel, dazu Sprechblasen. Zu den
+Stimmen aus `30ce8d1`: „viel schlimmer geworden". Nur Arbeitsbranch.
+
+- **Punkte (`punkte` in `ton.mjs`):** kein Jingle, man zählt mit. Kroko klopft mit
+  dem Kochlöffel, beim König ploppt je Punkt eine Bügelflasche, bei Omas 0
+  verstummt die Summe und es tropft. Davids Urteil dazu steht aus.
+- **Sprechblasen (`blase` in `szene.mjs`):** Pappe am Draht, je Puppe eine.
+- **Stimmen, verworfen:** Formantsynthese (Spracherkennung verstand kaum ein
+  Wort); echte CC0-Sprecher mit pyworld stark verformt (David: viel schlimmer).
+- **Stimmen, zur Wahl (`STIMME=A|B|C` für `ton-wav.mjs`):** A Dinge (Posaune mit
+  Plümpel, Quietschente, Partytröte), B alter Kamm mit weit getrennten Lagen und
+  Ticks, C echte Sprecher nur schneller oder langsamer.
+- **Bild:** Stumpf des Gitterstabs unter der Dackeluhr entfernt (Befund Prüfer).
+- **Prüfer Runde 2: 8/10.** Offen daraus: Wandhelligkeit springt 45 % über den
+  Dackelschnitt, Schattenseiten der Gesichter zu orange, Mundinnenseiten hart.
+- **Geprüft:** check.js in Ordnung; Spitzen A −1,1, B −1,3, C −1,3 dBFS; Blasen auf
+  Probebildern außer „Hicks." und „Oh-oh.". Gehört hat den Ton nur David.
+- **Offen:** Davids Wahl, danach die zwei anderen Wege samt `stimmen*.mjs/py`
+  entfernen; Film mit Blasen rendert.
+- **Fallstricke:** Filmstufe dauert ~30 s je Bild und Fenster; nur geänderte
+  Bereiche rendern (`VON`/`BIS`), der Rest liegt als Einzelbild vor.
+
 ## 2026-12-22 — `288e2ed` `7970002` Jury-Bühne: zwei Agents, Bildqualität „wie gefilmt"
 
 **David:** Feinschliff mit zwei Agents (einer schlägt vor und baut, einer
