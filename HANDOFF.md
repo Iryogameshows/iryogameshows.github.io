@@ -12,6 +12,39 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `6c4585c` Die Jury spinnt: 3D-Bühne im echten Spiel
+
+**David:** „Bühne einbauen". Nur Arbeitsbranch, noch nicht live.
+
+- **Weg:** `juryRender` schreibt den Spielstand als `data-spiel` an
+  `#jury-buehne`, der Spiegel bringt ihn zum Beamer, `mainscreen/jury.js` lädt
+  `vendor/jury3d.js` (710 KB samt three.js) und spielt. Regie in
+  `tools/jury3d/spiel.mjs`: je Note 0–3 eine eigene Szene, Tomate, Summe mit drei
+  Ausgängen (8+ Jubel, 0–1 Tafel reißt ab, sonst ruhig), Auftritt, Entlarvung, Ende.
+- **Warum so:** Ein Stand ist ein Ziel, keine Szene. Klickt der Host mittendrin
+  weiter, wird der Rest gestrichen und alles federt weiter. F5 am Beamer stellt
+  das fertige Bild. Ton läuft im AudioContext des Hosts, weil der Beamer nie
+  geklickt wird. Listen und Indizien sind HTML auf Pappe über dem 3D-Bild.
+- **CSS-Bühne behalten,** entgegen dem früheren Plan: Hauptfenster-Ansicht und
+  Rückfall (kein WebGL, „Bewegung reduzieren", unter ~17 Bilder je Sekunde).
+- **Stufe** regelt sich selbst: hoch → mittel → spar → CSS. `localStorage.jury3dStufe`
+  = `fest:mittel` hält fest, `aus` schaltet ab. Eine einmal gesenkte Stufe bleibt gemerkt.
+- **Besetzung nur Kroko, Oma, König** (`JURY_IN_3D`); eine zweite Jury hat dieselben
+  Puppen und neue Regeln. Der Wecker-Dackel läuft nur noch als Gag draußen vorbei.
+- **Geprüft:** neues `tools/shots/jury3d.js` (echtes Popup, alle zehn Zustände
+  angesehen, 0 Fehler); kompletter Durchlauf mit Hostklicks bis Jury 2 samt Undo und
+  60 Zufallsständen, danach Puppen und Tafel am Platz, Geometrien stabil bei 524;
+  Rückfall in drei Fällen; `shots.js` fünf Jury-Zustände in Studio/B/M ohne Befund;
+  `ablauf.js` 56 OK; `check.js` und `--types` in Ordnung.
+- **Offen:** Bildrate auf echter Grafikkarte; Ton im Spiel ungehört; echte Handys mit
+  der Jury; `geraete.js` lief nicht (WebKit fehlt hier); Durchgeh-Seite nicht
+  angesehen; Urteil dauert rund 9–12 s je Text; Krokos Gaumen wirkt von schräg kantig;
+  fünf Puppen fehlen in 3D; Testsatz in `aufbau.js` ist länger als 140 Zeichen und
+  wird deshalb vom Spiel gekürzt (kein Bühnenfehler).
+- **Fallstricke:** Nach Änderungen in `tools/jury3d/` immer `baue.mjs` laufen lassen
+  und `vendor/jury3d.js` mit committen. Das Bauen der Szene hält kurz auch das
+  Hauptfenster an; deshalb beginnt es schon bei Einrichtung oder Anleitung.
+
 ## 2026-12-22 — `30ce8d1` `b2e2439` `8fda2c1` Jury-Bühne: neuer Ton, Sprechblasen, Stimmen als Dinge
 
 **David:** Bild „sehr gut", nur der Ton: Punktesounds zu generisch, Stimmen
