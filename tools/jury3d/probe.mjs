@@ -5,10 +5,10 @@ import { Buehne } from './szene.mjs';
 window.probe = (canvas, w, h) => {
   const b = new Buehne(canvas, w, h); b.besetze([['kroko', 'Richter Kroko'], ['oma', 'Oma Gerda'], ['koenig', 'König Kurt']]);
   b.schreibe('Mein Dackel hat den Wecker gefressen.', 'Anna'); const [K, O, R] = b.puppen, alle = f => b.puppen.forEach(f);
-  b.kam = [ { t: 0, d: 1, p: [-.5, 1.2, 17], z: [.1, 1.75, 1], f: 19, blende: 1.6 }, { t: .4, d: 3, p: [-.9, 1.7, 20.4], z: [.02, 1.68, 0], f: 20, blende: 2 },
-    { t: 5.5, d: .1, schnitt: true, p: [-3.7, 1.45, 10.8], z: [-2.35, 1.28, 0], scharf: [-2.7, 1.2, .8], f: 17, zu: .018 },
-    { t: 8.1, d: .1, schnitt: true, p: [1.0, 1.0, 10.2], z: [.22, 1.3, 0], scharf: [.06, 1.2, .6], f: 16, zu: .03 }, { t: 9.72, d: .1, schnitt: true, p: [.9, 1.45, 17.5], z: [-.6, 1.95, 0], f: 20, blende: 2 },
-    { t: 11.2, d: .1, schnitt: true, p: [3.5, 1.15, 11.2], z: [2.5, 1.42, 0], scharf: [2.66, 1.3, .6], f: 18.5, zu: .015 }, { t: 13.2, d: 1.4, p: [.3, 1.6, 20.2], z: [.1, 1.72, 0], f: 20, blende: 2 } ];
+  b.kam = [ { t: 0, d: 1, p: [-.5, 1.2, 17], z: [.1, 1.75, 1], f: 19, blende: 1 }, { t: .4, d: 3, p: [-.9, 1.7, 20.4], z: [.02, 1.68, 0], f: 20, blende: 1.05 },
+    { t: 5.5, d: .1, schnitt: true, p: [-3.7, 1.45, 10.8], z: [-2.35, 1.28, 0], scharf: [-2.7, 1.2, .8], f: 17, zu: .018, blende: 1.7 },
+    { t: 8.1, d: .1, schnitt: true, p: [1.0, 1.0, 10.2], z: [.22, 1.3, 0], scharf: [.06, 1.2, .6], f: 16, zu: .03, blende: 1.7 }, { t: 9.72, d: .1, schnitt: true, p: [.9, 1.45, 17.5], z: [-.6, 1.95, 0], f: 20, blende: 1.05 },
+    { t: 11.2, d: .1, schnitt: true, p: [3.5, 1.15, 11.2], z: [2.5, 1.42, 0], scharf: [2.66, 1.3, .6], f: 18.5, zu: .015, blende: 1.7 }, { t: 13.2, d: 1.4, p: [.3, 1.6, 20.2], z: [.1, 1.72, 0], f: 20, blende: 1.05 } ];
   b.bei(.35, () => { b.auf.z = 1; });
   // Auftritt: noch waehrend der Vorhang laeuft
   b.bei(1.05, () => { K.z({ y: 0 }).stoss({ neig: 1.6 }); }); b.bei(1.3, () => K.z({ maul: .8, nick: -.15 })); b.bei(1.65, () => K.z({ maul: .02, nick: 0, dreh: .5 }));
