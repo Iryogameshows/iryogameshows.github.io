@@ -10023,6 +10023,17 @@ body:has(#jury-screen.active) { height: 100vh; }
    Hof, sonst verschwindet sie auf den Ziegeln. */
 html.welt-an { background: #0A0608 !important; }
 html.welt-an body { background: transparent !important; }
+/* Durchsichtige Flaechen decken wieder: vor glattem Grund ging das, vor Holz und Marmor nicht. */
+html.welt-an:not([data-theme="K"], [data-theme="B"], [data-theme="D"], [data-theme="E"], [data-theme="I"], [data-theme="L"], [data-theme="O"]) .wwm-ladder { background-color: color-mix(in srgb, var(--panel, #101a4a) 88%, transparent); }
+html.welt-an:is([data-theme="S"], [data-theme="M"], [data-theme="J"]) :is(.wwm-opt:not(.selected, .correct, .wrong), .wwm-q, .wwds-opt:not(.selected, .correct, .wrong), .wwds-q) { background-color: color-mix(in srgb, var(--panel) 80%, transparent); }
+html.welt-an:not([data-theme="O"], [data-theme="K"]) .round-bar { opacity: 1; color: color-mix(in srgb, var(--fg, #fff) 78%, var(--bg, #0b1240)); }
+html.welt-an:not([data-theme="K"], [data-theme="O"]) { --muted: color-mix(in srgb, var(--fg, #fff) 74%, var(--bg, #0b1240)) !important; }
+/* Der Turnierstand stand frei auf dem Grund: jetzt liegt er auf einer Tafel. */
+html.welt-an:not([data-theme="K"], [data-theme="L"], [data-theme="O"], [data-theme="B"], [data-theme="D"]) #tournament-board-content { box-sizing: border-box; padding: 10px 24px; border-radius: 10px; background: color-mix(in srgb, var(--panel, #101a4a) 90%, transparent); }
+html.welt-an:not([data-theme="K"]) .pih-score.leer :is(.pih-score-name, .pih-score-pts, .pih-rank) { color: color-mix(in srgb, currentColor 40%, var(--fg, #fff)); }
+html.welt-an[data-theme="S"] .pih-score.leer :is(.pih-score-name, .pih-score-pts, .pih-rank) { color: #1C1509; }
+/* Sichere Stufen standen hellgelb auf Weiss. */
+:root:is([data-theme="C"], [data-theme="F"], [data-theme="H"], [data-theme="N"], [data-theme="P"]) .wwm-rung.safe:not(.current) .wwm-amt { color: #8A5A00; }
 /* Zeilen, die frei auf dem Material stehen, bekommen einen Hof in der Grundfarbe. */
 html.welt-an:not([data-theme="K"], [data-theme="O"]) :is(#round-info, .round-info, .jeopardy-board-info, .wwds-status, .wwm-info, .ddf-info, .pih-hint, .tp-status, .round-bar, .round-line) { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg), 0 0 14px var(--bg); }
 /* Was die Stoffe jetzt wirklich zeigen, braucht keinen gemalten Ersatz mehr. */
