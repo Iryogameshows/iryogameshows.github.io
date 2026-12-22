@@ -150,6 +150,7 @@ nichts** — wer eine nutzt, trägt das `<script>`-Tag in `index.html` ein
 | `vendor/lenis.min.js`, `lenis.css` | Lenis 1.3.26 | weiches Scrollen (MIT) |
 | `vendor/reactbits.js`, `reactbits.css` | gebaut aus `tools/reactbits/` | React-Bits-Komponenten |
 | `vendor/fonts/` | geholt mit `tools/fonts/hol.js` | alle Google-Schriften, nur latin/latin-ext (OFL/Apache) |
+| `vendor/jury3d.js` | gebaut mit `tools/jury3d/baue.mjs` | 3D-Bühne der Jury samt three.js (MIT) — nie von Hand ändern |
 | `vendor/qrcode.min.js` | qrcodejs 1.0.0 (MIT) | QR-Codes für die Handy-Anmeldung |
 
 - GSAP: GreenSock-Standardlizenz. Beim Aktualisieren Version hier mitziehen.
@@ -203,6 +204,7 @@ js/
   ddf.js        Der Dümmste fliegt
   pih.js        Der Preis ist heiß
   tp.js         Trivial Pursuit (Glücksrad statt Brett, Tortenstücke, Finalfrage)
+  jury.js       Die Jury spinnt (geheime Regeln, Handytexte; 3D siehe mainscreen/jury.js)
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)
@@ -211,12 +213,17 @@ buzzer/index.html   Handy-Buzzer
 datenschutz/index.html  Datenschutzhinweis (verlinkt: Host-Sperre, Hauptmenü, Buzzer-Login)
 gamepad/index.html  Handy-Gamepad
 mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selbst nichts aus)
+  jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
+                vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
   aufdecken.js  Jeopardy-Flug, vom Beamer selbst gespielt (GSAP, BAUPLAN 4.8)
   buehne.js     grosse Momente je Richtung (Antwort, X, Runde, Punkte) + lebende
                 Stadt in Late Night - ebenfalls vom Beamer selbst
 tools/
   intros/       Intro-Labor: 18 Intro-Prototypen, NICHT Teil der Show
   reactbits/    Bauwerkzeug für vendor/reactbits.js
+  jury3d/       3D-Bühne der Jury: szene.mjs (Puppen, Keller), spiel.mjs (Regie je
+                Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
+                probe.mjs/film.mjs nur für Probefilme
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen
   durchgang/    Durchgeh-Seite: jede Richtung × jeden Zustand anklickbar
@@ -329,6 +336,7 @@ node shots.js                      # alle Shows x alle Richtungen, 1280x720
 node shots.js --basis              # vor einer Änderung: Studio-Blau merken
 node shots.js --vergleich          # danach: Studio-Blau unverändert?
 node shots.js --reduced            # mit „Bewegung reduzieren“: läuft noch etwas?
+node jury3d.js                     # 3D-Bühne der Jury im echten Beamerfenster (Standbilder, ~2 min ohne Grafikkarte)
 node ablauf.js                     # Host + Handy + Gamepad: welcher Screen wann (48 Punkte)
 node geraete.js                    # echte Geräteprofile, iPhones in WebKit (55–57 Punkte, ~1,5 min)
 npx playwright@1.64.1 install webkit   # einmal pro Gerät, für geraete.js

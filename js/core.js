@@ -433,6 +433,8 @@ const SFX = (() => {
   let enabled = storeGet('sfxEnabled') !== 'off';
   return {
     get enabled(){ return enabled; },
+    /** Fuer die 3D-Jury am Beamer (juryTonquelle): derselbe Ausgang, derselbe Schalter. */
+    ctx(){ return enabled ? ac() : null; },
     toggle(){
       enabled = !enabled;
       storeSet('sfxEnabled', enabled ? 'on' : 'off');

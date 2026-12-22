@@ -20,7 +20,11 @@
    - Der Entwurf wird beim Tippen mitgeschickt (fertig:false). Schliesst der
      Host, waehrend jemand noch schreibt, zaehlt das Geschriebene.
 
-   Alles Bewegte ist CSS (BAUPLAN 4.8), getaktet ueber --n je Platz. Das Geruest
+   Das Publikum sieht die Buehne in 3D: der Beamer spielt sie selbst (mainscreen/jury.js),
+   gesteuert vom Spielstand in data-spiel an #jury-buehne. Die CSS-Buehne hier zeigt das
+   Hauptfenster, und sie ist der Rueckfall, wenn der Rechner kein 3D schafft.
+
+   Alles Bewegte darin ist CSS (BAUPLAN 4.8), getaktet ueber --n je Platz. Das Geruest
    der Buehne bleibt in jeder Phase dasselbe, damit der Spiegel nur Klassen und
    Texte tauscht und kein Vorhang neu aufgeht.
    ════════════════════════════════════════════════════════════════════════ */
@@ -29,6 +33,9 @@ const JURY_MAX_TEXT = 140;
 const JURY_OPTIONEN = 6;       // Antworten zur Auswahl beim Entlarven
 const JURY_STIMME = 2;         // Punkte je Stimme fuer den lustigsten Text
 const JURY_FEHLTIPP = -2;
+/** Puppen, die es in 3D gibt (tools/jury3d/szene.mjs). Nur sie werden besetzt; die
+ *  uebrigen fuenf Figuren kommen dazu, sobald sie gebaut sind. */
+const JURY_IN_3D = ['kroko', 'oma', 'koenig'];
 
 /** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,score:number}} JurySpieler */
 /** @typedef {{figur:string,regel:string,optionen:string[]}} Juror */
@@ -292,7 +299,7 @@ function startJury(){
 function juryNeueBesetzung(){
   const alt = juryState.benutzt;
   const zuletzt = (/** @type {string[]} */ l) => shuffled(l).sort((a, b) => Number(alt.includes(a)) - Number(alt.includes(b)));
-  const figuren = zuletzt(Object.keys(JURY_FIGUREN)).slice(0, 3);
+  const figuren = JURY_IN_3D.length > 3 ? zuletzt(JURY_IN_3D).slice(0, 3) : JURY_IN_3D.slice();
   const gruppen = shuffled(['laenge', 'buchstabe', Math.random() < .6 ? 'inhalt' : 'form']);
   juryState.jury = figuren.map((figur, i) => {
     const regel = zuletzt(JURY_REGELN.filter(r => r.gruppe === gruppen[i]).map(r => r.id))[0];
@@ -511,9 +518,14 @@ function juryStopTimer(){ juryState.timeUp = false; stopRoundClock(juryState, 'j
    styles.css: 0,5 s + 1,25 s je Puppe, Summe bei 4,4 s). */
 /** @type {number[]} */
 let juryTonTimer = [];
+/** Spielt der Beamer gerade die 3D-Buehne? */
+function jury3dLaeuft(){ try { return !!(boardWin && !boardWin.closed && /** @type {any} */ (boardWin).jury3dAn); } catch { return false; } }
+/** Vom Beamerfenster geholt (mainscreen/jury.js): sein eigener AudioContext bliebe stumm. */
+function juryTonquelle(){ return SFX.ctx(); }
 /** @param {number[]} noten */
 function juryUrteilTon(noten){
   juryTonTimer.forEach(clearTimeout);
+  if (jury3dLaeuft()) return;   // die 3D-Buehne bringt ihren eigenen Ton mit
   const da = () => juryState.phase === 'text' && juryState.urteil;
   juryTonTimer = noten.map((n, i) => window.setTimeout(() => { if (da()) (n === 0 ? SFX.wrong() : n === 1 ? SFX.tick() : SFX.point()); }, 750 + i * 1250));
   juryTonTimer.push(window.setTimeout(() => {
@@ -618,7 +630,7 @@ function juryBlattHtml(){
   const s = juryState;
   const kopf = (/** @type {string} */ t) => `<div class="jury-klein">${t}</div>`;
   if (s.phase === 'jury') return kopf(s.juryAnzahl > 1 ? `Jury ${s.juryNr + 1} von ${s.juryAnzahl}` : 'Heute im Gericht')
-    + `<div class="jury-gross">${s.juryNr ? 'Eine neue Jury!' : 'Die ehrenwerte Jury'}</div><div class="jury-unter">Jede Puppe hat eine geheime Regel. ${s.runden === 1 ? 'Eine Runde' : s.runden + ' Runden'}, um sie zu durchschauen.</div>`;
+    + `<div class="jury-gross">${s.juryNr ? 'Neue Regeln!' : 'Die ehrenwerte Jury'}</div><div class="jury-unter">Jede Puppe hat eine geheime Regel. ${s.runden === 1 ? 'Eine Runde' : s.runden + ' Runden'}, um sie zu durchschauen.</div>`;
   if (s.phase === 'thema') return kopf('Das Thema') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>`;
   if (s.phase === 'schreiben') return kopf('Schreibt auf euren Handys') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>
     <div class="jury-wer" id="jury-wer"></div>`;
@@ -675,6 +687,14 @@ function jurySchildHtml(j, i){
   return `<div class="jury-schild${note === null ? '' : ' n' + note}" style="--n:${i}"><b>${escapeHtml(f.name)}</b><span>${escapeHtml(spruch)}</span></div>`;
 }
 
+/** Alles, was die 3D-Buehne wissen muss. Die Noten stehen erst nach dem Urteil darin, die
+ *  Regeln nie: das Attribut haengt im Beamerfenster und waere dort nachzulesen. */
+function juryStandFuer3d(){
+  const s = juryState, t = s.phase === 'text' ? s.texte[s.textIdx] : null, p = t && juryByUid(t.uid);
+  return JSON.stringify({ phase:s.phase, juryNr:s.juryNr, runde:s.runde, nr:s.textIdx, weg: s.phase === 'entlarvung' ? s.enthuellt : 0,
+    figuren: s.jury.map((/** @type {Juror} */ j) => j.figur), namen: s.jury.map((/** @type {Juror} */ j) => JURY_FIGUREN[j.figur].name),
+    thema: juryThema(), text: t ? t.text : '', autor: p ? p.label : '', noten: t && s.urteil ? t.noten : null });
+}
 function juryRender(){
   const s = juryState;
   const t = s.phase === 'text' && s.urteil ? s.texte[s.textIdx] : null;
@@ -688,6 +708,7 @@ function juryRender(){
     <div class="jury-leiste">${s.jury.map(jurySchildHtml).join('')}</div>
     <div class="jury-vorhang l"></div><div class="jury-vorhang r"></div><div class="jury-borte"></div>`);
   const b = document.getElementById('jury-buehne');
+  if (b) b.dataset.spiel = juryStandFuer3d();
   if (b) b.className = 'jury-buehne p-' + s.phase + (t ? ' urteil' : '')
     + (sum >= 8 ? ' jubel' : '') + (t && sum <= 1 ? ' sturz' : '') + (s.phase === 'done' ? ' jubel' : '');
   juryFortschrittZeigen();

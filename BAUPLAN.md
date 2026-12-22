@@ -538,7 +538,9 @@ den DOM des Hauptfensters gespiegelt (`morphMirror`). Daraus folgt:
   Hintergrund, drosselt der Browser es, und auf der Leinwand bleibt die
   Animation stehen.
 - **Canvas/WebGL** (viele React-Bits-Komponenten) kommt gar nicht an:
-  gespiegelt wird nur Markup.
+  gespiegelt wird nur Markup. Wer 3D will, lässt den Beamer rechnen und gibt ihm
+  den Spielstand als `data-*` (Vorbild `mainscreen/jury.js`), mit einer
+  CSS-Fassung als Rückfall.
 
 Taktung deshalb als CSS-Variablen ins `style`-Attribut schreiben und mit
 `calc()` rechnen lassen, wie es die Intros tun (`--d`, `--dur`, `--st`, `--i`

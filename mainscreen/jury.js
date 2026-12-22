@@ -1,0 +1,90 @@
+/* Die 3D-Buehne von „Die Jury spinnt", vom Beamerfenster SELBST gespielt.
+
+   Ueber den Spiegel kaeme sie nie an (BAUPLAN 4.8: WebGL ist kein Markup).
+   Das Hauptfenster schreibt den Spielstand als data-spiel an #jury-buehne
+   (juryRender in js/jury.js), der Spiegel bringt ihn her, hier wird gespielt
+   (vendor/jury3d.js, gebaut aus tools/jury3d/). Der Ton laeuft im
+   AudioContext des Hauptfensters: dort hat der Host geklickt, hier nie, und
+   ohne Klick bleibt ein Browserfenster stumm.
+
+   Rueckfall ist die CSS-Buehne, die der Spiegel ohnehin mitbringt. Sie
+   bleibt stehen, wenn es kein WebGL gibt, „Bewegung reduzieren" an ist oder
+   der Rechner auch auf der kleinsten Stufe nicht mitkommt. Die Klasse
+   jury3d am <html> schaltet um (Regeln in styles.css).
+
+   Stufe: startet auf „hoch" und geht herunter, bis es fluessig ist; gemerkt
+   in localStorage.jury3dStufe. „fest:mittel" haelt eine Stufe fest,
+   „aus" schaltet die 3D-Buehne ab. */
+(function () {
+  'use strict';
+  var html = document.documentElement, STUFEN = ['hoch', 'mittel', 'spar'], hier = document.currentScript.src;
+  var spiel = null, wrap = null, canvas = null, laedt = false, tot = false, stand = '', stufe = 'hoch', fest = false, letzt = 0, zeiten = [], ab = 0, laeuft = false;
+
+  function merk(v) { try { if (v === undefined) return localStorage.getItem('jury3dStufe') || ''; localStorage.setItem('jury3dStufe', v); } catch (e) {} return ''; }
+  var g = merk();
+  if (g === 'aus' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  if (g.indexOf('fest:') === 0) { fest = true; g = g.slice(5); }
+  if (STUFEN.indexOf(g) >= 0) stufe = g;
+
+  function aufgeben(grund) {
+    console.warn('Jury-Buehne in 3D aus:', grund); tot = true; html.classList.remove('jury3d'); window.jury3dAn = false;
+    if (wrap) wrap.remove(); if (spiel) { try { spiel.stumm = true; spiel.beginne(); spiel.b.r.dispose(); } catch (e) {} } spiel = null;
+  }
+  function tonquelle() { try { return window.opener && window.opener.juryTonquelle ? window.opener.juryTonquelle() : null; } catch (e) { return null; } }
+  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, 1920 / w); return [Math.round(w * f), Math.round(h * f)]; }
+  function groesse() { if (!spiel) return; var m = mass(); spiel.b.guete(stufe, m[0], m[1]); breit(); zeiten = []; ab = performance.now() + 1500; }
+  /* Schmaler als 16:9: Bildwinkel aufziehen, sonst fehlen links und rechts Puppen. */
+  function breit() { var k = spiel.b.k, a = innerWidth / innerHeight; spiel.zoom = a < 16 / 9 ? a / (16 / 9) : 1; k.zoom = spiel.zoom; k.updateProjectionMatrix(); }
+
+  function laden() {
+    if (laedt || tot) return; laedt = true;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../vendor/fonts/permanent-marker_patrick-hand-ace58c.css', hier).href; document.head.appendChild(l);
+    var s = document.createElement('script'); s.src = new URL('../vendor/jury3d.js', hier).href; s.onerror = function () { aufgeben('Skript nicht geladen'); };
+    s.onload = function () {
+      var schrift = new Promise(function (ok) { l.onload = ok; if (l.sheet) ok(); setTimeout(ok, 3000); }).then(function () { return document.fonts.load("40px 'Permanent Marker'", 'AÖ'); }).catch(function () {});
+      schrift.then(function () { setTimeout(bauen, 60); });
+    };
+    document.head.appendChild(s);
+  }
+  function bauen() {
+    try {
+      wrap = document.createElement('div'); wrap.id = 'jury3d'; wrap.setAttribute('data-nur-beamer', ''); canvas = document.createElement('canvas'); wrap.appendChild(canvas);
+      canvas.addEventListener('webglcontextlost', function () { aufgeben('Grafikkontext verloren'); });
+      var m = mass(); spiel = new window.JuryBuehne(canvas, m[0], m[1], tonquelle); groesse(); window.jury3dSpiel = spiel; schau();
+    } catch (e) { aufgeben(e && e.message); }
+  }
+
+  /* Was der Spiegel gebracht hat. */
+  function schau() {
+    if (tot) return;
+    var b = document.getElementById('jury-buehne'), sch = document.getElementById('jury-screen'), an = !!(b && sch && sch.classList.contains('active') && b.dataset.spiel);
+    /* Bauen dauert ein, zwei Sekunden und haelt dabei auch das Hauptfenster an: deshalb schon,
+       waehrend die Einrichtung oder eine Anleitungstafel steht, nicht erst mitten im Auftritt. */
+    if (!laedt && (an || document.querySelector('#jury-setup-screen.active, .tut-overlay .jury-tut-reihe'))) laden();
+    if (!spiel) return;
+    if (!an) { if (html.classList.contains('jury3d')) { html.classList.remove('jury3d'); window.jury3dAn = false; spiel.alt = null; spiel.b.auf.x = 0; stand = ''; spiel.beginne(); } return; }
+    if (wrap.parentNode !== b) b.appendChild(wrap);
+    html.classList.add('jury3d'); window.jury3dAn = true;
+    if (b.dataset.spiel !== stand) { stand = b.dataset.spiel; try { var s = JSON.parse(stand); spiel.setze(s); if (s.phase === 'entlarvung' && s.weg) verdecken(b); } catch (e) { aufgeben(e && e.stack); return; } }
+    if (!laeuft) { laeuft = true; letzt = 0; ab = performance.now() + 1500; zeiten = []; requestAnimationFrame(bild); }
+  }
+  /* Die Regel erst zeigen, wenn die Puppe weg ist (1,3 s, p_entlarvung in spiel.mjs). */
+  function verdecken(b) { b.querySelectorAll('.jury-blatt > :not(.jury-klein)').forEach(function (e) { e.animate([{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], 1350); }); }
+  function bild(t) {
+    if (!spiel || !html.classList.contains('jury3d')) { laeuft = false; return; }
+    requestAnimationFrame(bild);
+    var d = letzt ? t - letzt : 16; letzt = t;
+    try { spiel.bild(Math.min(d, 116) / 1000); } catch (e) { aufgeben(e && e.stack); return; }
+    if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
+    zeiten.push(d); if (zeiten.length < 60 && t < ab + 4000) return;
+    var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.indexOf(stufe); zeiten = []; ab = t;
+    if (mitte > 24 && i < 2) { stufe = STUFEN[i + 1]; merk(stufe); groesse(); }
+    else if (mitte > 60 && i === 2) aufgeben('zu langsam, ' + Math.round(1000 / mitte) + ' Bilder je Sekunde');
+  }
+  var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
+
+  var faellig = false;
+  new MutationObserver(function () { if (!faellig) { faellig = true; requestAnimationFrame(function () { faellig = false; schau(); }); } })
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-spiel'] });
+  schau();
+})();
