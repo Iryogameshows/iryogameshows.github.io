@@ -242,6 +242,31 @@
   /* Der Name schiebt sich sonst gegen den Wert, sobald ein Bild davor liegt. */
   .strahl-ding.mit-bild > span:not(.w) { flex:1 1 auto; min-width:0; }
 
+  /* DIE JURY SPINNT: schreiben, spaeter abstimmen und verdaechtigen. Der
+     Screen ist der einzige, der laenger sein darf als das Handy - body scrollt
+     nicht (overflow:hidden), also scrollt er selbst. */
+  #screen-jury{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain;padding:44px 2px 24px;justify-content:flex-start;gap:14px;-webkit-overflow-scrolling:touch;}
+  #screen-jury > *{flex:none;width:100%;max-width:400px;}
+  #jury-thema{font-family:var(--font-display);font-size:1.45rem;font-weight:800;line-height:1.2;color:var(--accent-text);text-align:center;}
+  #jury-text{height:7.4em;resize:none;padding:13px 15px;border-radius:12px;border:2px solid rgba(var(--fg-rgb),.2);background:var(--field-bg);color:var(--fg);font:700 1.1rem/1.35 var(--font-body);outline:none;-webkit-appearance:none;appearance:none;}
+  #jury-text:focus{border-color:rgba(var(--gold-rgb),.6);background:var(--field-bg-focus);}
+  #jury-rest{text-align:right;font-size:.8rem;margin-top:-8px;color:rgba(var(--fg-rgb),.55);font-variant-numeric:tabular-nums;}
+  #screen-jury .btn{max-width:400px;}
+  #screen-jury .btn:disabled{opacity:.45;box-shadow:none;}
+  .jury-h{font-size:1rem;font-weight:800;margin-bottom:8px;}
+  .jury-h small{display:block;font-size:.8rem;font-weight:600;color:rgba(var(--fg-rgb),.6);margin-top:2px;}
+  .jury-knopf{display:block;width:100%;min-height:44px;margin-bottom:7px;padding:10px 13px;border-radius:11px;border:2px solid rgba(var(--fg-rgb),.16);background:rgba(var(--fg-rgb),.06);color:var(--fg);font:600 .95rem/1.3 var(--font-body);text-align:left;overflow-wrap:anywhere;}
+  .jury-knopf.an{border-color:var(--gold);background:rgba(var(--gold-rgb),.2);font-weight:800;animation:optPop .3s var(--ease-pop);}
+  .jury-knopf:disabled{opacity:.5;}
+  .jury-knopf.an:disabled{opacity:1;}
+  details.jury-puppe{margin-bottom:8px;border:2px solid rgba(var(--fg-rgb),.16);border-radius:12px;padding:0 10px;}
+  details.jury-puppe summary{min-height:48px;display:flex;align-items:center;gap:10px;font-weight:800;list-style:none;cursor:pointer;}
+  details.jury-puppe summary::-webkit-details-marker{display:none;}
+  details.jury-puppe summary span{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--accent-text);text-align:right;}
+  .jury-prot{border-top:1px solid rgba(var(--fg-rgb),.14);padding:9px 0;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere;}
+  .jury-prot div{display:flex;gap:12px;margin-top:4px;font-weight:800;font-variant-numeric:tabular-nums;}
+  .jury-prot .n0{color:var(--st-bad);} .jury-prot .n3{color:var(--st-ok);} .jury-prot :is(.n1,.n2){color:rgba(var(--fg-rgb),.65);}
+
   /* Verbindungsbanner: liegt fest oben und schiebt nichts, damit der Buzzer
      nicht springt, wenn das WLAN kurz wegbricht. */
   #conn{
@@ -677,6 +702,19 @@
     <div id="vote-list"></div>
     <div class="lobby-sub" id="vote-hint" style="color:rgba(var(--fg-rgb),.3);"></div>
     <div id="vote-log" style="width:100%;text-align:left;font-size:.85rem;margin-top:12px;max-height:40vh;overflow:auto;"></div>
+  </div>
+
+  <!-- DIE JURY SPINNT -->
+  <div id="screen-jury" class="screen">
+    <div id="jury-thema"></div>
+    <div id="jury-schreiben" style="display:flex;flex-direction:column;gap:14px;">
+      <textarea id="jury-text" placeholder="Dein Satz" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"></textarea>
+      <div id="jury-rest"></div>
+    </div>
+    <div id="jury-wahl"></div>
+    <button class="btn" id="jury-send">Abschicken</button>
+    <div class="lobby-sub" id="jury-hint" style="max-width:none;"></div>
+    <div id="jury-protokoll"></div>
   </div>
 
   <!-- BLOCKED -->
@@ -1136,6 +1174,7 @@
     if (mayVote()) { showScreen('screen-vote'); renderVote(); return; }
     if (estActive && !mayEstimate()) { showEstWatch(); return; }
     if (estActive && !estSubmitted) { showEstimate(); return; }
+    if (juryDran()) { showJury(); return; }
     // Rad drehen: nur das Team am Zug. Die anderen warten in der Lobby -
     // ein Knopf, der nichts tut, ist schlimmer als kein Knopf.
     if (myTeamSpins()) { showTpSpin(); return; }
@@ -1422,6 +1461,140 @@
     );
     if (navigator.vibrate) navigator.vibrate(60);
   }
+
+  // ── DIE JURY SPINNT ──
+  /* buzzer/jury/kopf sagt, was dran ist (modus 'text' oder 'wahl'), die eigene
+     Eingabe liegt unter answers/<konto>. Nur diese beiden Zweige abonnieren,
+     nicht buzzer/jury: sonst laedt jeder Tastendruck eines anderen den ganzen
+     Knoten neu. Die Seite wird nur bei neuer Runde oder eigener Eingabe neu
+     gebaut - ein Neubau mitten im Tippen wuerfe den Cursor weg. */
+  let juryK = null, juryGebaut = '', juryFertig = false, juryWahl = { liebling:null, tipps:{} }, juryRef = null, juryTippTimer = null;
+  const juryEsc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const juryListe = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+  function juryDran(){ return !!(acc && juryK && juryK.active && juryListe(juryK.wer).includes(acc.key)); }
+  function juryFeste(){ const t = (juryK && juryK.tipps) || {}; return (acc && t[acc.key]) || {}; }
+  ref.child('jury/kopf').on('value', s => {
+    const k = s.val();
+    const neu = !juryK || !k || k.round !== juryK.round;
+    juryK = k;
+    if (k && k.active) markActive();
+    if (neu){
+      clearTimeout(juryTippTimer);
+      juryFertig = false; juryGebaut = ''; juryWahl = { liebling:null, tipps:{} };
+      document.getElementById('jury-text').value = '';
+      juryEigeneHolen();
+    }
+    refreshRoot();
+  });
+  // Nach einem Neuladen steht der eigene Entwurf bzw. die Abgabe wieder da.
+  function juryEigeneHolen(){
+    if (juryRef) { juryRef.off(); juryRef = null; }
+    if (!juryDran()) return;
+    const runde = juryK.round;
+    juryRef = ref.child('jury/answers/' + acc.key);
+    juryRef.on('value', s => {
+      const e = s.val();
+      if (!e || e.runde !== runde || !juryK || juryK.round !== runde) return;
+      const feld = document.getElementById('jury-text');
+      if (typeof e.text === 'string' && !feld.value && document.activeElement !== feld) feld.value = e.text;
+      if (e.fertig && !juryFertig){
+        juryFertig = true;
+        if (juryK.modus === 'wahl') juryWahl = { liebling: e.liebling || null, tipps: e.tipps || {} };
+        juryGebaut = '';
+        refreshRoot();
+      }
+    });
+  }
+  function showJury(){
+    if (!screenActive('screen-jury')) showScreen('screen-jury');
+    if (!juryRef) juryEigeneHolen();
+    const sig = juryK.round + ':' + juryFertig;
+    if (juryGebaut === sig) return;
+    juryGebaut = sig;
+    const text = juryK.modus === 'text';
+    document.getElementById('jury-thema').textContent = text ? (juryK.thema || '') : 'Jetzt urteilst du';
+    document.getElementById('jury-schreiben').style.display = text ? 'flex' : 'none';
+    const feld = document.getElementById('jury-text');
+    feld.maxLength = juryK.max || 140;
+    feld.disabled = juryFertig;
+    document.getElementById('jury-wahl').innerHTML = text ? '' : juryWahlHtml();
+    if (!text) juryWahlKnoepfe();
+    juryStand();
+    const jury = juryListe(juryK.jury), prot = juryListe(juryK.protokoll).slice().reverse();
+    document.getElementById('jury-protokoll').innerHTML = !prot.length
+      ? (text ? '<div class="lobby-sub" style="max-width:none;">Noch weiß niemand, was die Jury mag. Schreib einfach los.</div>' : '')
+      : '<div class="jury-h">Bisherige Urteile<small>' + jury.map(j => juryEsc(j.emoji) + ' ' + juryEsc(j.name)).join(' · ') + '</small></div>'
+        + prot.map(v => `<div class="jury-prot"><b>${juryEsc(v.name)}:</b> ${juryEsc(v.text)}<div>${
+          juryListe(v.noten).map((n, i) => `<span class="n${Number(n) || 0}">${juryEsc((jury[i] || {}).emoji)} ${Number(n) || 0}</span>`).join('')}</div></div>`).join('');
+    document.getElementById('screen-jury').scrollTop = 0;
+  }
+  function juryWahlHtml(){
+    const texte = juryListe(juryK.texte), feste = juryFeste(), aus = juryFertig ? 'disabled' : '';
+    return (texte.length ? '<div class="jury-h">Welcher Text war am lustigsten?</div>' + texte.map(t => {
+      const ich = t.uid === acc.key;
+      return `<button class="jury-knopf${juryWahl.liebling === t.uid ? ' an' : ''}" data-l="${juryEsc(t.uid)}" ${ich ? 'disabled' : aus}>${juryEsc(t.text)}${ich ? ' <small>(deiner)</small>' : ''}</button>`;
+    }).join('') : '')
+      + `<div class="jury-h" style="margin-top:16px;">Eine Puppe durchschaut?<small>Freiwillig. Richtig: +${Number(juryK.wert) || 0} · falsch: ${Number(juryK.fehl) || 0} · ein Versuch je Puppe</small></div>`
+      + juryListe(juryK.jury).map((j, i) => {
+        const fest = feste['j' + i], wahl = fest || (juryWahl.tipps || {})['j' + i];
+        const opt = juryListe(j.optionen), g = opt.find(o => o.id === wahl);
+        return `<details class="jury-puppe" data-j="${i}"><summary>${juryEsc(j.emoji)} ${juryEsc(j.name)}<span>${fest ? '🔒 ' : ''}${g ? juryEsc(g.t) : 'kein Verdacht'}</span></summary>${
+          opt.map(o => `<button class="jury-knopf${o.id === wahl ? ' an' : ''}" data-o="${juryEsc(o.id)}" ${fest ? 'disabled' : aus}>${juryEsc(o.t)}</button>`).join('')}</details>`;
+      }).join('');
+  }
+  function juryWahlKnoepfe(){
+    const box = document.getElementById('jury-wahl');
+    box.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => {
+      juryWahl.liebling = b.dataset.l;
+      box.querySelectorAll('[data-l]').forEach(x => x.classList.toggle('an', x === b));
+      juryStand();
+    }));
+    box.querySelectorAll('details').forEach(d => d.querySelectorAll('[data-o]').forEach(b => b.addEventListener('click', () => {
+      const k = 'j' + d.dataset.j, weg = juryWahl.tipps[k] === b.dataset.o;
+      if (weg) delete juryWahl.tipps[k]; else juryWahl.tipps[k] = b.dataset.o;
+      d.querySelectorAll('[data-o]').forEach(x => x.classList.toggle('an', !weg && x === b));
+      d.querySelector('summary span').textContent = weg ? 'kein Verdacht' : b.textContent;
+      if (!weg) d.open = false;
+    })));
+  }
+  /** Knopf, Zaehler und Hinweis - ohne das Feld anzufassen. */
+  function juryStand(){
+    const text = juryK.modus === 'text', feld = document.getElementById('jury-text'), btn = document.getElementById('jury-send');
+    document.getElementById('jury-rest').textContent = (feld.maxLength - feld.value.length) + ' Zeichen übrig';
+    btn.style.display = juryFertig ? 'none' : '';
+    btn.disabled = text ? !feld.value.trim() : (juryListe(juryK.texte).some(t => t.uid !== acc.key) && !juryWahl.liebling);
+    document.getElementById('jury-hint').textContent = juryFertig ? 'Abgegeben ✔ Schau auf die Leinwand.' : '';
+  }
+  function jurySchreiben(fertig){
+    const text = juryK.modus === 'text', runde = juryK.round;
+    const e = text ? { runde, fertig, text: document.getElementById('jury-text').value.slice(0, juryK.max || 140) }
+                   : { runde, fertig, liebling: juryWahl.liebling, tipps: juryWahl.tipps };
+    return ref.child('jury/answers/' + acc.key).set(e);
+  }
+  document.getElementById('jury-text').addEventListener('input', () => {
+    if (!juryDran() || juryFertig) return;
+    juryStand();
+    // Entwurf mitschicken: schliesst der Host vorher, zaehlt das Geschriebene.
+    clearTimeout(juryTippTimer);
+    juryTippTimer = setTimeout(() => { if (juryDran() && !juryFertig && juryK.modus === 'text') jurySchreiben(false).catch(() => {}); }, 700);
+  });
+  function jurySenden(){
+    const btn = document.getElementById('jury-send');
+    if (!juryDran() || juryFertig || btn.disabled) return;
+    clearTimeout(juryTippTimer);
+    juryFertig = true;
+    document.getElementById('jury-text').blur();
+    if (navigator.vibrate) navigator.vibrate(60);
+    const runde = juryK.round;
+    jurySchreiben(true).catch(() => {
+      if (!juryK || juryK.round !== runde) return;
+      juryFertig = false; juryGebaut = ''; refreshRoot();
+      document.getElementById('jury-hint').textContent = 'Kam nicht an — noch einmal abschicken.';
+    });
+    refreshRoot();
+  }
+  document.getElementById('jury-send').addEventListener('click', jurySenden);
+  document.getElementById('jury-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); jurySenden(); } });
 
   // ── ABSTIMMUNG (Der Dümmste fliegt) ──
   // Der Host öffnet sie über buzzer/ddfvote. Jede Runde hat eine eigene

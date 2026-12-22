@@ -76,8 +76,9 @@ function lockBuzzerJoins(buzzer){
    passiert das nie. Am 2026-10-13 stand tpspin so seit dem 10.10. offen
    ("Sony hat gedreht", Team Rot kam in keiner Show mehr in die Lobby).
    Deshalb schliessen das erste Verbinden einer Lobby und jeder Spielstart
-   alle drei mit. Jede Show oeffnet ihre Runde danach ohnehin frisch. */
-const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false };
+   alle mit (seit 2026-12 auch buzzer/jury/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
+const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false,
+  'jury/kopf/active': false };
 
 /* Was das erste Verbinden einer Lobby schreibt: Sperre los, offene Runden zu,
    und lobbyReset neu. An lobbyReset erkennt das Handy, dass eine neue Show
@@ -759,6 +760,9 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   // Der Preis ist heiss
   'pihBeginBids','pihEvaluate','pihSkip','pihAfterResult','pihQuit','pihStartTimer',
   'pihHostBidValue','pihShowMedia',
+  // Die Jury spinnt
+  'juryZeigeThema','juryAnderesThema','juryOeffnen','juryStartTimer','juryEinsammeln','juryTextWeg','juryHostText',
+  'juryUrteil','juryNaechsterText','juryStimmenAuf','juryStandZeigen','juryNaechsteRunde','juryEntlarven','juryNaechsteJury','juryUndo','juryQuit',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',
   /* Bis 2026-10-10 fehlten diese, obwohl ihre Knoepfe im GM-Fenster stehen:

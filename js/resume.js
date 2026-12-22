@@ -42,6 +42,7 @@ function resumeCurrentShow(){
   if (ddfState.active) return 'ddf';
   if (pihState.active) return 'pih';
   if (tpState.active) return 'tp';
+  if (juryState.active) return 'jury';
   if (finaleState.active || feudTieChoice || screenActive('game-screen') || screenActive('finale-screen')) return 'feud';
   return '';
 }
@@ -78,6 +79,7 @@ function resumeSave(){
   if (show === 'wwds') d.state = resumeCopy(wwdsState, ['timerInt']);
   if (show === 'ddf') d.state = resumeCopy(ddfState, ['timerInt']);
   if (show === 'pih') d.state = resumeCopy(pihState, ['timerInt']);
+  if (show === 'jury') d.state = resumeCopy(juryState, ['timerInt']);
   if (show === 'tp') d.state = resumeCopy(tpState, ['spinning']);
   if (!storeSetJson(RESUME_KEY, d)){
     // Meist Jeopardy mit grossen Bildern: localStorage ist bei ~5 MB zu Ende.
@@ -98,7 +100,7 @@ function resumeOffer(){
     return;
   }
   const namen = { feud:'Family Feud', jeopardy:'Jeopardy', wwm:'Wer wird Millionär', wwds:'Wer weiß denn sowas',
-                  ddf:'Der Dümmste fliegt', pih:'Der Preis ist heiß', tp:'Trivial Pursuit' };
+                  ddf:'Der Dümmste fliegt', pih:'Der Preis ist heiß', tp:'Trivial Pursuit', jury:'Die Jury spinnt' };
   const min = Math.max(1, Math.round((Date.now() - d.ts) / 60000));
   box.innerHTML = `<div class="resume-text">Laufendes Spiel: <b>${escapeHtml(namen[d.show] || d.show)}</b> · gesichert vor ${min} Min.</div>
     <button class="btn btn-primary" onclick="resumeGame()">▶ Fortsetzen</button>
@@ -203,6 +205,13 @@ function resumeGame(ohneKlick){
       showScreen('pih-screen');
       pihRenderRound();
     }
+    if (d.show === 'jury'){
+      Object.assign(juryState, s, { timerInt: null });
+      showScreen('jury-screen');
+      // Offenes Schreiben/Abstimmen geht mit den schon abgegebenen Eingaben weiter.
+      juryKanalAbgleich();
+      juryRender();
+    }
     if (d.show === 'tp'){
       Object.assign(tpState, s, { spinning: false });
       activeBuzzerContext = 'tp';
@@ -238,6 +247,7 @@ function gmQuitShow(){
   if (show === 'tp') tpQuit();
   else if (show === 'ddf') ddfQuit();
   else if (show === 'pih') pihQuit();
+  else if (show === 'jury') juryQuit();
   if (show === 'wwds') wwdsStopTimer();
   try { jeopardyEstimateClose(); } catch {}
   // Sonst bliebe nach "Beenden" auf einem Handy der Zahlenstrahl stehen.
@@ -250,6 +260,7 @@ function gmQuitShow(){
   ddfState.active = false;
   pihState.active = false;
   tpState.active = false;
+  juryState.active = false;
   finaleState.active = false;
   feudTieChoice = null;
   activeMediaSlot = null; renderMediaOverlay(null);

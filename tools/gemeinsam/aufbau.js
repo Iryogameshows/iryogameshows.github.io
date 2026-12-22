@@ -28,6 +28,8 @@ const AUFBAU = {
   'edit-wwm':  () => { showScreen('wwm-edit-screen'); },
   'edit-wwds': () => { showScreen('wwds-edit-screen'); },
   'edit-ddf':  () => { showScreen('ddf-edit-screen'); },
+  'edit-jury': () => { showScreen('jury-edit-screen'); },
+  'setup-jury': () => { showScreen('jury-setup-screen'); },
   'edit-pih':  () => { showScreen('pih-edit-screen'); },
   'edit-tp':   () => { showScreen('tp-edit-screen'); },
   // Feud mit offenem Formular, Jeopardy mit gewaehlter Sorte samt Einstellungen.
@@ -266,6 +268,44 @@ const AUFBAU = {
     if (it) it.media = [{ type: 'image', data: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="#8a8f99"/><circle cx="400" cy="300" r="160" fill="#c9ccd2"/></svg>') }];
     showScreen('pih-screen'); pihRenderRound(); pihBeginBids();
   },
+  // Die Jury spinnt: jede Phase der Buehne mit acht Spielern und langen Texten.
+  // Feste Besetzung (Kroko/Oma/Koenig), damit --vergleich nichts wuerfelt.
+  // new Function: shots.js schickt nur den Quelltext der Funktion in die Seite,
+  // der Zustand z muss deshalb darin stehen und nicht im Umfeld.
+  ...Object.fromEntries(['jury', 'jury-thema', 'jury-schreiben', 'jury-text', 'jury-jubel', 'jury-sturz', 'jury-stimmen', 'jury-stand', 'jury-entlarvung', 'jury-ende', 'gm-jury'].map(z => [z, new Function('(' + (function (z) {
+    allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Maximilian'].map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C' }));
+    Object.assign(roster('jury'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
+    startJury();
+    document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());
+    const satz = ['Mein Dackel hat den Wecker gefressen und danach die Kuckucksuhr geheiratet.', 'Oma, Onkel und Tante Käthe kamen mit Kartoffelsalat!', 'Nö.', 'Weil Montag ist.',
+      'Entschuldigung, ich habe im Treppenhaus einen Drachen getroffen, und der wollte bitte sehr lange über seine Steuererklärung reden, wirklich wahr.', 'Kaffee kaputt, Kopf kaputt, Karren kaputt.', 'Fragen Sie meinen Anwalt?', 'Sieben Zwerge haben mich zum Frühstück eingeladen.'];
+    juryState.order = ['Warum kommst du schon wieder zu spät?'];
+    juryState.jury = [['kroko', 'liebtK'], ['oma', 'kurz'], ['koenig', 'tiere']].map(([figur, regel]) => ({ figur, regel, optionen: [regel, 'lang', 'umlaut', 'zahl', 'echo', 'komma'] }));
+    showScreen('jury-screen'); juryRender();
+    if (z === 'jury') return;
+    juryZeigeThema(); if (z === 'jury-thema') return;
+    const runde = () => {
+      juryOeffnen(); juryState.players.forEach((p, i) => juryHostText(p.uid, satz[i])); juryEinsammeln();
+      juryState.texte.sort((a, b) => a.uid.localeCompare(b.uid)); juryRender();
+      const ziel = z === 'jury-jubel' ? 5 : z === 'jury-sturz' ? 6 : 4;
+      if (z === 'jury-jubel') { juryState.jury[2].regel = 'komma'; }
+      if (z === 'jury-sturz') { juryState.jury[1].regel = 'lang'; }
+      for (let i = 0; i < 8; i++) {
+        if (i) juryNaechsterText();
+        juryUrteil();
+        if (i === ziel && ['jury-text', 'jury-jubel', 'jury-sturz', 'gm-jury'].includes(z)) return false;
+      }
+      juryStimmenAuf(); if (z === 'jury-stimmen') return false;
+      juryState.players.forEach((p, i) => { juryState.eingaben[p.key] = { runde: juryState.round, fertig: true, liebling: i === 4 ? 'p0' : 'p4', tipps: { j0: i % 2 ? 'liebtK' : 'umlaut', j1: 'kurz' } }; });
+      juryStandZeigen(); return z !== 'jury-stand';
+    };
+    if (!runde()) return;
+    juryNaechsteRunde();
+    if (z === 'jury-schreiben') { juryOeffnen(); juryHostText('p1', 'x'); juryHostText('p4', 'x'); return; }
+    if (!runde()) return; juryNaechsteRunde(); if (!runde()) return; juryNaechsteRunde();
+    juryEntlarven(0); if (z === 'jury-entlarvung') return;
+    juryEntlarven(1); juryEntlarven(2); juryState.juryAnzahl = 1; juryNaechsteJury();
+  }).toString() + ')(' + JSON.stringify(z) + ')')])),
   tp: () => {
     const mr = Math.random; Math.random = () => 0; startTp(); Math.random = mr;
     document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());

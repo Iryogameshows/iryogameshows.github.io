@@ -1456,8 +1456,8 @@ body:has(#gm-embed-overlay.visible) #host-quit { display: none !important; }
    (also auch bei 1920x1080) bleibt alles wie vorher. */
 .jeopardy-cell { min-height: clamp(40px, 9vh - 10px, 70px); padding-block: clamp(3px, 2.5vh - 12px, 10px); }
 .jeopardy-cat { min-height: clamp(38px, 8vh - 11px, 60px); padding-block: clamp(4px, 2.5vh - 10px, 12px); }
-body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-screen, #pih-screen, #tournament-board-screen).active) .logo { margin-top: clamp(8px, 6vh - 24px, 30px); }
-body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-screen, #pih-screen, #tournament-board-screen).active) .logo svg { max-height: max(72px, 22vh - 48px); }
+body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-screen, #pih-screen, #jury-screen, #tournament-board-screen).active) .logo { margin-top: clamp(8px, 6vh - 24px, 30px); }
+body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-screen, #pih-screen, #jury-screen, #tournament-board-screen).active) .logo svg { max-height: max(72px, 22vh - 48px); }
 .jeopardy-clue-overlay {
   position: fixed; inset: 0; z-index: 1000;
   background: var(--bg);
@@ -5200,15 +5200,15 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    Gitterboden reicht statt in der Bildmitte zu enden. `flex: 1 0 auto`
    statt `1 1 auto`: wachsen ja, schrumpfen nie - sonst wuerde ein langer
    Screen gestaucht und liefe unten aus dem Beamerbild. */
-:root[data-theme="B"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="B"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto;
 }
 
 /* Marquee: das Logo schrumpft auf Schildgroesse und sitzt dicht ueber dem
    HUD - im Automaten haengt es ueber dem Bild, nicht darin. */
-:root[data-theme="B"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="B"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   margin: 14px 0 6px; }
-:root[data-theme="B"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="B"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 150px; max-height: 52px; }
 
 /* ── HUD: Spieleranzeigen ohne Kasten, aussen an den Kanten ── */
@@ -5846,10 +5846,10 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 :root[data-theme="D"] { --d-breit: min(1240px, 94vw); }
 
 /* Show-Marke klein oben links, auf der Kante der Spalte darunter. */
-:root[data-theme="D"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="D"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   align-self: flex-start; margin: 22px 0 6px calc((100vw - var(--d-breit)) / 2); text-align: left;
 }
-:root[data-theme="D"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="D"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 150px; max-height: 64px;
 }
 
@@ -6690,13 +6690,13 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Der Screen fuellt den Rest des Fensters, damit die Buehne bis zu den
    Plaketten reicht. `flex: 1 0 auto`: wachsen ja, schrumpfen nie - sonst
    wuerde ein langer Screen gestaucht und liefe aus dem Beamerbild. */
-:root[data-theme="E"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="E"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto;
 }
 /* Das Logo ist die Titelkarte: kleiner und dichter ueber der Buehne. */
-:root[data-theme="E"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="E"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   margin: 16px 0 6px; }
-:root[data-theme="E"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="E"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 240px; max-height: 76px; }
 
 /* ── Die Plakettenreihe unten: gleich breite runde Schilder ── */
@@ -7321,7 +7321,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Der Screen fuellt den Rest des Fensters und IST der Tisch. `flex: 1 0
    auto`: wachsen ja, schrumpfen nie - sonst wuerde ein langer Screen
    gestaucht und liefe aus dem Beamerbild. */
-:root[data-theme="I"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="I"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto; width: 100%; max-width: var(--i-breit); padding: 26px 30px 22px;
   background: var(--brd-surface); background-blend-mode: normal;
   border-radius: var(--brd-radius); box-shadow: var(--brd-frame);
@@ -7332,9 +7332,9 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   background: none; box-shadow: none; border-radius: 0; padding: 0;
 }
 /* Das Logo ist die Hausmarke am Tischrand: klein und dicht darueber. */
-:root[data-theme="I"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="I"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   margin: 14px 0 8px; }
-:root[data-theme="I"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="I"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 200px; max-height: 62px; }
 
 /* ── Die Plaetze: gegenueber an der unteren Tischkante ── */
@@ -7865,7 +7865,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Der Screen fuellt den Rest des Fensters. `flex: 1 0 auto`: wachsen ja,
    schrumpfen nie - sonst wuerde ein langer Screen gestaucht und liefe aus
    dem Beamerbild. */
-:root[data-theme="K"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="K"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto; width: 100%; max-width: var(--k-breit); padding-top: 0;
 }
 /* Das Brett ist kein Kasten mehr: die Wand traegt die Schilder. */
@@ -7873,9 +7873,9 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 :root[data-theme="K"] #jeopardy-screen .jeopardy-board {
   background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0;
 }
-:root[data-theme="K"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="K"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   margin: 14px 0 8px; }
-:root[data-theme="K"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="K"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 190px; max-height: 60px; }
 
 /* ── Die Namen haengen an der Bernsteinroehre oben ── */
@@ -8356,15 +8356,15 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Die Seite fuellt den Rest des Fensters. `flex: 1 0 auto`: wachsen ja,
    schrumpfen nie - sonst wuerde eine lange Seite gestaucht und liefe aus
    dem Beamerbild. */
-:root[data-theme="L"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="L"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto; width: 100%; max-width: var(--l-breit); padding-top: 0;
 }
 /* Der Zeitungskopf: Name gross und mittig, Doppellinie darunter. */
-:root[data-theme="L"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="L"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   width: 100%; max-width: var(--l-breit); margin: 14px auto 0; padding-bottom: 10px;
   border-bottom: 3px solid var(--l-linie);
 }
-:root[data-theme="L"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="L"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: clamp(240px, 26vw, 340px); max-height: 84px;
 }
 /* Die Zeile unter dem Kopf: Ressort, Ausgabe, Stand - in Kapitaelchen. */
@@ -9033,7 +9033,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Das Fenster fuellt den Rest des Bildschirms. `flex: 1 0 auto`: wachsen
    ja, schrumpfen nie - sonst wuerde ein langer Screen gestaucht und liefe
    aus dem Beamerbild. */
-:root[data-theme="O"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active {
+:root[data-theme="O"] :is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active {
   flex: 1 0 auto; width: 100%; max-width: var(--o-breit); padding: 0 0 0;
   box-shadow: 0 0 0 1px var(--o-linie);
 }
@@ -9043,10 +9043,10 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 }
 :root[data-theme="O"] :is(#wwm-screen, #ddf-screen, #pih-screen).active { padding: 16px 20px; }
 /* Das Logo ist die Kopfzeile ueber dem Fenster: klein und links. */
-:root[data-theme="O"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo {
+:root[data-theme="O"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo {
   width: 100%; max-width: var(--o-breit); margin: 14px auto 8px; text-align: left;
 }
-:root[data-theme="O"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #tp-screen, #finale-screen).active) .logo svg {
+:root[data-theme="O"] body:has(:is(#game-screen, #jeopardy-screen, #wwm-screen, #wwds-screen, #ddf-screen, #pih-screen, #jury-screen, #tp-screen, #finale-screen).active) .logo svg {
   width: 170px; max-height: 56px;
 }
 /* Das Brett ist kein zweites Fenster im Fenster. */
@@ -9803,4 +9803,247 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   :root[data-theme] { --tile-reveal: none; }
   :root[data-theme] .board,
   :root[data-theme] .tile.open .tile-inner::after { animation: none; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   DIE JURY SPINNT - das Kasperletheater (js/jury.js)
+
+   Die Buehne misst sich an sich selbst (container-type:size, cqh/cqw): alle
+   Teile bleiben im selben Verhaeltnis, ob 720 oder 1080 Zeilen. Puppen,
+   Holz und Vorhang sind in jeder Design-Richtung dieselben Dinge aus
+   demselben Stoff; das Blatt, auf dem alles zu lesen steht, traegt das
+   Material der Richtung (--tile-open), Schrift ebenso.
+
+   Takt des Urteils: Puppe n beginnt bei --d = 0,5 s + n x 1,25 s, die Summe
+   faellt bei 4,4 s. juryUrteilTon() in js/jury.js spielt dieselben Zeiten.
+
+   Jede Animation laeuft VON einem Anfang ZUM normalen Zustand (nur `from`
+   bzw. fruehe Prozente, Fuellung backwards). Ohne Animation - reduzierte
+   Bewegung - steht damit sofort das fertige Bild. */
+/* Die Buehne nimmt, was Logo und Wertung uebrig lassen. Fest abgezogene Pixel
+   reichten nicht: acht Spieler brechen auf zwei Zeilen um, und jede Richtung
+   hat ein anderes Logo. Doppelte ID, weil die Richtungen den Show-Screens
+   `flex: 1 0 auto` geben. */
+body:has(#jury-screen.active) { height: 100vh; }
+#jury-screen#jury-screen.active { flex: 1 1 0; min-height: 0; width: 100%; max-width: 1240px; padding-block: 0 10px; }
+#jury-screen > :not(.jury-buehne) { flex: none; }
+#jury-punkte { margin-bottom: 4px; padding-bottom: 6px; border-bottom: 0; gap: 6px 8px; max-width: none; }
+#jury-punkte .pih-score { padding: 3px 11px 3px 8px; gap: 6px; }
+#jury-punkte .pmini-av { width: 21px; height: 21px; font-size: .78rem; }
+.jury-kopf { display: flex; justify-content: space-between; width: 100%; padding: 0 6px 5px; min-height: 1.9rem; font-size: 1.05rem; font-weight: 800; color: var(--fg); font-variant-numeric: tabular-nums; }
+.jury-buehne {
+  --holz: #5A3420; --holz-hell: #7A4A2C; --stoff: #A3202E; --stoff-tief: #5E0F1B; --kelle: #FFF8E6;
+  --blatt: var(--tile-open, #FFD23F); --blatt-fg: var(--tile-open-fg, #1D1503);
+  position: relative; width: 100%; flex: 1 1 0; min-height: 360px;
+  container-type: size; overflow: hidden; border-radius: 6px 6px 0 0; isolation: isolate;
+  background: radial-gradient(90% 80% at 50% 40%, #3D2438 0%, #1D1020 62%, #0F0811 100%);
+  box-shadow: inset 0 0 0 10px var(--holz), inset 0 0 0 12px #2A160C;
+}
+
+/* Lichtkegel hinter allem; bei Jubel dreht er sich. */
+.jury-licht { position: absolute; left: 50%; top: 42%; width: 190cqw; aspect-ratio: 1; translate: -50% -50%; z-index: -1; opacity: 0;
+  background: repeating-conic-gradient(rgba(255,214,110,.3) 0 9deg, transparent 9deg 20deg); -webkit-mask: radial-gradient(circle, #000 8%, transparent 56%); mask: radial-gradient(circle, #000 8%, transparent 56%); }
+.jury-buehne.jubel .jury-licht { opacity: 1; animation: juryDreh 40s linear infinite, juryLicht .5s 4.4s backwards; }
+.jury-buehne.p-done .jury-licht { animation-delay: 0s, .3s; }
+@keyframes juryDreh { to { rotate: 360deg; } }
+@keyframes juryLicht { from { opacity: 0; scale: .4; } }
+
+/* ── Das Blatt: haengt an zwei Schnueren von der Decke ── */
+.jury-blatt {
+  position: absolute; z-index: 3; left: 12cqw; right: 12cqw; top: 7cqh; height: 36cqh; padding: 2.4cqh 3cqw;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.4cqh; text-align: center;
+  background: var(--blatt); color: var(--blatt-fg); font-family: var(--tile-font, inherit);
+  clip-path: none; border-radius: 3px 5px 4px 6px; rotate: -.5deg; transform-origin: 3% 0;
+  box-shadow: 0 1.6cqh 3cqh rgba(0,0,0,.45);
+}
+.jury-blatt::before, .jury-blatt::after { content: ''; position: absolute; bottom: calc(100% - 1.4cqh); width: 3px; height: 14cqh; background: #D9C7A0; }
+.jury-blatt::before { left: 3%; } .jury-blatt::after { right: 3%; }
+.jury-klein { font-size: clamp(14px, 3.4cqh, 24px); font-weight: 700; opacity: .78; line-height: 1.2; text-wrap: balance; }
+.jury-gross { font-size: 9.4cqh; font-weight: 800; line-height: 1.05; text-wrap: balance; overflow-wrap: anywhere; max-width: 100%; }
+.jury-gross.mittel { font-size: 7.2cqh; } .jury-gross.lang { font-size: 5.3cqh; line-height: 1.14; }
+.jury-unter { font-size: clamp(15px, 3.9cqh, 28px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.jury-autor { font-size: clamp(15px, 3.8cqh, 28px); font-weight: 800; }
+.jury-autor:not(:empty)::before { content: '— '; }
+
+/* Neuer Text: das Blatt faellt von oben herein und pendelt aus. */
+.jury-buehne:is(.p-text:not(.urteil), .p-thema, .p-jury) .jury-blatt { animation: juryBlatt .95s cubic-bezier(.3,.7,.3,1) backwards; }
+@keyframes juryBlatt { 0% { translate: 0 -62cqh; rotate: 5deg; } 42% { translate: 0 2.6cqh; rotate: -2.6deg; } 62% { translate: 0 -1cqh; rotate: 1.4deg; } 82% { rotate: -1.1deg; } }
+
+/* Die Summe: ein Stempel, der einschlaegt. */
+.jury-summe:empty { display: none; }
+.jury-summe { position: absolute; right: -4.4cqw; bottom: -5cqh; width: 17cqh; height: 17cqh; display: grid; place-content: center; border-radius: 50%; z-index: 4;
+  font-family: var(--font-display); font-size: 11cqh; font-weight: 900; line-height: 1; color: #fff; background: #C2212F; rotate: -9deg;
+  box-shadow: inset 0 0 0 .7cqh #C2212F, inset 0 0 0 1.2cqh #fff, 0 1cqh 2.4cqh rgba(0,0,0,.5); animation: juryStempel .42s 4.4s cubic-bezier(.5,0,.9,.4) backwards; }
+@keyframes juryStempel { 0% { scale: 5; opacity: 0; rotate: 24deg; } 55% { scale: .86; opacity: 1; } 78% { scale: 1.1; } }
+.jury-buehne.urteil:not(.sturz) .jury-blatt { animation: juryRuck .4s 4.62s; }
+@keyframes juryRuck { 15% { translate: -7px 6px; rotate: -1.6deg; } 40% { translate: 6px -4px; rotate: .8deg; } 70% { translate: -3px 2px; } }
+/* 0 oder 1 Punkt: die rechte Schnur reisst, das Blatt haengt schief. */
+.jury-buehne.sturz .jury-blatt { rotate: 6.5deg; animation: jurySturz 2.1s 4.75s backwards; }
+.jury-buehne.sturz .jury-blatt::after { height: 0; }
+@keyframes jurySturz { 0% { rotate: -.5deg; animation-timing-function: cubic-bezier(.5,0,.9,.5); } 24% { rotate: 21deg; } 44% { rotate: 2deg; } 62% { rotate: 12deg; } 78% { rotate: 4deg; } 90% { rotate: 8deg; } }
+
+/* ── Plaetze, Puppen ── */
+.jury-plaetze, .jury-leiste { position: absolute; left: 7cqw; right: 7cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; }
+.jury-plaetze { bottom: 13cqh; height: 60cqh; }
+.jury-platz { position: relative; --d: calc(.5s + var(--n) * 1.25s); }
+.jury-puppe, .jury-hand { position: absolute; left: 50%; bottom: -4cqh; height: 46cqh; aspect-ratio: 200 / 240; margin-left: calc(46cqh * -.4167); transform-origin: 50% 100%; }
+.jury-puppe svg, .jury-hand svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.jury-puppe svg { filter: drop-shadow(0 .8cqh .8cqh rgba(0,0,0,.4)); transform-origin: 50% 100%; animation: juryWieg 3.4s calc(var(--n) * -1.3s) ease-in-out infinite alternate; }
+.jury-platz:nth-child(2) .jury-puppe svg { animation-duration: 4.3s; }
+.jury-platz:nth-child(3) .jury-puppe svg { animation-duration: 2.9s; }
+@keyframes juryWieg { from { rotate: -2.4deg; } to { rotate: 2.8deg; translate: 0 -.6cqh; } }
+.jp-kopf { transform-origin: 100px 140px; animation: juryKopf 5.2s calc(var(--n) * -2.1s) ease-in-out infinite; }
+@keyframes juryKopf { 0%, 34% { rotate: -3deg; } 40%, 62% { rotate: 7deg; } 68%, 88% { rotate: -8deg; } 96% { rotate: -3deg; } }
+.jp-arm-l { transform-origin: 80px 172px; } .jp-arm-r { transform-origin: 120px 172px; }
+.jp-arm-l { animation: juryArm 2.7s calc(var(--n) * -.8s) ease-in-out infinite alternate; }
+.jp-arm-r { animation: juryArm 2.2s calc(var(--n) * -.5s) ease-in-out infinite alternate-reverse; }
+@keyframes juryArm { from { rotate: -7deg; } to { rotate: 9deg; } }
+.jury-platz:is(.n0, .n1, .n2, .n3) .jp-neutral { opacity: 0; animation: juryAus .01s calc(var(--d) + .2s) backwards; }
+.jury-platz:is(.n0, .n1, .n2, .n3) .jp-laune { animation: juryAn .01s calc(var(--d) + .2s) backwards; }
+@keyframes juryAus { from { opacity: 1; } } @keyframes juryAn { from { opacity: 0; } }
+
+/* Auftritt: aus dem Kasten geschnellt, zu hoch, eingependelt. */
+.jury-buehne.p-jury .jury-puppe { animation: juryAuf .85s calc(.9s + var(--n) * .55s) backwards; }
+@keyframes juryAuf { 0% { translate: 0 105%; animation-timing-function: cubic-bezier(.1,.8,.3,1); } 38% { translate: 0 -17%; rotate: -7deg; } 58% { translate: 0 4%; rotate: 5deg; } 78% { translate: 0 -3%; rotate: -2deg; } }
+/* Lesen: sie beugen sich zum Blatt. */
+.jury-buehne.p-text:not(.urteil) .jury-puppe { animation: juryLesen 1.7s calc(.8s + var(--n) * .3s) ease-in-out infinite; }
+@keyframes juryLesen { 0%, 100% { translate: 0 0; } 45% { translate: 0 -4%; rotate: calc((1 - var(--n)) * 5deg); } }
+
+/* Urteil: ducken, hochschnellen, Kelle knallt hoch. */
+.jury-platz:is(.n0, .n1, .n2, .n3) .jury-puppe { animation: juryUrteil .8s var(--d) backwards; }
+@keyframes juryUrteil { 0% { translate: 0 0; } 22% { translate: 0 17%; animation-timing-function: cubic-bezier(.1,.8,.3,1); } 42% { translate: 0 -19%; rotate: 8deg; } 60% { translate: 0 3%; rotate: -5deg; } 80% { translate: 0 -3%; rotate: 2deg; } }
+.jury-platz.n3 .jury-puppe svg { animation: juryHuepf .46s calc(var(--d) + .9s) ease-in-out infinite alternate; }
+@keyframes juryHuepf { from { translate: 0 1.4cqh; rotate: -5deg; } to { translate: 0 -2.6cqh; rotate: 5deg; } }
+.jury-platz.n3 .jp-arm-l { rotate: 48deg; animation: juryJubelL .23s calc(var(--d) + .3s) ease-in-out infinite alternate; }
+.jury-platz.n3 .jp-arm-r { rotate: -48deg; animation: juryJubelR .23s calc(var(--d) + .3s) ease-in-out infinite alternate; }
+@keyframes juryJubelL { from { rotate: 30deg; } to { rotate: 62deg; } } @keyframes juryJubelR { from { rotate: -30deg; } to { rotate: -62deg; } }
+.jury-platz.n0 .jp-kopf { animation: juryNein .17s calc(var(--d) + .25s) ease-in-out 8 alternate; }
+@keyframes juryNein { from { rotate: -13deg; translate: -5px 0; } to { rotate: 13deg; translate: 5px 0; } }
+
+.jury-kelle:empty { display: none; }
+.jury-kelle { position: absolute; z-index: 2; left: calc(50% + 12cqh); bottom: 17cqh; width: 14cqh; height: 14cqh; display: grid; place-content: center; border-radius: 50%;
+  font-family: var(--font-display); font-size: 10cqh; font-weight: 900; line-height: 1; color: #1D1420; background: var(--kelle); rotate: 8deg; transform-origin: 50% 240%;
+  box-shadow: inset 0 0 0 .9cqh var(--kf, #1D1420), 0 .8cqh 1.6cqh rgba(0,0,0,.45); animation: juryKelle .5s calc(var(--d) + .12s) backwards; }
+.jury-kelle::after { content: ''; position: absolute; z-index: -1; top: 97%; left: 50%; width: 1.8cqh; height: 20cqh; margin-left: -.9cqh; background: linear-gradient(90deg, #B98A55, #8A5F35); }
+@keyframes juryKelle { 0% { rotate: 120deg; translate: 0 30cqh; } 46% { rotate: -22deg; translate: 0 -3cqh; } 70% { rotate: 17deg; translate: 0 0; } }
+.n0 .jury-kelle { --kf: #C2212F; color: #C2212F; } .n3 .jury-kelle { --kf: #1E8E46; color: #1E8E46; }
+
+/* 0 Punkte: eine Tomate fliegt aufs Blatt. Der Flug gehoert zur Puppe, der
+   Fleck zum Blatt - so schwingt er mit, wenn das Blatt abreisst. Er klebt am
+   Rand, nie auf dem Text. */
+.jury-wurf { position: absolute; left: 50%; bottom: 40cqh; z-index: 5; }
+.n0 .jury-wurf i { position: absolute; width: 6cqh; height: 6cqh; margin: -3cqh; border-radius: 48% 52% 46% 54%; background: radial-gradient(circle at 50% 8%, #3E7A2A 0 16%, #D8301F 18%); opacity: 0;
+  --tx: -11cqw; --ty: -14cqh; animation: juryTomate .42s calc(var(--d) + .42s) linear; }
+.jury-platz.n0:nth-child(2) .jury-wurf i { --tx: -12cqw; --ty: -6cqh; }
+.jury-platz.n0:nth-child(3) .jury-wurf i { --tx: 9cqw; --ty: -31cqh; }
+@keyframes juryTomate { 0% { opacity: 1; translate: 0 12cqh; scale: .7; } 50% { scale: 1.7; } 100% { opacity: 1; translate: var(--tx) var(--ty); scale: 1; rotate: 540deg; } }
+.jury-fleck { position: absolute; left: -2.4cqw; bottom: 2cqh; width: 14cqh; height: 13cqh; rotate: calc(var(--n) * 47deg); background: #D8301F;
+  clip-path: polygon(48% 0, 56% 24%, 74% 6%, 72% 30%, 98% 28%, 80% 47%, 100% 62%, 76% 64%, 86% 92%, 62% 76%, 51% 100%, 42% 78%, 18% 95%, 26% 68%, 0 70%, 20% 50%, 3% 28%, 28% 31%, 27% 8%, 43% 24%);
+  animation: juryFleck .3s calc(.5s + var(--n) * 1.25s + .84s) backwards; }
+.jury-fleck[style*=":1"] { left: 30%; bottom: -7cqh; } .jury-fleck[style*=":2"] { left: auto; right: -2.8cqw; bottom: auto; top: -2cqh; }
+@keyframes juryFleck { 0% { scale: .3; opacity: 0; } 1% { opacity: 1; } 45% { scale: 1.45; } }
+/* 3 Punkte: Papierschnipsel. */
+.n3 .jury-wurf i { --w: calc(var(--k) * 30deg); position: absolute; width: 1.7cqh; height: 2.8cqh; background: #FFD23F; opacity: 0; animation: jurySchnipsel 1.5s calc(var(--d) + .32s) cubic-bezier(.1,.7,.4,1); }
+.n3 .jury-wurf i:nth-child(3n+1) { background: #3BA7E0; } .n3 .jury-wurf i:nth-child(3n+2) { background: #F0587A; }
+.jury-wurf i:nth-child(1) { --k: 0; } .jury-wurf i:nth-child(2) { --k: 1; } .jury-wurf i:nth-child(3) { --k: 2; } .jury-wurf i:nth-child(4) { --k: 3; } .jury-wurf i:nth-child(5) { --k: 4; } .jury-wurf i:nth-child(6) { --k: 5; }
+.jury-wurf i:nth-child(7) { --k: 6; } .jury-wurf i:nth-child(8) { --k: 7; } .jury-wurf i:nth-child(9) { --k: 8; } .jury-wurf i:nth-child(10) { --k: 9; } .jury-wurf i:nth-child(11) { --k: 10; } .jury-wurf i:nth-child(12) { --k: 11; }
+@keyframes jurySchnipsel { 0% { opacity: 1; transform: rotate(var(--w)) translateY(0); } 55% { opacity: 1; transform: rotate(var(--w)) translateY(-22cqh) rotate(420deg); } 100% { opacity: 0; transform: translateY(18cqh) rotate(var(--w)) translateY(-26cqh) rotate(900deg); } }
+
+/* ── Spielleiste mit Namensschildern ── */
+.jury-leiste { z-index: 6; left: 0; right: 0; bottom: 0; height: 17cqh; padding: 2.2cqh 7cqw 2.6cqh; align-items: stretch;
+  background: linear-gradient(180deg, #8E5834 0 .9cqh, #3B2012 .9cqh 1.3cqh, transparent 1.3cqh), repeating-linear-gradient(91deg, #633A22 0 7px, #5A3420 7px 19px, #6B3F25 19px 23px, #57321E 23px 41px); box-shadow: 0 -1.4cqh 2.4cqh rgba(0,0,0,.4); }
+.jury-schild { position: relative; display: grid; place-items: center; padding: 0 .6em; background: #F2E7CC; color: #24161A; border-radius: 2px; text-align: center; rotate: calc((var(--n) - 1) * .7deg); box-shadow: 0 2px 5px rgba(0,0,0,.45); overflow: hidden; font-size: clamp(14px, 4cqh, 32px); line-height: 1.1; }
+.jury-schild b, .jury-schild span { grid-area: 1 / 1; font-weight: 800; }
+.jury-schild span:empty { display: none; }
+.jury-schild:is(.n0, .n1, .n2, .n3) { background: #1D1420; color: #fff; animation: jurySchild .3s calc(var(--d) + .3s) backwards; --d: calc(.5s + var(--n) * 1.25s); }
+.jury-schild:is(.n0, .n1, .n2, .n3) b { opacity: 0; animation: juryAus .01s calc(var(--d) + .4s) backwards; }
+.jury-schild:is(.n0, .n1, .n2, .n3) span { font-size: 1.15em; animation: juryAn .01s calc(var(--d) + .4s) backwards; }
+.jury-schild.n0 { background: #C2212F; } .jury-schild.n3 { background: #1E8E46; }
+@keyframes jurySchild { 0% { background: #F2E7CC; color: #24161A; scale: 1 1; } 45% { background: #F2E7CC; color: #24161A; scale: 1 .04; } 50% { scale: 1 .04; } }
+.p-jury .jury-schild { grid-template-rows: auto auto; align-content: center; }
+.p-jury .jury-schild span { grid-area: 2 / 1; font-size: .74em; font-weight: 600; animation: juryAn .3s calc(1.6s + var(--n) * .55s) backwards; }
+
+/* ── Schreiben: Puppen ducken sich, darueber die Indizien ── */
+.jury-indizien { position: absolute; inset: auto 0 21cqh; display: flex; flex-direction: column; gap: 1cqh; z-index: 4; }
+.jury-indiz { display: flex; align-items: center; gap: .6em; padding: .8cqh .7em; background: #F2E7CC; color: #24161A; font-size: clamp(13px, 3.1cqh, 24px); font-weight: 600; line-height: 1.18; rotate: -.8deg; box-shadow: 0 3px 8px rgba(0,0,0,.4); animation: juryIndiz .5s calc(.3s + var(--n) * .16s) cubic-bezier(.2,.8,.3,1.2) backwards; }
+.jury-indiz:nth-child(2) { rotate: .9deg; }
+.jury-indiz span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.jury-indiz b { flex: none; width: 1.65em; height: 1.65em; display: grid; place-content: center; border-radius: 50%; font-size: 1.25em; font-weight: 900; color: #fff; background: #6A5A60; }
+.jury-indiz.n0 b { background: #C2212F; } .jury-indiz.n3 b { background: #1E8E46; }
+@keyframes juryIndiz { from { translate: 0 16cqh; opacity: 0; } }
+.jury-buehne.p-schreiben .jury-puppe { transition: translate .5s var(--ease-out); }
+.jury-buehne.p-schreiben:has(.jury-indiz) .jury-puppe, .jury-buehne:is(.p-stimmen, .p-stand, .p-done) .jury-puppe { translate: 0 47%; }
+.jury-buehne.p-schreiben:has(.jury-indiz) .jury-blatt { height: 29cqh; }
+.jury-buehne.p-schreiben:has(.jury-indiz) .jury-gross { font-size: 7cqh; }
+.jury-buehne.p-schreiben:has(.jury-indiz) .jury-klein { display: none; }
+.jury-wer { display: flex; flex-wrap: wrap; gap: .3em .9em; justify-content: center; font-size: clamp(14px, 3.4cqh, 24px); font-weight: 700; }
+.jury-wer span { opacity: .55; } .jury-wer .da { opacity: 1; } .jury-wer .da::before { content: '✔ '; }
+
+/* ── Listen: Abstimmung, Stand, Ende - das Blatt wird lang ── */
+.jury-buehne:is(.p-stimmen, .p-stand, .p-done) .jury-blatt { height: 64cqh; justify-content: safe center; animation: juryRoll .6s cubic-bezier(.2,.8,.3,1.15) backwards; transform-origin: 50% 0; }
+@keyframes juryRoll { from { height: 6cqh; color: transparent; } }
+.jury-liste { width: 100%; display: grid; gap: .7cqh 2.4cqw; font-size: clamp(13px, 3.3cqh, 26px); line-height: 1.2; font-weight: 600; }
+.jury-liste.zitate { grid-template-columns: 1fr 1fr; text-align: left; }
+.jury-liste.zitate > div { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-left: .8em; text-indent: -.45em; overflow-wrap: anywhere; }
+.jury-liste.zitate > div::before { content: '„'; } .jury-liste.zitate > div::after { content: '“'; }
+.jury-liste.stand > div { display: grid; grid-template-columns: minmax(2em, max-content) 1fr auto; gap: 1em; align-items: baseline; text-align: left; padding: .3cqh .7em; animation: juryZeile .4s calc(.35s + var(--i) * .09s) backwards; }
+.jury-liste.stand .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.p-done .jury-liste.stand { max-width: 60cqw; } .p-done .jury-liste.stand .t { font-weight: 700; }
+.jury-liste.stand b, .jury-liste.stand .z { font-weight: 900; font-variant-numeric: tabular-nums; }
+.jury-liste.stand .z i { font-style: normal; color: #C2212F; margin-right: .5em; letter-spacing: 1px; }
+.jury-liste.stand .liebling { background: #1D1420; color: #fff; border-radius: 3px; } .jury-liste.stand .liebling .z i { color: #FF8B9B; }
+@keyframes juryZeile { from { opacity: 0; translate: -3cqw 0; } }
+
+/* ── Entlarvung: Puppe wird von der Hand gerissen ── */
+.jury-hand { bottom: -7cqh; height: 38cqh; margin-left: calc(38cqh * -.4167); }
+.jury-hand svg { transform-origin: 50% 100%; animation: juryWieg 1.1s ease-in-out infinite alternate; }
+.jury-platz.weg .jury-puppe { visibility: hidden; }
+.jury-platz.dran .jury-puppe { animation: juryWeg 1.15s .35s backwards; }
+@keyframes juryWeg { 0% { visibility: visible; translate: 0 0; } 18% { translate: -4% 5%; rotate: -5deg; } 30% { translate: 5% 2%; rotate: 6deg; } 42% { translate: -3% 7%; rotate: -3deg; animation-timing-function: cubic-bezier(.6,0,1,.6); } 99% { visibility: visible; translate: 24% -230%; rotate: 70deg; } 100% { visibility: hidden; translate: 24% -230%; } }
+.jury-platz.dran .jury-puppe { z-index: 4; }
+.jury-platz.dran .jp-arm-l { animation: juryJubelL .12s ease-in-out infinite alternate; } .jury-platz.dran .jp-arm-r { animation: juryJubelR .12s ease-in-out infinite alternate; }
+.jury-buehne.p-entlarvung:has(.dran) .jury-blatt > * { animation: juryAn .25s 1.35s backwards; }
+.jury-buehne.p-entlarvung:has(.dran) .jury-blatt > .jury-klein { animation: none; }
+.jury-tipps { display: flex; flex-wrap: wrap; gap: .2em 1.4em; justify-content: center; font-size: clamp(14px, 3.5cqh, 25px); font-weight: 700; line-height: 1.25; }
+.jury-tipps span::before { font-weight: 900; } .jury-tipps .ok::before { content: '✔ '; } .jury-tipps .nein::before { content: '✘ '; }
+
+/* ── Vorhang und Bogen ── */
+.jury-vorhang { position: absolute; z-index: 7; top: 0; bottom: 0; width: 8cqw; pointer-events: none; background: repeating-linear-gradient(90deg, var(--stoff-tief) 0, var(--stoff) 1.3cqw, #C8404D 1.9cqw, var(--stoff) 2.5cqw, var(--stoff-tief) 3.6cqw); }
+.jury-vorhang.l { left: 0; clip-path: polygon(0 0, 100% 0, 96% 34%, 62% 58%, 42% 64%, 54% 70%, 72% 100%, 0 100%); }
+.jury-vorhang.r { right: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 28% 100%, 46% 70%, 58% 64%, 38% 58%, 4% 34%); }
+.jury-buehne.p-jury .jury-vorhang { animation: juryVorhang 1.25s .1s cubic-bezier(.6,0,.2,1) backwards; }
+@keyframes juryVorhang { from { width: 52cqw; clip-path: polygon(0 0, 100% 0, 100% 34%, 100% 58%, 100% 64%, 100% 70%, 100% 100%, 0 100%); } }
+.jury-buehne.p-jury .jury-vorhang.r { animation-name: juryVorhangR; }
+@keyframes juryVorhangR { from { width: 52cqw; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 70%, 0 64%, 0 58%, 0 34%); } }
+.jury-borte { position: absolute; z-index: 8; top: 0; left: 0; right: 0; height: 6.4cqh; pointer-events: none;
+  background: radial-gradient(ellipse 50% 100% at 50% 0, var(--stoff) 0 84%, #E9C25A 86% 98%, transparent 100%) 0 0 / 8.333cqw 100%; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+
+/* Richtungen, deren --tile-open durchsichtig ist: dort kommt die Farbe sonst
+   vom Brett dahinter, hier haengt das Blatt frei vor der dunklen Buehne. */
+:root[data-theme="D"] .jury-buehne { --blatt: #FF5B1F; --blatt-fg: #0E0E0E; }
+:root[data-theme="J"] .jury-buehne { --blatt: #E9E9DF; --blatt-fg: #22332F; }
+:root[data-theme="K"] .jury-buehne { --blatt: #FF6FB4; --blatt-fg: #22040F; }
+:root[data-theme="L"] .jury-buehne { --blatt: #EFE8D6; --blatt-fg: #1A1712; }
+:root[data-theme="M"] .jury-buehne { --blatt: linear-gradient(100deg, #FFB3D4, #C3B5FF 50%, #A3C3FF); --blatt-fg: #17122B; }
+:root[data-theme="O"] .jury-buehne { --blatt: #7CFFA0; --blatt-fg: #05140B; }
+/* Press Start 2P laeuft doppelt so breit wie jede andere Schrift. */
+:root[data-theme="B"] .jury-gross { font-size: 6cqh; line-height: 1.25; }
+:root[data-theme="B"] .jury-gross.mittel { font-size: 4.6cqh; }
+:root[data-theme="B"] .jury-gross.lang, :root[data-theme="B"] .jury-buehne.p-schreiben .jury-gross { font-size: 3.5cqh; }
+:root[data-theme="B"] .jury-blatt :is(.jury-klein, .jury-unter, .jury-autor, .jury-liste, .jury-wer, .jury-tipps) { font-family: 'Space Grotesk', sans-serif; }
+
+/* Anleitung und Editor */
+.jury-tut-reihe { display: flex; gap: 26px; justify-content: center; align-items: center; margin-bottom: 14px; }
+.jury-tut-puppe { position: relative; } .jury-tut-puppe div { width: clamp(84px, 13vh, 140px); } .jury-tut-puppe svg { display: block; width: 100%; }
+.jury-tut-puppe .jp-neutral { display: none; }
+.jury-tut-puppe > b { position: absolute; right: -14px; bottom: 6px; width: 46px; height: 46px; display: grid; place-content: center; border-radius: 50%; font-size: 1.7rem; font-weight: 900; color: #fff; background: #6A5A60; }
+.jury-tut-puppe > b.n0 { background: #C2212F; } .jury-tut-puppe > b.n3 { background: #1E8E46; }
+.jury-tut-satz { padding: 14px 20px; background: #F2E7CC; color: #24161A; font-size: 1.5rem; font-weight: 800; rotate: -1deg; }
+.jury-zeile { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.jury-zeile > span { width: 30px; text-align: right; font-size: .8rem; font-weight: 700; color: var(--accent-text); }
+.jury-zeile input { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(var(--fg-rgb),.14); background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: .9rem; }
+.jury-zeile .btn { padding: 7px 10px; font-size: .72rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jury-buehne, .jury-buehne *, .jury-buehne *::before, .jury-buehne *::after { animation: none !important; transition: none !important; }
 }

@@ -13,6 +13,7 @@
 const ROSTERS = {
   ddf: { lobby: 'ddf-setup-lobby', inputs: 'ddf-player-inputs', screen: 'ddf-setup-screen' },
   pih: { lobby: 'pih-setup-lobby', inputs: 'pih-player-inputs', screen: 'pih-setup-screen' },
+  jury: { lobby: 'jury-setup-lobby', inputs: 'jury-player-inputs', screen: 'jury-setup-screen' },
 };
 
 // Zustand pro Spiel, beim ersten Zugriff angelegt.

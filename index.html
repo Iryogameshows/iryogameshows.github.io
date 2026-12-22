@@ -144,6 +144,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <div class="menu-card-title">Trivial Pursuit</div>
       <div class="menu-card-sub">Sechs Kategorien, sechs Tortenstücke</div>
     </div>
+    <div class="menu-card" onclick="showScreen('jury-setup-screen')">
+      <div class="menu-card-icon" data-game="jury"></div>
+      <div class="menu-card-title">Die Jury spinnt</div>
+      <div class="menu-card-sub">Drei Puppen, geheime Regeln, alle am Handy</div>
+    </div>
     <div class="menu-card" onclick="showScreen('tournament-screen')">
       <div class="menu-card-icon" data-game="trophy"></div>
       <div class="menu-card-title">Turnier</div>
@@ -681,6 +686,73 @@ document.write(new URLSearchParams(location.search).has('stumm')
   </div>
 </div>
 
+<!-- DIE JURY SPINNT - SETUP -->
+<div id="jury-setup-screen" class="screen">
+  <div class="wwds-sub">Alle schreiben einen Satz ins Handy, drei Puppen urteilen nach geheimen Regeln. Wer sie durchschaut, gewinnt.</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Anzahl Jurys (je drei neue Puppen)</div>
+        <input type="number" id="jury-count" min="1" max="3" value="2">
+      </div>
+      <div class="team-card">
+        <div class="label">Runden je Jury</div>
+        <input type="number" id="jury-rounds" min="1" max="5" value="3">
+      </div>
+    </div>
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Schreibzeit (Sek., 0 = aus)</div>
+        <input type="number" id="jury-time" min="0" max="600" value="60">
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="jury-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="setup-lobby" id="jury-setup-lobby"></div>
+    <div class="setup-guests">
+      <div class="label">Gäste ohne Handy (optional)</div>
+      <div id="jury-player-inputs"></div>
+      <button class="btn btn-secondary" onclick="rosterAddGuest('jury')">+ Gast</button>
+    </div>
+  </div>
+  <div class="intro-slot" id="jury-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="startJury()">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="showScreen('jury-edit-screen')">Themen bearbeiten</button>
+    <button class="btn btn-secondary" onclick="showJuryTutorial()">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- DIE JURY SPINNT - EDIT -->
+<div id="jury-edit-screen" class="screen wide-editor">
+  <div class="page-title"><em>Die Jury spinnt</em> Themen bearbeiten</div>
+  <div class="editor-layout">
+    <div class="editor-card">
+      <div id="jury-editor"></div>
+    </div>
+    <div class="editor-side">
+      <button class="btn btn-accent" onclick="juryAddThema()">+ Thema</button>
+      <button class="btn btn-secondary" onclick="exportJury()">Exportieren</button>
+      <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importJury(event)" style="display:none;"></label>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('jury-setup-screen')">← Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIE JURY SPINNT - GAME -->
+<div id="jury-screen" class="screen">
+  <div class="pih-scores" id="jury-punkte"></div>
+  <div class="jury-kopf"><span id="jury-runde"></span><span id="jury-timer"></span></div>
+  <div class="jury-buehne" id="jury-buehne"></div>
+</div>
+
 <!-- EIGENES INTRO - EDITOR -->
 <div id="intro-edit-screen" class="screen wide-editor">
   <div class="page-title" id="intro-edit-title"><em>Eigenes Intro</em> bearbeiten</div>
@@ -879,6 +951,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/ddf.js"></script>
 <script src="js/pih.js"></script>
 <script src="js/tp.js"></script>
+<script src="js/jury.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>
