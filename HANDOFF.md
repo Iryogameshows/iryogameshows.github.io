@@ -12,7 +12,27 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-22 — `a64d460` Kronenjagd verworfen und gelöscht
+
+**Auftrag (David):** „kronenjagd wird komplett zurück gesetzet und gelöscht".
+
+- **Gemacht:** Ordner `tools/kronenjagd/` gelöscht (43 Dateien, 852 KB). Die
+  beiden Einträge vom 2026-12-19 unten sind als verworfen markiert.
+- **Warum so:** normaler Lösch-Commit statt Verlauf umschreiben (kein
+  `--force`). Gründe für das Verwerfen hat David nicht genannt.
+- **Geprüft:** `b0c1daa` und `61a2387` haben außerhalb des Ordners nichts
+  geändert; `git grep` findet in Code und Markup keinen Verweis, nur in dieser
+  Datei. `node check.js` „alles in Ordnung".
+- **Offen:** keine.
+- **Fallstricke:** Die „Offen"- und „Nächste Schritte"-Punkte der beiden
+  Kronenjagd-Einträge gelten nicht mehr. Nicht aus eigenem Antrieb wieder
+  aufgreifen. Letzter Stand mit den Dateien: `b09ed4d`.
+
+---
+
 ## 2026-12-19 — `61a2387` Kronenjagd-Entwürfe Runde 2: die 9 abgebrochenen Bereiche fertig
+
+> **VERWORFEN am 2026-12-22, gelöscht mit `a64d460`.** Nur noch Protokoll.
 
 **Auftrag (David):** „kannst du den rest zusammenfassen, und auf weniger
 Agents aufteilen?" → 3 Agents statt 9, Lesen auf eigene Ordner begrenzt.
@@ -62,6 +82,8 @@ Agents aufteilen?" → 3 Agents statt 9, Lesen auf eigene Ordner begrenzt.
 ---
 
 ## 2026-12-19 — `b0c1daa` Neue Show (Arbeitstitel Kronenjagd): Entwürfe, Abbruch am Nutzungslimit
+
+> **VERWORFEN am 2026-12-22, gelöscht mit `a64d460`.** Nur noch Protokoll.
 
 **Auftrag (David):** eigene Gameshow „in die Richtung Magic the Noah"
 (YouTuber, selbstgebaute Gameshows mit Freunden). Einzelspieler, mind. 6
