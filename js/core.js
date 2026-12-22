@@ -316,121 +316,123 @@ function setClass(id, cls, on) {
 }
 
 // ── SFX ── Synthetisierte Soundeffekte (Web Audio API, keine externen Dateien nötig)
-/* Die Spielgeraeusche. Alles wird zur Laufzeit erzeugt, es liegt keine
-   Audiodatei im Repo - der Deploy bleibt ein git push.
+/* ── Instrumente ──────────────────────────────────────────────────────────
+   Echte Aufnahmen statt Oszillatoren (seit 2026-12-22): Marimba, Harfe,
+   Blech, Streicher, Schlagwerk aus vendor/klang.js (VSCO 2, CC0, gebaut mit
+   tools/klang/baue.mjs). Die Fassung davor rechnete jeden Ton aus Sinus-
+   wellen mit Obertoenen und Hall; David: "rework alle sounds ... angenehmer
+   und weniger Ki generisch". Was dort fehlte, war nicht noch ein Teilton,
+   sondern der Anschlag, das Holz und die Ungleichmaessigkeit.
 
-   Vorher waren das nackte Oszillatoren: ein Rechteck-Piep, ein Saegezahn, der
-   von 220 auf 110 Hz rutschte. Technisch richtig, aber es klang duenn und
-   unheimlich, weil drei Dinge fehlten, die einen Ton erst nach Instrument
-   klingen lassen:
-
-   1. Obertoene. Ein einzelner Sinus kommt in der Natur praktisch nicht vor -
-      deshalb wirkt er kuenstlich. Hier traegt der Grundton, darueber liegen
-      leisere Teiltoene, die schneller ausklingen: die Huellkurve von Glocke,
-      Marimba, Klavier.
-   2. Eine Huellkurve ohne Kanten. Ein Ton, der hart einsetzt oder abbricht,
-      knackt. Angerissen wird in Millisekunden, ausgeklungen exponentiell.
-   3. Raum. Ein voellig trockener Ton klingt wie im luftleeren Raum. Ein
-      kurzer Hall (kuenstliche Impulsantwort aus abklingendem Rauschen) setzt
-      alles in denselben Raum und nimmt die Schaerfe.
-
-   Dazu liegen die Toene auf echten Intervallen - Dur-Dreiklang fuer richtig,
-   fallende kleine Terz fuer falsch. Gespielt wird ueber einen gemeinsamen
-   Kompressor, damit zwei gleichzeitige Effekte nicht uebersteuern. */
-const SFX = (() => {
-  let ctx = null, bus = null, verb = null;
-  /** Kuenstlicher Hallraum: abklingendes Rauschen als Impulsantwort.
-   *  @param {AudioContext} c @param {number} sec @param {number} decay */
-  function impulse(c, sec, decay){
-    const n = Math.max(1, Math.floor(c.sampleRate * sec));
-    const b = c.createBuffer(2, n, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++){
-      const d = b.getChannelData(ch);
-      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, decay);
-    }
-    return b;
+   Ein Klang besteht aus einer oder mehreren Aufnahmen. Mit Tonhoehe wird die
+   naechstliegende genommen und leicht verstimmt abgespielt, ohne Tonhoehe
+   eine zufaellige - so klingt derselbe Vorgang nie zweimal gleich. */
+const Instrumente = (() => {
+  /** @typedef {{ton:number, buf:AudioBuffer, an:number, spitze:number}} Aufnahme */
+  /** @type {Record<string, Aufnahme[]>} */
+  const koffer = {};
+  /** @type {Promise<void>|null} */
+  let laedt = null;
+  /** Entpackt den Koffer. OfflineAudioContext, weil der ohne Klick entpacken darf.
+   *  @returns {Promise<void>} */
+  function laden(){
+    if (laedt) return laedt;
+    const roh = window.KLANG;
+    if (!roh || !window.OfflineAudioContext) return Promise.resolve();
+    const c = new OfflineAudioContext(1, 1, 44100);
+    laedt = Promise.all(Object.keys(roh).map(name => Promise.all(roh[name].map(([ton, b64]) => {
+      const bin = atob(b64), u = new Uint8Array(bin.length);
+      for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
+      return c.decodeAudioData(u.buffer).then(buf => {
+        // Je nach Browser bleibt vor dem Ton ein Stueck MP3-Vorlauf stehen.
+        const d = buf.getChannelData(0);
+        let max = 0, wo = 0, an = 0;
+        for (let i = 0; i < d.length; i++){ const a = Math.abs(d[i]); if (a > max){ max = a; wo = i; } }
+        while (an < wo && Math.abs(d[an]) < max * .02) an++;
+        return { ton, buf, an: Math.max(0, an / buf.sampleRate - .003), spitze: wo / buf.sampleRate };
+      });
+    })).then(liste => { koffer[name] = liste; }))).then(() => { delete window.KLANG; });
+    return laedt;
   }
+  window.addEventListener('load', () => { laden().catch(e => console.warn('Klang:', e)); });
+
+  return {
+    laden, koffer,
+    /** @param {AudioContext} c @param {AudioNode} ziel @param {string} name @param {number} t
+     *  @param {{ton?:number, v?:number, rate?:number, dauer?:number, ein?:number, aus?:number, ab?:number, seite?:number}} [o]
+     *    ton: MIDI-Note, v: Spitzenpegel, dauer: danach ausblenden (aus: wie lange),
+     *    ein: weich einblenden, ab: Startpunkt in der Aufnahme, seite: -1 links .. 1 rechts
+     *  @returns {AudioBufferSourceNode|null} */
+    spiel(c, ziel, name, t, o){
+      const q = o || {}, l = koffer[name];
+      if (!l) return null;
+      let a = l[Math.floor(Math.random() * l.length)];
+      if (q.ton != null) for (const k of l) if (Math.abs(k.ton - q.ton) < Math.abs(a.ton - q.ton)) a = k;
+      const s = c.createBufferSource(); s.buffer = a.buf;
+      s.playbackRate.value = (q.rate || 1) * (q.ton != null && a.ton ? Math.pow(2, (q.ton - a.ton) / 12) : 1)
+        * (1 + (Math.random() - .5) * (q.ton != null ? .004 : .05));
+      const g = c.createGain(), v = (q.v == null ? .3 : q.v) * (.94 + Math.random() * .12);
+      g.gain.setValueAtTime(q.ein ? 0 : v, t);
+      if (q.ein) g.gain.linearRampToValueAtTime(v, t + q.ein);
+      if (q.dauer != null){
+        const ende = t + Math.max(q.ein || 0, q.dauer);
+        g.gain.setValueAtTime(v, ende);
+        g.gain.setTargetAtTime(0, ende, (q.aus || .12) / 3);
+      }
+      s.connect(g);
+      if (q.seite && c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = q.seite; g.connect(p); p.connect(ziel); }
+      else g.connect(ziel);
+      s.start(t, a.an + (q.ab || 0));
+      if (q.dauer != null) s.stop(t + Math.max(q.ein || 0, q.dauer) + (q.aus || .12) * 2.5);
+      return s;
+    },
+    /** Kleiner Raum hinter den Instrumenten: abklingendes Rauschen, dumpf gefiltert.
+     *  @param {AudioContext} c @param {AudioNode} ziel @param {number} sek @returns {ConvolverNode} */
+    raum(c, ziel, sek){
+      const n = Math.floor(c.sampleRate * sek), b = c.createBuffer(2, n, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++){
+        const d = b.getChannelData(ch); let y = 0;
+        for (let i = 0; i < n; i++){ y += ((Math.random() * 2 - 1) - y) * (.5 - .4 * i / n); d[i] = y * Math.pow(1 - i / n, 3); }
+      }
+      const k = c.createConvolver(); k.buffer = b; k.connect(ziel);
+      return k;
+    },
+  };
+})();
+
+/* ── Spielgeraeusche ──────────────────────────────────────────────────────
+   Sechs Ereignisse, eine kleine Hausband: Holz und Marimba fuer das Spiel,
+   Harfe und Horn fuer richtig, Tuba und Kontrabass fuer falsch, Blech und
+   Pauke fuer den Sieg. Alles in C, damit sich nichts reibt, wenn zwei
+   Geraeusche uebereinander liegen. */
+const SFX = (() => {
+  /** @type {AudioContext|null} */
+  let ctx = null;
+  /** @type {GainNode|null} */
+  let bus = null;
   function ac(){
     if (!ctx){
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const comp = ctx.createDynamicsCompressor();
-      // Flache Kennlinie, hoch angesetzt: der Kompressor soll nur eingreifen,
-      // wenn mehrere Effekte uebereinander liegen. Mit weitem Knie (26 dB) und
-      // -16 dB Schwelle hat er vorher JEDEN Einzelton gedrueckt - gemessene
-      // Spitze 0.05 statt der gewollten 0.13, also viel zu leise.
-      comp.threshold.value = -6; comp.knee.value = 8; comp.ratio.value = 4;
+      // Greift nur ein, wenn mehreres uebereinander liegt.
+      comp.threshold.value = -8; comp.knee.value = 8; comp.ratio.value = 4;
       comp.attack.value = .004; comp.release.value = .2;
       comp.connect(ctx.destination);
-      // Die Einzelstimmen sind absichtlich leise angesetzt (Spitze je .13),
-      // damit sich mehrere ueberlagern koennen, ohne zu uebersteuern. Der
-      // Summenweg hebt das wieder auf einen brauchbaren Pegel - gemessen:
-      // ohne diese Anhebung lag ein Einzelton bei 0.056 Vollaussteuerung. Bei
-      // 3.6 uebersteuerte dafuer die grosse Fanfare (1.085), deren vier
-      // stehende Toene sich addieren. 2.7 haelt alle sechs unter 0.8.
-      bus = ctx.createGain(); bus.gain.value = 2.7; bus.connect(comp);
-      verb = ctx.createConvolver(); verb.buffer = impulse(ctx, 1.5, 2.6);
-      const vg = ctx.createGain(); vg.gain.value = .9;
-      verb.connect(vg); vg.connect(comp);
+      bus = ctx.createGain(); bus.gain.value = .62; bus.connect(comp);
+      const hall = ctx.createGain(); hall.gain.value = .16;
+      bus.connect(hall); hall.connect(Instrumente.raum(ctx, comp, 1.1));
     }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
   }
-  /** Ein Ton aus mehreren Teiltoenen.
-   *  @param {number} freq Grundton in Hz
-   *  @param {number} at   Versatz in Sekunden
-   *  @param {number} dur  Laenge in Sekunden
-   *  @param {{gain?:number, partials?:number[][], send?:number, attack?:number,
-   *           bright?:number, type?:OscillatorType}} [opts] */
-  function note(freq, at, dur, opts){
-    const o = opts || {};
-    const c = ac(), t = c.currentTime + at;
-    const amp = o.gain == null ? .16 : o.gain;
-    // Leicht unharmonische Teiltoene: so klingt eine Glocke, nicht eine Orgel.
-    const partials = o.partials || [[1, 1], [2, .3], [3.01, .12], [4.2, .05]];
-    const out = c.createGain();
-    out.gain.setValueAtTime(.0001, t);
-    out.gain.linearRampToValueAtTime(amp, t + (o.attack == null ? .012 : o.attack));
-    out.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass'; lp.Q.value = .7;
-    lp.frequency.setValueAtTime(Math.min(16000, freq * (o.bright || 8)), t);
-    lp.frequency.exponentialRampToValueAtTime(Math.max(300, freq * 1.5), t + dur);
-    out.connect(lp); lp.connect(bus);
-    const send = o.send == null ? .22 : o.send;
-    if (send > 0){ const sg = c.createGain(); sg.gain.value = send; lp.connect(sg); sg.connect(verb); }
-    partials.forEach(([mult, g]) => {
-      const osc = c.createOscillator();
-      osc.type = o.type || 'sine';
-      osc.frequency.setValueAtTime(freq * mult, t);
-      const pg = c.createGain();
-      pg.gain.setValueAtTime(g, t);
-      // Obertoene sterben frueher als der Grundton - das macht den Anschlag.
-      pg.gain.exponentialRampToValueAtTime(.0001, t + dur * (mult > 1 ? .5 : 1));
-      osc.connect(pg); pg.connect(out);
-      osc.start(t); osc.stop(t + dur + .08);
-    });
+  /** @param {string} name @param {number} at Versatz in Sekunden @param {number} v
+   *  @param {number} [ton] @param {{rate?:number, dauer?:number, ein?:number, aus?:number, ab?:number, seite?:number}} [o] */
+  function z(name, at, v, ton, o){
+    const c = ac();
+    Instrumente.spiel(c, bus, name, c.currentTime + .01 + at, Object.assign({ v, ton }, o));
   }
-  /** Kurzes gefiltertes Rauschen - der Anschlag, den ein reiner Sinus nicht hat.
-   *  @param {number} at @param {number} dur @param {number} freq @param {number} gain */
-  function click(at, dur, freq, gain){
-    const c = ac(), t = c.currentTime + at;
-    const n = Math.max(1, Math.floor(c.sampleRate * dur));
-    const b = c.createBuffer(1, n, c.sampleRate);
-    const d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
-    const src = c.createBufferSource(); src.buffer = b;
-    const bp = c.createBiquadFilter(); bp.type = 'bandpass';
-    bp.frequency.value = freq; bp.Q.value = 1.1;
-    const g = c.createGain(); g.gain.value = gain;
-    src.connect(bp); bp.connect(g); g.connect(bus);
-    src.start(t); src.stop(t + dur + .02);
-  }
-  // Toene einer C-Dur-Tonleiter. Namen statt Zahlen, damit an der Aufrufstelle
-  // steht, was gespielt wird.
-  const N = { F3:174.61, A3:220, C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392, A4:440,
-              C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880,
-              C6:1046.5, D6:1174.7, E6:1318.5, G6:1568, C7:2093 };
   let enabled = storeGet('sfxEnabled') !== 'off';
+  let tack = false;
   return {
     get enabled(){ return enabled; },
     /** Fuer die 3D-Jury am Beamer (juryTonquelle): derselbe Ausgang, derselbe Schalter. */
@@ -441,45 +443,54 @@ const SFX = (() => {
       if (enabled) this.point();   // sofort hoerbar, dass er wieder an ist
       return enabled;
     },
-    // Gebuzzert: heller Glockenschlag mit weichem Bauch darunter.
+    // Gebuzzert: Schlag auf Holz, darueber ein Tischgloeckchen.
     buzz(){ if(!enabled) return;
-      click(0, .05, 2600, .05);
-      note(N.A5, 0, .5, { gain:.13, partials:[[1,1],[2.76,.26],[5.4,.1]], bright:6, send:.3 });
-      note(N.A3, 0, .3, { gain:.07, partials:[[1,1],[2,.2]], bright:4, send:.15 });
+      z('schlitz', 0, .42); z('holz', 0, .22);
+      z('marimba', .005, .34, 76); z('glocke', .01, .2, 88);
     },
-    // Ein Punkt: zwei Toene aufwaerts, kurz und marimbaartig.
+    // Ein Punkt: Marimba und gezupfte Geigen, eine Quarte aufwaerts.
     point(){ if(!enabled) return;
-      note(N.C6, 0, .18, { gain:.12, partials:[[1,1],[2,.22],[3.01,.07]], bright:7 });
-      note(N.E6, .07, .22, { gain:.11, partials:[[1,1],[2,.2]], bright:7 });
+      z('marimba', 0, .32, 79); z('pizz', 0, .16, 79);
+      z('marimba', .085, .36, 84); z('pizz', .085, .18, 84);
     },
-    // Richtig: Dur-Dreiklang aufwaerts, mit Hall.
+    // Richtig: Harfe laeuft hoch, oben antworten Hoerner und Triangel.
     correct(){ if(!enabled) return;
-      [[N.C5,0],[N.E5,.075],[N.G5,.15],[N.C6,.225]].forEach((pair, i) =>
-        note(pair[0], pair[1], i === 3 ? .75 : .34, { gain:.13, send:.3 }));
+      [72, 76, 79, 84].forEach((m, i) => { z('harfe', i * .07, .3, m); z('marimba', i * .07, .2, m); });
+      z('horn', .29, .2, 60); z('posaune', .29, .15, 64); z('trompete', .29, .12, 67); z('trompete', .29, .13, 72);
+      z('pizz', .29, .16, 84); z('triangel', .29, .07);
     },
-    // Falsch: fallende kleine Terz, gedaempft, dazu ein dumpfer Schlag.
-    // Bewusst kein Saegezahn-Rutscher mehr - der klang nach Schreckmoment,
-    // nicht nach "leider nicht".
+    // Falsch: Tuba und Kontrabass, zwei Schritte abwaerts. Trocken, nicht boese.
     wrong(){ if(!enabled) return;
-      note(N.F4, 0, .26, { gain:.14, partials:[[1,1],[2,.16]], bright:3, send:.12 });
-      note(N.D4, .12, .42, { gain:.13, partials:[[1,1],[2,.12]], bright:2.6, send:.12 });
-      note(N.F3, .12, .4, { gain:.07, partials:[[1,1]], bright:2, send:.08 });
+      z('tuba', 0, .3, 48); z('bass', 0, .3, 48); z('posaune', 0, .1, 60); z('pizz', 0, .12, 60);
+      z('tuba', .19, .36, 43); z('bass', .19, .36, 43); z('posaune', .19, .12, 55); z('pizz', .19, .12, 55); z('trommel', .19, .16);
     },
-    // Uhr laeuft: sehr leiser Holzklick, kein Piepser.
+    // Uhr laeuft: Holz, abwechselnd hell und dunkel - tick, tack.
     tick(){ if(!enabled) return;
-      click(0, .035, 1800, .14);
-      note(N.C7, 0, .06, { gain:.06, partials:[[1,1]], bright:4, send:.1 });
+      tack = !tack;
+      z('claves', 0, .2, undefined, { rate: tack ? .8 : .66 });
     },
-    // Sieg: Dreiklang hoch, danach der Akkord stehen gelassen.
+    // Sieg: Blaesertusch mit Pauke; der grosse nimmt Anlauf und bleibt stehen.
     fanfare(big){ if(!enabled) return;
-      const lauf = big ? [N.C5,N.E5,N.G5,N.C6,N.E6,N.G6] : [N.C5,N.E5,N.G5,N.C6];
-      lauf.forEach((f,i) => note(f, i*.11, .5, { gain: big ? .1 : .12, send:.32 }));
-      const ende = lauf.length * .11;
-      (big ? [N.C5,N.E5,N.G5,N.C6] : [N.C5,N.E5,N.G5]).forEach(f =>
-        note(f, ende, big ? 1.6 : 1.1, { gain: big ? .065 : .1, attack:.03, send:.4 }));
+      /** @param {number} at @param {number[]} ak @param {number} v */
+      const tusch = (at, ak, v) => ak.forEach(m => z(m < 50 ? 'tuba' : m < 63 ? 'posaune' : 'trompete', at, v, m));
+      const C = [48, 60, 64, 67, 72], F = [53, 60, 65, 69, 77], G = [55, 59, 62, 67, 79];
+      [0, .13, .26].forEach(t => tusch(t, C, .15));
+      z('snare', 0, .1); z('snare', .13, .1); z('snare', .26, .12);
+      let ende = .42;
       if (big){
-        note(N.C7, ende + .12, 1.2, { gain:.04, partials:[[1,1],[2.4,.2]], send:.5 });
-        click(ende, .06, 5200, .03);
+        tusch(.42, F, .19); z('pauke', .42, .3, undefined, { rate: 1.12 });
+        tusch(.74, F, .15); tusch(.87, G, .2); z('pauke', .87, .3, undefined, { rate: 1.26 });
+        z('besen', .5, .12, undefined, { dauer: .7, ein: .5 });
+        ende = 1.24;
+      }
+      const lang = big ? 2.2 : 1.1;
+      [[48, 'posauneL'], [60, 'hornL'], [64, 'posauneL'], [67, 'trompeteL'], [72, 'trompeteL']].forEach(([m, wer]) =>
+        z(String(wer), ende, big ? .2 : .17, Number(m), { dauer: lang * .6, aus: lang * .5 }));
+      z('pauke', ende, .42, undefined, { rate: .94 }); z('trommel', ende, .4); z('becken', ende, big ? .3 : .18);
+      [72, 76, 79, 84, 88, 91].slice(0, big ? 6 : 4).forEach((m, i) => z('harfe', ende + .05 + i * .06, .22, m));
+      if (big){
+        [48, 55, 64, 72, 79].forEach(m => z(m < 57 ? 'celli' : 'geigen', ende, .12, m, { ein: .35, dauer: 1.6, aus: 1.4 }));
+        z('windspiel', ende + .1, .14);
       }
     },
     /** Alle Geraeusche der Reihe nach - zum Probehoeren im Menue.
@@ -487,8 +498,8 @@ const SFX = (() => {
     preview(){
       if (!enabled) return false;
       /** @type {{name:string, ms:number}[]} */
-      const folge = [{name:'buzz',ms:0},{name:'point',ms:700},{name:'correct',ms:1400},
-                     {name:'wrong',ms:2500},{name:'tick',ms:3400},{name:'fanfare',ms:3900}];
+      const folge = [{name:'buzz',ms:0},{name:'point',ms:900},{name:'correct',ms:1700},
+                     {name:'wrong',ms:3000},{name:'tick',ms:3900},{name:'tick',ms:4300},{name:'fanfare',ms:4800}];
       folge.forEach(f => setTimeout(() => {
         if (f.name === 'fanfare') this.fanfare(true); else this[f.name]();
       }, f.ms));
@@ -505,7 +516,7 @@ function sfxPreview(btn){
   if (!SFX.preview()){ btn.textContent = '🔇 Ton ist aus'; setTimeout(() => { btn.textContent = '🎧 Töne probehören'; }, 1600); return; }
   const alt = btn.textContent;
   btn.disabled = true; btn.textContent = '🎧 läuft…';
-  setTimeout(() => { btn.disabled = false; btn.textContent = alt; }, 6500);
+  setTimeout(() => { btn.disabled = false; btn.textContent = alt; }, 9000);
 }
 
 // Drei Balken: der oberste voll golden (metallischer Verlauf), die zwei

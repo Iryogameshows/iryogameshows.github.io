@@ -495,7 +495,7 @@ function introFilmKey(){
 
    Der Ton läuft nur im Hauptfenster (am Rechner hängen die Lautsprecher),
    wird beim Start einmal komplett eingeplant und folgt dem Ton-Schalter
-   (SFX.enabled). Alles synthetisch, keine Dateien. */
+   (SFX.enabled). Gespielt wird mit den Instrumenten aus js/core.js. */
 
 /** @typedef {{ vorab: string, titelKlein: string, titel1: string, titel2: string,
  *              titelZeile: string, team1: string, team2: string, preis: string }} IntroTexte */
@@ -547,14 +547,25 @@ function introZufall(a, b){ return a + Math.random() * (b - a); }
 function introF(n){ return n.toFixed(2); }
 
 /* ── Ton ──────────────────────────────────────────────────────────────────
-   Aus dem Labor übernommen (tools/intros/lab.js, Lab.Ton), auf das gekürzt,
-   was die beiden Intros brauchen. Jede Funktion bekommt eine absolute
+   Die Begleitband der Film-Intros. Jede Funktion bekommt eine absolute
    AudioContext-Zeit, damit der ganze Ablauf beim Start eingeplant wird und
    nicht vom Bildtakt abhängt. Eigener AudioContext statt dem von SFX:
    abbrechen (Klick mitten im Intro) muss alles auf einmal stummschalten
-   können, ohne die Spielgeräusche zu treffen. */
+   können, ohne die Spielgeräusche zu treffen.
+
+   Seit 2026-12-22 mit echten Instrumenten (Instrumente in js/core.js) statt
+   Sägezähnen und gefiltertem Rauschen. Die Partituren je Intro rufen
+   dieselben Namen wie vorher; nur was „Laser", „Schrei" oder „Knarren" aus
+   einem gleitenden Oszillator war, hat ein eigenes Geräusch bekommen.
+   Synthetisch geblieben sind Luftzüge (Luft ist Rauschen), Pieptöne von
+   Geräten und die Spielhalle in Arcade - die sollen so klingen. */
 const INTRO_TON = {
-  ctx: null, out: null, buf: null,
+  /** @type {AudioContext|null} */
+  ctx: null,
+  /** @type {GainNode|null} */
+  out: null,
+  /** @type {AudioBuffer|null} */
+  buf: null,
   /** @type {AudioScheduledSourceNode[]} */
   nodes: [],
   /** Neuer Durchlauf; gibt die Startzeit zurück, oder -1 ohne WebAudio.
@@ -575,8 +586,10 @@ const INTRO_TON = {
     comp.threshold.value = -12; comp.ratio.value = 4;
     comp.connect(c.destination);
     this.out = c.createGain();
-    this.out.gain.value = .8;
+    this.out.gain.value = .68;
     this.out.connect(comp);
+    const hall = c.createGain(); hall.gain.value = .2;
+    this.out.connect(hall); hall.connect(Instrumente.raum(c, comp, 1.8));
     return c.currentTime + .06;
   },
   stop(){
@@ -591,8 +604,13 @@ const INTRO_TON = {
     const out = this.out;
     setTimeout(() => { if (this.out === out) this.stop(); }, 900);
   },
-  /** @param {number} v @param {AudioNode} [ziel] */
-  gain(v, ziel){ const g = this.ctx.createGain(); g.gain.value = v; g.connect(ziel || this.out); return g; },
+  /** Eine Aufnahme aus dem Koffer.
+   *  @param {string} name @param {number} t @param {number} v @param {number} [ton]
+   *  @param {{rate?:number, dauer?:number, ein?:number, aus?:number, ab?:number, seite?:number}} [o] */
+  i(name, t, v, ton, o){
+    const s = Instrumente.spiel(this.ctx, this.out, name, t, Object.assign({ v, ton }, o));
+    if (s) this.nodes.push(s);
+  },
   /** @param {BiquadFilterType} typ @param {number} f @param {number} q @param {AudioNode} ziel */
   filter(typ, f, q, ziel){ const b = this.ctx.createBiquadFilter(); b.type = typ; b.frequency.value = f; if (q) b.Q.value = q; b.connect(ziel); return b; },
   /** @param {OscillatorType} typ @param {number} f @param {number} t @param {number} dauer @param {AudioNode} ziel */
@@ -600,130 +618,105 @@ const INTRO_TON = {
     const o = this.ctx.createOscillator(); o.type = typ; o.frequency.setValueAtTime(f, t);
     o.connect(ziel); o.start(t); o.stop(t + dauer); this.nodes.push(o); return o;
   },
-  /** @param {number} t @param {number} dauer @param {AudioNode} ziel */
-  rauschen(t, dauer, ziel){
-    const s = this.ctx.createBufferSource(); s.buffer = this.buf; s.loop = true;
-    s.playbackRate.value = .9 + Math.random() * .2;
-    s.connect(ziel); s.start(t, Math.random()); s.stop(t + dauer); this.nodes.push(s); return s;
-  },
   /** Hüllkurve: Anstieg a, halten, exponentiell ausklingen r.
-   *  @param {number} t @param {number} a @param {number} wert @param {number} halten @param {number} r @param {AudioNode} [ziel] */
-  huelle(t, a, wert, halten, r, ziel){
+   *  @param {number} t @param {number} a @param {number} wert @param {number} halten @param {number} r */
+  huelle(t, a, wert, halten, r){
     const g = this.ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.linearRampToValueAtTime(wert, t + a);
     g.gain.setValueAtTime(wert, t + a + halten);
     g.gain.exponentialRampToValueAtTime(.0001, t + a + halten + r);
-    g.connect(ziel || this.out);
+    g.connect(this.out);
     return g;
   },
+  /** Große Trommel. @param {number} t @param {number} [v] */
+  kick(t, v){ this.i('trommel', t, .6 * (v == null ? 1 : v)); },
   /** @param {number} t @param {number} [v] */
-  kick(t, v){
-    v = v == null ? 1 : v;
-    const g = this.huelle(t, .002, v, .02, .34);
-    const o = this.osz('sine', 160, t, .45, g); o.frequency.exponentialRampToValueAtTime(42, t + .13);
-    const k = this.huelle(t, .001, v * .25, 0, .02);
-    this.rauschen(t, .03, this.filter('highpass', 3000, 0, k));
-  },
+  snare(t, v){ this.i('snare', t, .8 * (v == null ? .55 : v)); },
+  /** Rassel statt Hi-Hat. @param {number} t @param {number} [v] */
+  hat(t, v){ this.i('schuettel', t, 1.3 * (v == null ? .18 : v)); },
   /** @param {number} t @param {number} [v] */
-  snare(t, v){
-    v = v == null ? .55 : v;
-    const g = this.huelle(t, .001, v, 0, .2);
-    this.rauschen(t, .25, this.filter('highpass', 1400, 0, g));
-    this.osz('triangle', 190, t, .15, this.huelle(t, .001, v * .6, 0, .1));
-  },
-  /** @param {number} t @param {number} [v] */
-  hat(t, v){
-    v = v == null ? .18 : v;
-    this.rauschen(t, .08, this.filter('highpass', 7500, 0, this.huelle(t, .001, v, 0, .045)));
-  },
-  /** @param {number} t @param {number} [v] */
-  becken(t, v){
-    v = v == null ? .35 : v;
-    this.rauschen(t, 2, this.filter('highpass', 5000, 0, this.huelle(t, .002, v, 0, 1.8)));
-  },
-  /** Tiefer Einschlag mit Grollen.
+  becken(t, v){ this.i('becken', t, v == null ? .35 : v); },
+  /** Einschlag: Pauke, große Trommel, darunter ein Gong.
    *  @param {number} t @param {number} [v] */
   aufprall(t, v){
     v = v == null ? 1 : v;
-    const g = this.huelle(t, .003, v, 0, 3);
-    const o = this.osz('sine', 95, t, 3.2, g); o.frequency.exponentialRampToValueAtTime(28, t + 1.5);
-    const lp = this.filter('lowpass', 1600, 0, this.huelle(t, .002, v * .65, 0, 1.6));
-    lp.frequency.setValueAtTime(1600, t); lp.frequency.exponentialRampToValueAtTime(140, t + 1.4);
-    this.rauschen(t, 1.8, lp);
+    this.i('trommel', t, .6 * v, undefined, { rate: .86 });
+    this.i('pauke', t, .5 * v, undefined, { rate: .9 });
+    if (v > .6) this.i('gong', t, .26 * v, undefined, { rate: .92 });
   },
-  /** Rauschen, das in der Tonhöhe hochläuft - der Anlauf vor einem Schlag.
+  /** Anlauf vor einem Schlag: Beckenwirbel, der genau auf den Schlag seine
+   *  Spitze hat und dort mit der Hand abgestoppt wird.
    *  @param {number} t @param {number} dauer @param {number} [v] */
   anstieg(t, dauer, v){
-    v = v == null ? .45 : v;
-    const g = this.ctx.createGain(); g.connect(this.out);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + dauer - .03); g.gain.setValueAtTime(0, t + dauer);
-    const bp = this.filter('bandpass', 250, 5, g);
-    bp.frequency.setValueAtTime(250, t); bp.frequency.exponentialRampToValueAtTime(5500, t + dauer);
-    this.rauschen(t, dauer + .05, bp);
+    const a = Instrumente.koffer.schwell; if (!a) return;
+    const ab = a[0].spitze - a[0].an - dauer;
+    this.i('schwell', t + Math.max(0, -ab), 1.1 * (v == null ? .45 : v), undefined, { ab: Math.max(0, ab), ein: dauer * .5, dauer: dauer - Math.max(0, -ab), aus: .3 });
   },
   /** Luftzug für einen Schnitt.
    *  @param {number} t @param {number} dauer @param {number} v @param {number} von @param {number} bis */
   wisch(t, dauer, v, von, bis){
     const g = this.ctx.createGain(); g.connect(this.out);
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + dauer * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dauer);
-    const bp = this.filter('bandpass', von, 2.5, g);
-    bp.frequency.setValueAtTime(von, t); bp.frequency.exponentialRampToValueAtTime(bis, t + dauer);
-    this.rauschen(t, dauer + .05, bp);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v * .75, t + dauer * .55); g.gain.exponentialRampToValueAtTime(.0001, t + dauer);
+    // Oben gedeckelt und breit gefiltert: Luft, kein Zischen.
+    const bp = this.filter('bandpass', von, .8, this.filter('lowpass', 3200, 0, g));
+    bp.frequency.setValueAtTime(Math.min(von, 2600), t); bp.frequency.exponentialRampToValueAtTime(Math.min(bis, 2600), t + dauer);
+    const s = this.ctx.createBufferSource(); s.buffer = this.buf; s.loop = true;
+    s.connect(bp); s.start(t, Math.random()); s.stop(t + dauer + .05); this.nodes.push(s);
   },
-  /** Fläche: verstimmte Sägezähne durch einen Tiefpass.
+  /** Fläche: Streicher. Eine Aufnahme dauert gut drei Sekunden, danach
+   *  setzt überlappend die nächste ein - wie ein Bogenwechsel.
    *  @param {number} t @param {number[]} freqs @param {number} dauer @param {number} v @param {number} cutoff @param {number} a */
   flaeche(t, freqs, dauer, v, cutoff, a){
-    const g = this.huelle(t, a, v, Math.max(0, dauer - a - 1.5), 1.5);
-    const lp = this.filter('lowpass', cutoff, .7, g);
-    freqs.forEach(f => [-.004, .004].forEach(dt => this.osz('sawtooth', f * (1 + dt), t, dauer + .2, lp)));
+    freqs.forEach((f, k) => {
+      const m = introMidi(f), wer = m < 57 ? 'celli' : 'geigen';
+      for (let z = 0; z < dauer; z += 2.1){
+        const rest = dauer - z;
+        this.i(wer, t + z, v * 2.6, m, { ein: z ? .8 : Math.max(.08, Math.min(a, 1.6)), dauer: Math.min(2.1, rest), aus: rest > 2.1 ? .9 : 1.4, seite: (k % 2 ? .3 : -.3) });
+      }
+    });
   },
-  /** Bläser-Stoß: Sägezahn-Akkord, Filter öffnet und schließt schnell.
+  /** Bläser-Stoß; ab gut einer Sekunde ausgehaltener Akkord.
    *  @param {number} t @param {number[]} freqs @param {number} v @param {number} dauer */
   stoss(t, freqs, v, dauer){
-    const g = this.huelle(t, .015, v, dauer * .3, dauer * .7);
-    const lp = this.filter('lowpass', 400, 1.2, g);
-    lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(3800, t + .06); lp.frequency.exponentialRampToValueAtTime(700, t + dauer);
-    freqs.forEach(f => [-.006, 0, .006].forEach(dt => this.osz('sawtooth', f * (1 + dt), t, dauer + .1, lp)));
+    const lang = dauer > 1;
+    freqs.forEach((f, k) => {
+      const m = introMidi(f);
+      const wer = m < 50 ? (lang ? 'posauneL' : 'tuba') : m < 60 ? (lang ? 'hornL' : 'posaune') : (lang ? 'trompeteL' : 'trompete');
+      this.i(wer, t + k * .004, v * 1.7, m, lang ? { dauer: dauer * .6, aus: dauer * .5 } : { dauer: dauer * .8, aus: .25 });
+    });
   },
-  /** Glocke.
+  /** Einzelner heller Ton: oben Glockenspiel, darunter Harfe.
    *  @param {number} t @param {number} f @param {number} v @param {number} dauer */
   ping(t, f, v, dauer){
-    this.osz('sine', f, t, dauer + .1, this.huelle(t, .002, v, 0, dauer));
-    this.osz('sine', f * 2.76, t, dauer, this.huelle(t, .002, v * .25, 0, dauer * .5));
+    const m = introMidi(f);
+    this.i(m >= 84 ? 'glocke' : 'harfe', t, v * (m >= 84 ? 1.5 : 2.6), m, { dauer, aus: .5 });
   },
-  /** Chiptune: Rechteckton mit hartem Ende.
-   *  @param {number} t @param {number} f @param {number} dauer @param {number} [v] @param {OscillatorType} [typ] */
-  piep(t, f, dauer, v, typ){
+  /** Spielautomat: Rechteckton, entschärft, mit Marimba dahinter.
+   *  @param {number} t @param {number} f @param {number} dauer @param {number} [v] */
+  piep(t, f, dauer, v){
     v = v == null ? .08 : v;
-    this.osz(typ || 'square', f, t, dauer + .02, this.huelle(t, .002, v, dauer * .8, dauer * .2));
+    const lp = this.filter('lowpass', Math.min(5200, f * 3.2), 0, this.huelle(t, .004, v * .55, dauer * .6, dauer * .4));
+    this.osz('square', f, t, dauer + .02, lp);
+    this.i('marimba', t, v * 2.4, introMidi(f), { dauer: dauer + .15, aus: .3 });
   },
-  /** @param {number} t @param {number} f @param {number} dauer @param {number} v */
-  bass(t, f, dauer, v){
-    const lp = this.filter('lowpass', 500, 2, this.huelle(t, .005, v, dauer * .5, dauer * .5));
-    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(260, t + dauer);
-    this.osz('sawtooth', f, t, dauer + .05, lp);
-    this.osz('square', f / 2, t, dauer + .05, this.gain(.4, lp));
-  },
-  /** Kurzer Klick: Schalter, Ratsche, Relais.
+  /** Signalton eines Geräts: weicher Sinus. @param {number} t @param {number} f @param {number} dauer @param {number} v */
+  signal(t, f, dauer, v){ this.osz('sine', f, t, dauer + .05, this.huelle(t, .006, v * .7, dauer * .7, dauer * .3)); },
+  /** @param {number} t @param {number} m MIDI @param {number} dauer @param {number} v */
+  floete(t, m, dauer, v){ this.i('floete', t, v * 4, m, { dauer: Math.max(.16, dauer), aus: .15 }); },
+  /** Gezupfter Kontrabass. @param {number} t @param {number} f @param {number} dauer @param {number} v */
+  bass(t, f, dauer, v){ this.i('bass', t, v * 2.4, introMidi(f), { dauer: dauer + .1, aus: .25 }); },
+  /** Kurzer Klick: Schalter, Ratsche, Relais. Holz, je höher f, desto heller.
    *  @param {number} t @param {number} v @param {number} f */
-  klick(t, v, f){
-    this.rauschen(t, .03, this.filter('bandpass', f, 1.5, this.huelle(t, .0005, v, 0, .018)));
-  },
-  /** Ton, der in der Höhe gleitet: Laser, Tom, Knarzen.
-   *  @param {number} t @param {number} von @param {number} bis @param {number} dauer @param {number} v @param {OscillatorType} [typ] */
-  gleit(t, von, bis, dauer, v, typ){
-    const o = this.osz(typ || 'sine', von, t, dauer + .05, this.huelle(t, .004, v, dauer * .4, dauer * .6));
-    o.frequency.exponentialRampToValueAtTime(bis, t + dauer);
-  },
-  /** Trommelwirbel, immer dichter und lauter.
+  klick(t, v, f){ this.i('holz', t, v * 1.5, undefined, { rate: Math.max(.7, Math.min(2.1, f / 2000)), dauer: .07, aus: .06 }); },
+  /** Tür, Scharnier, Monster: Reiben auf dem Trommelfell.
+   *  @param {number} t @param {number} dauer @param {number} v @param {number} rate */
+  knarren(t, dauer, v, rate){ this.i('stoehnen', t, v, undefined, { rate, dauer, aus: .4 }); },
+  /** Trommelwirbel, der lauter wird und auf dem Schlag aufhört.
    *  @param {number} t @param {number} dauer @param {number} v */
   wirbel(t, dauer, v){
-    for (let s = 0; s < dauer; ){
-      const p = s / dauer;
-      this.snare(t + s, v * (.3 + .7 * p) * (.85 + Math.random() * .3));
-      s += .07 - .035 * p;
-    }
+    this.i('besen', t, v * 1.1, undefined, { ein: dauer * .9, dauer, aus: .08 });
+    this.i('paukenwirbel', t, v * .8, undefined, { ein: dauer * .9, dauer, aus: .15 });
   },
 };
 /** @typedef {typeof INTRO_TON} IntroTon */
@@ -732,6 +725,8 @@ const INTRO_TON = {
  *  @param {number} m
  *  @returns {number} */
 function introNote(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+/** Umkehrung: Hz in MIDI-Notennummer. @param {number} f @returns {number} */
+function introMidi(f){ return Math.round(69 + 12 * Math.log2(f / 440)); }
 
 /* ── Arcade ───────────────────────────────────────────────────────────────
    Die Show als Automatenspiel: Röhre geht an, INSERT COIN, Münze, der Titel
@@ -828,11 +823,11 @@ function introArcadeTon(t0, A){
   A.wisch(t0 + .1, .4, .2, 4000, 300);
   for (let k = 0; k < 3; k++) A.piep(t0 + .9 + k * .46, 1046.5, .1, .04);
   // Münze: zwei schnelle hohe Töne
-  A.piep(t0 + 2.2, n(83), .07, .07); A.piep(t0 + 2.27, n(88), .35, .07);
+  A.i('metall', t0 + 2.12, .12, undefined, { rate: 2.4, dauer: .1 }); A.piep(t0 + 2.2, n(83), .07, .07); A.piep(t0 + 2.27, n(88), .35, .07);
   // Titelmelodie: kurze Fanfare in C
   const mel = [[72, .13], [76, .13], [79, .13], [84, .26], [79, .13], [84, .52], [86, .13], [88, .13], [91, .26], [88, .13], [91, .52]];
   let t = 3.2;
-  mel.forEach(([m, d]) => { A.piep(t0 + t, n(m), d * .9, .06); A.piep(t0 + t, n(m - 24), d * .9, .05, 'triangle'); t += d; });
+  mel.forEach(([m, d]) => { A.piep(t0 + t, n(m), d * .9, .06); A.bass(t0 + t, n(m - 24), d, .12); t += d; });
   for (let k = 0; k < 8; k++) A.kick(t0 + 3.2 + k * .26, .35);
   // Auswahl-Piepser
   [0, .3, .8, 1, 1.2, 1.4].forEach((d, i) => A.piep(t0 + 6 + d, n(76 + i * 2), .06, .05));
@@ -845,7 +840,7 @@ function introArcadeTon(t0, A){
   for (let k = 0; k < 32; k++){
     const tt = t0 + 11.2 + k * .18;
     A.piep(tt, n(loop[k % 8]), .14, .045);
-    if (k % 2 === 0) A.piep(tt, n(48 + [0, 0, 5, 7][Math.floor(k / 8) % 4]), .16, .05, 'triangle');
+    if (k % 2 === 0) A.bass(tt, n(48 + [0, 0, 5, 7][Math.floor(k / 8) % 4]), .16, .12);
     if (k % 4 === 0) A.kick(tt, .3);
   }
 }
@@ -1293,7 +1288,7 @@ function introRegieTon(t0, A){
     A.wisch(t, .1, .1, 7000, 1500); A.klick(t, .18, 5000);
   }
   // Startband: Piepton auf jeder Zahl, der Zeiger tickt
-  P.zahlen.forEach((t, k) => { A.piep(t0 + t, 1000, .14, .08, 'sine'); A.klick(t0 + t + .25, .1, 2500); if (k === 4) A.anstieg(t0 + t, P.onair - t, .4); });
+  P.zahlen.forEach((t, k) => { A.signal(t0 + t, 1000, .14, .08); A.klick(t0 + t + .25, .1, 2500); if (k === 4) A.anstieg(t0 + t, P.onair - t, .4); });
   // ON AIR: Pauke und Nachrichten-Fanfare in d-Moll, dann der Groove
   A.aufprall(t0 + P.onair, 1); A.becken(t0 + P.onair, .3);
   const fanfare = [[0, .22], [.375, .22], [.75, .22], [1.0, 1.2]];
@@ -1317,14 +1312,14 @@ function introRegieTon(t0, A){
   // Bruch: Anlauf, Wirbel, Klirren
   A.anstieg(t0 + P.wand2, P.hit - P.wand2, .45);
   A.wirbel(t0 + P.bruch, P.hit - P.bruch, .4);
-  A.becken(t0 + P.bruch, .25); A.wisch(t0 + P.bruch, .5, .25, 9000, 2500);
+  A.becken(t0 + P.bruch, .25); A.i('glas', t0 + P.bruch, .4); A.i('glas', t0 + P.bruch + .12, .25);
   // Sendung
   A.aufprall(t0 + P.hit, 1.2); A.becken(t0 + P.hit, .45);
   A.stoss(t0 + P.hit, [n(50), n(57), n(62), n(66), n(69)], .15, 2.4);
   A.flaeche(t0 + P.hit + .05, [n(50), n(57), n(62), n(66)], 9, .05, 1500, .6);
   [74, 78, 81, 86, 90, 93].forEach((m, i) => A.ping(t0 + P.hit + .15 + i * .08, n(m), .05, 1.2));
   A.kick(t0 + P.landung, 1);
-  A.piep(t0 + P.live, 1400, .06, .05, 'sine'); A.piep(t0 + P.live + .1, 1400, .06, .05, 'sine');
+  A.signal(t0 + P.live, 1400, .06, .05); A.signal(t0 + P.live + .1, 1400, .06, .05);
   A.wisch(t0 + P.binde - .05, .25, .2, 1500, 6000);
 }
 
@@ -1451,29 +1446,30 @@ function introTresorTon(t0, A){
     t += t < P.laser ? 1.25 : P.takt;
   }
   // Laser: Einschalt-Zischen, Brummen
-  A.gleit(t0 + P.laser, 1800, 300, .35, .06, 'sawtooth');
+  A.i('triangel', t0 + P.laser, .12, undefined, { rate: .7 });
   A.flaeche(t0 + P.laser, [n(45)], P.frei - P.laser + .4, .025, 900, .05);
   // Karten: Piep-Piep, dann der Freigabe-Akkord
-  [P.karte1, P.karte2].forEach(t => { A.wisch(t0 + t, .4, .15, 3000, 800); A.piep(t0 + t + .45, 1568, .08, .06, 'sine'); A.piep(t0 + t + .55, 2093, .12, .06, 'sine'); });
+  [P.karte1, P.karte2].forEach(t => { A.wisch(t0 + t, .4, .15, 3000, 800); A.signal(t0 + t + .45, 1568, .08, .06); A.signal(t0 + t + .55, 2093, .12, .06); });
   [n(76), n(80), n(83), n(88)].forEach((f, i) => A.ping(t0 + P.frei + i * .06, f, .06, 1));
-  for (let k = 0; k < 7; k++) A.gleit(t0 + P.frei + k * .07, 900, 120, .1, .03, 'square');
+  for (let k = 0; k < 7; k++) A.klick(t0 + P.frei + k * .07, .12, 1600 - k * 90);
   // Zahlenschloss: Ratschen beim Drehen, Klacken beim Einrasten
   [[P.rad, P.raste[0]], [P.raste[0] + .05, P.raste[1]], [P.raste[1] + .05, P.raste[2]]].forEach(([von, bis]) => {
     for (let t = von; t < bis - .05; t += .035) A.klick(t0 + t, .1, 3800);
   });
-  P.raste.forEach(t => { A.aufprall(t0 + t, .3); A.kick(t0 + t, .6); A.ping(t0 + t + .05, n(84), .04, .5); });
+  P.raste.forEach(t => { A.i('metall', t0 + t, .4, undefined, { rate: .8 }); A.kick(t0 + t, .6); A.ping(t0 + t + .05, n(84), .04, .5); });
   // Tür: Riegel, Dampf, Rad, Knarzen, Licht
-  for (let k = 0; k < 12; k++) A.kick(t0 + P.riegel + k * .04, .35);
+  for (let k = 0; k < 4; k++) A.i('metall', t0 + P.riegel + k * .12, .5, undefined, { rate: .62 + k * .05 });
   A.wisch(t0 + P.riegel, 1.1, .3, 4000, 600);
   for (let t = P.drehen; t < P.auf; t += .05) A.klick(t0 + t, .12, 2600);
-  A.gleit(t0 + P.auf, 75, 48, 1.1, .12, 'sawtooth');
+  A.i('metall', t0 + P.auf, .6, undefined, { rate: .5 }); A.knarren(t0 + P.auf, 1.3, .4, .8);
   A.flaeche(t0 + P.auf, [n(60), n(64), n(67), n(72), n(76)], 7, .05, 2600, .9);
   A.anstieg(t0 + P.auf + .3, P.hit - P.auf - .3, .45);
   // Kammer: Einschlag, Gold-Akkord, Münzen
   A.aufprall(t0 + P.hit, 1.3); A.becken(t0 + P.hit, .4);
   A.stoss(t0 + P.hit, [n(48), n(55), n(60), n(64), n(67)], .15, 2.4);
   A.kick(t0 + P.landung, 1); A.aufprall(t0 + P.landung, .4);
-  for (let k = 0; k < 18; k++) A.ping(t0 + P.hit + .3 + R(0, 3.5), n(Math.round(R(86, 100))), .025, .35);
+  for (let k = 0; k < 18; k++) A.ping(t0 + P.hit + .3 + R(0, 3.5), n([84, 88, 91, 96, 100][k % 5]), .035, .35);
+  A.i('schellen', t0 + P.hit + .2, .3); A.i('windspiel', t0 + P.hit + .1, .2);
 }
 
 /* ── Outrun ───────────────────────────────────────────────────────────────
@@ -1565,7 +1561,7 @@ function introOutrunHtml(tx){
 function introOutrunTon(t0, A){
   const P = INTRO_OR, n = introNote;
   // Laserlinie, Fläche in a-Moll, die Sonne steigt
-  A.gleit(t0 + P.linie, 220, 1760, .6, .05, 'sawtooth');
+  [57, 60, 64, 69, 72, 76, 81].forEach((m, i) => A.ping(t0 + P.linie + i * .07, n(m), .07, 1));
   A.flaeche(t0 + P.linie, [n(57), n(60), n(64)], P.hit - P.linie, .04, 1800, 1.2);
   A.anstieg(t0 + P.sonne, P.fahrt - P.sonne, .3);
   // Synthwave ab der Fahrt: Bass in Sechzehnteln a-F-C-G, Kick, Snare mit Hallfahne
@@ -1581,18 +1577,18 @@ function introOutrunTon(t0, A){
     if (k % 8 === 4){ A.snare(t0 + t, .45); A.wisch(t0 + t, .45, .18, 5000, 1800); }
   }
   // Neon flackert an: Klick und kurzer Zisch
-  [P.vorab, ...P.schlag, P.teams, P.team2].forEach(t => { A.klick(t0 + t, .2, 4200); A.gleit(t0 + t, 2600, 700, .12, .03, 'square'); });
+  [P.vorab, ...P.schlag, P.teams, P.team2].forEach(t => { A.klick(t0 + t, .2, 4200); A.i('glas', t0 + t, .1, undefined, { rate: 1.5, dauer: .15 }); });
   A.stoss(t0 + P.teams, [n(57), n(64), n(69)], .09, .5);
   A.stoss(t0 + P.team2, [n(53), n(60), n(65)], .09, .5);
   A.aufprall(t0 + P.vs, .9); A.becken(t0 + P.vs, .3); A.wisch(t0 + P.vs, .3, .3, 9000, 300);
   // Turbo: Anlauf und Tom-Lauf in den Aufschlag
   A.anstieg(t0 + P.turbo, P.hit - P.turbo, .5);
-  [0, .15, .3, .45].forEach((d, i) => A.gleit(t0 + P.hit - .6 + d, 200 - i * 30, 70, .2, .4, 'sine'));
+  [0, .15, .3, .45].forEach((d, i) => A.i('conga', t0 + P.hit - .6 + d, .6, undefined, { rate: 1.1 - i * .15 }));
   // Aufschlag
   A.aufprall(t0 + P.hit, 1.2); A.becken(t0 + P.hit, .45);
   A.stoss(t0 + P.hit, [n(45), n(52), n(57), n(60), n(64), n(71)], .14, 2.6);
   A.flaeche(t0 + P.hit + .05, [n(57), n(60), n(64), n(71)], 9, .05, 2200, .5);
-  A.gleit(t0 + P.hit, 3000, 200, .5, .05, 'sawtooth');
+  A.i('windspiel', t0 + P.hit + .1, .18);
   [81, 84, 88, 93, 96].forEach((m, i) => A.ping(t0 + P.schrift + i * .1, n(m), .05, 1.2));
   A.kick(t0 + P.landung, .9);
 }
@@ -1783,9 +1779,9 @@ function introGeisterbahnHtml(tx){
 function introGeisterbahnTon(t0, A){
   const P = INTRO_GB, n = introNote, R = introZufall;
   /* Orgel: die ersten Takte von Bachs Toccata - das Halloween-Signal
-     schlechthin. Drei Register (Grundton, Oktave, Quinte) als Flaeche. */
+     schlechthin, auf einer echten Pfeifenorgel, zwei Manuale in Oktaven. */
   const orgel = (/** @type {number} */ t, /** @type {number} */ m, /** @type {number} */ d, /** @type {number} */ v) =>
-    A.flaeche(t0 + t, [n(m), n(m + 12), n(m + 19)], d, v, 2600, .01);
+    [m, m - 12].forEach(x => A.i('orgel', t0 + t, v * 4, x, { dauer: d, aus: .22 }));
   orgel(.1, 81, .22, .05); orgel(.32, 79, .18, .045); orgel(.5, 81, .75, .055);
   [79, 77, 76, 74, 73].forEach((m, i) => orgel(1.3 + i * .13, m, .14, .04));
   orgel(1.95, 74, .9, .06);
@@ -1796,23 +1792,25 @@ function introGeisterbahnTon(t0, A){
   for (let k = 0; k < 22; k++) A.klick(t0 + P.lichter + Math.abs(10.5 - k) * .045, .16, 2600);
   A.ping(t0 + P.lichter + .55, n(76), .05, 1.2);
   // Tuer: Knarzen, dann die Kette des Wagens
-  A.gleit(t0 + P.tuer, 190, 62, .9, .1, 'sawtooth');
+  A.knarren(t0 + P.tuer, 1.1, .45, 1.1);
   A.wisch(t0 + P.tuer + .2, .7, .28, 2600, 500);
   for (let t = P.fahrt; t < P.feld; t += .105) A.klick(t0 + t, .1, 1700);
+  for (let t = P.fahrt; t < P.feld - .5; t += 1.9) A.i('kette', t0 + t, .22, undefined, { ein: .2, dauer: Math.min(1.9, P.feld - t), aus: .3 });
   // Tunnel: tiefe Flaeche, die mitfaehrt
   A.flaeche(t0 + P.fahrt, [n(33), n(40), n(45)], P.feld - P.fahrt + .8, .04, 420, .4);
   // Schreckmomente: Stich, Schrei, Schlag
   P.schreck.forEach((t, i) => {
     A.stoss(t0 + t, [n(73), n(74), n(80)], .2, .5);
-    A.gleit(t0 + t + .02, 1500 + i * 300, 180, .55, .16, 'sawtooth');
+    [85, 86, 91].forEach(m => A.i('geigen', t0 + t, .3, m + i, { rate: 1.05, dauer: .3, aus: .2 }));
+    A.i('peitsche', t0 + t, .3); if (i % 2) A.i('klapper', t0 + t + .1, .3);
     A.aufprall(t0 + t, .55);
     A.becken(t0 + t, .28);
   });
   // Graeber: zwei Schlaege wie zufallende Deckel
   [0, .18].forEach(d => { A.aufprall(t0 + P.grab + d, .5); A.kick(t0 + P.grab + d, .7); });
-  // Kuerbisfeld: Wind und ein Hexenlachen (absteigende Kette)
+  // Kuerbisfeld: Wind und Knochen, die eine Treppe hinunterklappern
   A.wisch(t0 + P.feld, 1.4, .18, 900, 220);
-  for (let k = 0; k < 7; k++) A.gleit(t0 + P.feld + .3 + k * .11, 760 - k * 55, 420 - k * 40, .1, .07, 'triangle');
+  for (let k = 0; k < 7; k++) A.i('marimba', t0 + P.feld + .3 + k * .11, .4, 79 - k * 3);
   // Ins Maul: Anstieg, dann der Einschlag und der Gold-Akkord
   A.anstieg(t0 + P.maul, P.hit - P.maul, .5);
   A.aufprall(t0 + P.hit, 1.4); A.becken(t0 + P.hit, .45);
@@ -2161,11 +2159,11 @@ function introDracheHtml(tx){
 function introDracheTon(t0, A){
   const P = INTRO_DR, n = introNote, R = introZufall;
   // Morgen: weiche Flaeche in C-Dur, Harfe aufwaerts, darueber eine kleine
-  // Floeten-Melodie (pentatonisch, Dreieckswelle) und ein ruhiger Bass
+  // Floeten-Melodie (pentatonisch) und ein ruhiger Bass
   A.flaeche(t0, [n(48), n(55), n(60), n(64)], P.sturm, .05, 1400, 1.2);
   [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => A.ping(t0 + .3 + i * .11, n(m), .07, 1.2));
   [[76, .2], [79, .2], [81, .4], [79, .2], [76, .2], [72, .4], [74, .2], [76, .6]].reduce((t, [m, d]) => {
-    A.piep(t0 + t, n(m), d * .9, .05, 'triangle'); return t + d;
+    A.floete(t0 + t, m, d * .9, .07); return t + d;
   }, 1.4);
   [[36, 1.4], [43, 2.0], [41, 2.6], [43, 3.1]].forEach(([m, t]) => A.bass(t0 + t, n(m), .5, .12));
   // Fluegelschlaege, Funkenspur, je Stein ein Glockenpaar - jedes hoeher
@@ -2180,7 +2178,7 @@ function introDracheTon(t0, A){
   A.anstieg(t0 + P.sturm - .5, .7, .4);
   A.wisch(t0 + P.sturm, .5, .45, 400, 3000);
   A.kick(t0 + P.portal, .8); A.becken(t0 + P.portal, .2);
-  A.gleit(t0 + P.portal, 110, 420, 1, .12, 'triangle');
+  A.knarren(t0 + P.portal, 1.4, .3, .7); A.i('windspiel', t0 + P.portal, .2);
   A.flaeche(t0 + P.portal, [n(45), n(52), n(57), n(63)], P.torte - P.portal, .05, 1800, .3);
   [69, 72, 76, 81, 84, 88].forEach((m, i) => A.ping(t0 + P.portal + .15 + i * .08, n(m), .04, .8));
   // Wirbel: Sog, Luftzuege, vorbeifliegende Steine, Bass-Puls
@@ -2192,7 +2190,7 @@ function introDracheTon(t0, A){
   A.wirbel(t0 + P.drache, P.hit - P.drache, .4);
   A.wisch(t0 + P.atem, .3, .2, 2400, 500);
   A.wisch(t0 + P.feuer, P.glut + .4 - P.feuer, .6, 250, 1400);
-  A.gleit(t0 + P.feuer, 160, 60, .9, .2, 'sawtooth');
+  A.knarren(t0 + P.feuer, .9, .5, .6);
   A.aufprall(t0 + P.feuer, .5);
   for (let k = 0; k < 5; k++) A.ping(t0 + P.kerzen + k * .07, n(88 + k), .05, .5);
   [7.7, 7.85, 8.0].forEach(t => { A.kick(t0 + t, .4); for (let j = 0; j < 6; j++) A.klick(t0 + t + .1 + j * .05, .06, R(1800, 3600)); });
@@ -2216,7 +2214,7 @@ function introDracheTon(t0, A){
   akk.forEach(([schlag, ms]) => A.flaeche(t0 + start + schlag * b, ms.map(n), 3 * b + .3, .03, 1600, .05));
   A.wisch(t0 + P.puste, .7, .3, 300, 1200);
   INTRO_DR_TITELBUM.forEach(([, , t]) => {
-    A.gleit(t0 + t - .5, 600, 2400, .45, .03, 'sine');
+    A.wisch(t0 + t - .5, .45, .08, 700, 2400);
     A.kick(t0 + t, .45); A.becken(t0 + t, .12);
     for (let j = 0; j < 8; j++) A.klick(t0 + t + .15 + j * .06, .05, R(1600, 3800));
   });
