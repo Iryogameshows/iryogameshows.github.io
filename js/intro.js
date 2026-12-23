@@ -560,7 +560,15 @@ const INTRO_MUSIK = {
   laeuft: null,
   /** @param {string} key @returns {HTMLAudioElement} */
   hol(key){
-    if (!this.da[key]){ this.da[key] = new Audio('vendor/musik/' + key + '.mp3'); this.da[key].preload = 'auto'; }
+    if (!this.da[key]){
+      const url = 'vendor/musik/' + key + '.mp3', a = this.da[key] = new Audio(url);
+      a.preload = 'auto';
+      // Ganz in den Speicher: nur dann kann start() ueberall an eine Stelle springen. Ein Server
+      // ohne Range-Anfragen spielt nach dem Sprung von vorn. Bei file:// geht fetch nicht, dafuer das Springen.
+      if (/^http/.test(location.protocol)) fetch(url).then(r => r.ok ? r.blob() : null).then(b => {
+        if (b && this.laeuft !== a) a.src = URL.createObjectURL(b);
+      }).catch(() => {});
+    }
     return this.da[key];
   },
   /** @param {string} key */
@@ -573,7 +581,8 @@ const INTRO_MUSIK = {
     const t0 = performance.now();
     const gleich = () => {
       const zeit = (performance.now() - t0) / 1000;
-      if (this.laeuft === a && !a.ended && Math.abs(zeit - a.currentTime) > .12) a.currentTime = zeit;
+      const weit = a.seekable.length ? a.seekable.end(0) : 0;
+      if (this.laeuft === a && zeit < weit && Math.abs(zeit - a.currentTime) > .12) a.currentTime = zeit;
     };
     a.play().then(() => {
       gleich(); setTimeout(gleich, 1200);
@@ -1787,8 +1796,8 @@ const INTRO_FILME = {
   drache:    { name:'Drachenflug', html: introDracheHtml, takt: INTRO_DR, bday: true, stumm: true },
   geisterbahn: { name:'Geisterbahn', html: introGeisterbahnHtml, takt: INTRO_GB },
   arcade:    { name:'Arcade',    html: introArcadeHtml,    takt: {} },
-  primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT, stumm: true },
-  regie:     { name:'Regie',     html: introRegieHtml,     takt: INTRO_RG, stumm: true },
+  primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT },
+  regie:     { name:'Regie',     html: introRegieHtml,     takt: INTRO_RG },
   tresor:    { name:'Tresor',    html: introTresorHtml,    takt: INTRO_TR },
   outrun:    { name:'Outrun',    html: introOutrunHtml,    takt: INTRO_OR },
 };

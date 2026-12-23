@@ -38,9 +38,11 @@ const GERAEUSCHE = {
 /** treffer = Stelle im Stueck, die auf hit (Titel im Intro, siehe INTRO_* in js/intro.js) faellt */
 const MUSIK = {
   tresor:      { von: EIGEN('tresor'), treffer: 0, hit: 0 },   // die Musik von vorher ohne Trommeln
+  primetime:   { von: EIGEN('primetime'), treffer: 0, hit: 0 },   // ebenso
+  regie:       { von: EIGEN('regie'), treffer: 0, hit: 0 },   // ebenso
   geisterbahn: { von: MUS('Zane Little - Sinister Abode'), treffer: 22.6, hit: 9 },
   outrun:      { von: MUS('Zane Little - Midnight Cruiser'), treffer: 8.8, hit: 7.6 },
-  arcade:      { von: EIGEN('arcade'), treffer: 0, hit: 0 },   // die Automatenmusik von vorher ohne Trommeln: "primaer haben mich die Paukenschlaege gestoert"
+  arcade:      { von: EIGEN('arcade'), treffer: 0, hit: 0 },   // die Automatenmusik von vorher ohne Trommeln: David: "primaer hat mich eigentlich generell nur die Paukenschlaege gestoert"
 };
 const MUSIK_DAUER = 26;
 
@@ -78,7 +80,7 @@ for (const [name, { von, treffer, hit }] of Object.entries(MUSIK)){
   const mess = spawnSync('ffmpeg', ['-hide_banner', ...quelle, '-af', 'ebur128', '-f', 'null', '-'], { encoding: 'utf8' }).stderr;
   const lufs = Number(/I:\s+(-?[\d.]+) LUFS/.exec(mess.slice(mess.lastIndexOf('Summary')))?.[1]);
   ffmpeg(['-y', ...quelle, '-map_metadata', '-1', '-af',
-    `volume=${-17 - lufs}dB,alimiter=limit=0.85:level=0,afade=t=in:d=${ab ? 0.25 : 0.01},afade=t=out:st=${MUSIK_DAUER - 6}:d=6,adelay=${warte}:all=1,asetpts=N/SR/TB`,
+    `volume=${-17 - lufs}dB,alimiter=limit=0.75:level=0,afade=t=in:d=${ab ? 0.25 : 0.01},afade=t=out:st=${MUSIK_DAUER - 6}:d=6,adelay=${warte}:all=1,asetpts=N/SR/TB`,
     '-ar', String(SR), '-c:a', 'libmp3lame', '-q:a', '4', join(VENDOR, 'musik', name + '.mp3')]);
 }
 console.log(Object.keys(klang).length + ' Geraeusche, ' + Object.keys(MUSIK).length + ' Musikstuecke');
