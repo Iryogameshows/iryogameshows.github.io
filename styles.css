@@ -10029,7 +10029,7 @@ body:has(#jury-screen.active) { height: 100vh; }
   --tile-edge: inset 0 0 0 1.5px rgba(120,235,220,.42), inset 0 2px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,8,14,.45); --tile-radius: 18px; --tile-fg: #F2FFFC; --tile-font: 'Unbounded', sans-serif; --tile-num: #FFC2AE; --tile-num-glow: 0 2px 6px rgba(0,16,24,.7);
   --tile-dim-fg: rgba(232,251,247,.5); --tile-head: linear-gradient(180deg, #FFB9A2, #F0866A); --tile-head-fg: #2A0B05; --tile-used: rgba(3,32,42,.7); --tile-rule: rgba(95,240,216,.35); --tile-bar: #04303A;
   --tile-open: linear-gradient(168deg, #FFC6B2 0%, #FF9477 100%); --tile-open-edge: inset 0 2px 0 rgba(255,255,255,.55), 0 0 34px rgba(255,140,110,.65); --tile-open-fg: #2A0B05; --tile-open-dim: rgba(42,11,5,.7); --tile-pts-bg: rgba(42,11,5,.12); --tile-pts-rule: rgba(42,11,5,.3);
-  --tile-pick: rgba(95,240,216,.25); --tile-pick-fg: #D8FFF7; --tile-right: linear-gradient(180deg, #2FD08F, #0E7D55); --tile-right-fg: #02170F; --tile-reveal: thWAuf .8s cubic-bezier(.2,.9,.3,1);
+  --tile-pick: rgba(95,240,216,.5); --tile-pick-fg: #D8FFF7; --tile-right: linear-gradient(180deg, #2FD08F, #0E7D55); --tile-right-fg: #02170F; --tile-reveal: thWAuf .8s cubic-bezier(.2,.9,.3,1);
 }
 @keyframes thWAuf { 0% { transform: translateY(26px) scale(.7); opacity: .2; border-radius: 60px; } 60% { transform: translateY(-5px) scale(1.03); opacity: 1; } 100% { transform: none; } }
 :root[data-theme="W"] :is(.tile-answer, .jeopardy-cat, .wwds-cat .wc-name) { font-weight: 600; letter-spacing: -.2px; }
@@ -10042,6 +10042,12 @@ body:has(#jury-screen.active) { height: 100vh; }
 :root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .wwds-team { background-color: var(--panel); }
 /* Beide Schriften gibt es nur in einer Staerke - nachgemachtes Fett laeuft zu. */
 :root:is([data-theme="Y"], [data-theme="Z"]) body { font-synthesis: none; }
+:root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile.open .tile-center > :not(.tile-answer) { color: var(--tile-open-fg) !important; }
+/* Zuckerladen: rot und gruen auf Himbeere liest niemand - die Karten der Aufloesung sind weiss. */
+:root[data-theme="Y"] .finale-reveal-team { background: #FFFFFF; }
+:root[data-theme="Y"] .ddf-player.last :is(.ddf-player-name, .ddf-name) { color: var(--fg); }
+:root[data-theme="Y"] .finale-reveal-answer.hit { color: #0C7A4C; }
+:root[data-theme="Y"] :is(.finale-reveal-name, .finale-reveal-pts) { color: var(--fg); text-shadow: none; }
 :root[data-theme="Y"] .wwm-rung.safe :is(.wwm-amt, .wwm-num) { color: var(--accent-text); }
 :root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tp-team { background-color: var(--panel); }
 :root[data-theme="Z"] :is(.ddf-question, .pih-item, .tp-question) { font-family: 'Zilla Slab', serif; font-weight: 700; }

@@ -151,6 +151,7 @@ nichts** — wer eine nutzt, trägt das `<script>`-Tag in `index.html` ein
 | `vendor/reactbits.js`, `reactbits.css` | gebaut aus `tools/reactbits/` | React-Bits-Komponenten |
 | `vendor/fonts/` | geholt mit `tools/fonts/hol.js` | alle Google-Schriften, nur latin/latin-ext (OFL/Apache) |
 | `vendor/jury3d.js` | gebaut mit `tools/jury3d/baue.mjs` | 3D-Bühne der Jury samt three.js (MIT) — nie von Hand ändern |
+| `vendor/klang.js` | gebaut mit `tools/klang/baue.mjs` | Instrumentenkoffer: echte Aufnahmen für Spielgeräusche und Intro-Musik (VSCO 2 CE, CC0) — nie von Hand ändern |
 | `vendor/qrcode.min.js` | qrcodejs 1.0.0 (MIT) | QR-Codes für die Handy-Anmeldung |
 
 - GSAP: GreenSock-Standardlizenz. Beim Aktualisieren Version hier mitziehen.
@@ -190,7 +191,7 @@ Statische Seite, **kein Build-Step**. GitHub Pages liefert die Dateien direkt.
 index.html      Markup: alle Screens + die <script>-Tags am Ende
 styles.css      gesamtes CSS
 js/
-  theme.js      Design-Richtung (20 Variablensätze)  ← lädt im <head>, vor allem anderen
+  theme.js      Design-Richtung (24 Variablensätze)  ← lädt im <head>, vor allem anderen
   core.js       Logo-Rendering, showScreen(), Gemeinsames  ← lädt zuerst im <body>
   intro.js      Alle Intros: playIntro(), drei Bühnen, Vorlagen (Keller, Tag 2,
                 Geburtstag), Film-Intros Arcade und Primetime (playFilmIntro,
@@ -218,6 +219,9 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
   welt.js       echtes Material und Licht fuer alle Richtungen (WebGL2): liest aus dem DOM,
                 was leuchtet und was eine Flaeche hat; aendert an styles.css nichts
   stoffe.js     die Stoffe dazu, je Richtung ein Eintrag (Relief, Farbe, Bewegung als GLSL)
+  stoffe3d.js   vier Welten mit 3D-Körpern: Tiefsee W, Weltraum G, Zuckerladen Y, Lava Z
+  introwelt.js  räumliche Kulissen hinter allen zehn Intros (WebGL2, folgt der Uhr des Intros)
+  introkulissen.js  die Kulissen dazu, je Intro eine GLSL-Szene; `T_<name>` = Zeit aus film.takt
   aufdecken.js  Jeopardy-Flug, vom Beamer selbst gespielt (GSAP, BAUPLAN 4.8)
   buehne.js     grosse Momente je Richtung (Antwort, X, Runde, Punkte) + lebende
                 Stadt in Late Night - ebenfalls vom Beamer selbst
@@ -228,6 +232,7 @@ tools/
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
+  klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js packen (braucht ffmpeg)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen
   durchgang/    Durchgeh-Seite: jede Richtung × jeden Zustand anklickbar
                 ansehen, Urteil und Notiz, Bericht zum Kopieren (siehe unten)
@@ -341,6 +346,7 @@ node shots.js --vergleich          # danach: Studio-Blau unverändert?
 node shots.js --reduced            # mit „Bewegung reduzieren“: läuft noch etwas?
 node jury3d.js                     # 3D-Bühne der Jury im echten Beamerfenster (Standbilder, ~2 min ohne Grafikkarte)
 node beamer.js --shows feud --themes K  # echtes Beamerfenster je Show und Richtung (welt.js, buehne.js)
+node intros.js --nur tresor --zeiten 1,2.5  # Intros im echten Beamerfenster, Standbilder je Sekunde
 node ablauf.js                     # Host + Handy + Gamepad: welcher Screen wann (48 Punkte)
 node geraete.js                    # echte Geräteprofile, iPhones in WebKit (55–57 Punkte, ~1,5 min)
 npx playwright@1.64.1 install webkit   # einmal pro Gerät, für geraete.js
