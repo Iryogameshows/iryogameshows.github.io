@@ -12,6 +12,19 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury-Intro: Nebengeräusche aus der Stimme entfernt
+
+**David:** „a ist am besten finde ich. nur müssen halt die Hintergrund geräusche und so raus. also a nochmal polieren".
+
+- **Gemacht:** `vendor/stimme/jury-intro.mp3?v=4`, Grundlage ist Fassung A. Rauschfahnen nach den Zeilen, der Atmer vor „Jeder" und
+  der Klick nach „selbst" sind weg, Rumpeln unter 88 Hz gesenkt, Rauschen in den Zeilen bis 7 dB leiser. Skript:
+  `Documents\coding\gameshows\Jury-Intro\bearbeitung\fassungE.py 7 12 E7`.
+- **Warum so sanft:** 13 dB ohne Schutz der S-, F- und T-Laute drückten die Spracherkennung auf 0,48. Mit Schutz und 7 dB: 0,58
+  gegen 0,55 bei A.
+- **Geprüft:** Lücken in den Zeilen −66 statt −54 dB, nach den Zeilen Stille; Beamerfenster lädt und startet die Datei, 0 JS-Fehler; `ablauf.js` 56 OK.
+- **Fallstrick:** Spracherkennung nur mit gleichem leisem Grundrauschen vergleichen, reine Stille verfälscht das Ergebnis.
+- **Offen:** nur gemessen, nicht gehört. Musik und Geräusche des Films sind unverändert.
+
 ## 2026-12-23 — Jury-Intro: Stimme aus beiden Kanälen neu zusammengesetzt
 
 **David:** „Noch metallisch".
