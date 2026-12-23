@@ -733,7 +733,7 @@ function juryIntroThenGame(){
 
    Stimme: Datei nach vendor/stimme/ legen und hier eintragen, Laenge wie das Intro, ab
    Sekunde 0 mitlaufend. Leer = Untertitel am Beamer. */
-const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=2';
+const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=3';
 /** @type {AudioBuffer|null} */
 let juryStimmeDa = null;
 function juryStimmeLaden(){

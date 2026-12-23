@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury-Intro: Stimme aus beiden Kanälen neu zusammengesetzt
+
+**David:** „Noch metallisch".
+
+- **Gemacht:** `vendor/stimme/jury-intro.mp3?v=3` (Fassung A „warm"). Dazu B „dunkel" und C „fast roh" zum Vergleichen in
+  `Documents\coding\gameshows\Jury-Intro`, die Skripte liegen dort unter `bearbeitung\`. Wechseln: Datei tauschen, `?v=` hochzählen.
+- **Ursache:** Der linke Kanal hat einen sehr schnellen Begrenzer (Regelhub 14 % innerhalb von 10 ms), rechts sind die Kuppen ab.
+  Jetzt ist rechts die Grundlage, 2.110 Kuppen sind nach dem linken Kanal ergänzt. Zusätzlich gehen in lauten Vokalen die Höhen
+  über 2,8 kHz bis zu 8 dB zurück, S- und T-Laute bleiben. Die WPE-Enthallung ist raus, sie kann selbst verfärben.
+- **Geprüft:** Höhen 3–8 kHz in Vokalen 6 bis 7 dB leiser; Windows-Spracherkennung A 0,54, B 0,53, C 0,58 (vorher 0,51);
+  Beamerfenster lädt und startet die Datei, 0 JS-Fehler.
+- **Offen:** nur gemessen, nicht gehört. Einzelne platte Stellen sind in beiden Kanälen gleich, also vermutlich schon am Mikrofon
+  entstanden; das holt keine Bearbeitung zurück.
+
 ## 2026-12-23 — Jury-Intro: Stimme ohne Hall und Metall
 
 **David:** „die hört sich so hallig an", „so metallisch".
