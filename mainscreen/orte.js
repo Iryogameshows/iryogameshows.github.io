@@ -27,11 +27,11 @@
     ['.jeopardy-cat', function (el) { return { art: 'klapp', text: txt(el), mitte: 1 }; }],
     ['.wwds-cat', function (el) { return { art: 'klapp', vorn: txt(el, '.wc-num'), text: el.classList.contains('done') ? '' : txt(el, '.wc-name') }; }],
     ['.wwm-opt', function (el) { return { art: 'klapp', vorn: txt(el, '.wwm-letter'), text: ohne(el, '.wwm-letter'), lampe: lampe(el) }; }],
-    ['.wwds-opt', function (el) { return { art: 'klapp', vorn: txt(el, '.wo-let'), text: ohne(el, '.wo-let'), lampe: lampe(el) }; }],
+    ['.wwds-opt', function (el) { return { art: 'klapp', vorn: txt(el, '.wo-let'), text: txt(el, '.wo-let + span'), lampe: lampe(el) }; }],
   ];
   /* Text, der sonst frei vor dem hellen Fenster staende: je Zeile ein Anzeigefeld um alle Treffer
      zusammen, aus demselben Metall wie die Abfahrtstafel. Der Name der Show bekommt keins. */
-  var TAFELN = ['.round-bar', '#ddf-alive', '#ddf-answer, #ddf-note, #ddf-vote-grid', '#pih-teams', '#pih-price, #pih-note, #pih-bid-grid', '.jeopardy-clue-cat, .jeopardy-clue-pts', '.tp-catchip', '.tp-answer', '#final-scores', '.finale-header', '.finale-timer', '.finale-scores', '.finale-reveal-cards'];
+  var TAFELN = ['.round-bar', '#ddf-alive', '#pih-timer', '#ddf-answer, #ddf-note, #ddf-vote-grid', '#pih-teams', '#pih-price, #pih-note, #pih-bid-grid', '.jeopardy-clue-cat, .jeopardy-clue-pts', '.tp-catchip', '.tp-answer', '#final-scores', '.finale-header', '.finale-timer', '.finale-scores', '.finale-reveal-cards'];
   function umriss(el) {
     if (!txt(el)) return null; var g = document.createRange(); g.selectNodeContents(el); var q = g.getBoundingClientRect(); return q.width > 4 ? q : null;
   }
@@ -57,7 +57,7 @@
       var q = w.querySelector('.q-text'), r = txt(w, '#round-info').match(/(\d+)\s*\/\s*(\d+)/);
       return { frage: q && !q.classList.contains('hidden-q') ? txt(q) : '', runde: r ? [r[1], 'Runde von ' + r[2]] : ['?', 'Runde'], topf: (txt(w, '#round-pts') || '0') + ' Punkte',
         teams: [].map.call(w.querySelectorAll('.team-panel'), function (t) { return t.offsetWidth ? { name: txt(t, '.t-name'), punkte: txt(t, '.t-score'), farbe: farbe(t), an: t.classList.contains('active-team'), x: t.querySelectorAll('.strike-pip.lit').length } : null; }).filter(Boolean),
-        felder: [].map.call(w.querySelectorAll('.tile'), function (t, i) { var o = t.classList.contains('open'); return { id: 'a' + i, nr: txt(t, '.tile-num'), text: o ? txt(t, '.tile-answer') : '', punkte: o ? txt(t, '.tile-pts') : '' }; }) };
+        felder: [].map.call(w.querySelectorAll('.tile'), function (t, i) { var o = t.classList.contains('open'); return { id: 'a' + i, nr: txt(t, '.tile-num'), weg: t.classList.contains('missed'), text: o ? txt(t, '.tile-answer') : '', punkte: o ? txt(t, '.tile-pts') : '' }; }) };
     }
   };
   function szene(k) { var w = document.querySelector('.screen.active'); return w && window.Orte && window.Orte[k + ':' + w.id] && SZENEN[w.id] ? w.id : ''; }
@@ -86,10 +86,16 @@
     try { ort.bild(n / 1000); } catch (e) { aufgeben(e && e.message); }
   }
   /* Handschrift auf den Zetteln, Leuchtkasten fett: muessen da sein, bevor auf Leinwand gemalt wird */
-  function schriften() { /* als FontFace, nicht als <link>: der Spiegel raeumt fremde Stylesheets aus dem Kopf */ var h = new FontFace('Permanent Marker', 'url("' + new URL('../vendor/fonts/files/permanentmarker_v16_Fh4uPib9Iyv2ucM6pGQMWimMp004La2Cfw.woff2', hier).href + '")'); return h.load().then(function (q) { document.fonts.add(q); }, function () {}).then(function () { return Promise.all(["40px 'Bebas Neue'", "40px 'Permanent Marker'", "800 40px 'Inter'"].map(function (f) { return document.fonts.load(f, 'AÖ1').catch(function () {}); })); }); }
-  function pruefen() {
+  var handschrift = null;
+  function schriften() { /* als FontFace, nicht als <link>: der Spiegel raeumt fremde Stylesheets aus dem Kopf */ var h = new FontFace('Permanent Marker', 'url("' + new URL('../vendor/fonts/files/permanentmarker_v16_Fh4uPib9Iyv2ucM6pGQMWimMp004La2Cfw.woff2', hier).href + '")'); handschrift = handschrift || h.load().then(function (q) { document.fonts.add(q); }, function () {}); return handschrift.then(function () { return Promise.all(["40px 'Bebas Neue'", "40px 'Permanent Marker'", "800 40px 'Inter'"].map(function (f) { return document.fonts.load(f, 'AÖ1').catch(function () {}); })); }); }
+  var wartet = false;
+  /** @param {boolean} [fertig] Schriften sind da */
+  function pruefen(fertig) {
     if (tot) return; var k = html.getAttribute('data-theme') || '', soll = ORTE[k] && document.querySelector('.screen.active') && !html.classList.contains('jury3d') ? k : ''; if (soll === key && (!key || raum === szene(key))) return; if (key) ende(); if (!soll) return;
-    if (window.Orte) return start(soll); if (laedt) return; laedt = true; var s = document.createElement('script'); s.src = new URL('../vendor/orte.js', hier).href; s.onerror = function () { aufgeben('Skript nicht geladen'); }; s.onload = function () { Promise.race([schriften(), new Promise(function (ok) { setTimeout(ok, 2500); })]).then(pruefen); }; document.head.appendChild(s);
+    /* Vor jedem Start auf die Schriften warten: nach einem Designwechsel ist Bebas Neue noch nicht wieder da,
+       und die Klappen wurden in einer Serifenschrift gemalt. */
+    if (window.Orte) { if (fertig === true) return start(soll); if (wartet) return; wartet = true; Promise.race([schriften(), new Promise(function (ok) { setTimeout(ok, 2500); })]).then(function () { wartet = false; pruefen(true); }); return; }
+    if (laedt) return; laedt = true; var s = document.createElement('script'); s.src = new URL('../vendor/orte.js', hier).href; s.onerror = function () { aufgeben('Skript nicht geladen'); }; s.onload = function () { pruefen(); }; document.head.appendChild(s);
   }
   function an() { new MutationObserver(function () { schmutzig = true; pruefen(); }).observe(html, { attributes: true, attributeFilter: ['data-theme', 'class'], subtree: true, childList: true, characterData: true }); setInterval(function () { schmutzig = true; }, 500); addEventListener('resize', function () { if (!ort) return; var m = mass(); ort.groesse(m[0], m[1]); sig = geo = ''; schmutzig = true; }); pruefen(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', an); else an();

@@ -870,6 +870,7 @@ function themeGmHtml(html) {
   let h = html
     .replace(/rgba\(255,\s*255,\s*255,/g, 'rgba(var(--fg-rgb),')
     .replace(/rgba\(255,\s*210,\s*63,/g, 'rgba(var(--gold-rgb),')
+    .replace(/rgba\(255,\s*240,\s*200,/g, 'rgba(var(--fg-rgb),')
     .replace(/color:\s*#FFD23F/gi, 'color:var(--accent-text)')
     .replace(/#FFD23F/gi, 'rgb(var(--gold-rgb))')
     .replace(/#F0B800/gi, 'var(--gold-deep)')
@@ -906,6 +907,7 @@ details.panel{background:color-mix(in srgb,var(--fg) 3%,var(--panel));border-col
 .notes-panel textarea{background:rgba(var(--fg-rgb),.05);color:var(--fg);}
 ${t.hell ? `.gm-btn{box-shadow:0 2px 0 rgba(var(--fg-rgb),.25);}
 .chip-ok,.badge,.hint-ok,.answer.shown .text,.round-label.green{color:#15803D;}
+.score-row .sr-val{color:var(--accent-text);}.jcat{color:#fff;}.jcell{color:#FFE9A0;}
 .chip-bad,.excl-tag,.round-label.warn,.sr-btn.minus,.gm-btn.danger-outline{color:#B42318;}
 .tag-blue{color:#1D4ED8;}.tag-green{color:#15803D;}.tag-purple{color:#6D28D9;}` : ''}
 ${t.gm || ''}`;

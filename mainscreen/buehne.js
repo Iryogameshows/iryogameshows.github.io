@@ -340,6 +340,8 @@
     var name = ziel.textContent.trim();
     var kp = name && kopie(ziel, name);
     if (!kp) return null;
+    // Am Bahnhof steht der Sieger auf Klappen, sein Text in der Seite ist durchsichtig
+    if (html.classList.contains('ort-an')) kp.zeile.style.color = farbe('--accent-text', '#FFD23F');
     var gleich = /^unentschieden/i.test(name), heller = html.hasAttribute('data-theme-hell');
     var W = window.innerWidth, H = window.innerHeight;
     var akzent = farbe('--accent-text', '#FFD23F'), hell = farbe('--gold-pale', '#FFE8A0'),
@@ -471,6 +473,8 @@
       var name = nameEl && nameEl.textContent.trim();
       var kp = name && kopie(nameEl, name, .22);
       if (!kp) return null;
+      // Die Kopie bringt die Schrift der Kachel mit, hinter ihr liegt aber der Grund der Richtung
+      kp.zeile.style.color = farbe('--fg-strong', '#fff');
       var W = window.innerWidth, rot = farbe('--red', '#E8453C');
       var e = ebene(), schleier = el('div', { position: 'absolute', inset: '0', background: farbe('--bg', '#0b0e2c'), opacity: '0' });
       var stempel = el('div', { position: 'absolute', left: '50%', top: '46%', transform: 'translate(-50%,-50%)',

@@ -20,7 +20,7 @@
   'use strict';
   if (!window.gsap) return;
   var html = document.documentElement;
-  var laufend = null;
+  var laufend = null, eigene = [];
   /* Haupt- und Beamerfenster teilen sich einen Thread. Kommt doch ein
      Haenger, macht GSAP danach dort weiter, wo es war, statt zu springen
      (Standard waere: erst ab 500 ms). */
@@ -31,7 +31,9 @@
   }
 
   function aufraeumen() {
-    document.querySelectorAll('[data-nur-beamer]').forEach(function (n) { n.remove(); });
+    /* Nur die eigenen Elemente. [data-nur-beamer] tragen auch die Kulissen (welt.js, orte.js,
+       buehne.js): nach der ersten Frage war der Hintergrund fuer den Rest der Show schwarz. */
+    eigene.forEach(function (n) { n.remove(); }); eigene = [];
     html.classList.remove('jp-flug', 'jp-landung');
     document.querySelectorAll('[data-fliegt]').forEach(function (n) { n.removeAttribute('data-fliegt'); });
     laufend = null;
@@ -124,6 +126,7 @@
     }
 
     gsap.set(platte, { x: r.left - PL, y: r.top - PT, scaleX: r.width / PW, scaleY: r.height / PH, force3D: true });
+    eigene = zahl ? [schleier, platte, zahl] : [schleier, platte];
     document.body.append(schleier, platte);
     if (zahl) {
       document.body.append(zahl);

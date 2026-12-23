@@ -723,7 +723,7 @@ body {
 
 .tut-hint {
   position: absolute; bottom: 60px;
-  font-size: .7rem; color: rgba(var(--fg-rgb),.15);
+  font-size: .7rem; color: rgba(var(--fg-rgb),.42);
   letter-spacing: 3px; text-transform: uppercase;
   animation: introPulse 2.5s ease-in-out infinite;
 }
@@ -1888,6 +1888,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 #kg-overlay .big.sm{font-size:min(8vh,4.6vw);}
 #kg-overlay .sub{font-family:var(--font-body);font-weight:600;font-size:max(15px,min(3.3vh,2.1vw));letter-spacing:.5px;margin:14px 0 0;}
 #kg-overlay .kg-hint{position:absolute;bottom:20px;left:0;right:0;z-index:7;text-align:center;font-family:var(--font-body);font-size:.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(var(--fg-rgb),.3);animation:introPulse 2.5s ease-in-out infinite;}
+@keyframes introPulse{50%{opacity:.45}}
 
 /* Stufen: wann und wie lange steht im style-Attribut, welche Bewegung hier. */
 #kg-overlay .cs{animation-delay:var(--d);animation-duration:var(--dur);animation-timing-function:ease;animation-fill-mode:both;}
@@ -4159,7 +4160,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .btn.btn-xs { padding: 7px 12px; font-size: .72rem; }
 .btn.btn-sm { padding: 8px 14px; font-size: .75rem; }
 .bulk-box {
-  margin-bottom: 12px; padding: 12px; background: #0F1436;
+  margin-bottom: 12px; padding: 12px; background: var(--panel);
   border: 1px solid rgba(var(--gold-rgb), .3); border-radius: 10px;
 }
 .bulk-box label {
@@ -10111,6 +10112,29 @@ body:has(#jury-screen.active) { height: 100vh; }
 :root[data-theme="Z"] .q-text { font-weight: 700; font-size: 1.75rem; }
 @media (prefers-reduced-motion: reduce) { :root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile { animation: none; } }
 
+/* ── Schrift auf fremdem Grund ────────────────────────────────────────────
+   Alles hier ist gemessen (2026-12-23): die Flaeche hat eine feste Farbe, die
+   Schrift kam aus der Richtung - oder umgekehrt. Regel dazu: BAUPLAN 4.9. */
+/* Tafeln zwischen den Runden waren fest schwarz, die Schrift dunkel: 1,0 bis 1,7 */
+:root[data-theme-hell] :is(.welcome-overlay, .tut-overlay, .finale-click-overlay, .elim-overlay, .feud-tie-overlay) { background: var(--bg); background-image: var(--bg-img); background-size: var(--bg-size); }
+:root[data-theme-hell] :is(.welcome-line1, .elim-text, .tut-sub, .elim-sub, .tut-pih-bid span) { color: rgba(var(--fg-rgb),.75); }
+.tut-tile-green :is(.tut-tile-text, .tut-tile-num, .tut-tile-pts), .tut-wwds-opt.right, .tut-wwds-opt.right span { color: var(--tile-open-fg, var(--fg)); }
+/* Nicht gefundene Antworten: fester dunkelroter Grund. Je Richtung aufgezaehlt, weil Nummer und Punkte
+   in manchen auf einer eigenen hellen Flaeche liegen. */
+:root:is([data-theme="A"], [data-theme="C"], [data-theme="F"], [data-theme="H"], [data-theme="N"], [data-theme="P"], [data-theme="S"], [data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile.missed .tile-answer,
+:root:is([data-theme="A"], [data-theme="E"], [data-theme="F"], [data-theme="H"], [data-theme="S"], [data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile.missed .tile-num,
+:root:is([data-theme="A"], [data-theme="B"], [data-theme="C"], [data-theme="E"], [data-theme="H"], [data-theme="N"], [data-theme="S"], [data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile.missed .tile-pts { color: #FFE3DF !important; text-shadow: none; }
+/* 70er: der Grund der Richtung schlug "gewaehlt" und "richtig", deren dunkle Schrift blieb */
+:root[data-theme="E"] .wwds-opt.sel { background: var(--tile-pick); }
+:root[data-theme="E"] .wwds-opt.right { background: var(--tile-right, var(--tile-open)); }
+:root[data-theme="E"] .wwds-opt.sel .wo-let { color: #8C3A1A; }
+:root[data-theme="E"] .wwds-opt.right .wo-let { color: #1C2208; }
+:root:is([data-theme="J"], [data-theme="R"]) .wwds-opt:not(.sel, .right) .wo-let { color: var(--tile-fg); }
+:root:is([data-theme="B"], [data-theme="O"]) :is(.wwds-opt.sel, .wwds-opt.right, .wwm-opt.selected, .wwm-opt.correct) :is(.wo-let, .wwm-letter) { color: inherit; }
+:root[data-theme="Q"] :is(.wwm-opt.wrong, .wwds-opt.bad), :root[data-theme="Q"] :is(.wwm-opt.wrong .wwm-letter, .wwds-opt.bad .wo-let) { color: #FFFFFF; }
+:root[data-theme-hell] .jeopardy-answer-text.visible { color: #15803D; }
+:root[data-theme-hell] :is(#feud-buzzer, #jeopardy-buzzer) { --fg: #fff; --fg-rgb: 255,255,255; --accent-text: #FFE9A0; --accent-text-rgb: 255,233,160; }
+
 /* ── T Bahnhof ────────────────────────────────────────────────────────────
    Klapptafel, Emailleschilder, Leuchtschild. So sieht es auf der Hostseite und
    ohne WebGL aus; am Beamer steht dafuer ein echter Raum (html.ort-an). */
@@ -10136,11 +10160,12 @@ body:has(#jury-screen.active) { height: 100vh; }
 html.ort-an { background: #0D0A08 !important; }
 html.ort-an body { background: transparent !important; }
 html.ort-an body::before, html.ort-an body::after { display: none; }
-html.ort-an :is(.board, .jeopardy-board, .wwm-ladder, #tournament-board-content, .team-panel, .jeopardy-team, .wwds-team, .tp-team, .ddf-player, .pih-score, .q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text, .tile, .tile-inner, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt, #jeopardy-clue-ov) { background: none !important; box-shadow: none !important; border-color: transparent !important; animation: none !important; backdrop-filter: none !important; }
+html.ort-an :is(.tp-stage, .board, .jeopardy-board, .wwm-ladder, #tournament-board-content, .team-panel, .jeopardy-team, .wwds-team, .tp-team, .ddf-player, .pih-score, .q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text, .tile, .tile-inner, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt, #jeopardy-clue-ov) { background: none !important; box-shadow: none !important; border-color: transparent !important; animation: none !important; backdrop-filter: none !important; }
 html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::before, html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::after { display: none !important; }
-html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt), html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt) * { color: transparent !important; text-shadow: none !important; background: none !important; border-color: transparent !important; }
+html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt), html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt) *:not(.wwds-tag) { color: transparent !important; text-shadow: none !important; background: none !important; border-color: transparent !important; }
 html.ort-an :is(.q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text), html.ort-an :is(.ddf-player, .pih-score) { color: #1B140D !important; text-shadow: none !important; }
 html.ort-an .pih-score, html.ort-an .pih-score :not(.pmini-av) { color: #1B140D !important; text-shadow: none !important; }
+html.ort-an .ddf-player-name { color: #1B140D !important; }
 html.ort-an .finale-big-q, html.ort-an .finale-big-q * { color: #1B140D !important; text-shadow: none !important; }
 html.ort-an #main-logo { filter: drop-shadow(0 2px 2px rgba(0,0,0,.7)) drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
 html.ort-an .winner-text { color: transparent !important; text-shadow: none !important; }
