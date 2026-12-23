@@ -12,6 +12,38 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — `04d7c04` `1bb59d8` und Folgecommit: Zehn Orte, alle Shows als Dinge im Raum
+
+**David:** „hab ich nicht gesagt keine Fragen?" (auf meine Rückfrage, ob der Bahnsteig der Stil für alle ist).
+Deshalb selbst entschieden: Bahnsteig-Stil für alle Shows, danach die neun weiteren Orte. Nur Arbeitsbranch.
+
+- **Gemacht:** `tools/orte/buehne.mjs` baut Tafeln, Pulte, Rad, Leiter, Plakat und Bilderrahmen für alle Shows, ein
+  Ort liefert nur Raum, Material, Klappenschrift und Pult. Neue Designs: Jahrmarkt JM, Supermarkt SM, Elektroladen
+  EL, Konditorei KO, Museumslager MU, Turnhalle TH, Waschsalon WS, Hallenbad HB, Gewächshaus GH. `raum.mjs` = Boden,
+  Licht, Läufer. Beim Wechsel von Tafel zu Frage fährt die Kamera, geladen wird nichts mehr.
+- **Warum so:** 10 Orte × 11 Aufbauten einzeln wären 110 Bühnen gewesen. Verworfen: ein Raum je Show (6 s Ladezeit bei
+  jedem Bildschirmwechsel) und die flache Halle (`bahnhof.mjs`, gelöscht, steht in `cff6421`).
+- **Auswahl:** 14 Designs zeigen ein echtes Beamerbild (`designs/foto/`). W, G, Y, Z und T hatten vorher keine
+  Vorschau, weil ihre Entwürfe in `designs/s/` fehlen.
+- **Unterwegs behoben:** Geisteruhr in der Kamerafahrt; Fragen fielen mitten im Abend auf Serifen zurück; Lebendes hinter
+  der Tafel stand davor; Umlautpunkte ragten in die Nachbarklappe. Regeln dazu: BAUPLAN 4.10.
+- **Geprüft:** `tools/shots/orte.js` (neu, 23 Wechsel je Ort in einem Beamerfenster): 230 von 230 in zehn Orten an
+  `1bb59d8`, am Endstand 92 von 92 in T, KO, MU, HB. Aufbau 1,6 bis 4,0 s, 10 ms je Bild auf der RTX 3060, in
+  1920×1080 24 von 24 (GH, KO), längster Hänger 0,5 s. 24 Designwechsel: höchstens 2 Grafikkontexte. `shots.js` 54 Zustände × 9
+  neue Designs ohne Befund (in zwei Teilen: der erste Lauf brach am eigenen Zeitlimit ab). `ablauf.js` 56 OK,
+  `rueckfall.js` 15 OK, `geraete.js` 55 OK, `beamer.js` X, K, Y ohne Fehler, `check.js --types` ohne Meldung. Kontrast in den
+  neuen Designs am Host: Rest nur unbelegte Strikes, Herzen, Emojis.
+- **Offen:**
+  - Davids Urteil zu den Orten steht aus. Wer einen nicht will: Eintrag in `js/theme.js` und `ORTE` in `mainscreen/orte.js`
+    löschen genügt.
+  - „Die Jury spinnt", Menü und Intros laufen in den Orten im normalen Design, sie haben keinen eigenen Aufbau.
+  - Echter Beamer und schwächere Rechner nicht geprüft. Ohne genug Leistung schaltet der Ort sich ab.
+  - Lange Wörter ohne Leerzeichen werden an fester Stelle getrennt, nicht nach Silben.
+  - Bilder an Fragen (Daily Double, Strahl) nur mit Testbildern geprüft, Videos nicht.
+  - Unverändert offen aus der Nachtschicht: Cache-Buster in `pages.yml`, PIH mit zwei Teams, Feud-Finale ohne Fragen.
+- **Fallstricke:** `renderer.clear()` leert ein mehrfach abgetastetes Ziel erst beim nächsten Rechnen. `std()` je Stück
+  verhindert das Zusammenfassen gleicher Teile. `.mjs` hier teils mit CRLF: Ersetzen per Skript vorher angleichen.
+
 ## 2026-12-23 — `16dbd20` `498ec4e` `060eeed` `721a9cb` `541c17c` `68146ce` `129e936` `8d65603` `ce2d8c7` `cff6421` Nachtschicht: Fehlersuche über alles
 
 **David:** „Durchsuche mit 2 Agents den Code nach Fehlern, verbessere ihn, und such auch sonst nach Fehlern,
