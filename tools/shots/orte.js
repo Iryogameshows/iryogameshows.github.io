@@ -1,0 +1,37 @@
+/* Orte in Bewegung (mainscreen/orte.js): EIN Beamerfenster, viele Wechsel hintereinander wie an einem Abend.
+     GPU=1 node tools/shots/orte.js [--themes T] [--bilder] [--teil 1/2]     (Teile laufen gleichzeitig)
+   Prueft je Schritt: der Raum steht noch (nicht aufgegeben, nicht neu geladen), zeigt den richtigen Aufbau, die
+   Tafel hat ausgeklappt, keine JS-Fehler. Misst Aufbauzeit, Bildrate und den laengsten Haenger beim Wechsel.
+   beamer.js zeigt nur Standbilder - ein Absturz mitten im Aufdecken war dort nicht zu sehen. */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright-core'), { chromiumPfad } = require('./browser.js'), { AUFBAU } = require('../gemeinsam/aufbau.js');
+const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }, BILDER = process.argv.includes('--bilder'), TYP = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+/* Schritt: [Name, erwarteter Aufbau (null = Raum aus), was der Host tut] */
+const SCHRITTE = [
+  ['Feud', 'feud', AUFBAU.feud], ['Feud: Antwort aufdecken', 'feud', () => revealAnswer(1)], ['Feud: Strike', 'feud', () => addStrike()], ['Feud: naechste Runde', 'feud', () => { state.currentRound++; loadRound(); revealQuestion(); }],
+  ['Finale: Frage mit Uhr', 'frage', AUFBAU['feud-finale-frage']], ['Finale: Aufloesung', 'feud', AUFBAU['feud-finale']], ['Ergebnis', 'ergebnis', AUFBAU.ergebnis],
+  ['Jeopardy: Tafel', 'jeop', AUFBAU.jeop], ['Jeopardy: Frage', 'jfrage', () => { openJeopardyClue(1, 3); jeopardyRevealQuestion(); }], ['Jeopardy: Antwort', 'jfrage', () => jeopardyToggleAnswer()], ['Jeopardy: zurueck', 'jeop', () => closeJeopardyClue()], ['Jeopardy: Strahl mit Bildern', 'jfrage', AUFBAU['jeop-strahl-bild']],
+  ['Millionaer', 'wwm', () => { closeJeopardyClue(); AUFBAU.wwm(); }], ['Menue', null, () => showScreen('menu-screen')], ['WWDS: Wahl', 'wahl', AUFBAU.wwds], ['WWDS: Frage', 'auswahl', AUFBAU['wwds-frage']], ['WWDS: Masterfrage', 'auswahl', AUFBAU['wwds-master']],
+  ['DDF', 'ddf', AUFBAU.ddf], ['DDF: Ergebnis', 'ddf', AUFBAU['ddf-ergebnis']], ['PIH: Gebote', 'pih', AUFBAU['pih-gebot']], ['PIH: Preis', 'pih', AUFBAU.pih], ['TP', 'tp', AUFBAU.tp], ['Turnier', 'turnier', AUFBAU.turnier],
+];
+/* Teil 2 beginnt mit den Shows ab Millionaer, jeder Teil steht fuer sich */
+const TEIL = arg('teil', ''), SCHNITT = SCHRITTE.findIndex(s => s[0] === 'Millionaer'); if (TEIL === '1/2') SCHRITTE.length = SCHNITT; if (TEIL === '2/2') SCHRITTE.splice(0, SCHNITT);
+(async () => {
+  fs.mkdirSync(OUT, { recursive: true }); const stub = fs.readFileSync(path.join(__dirname, '../gemeinsam/fbstub.js'), 'utf8'), srv = http.createServer((q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TYP[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  const themen = arg('themes', 'T').split(','); let ok = 0, fehl = 0; const br = await chromium.launch({ executablePath: chromiumPfad(), args: process.env.GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const quellen = Object.fromEntries(Object.entries(AUFBAU).map(([k, f]) => [k, String(f)]));
+  for (const t of themen) {
+    const ctx = await br.newContext({ viewport: { width: 1280, height: 720 } }), fehler = []; await ctx.route('**/firebase-database-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: stub })); await ctx.route('**/firebase-app-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.firebase={apps:[],initializeApp(){return {}}};' })); await ctx.route(/firebasedatabase\.app|firebaseio\.com/, r => r.abort()); await ctx.addInitScript(() => { window.alert = () => {}; window.confirm = () => true; });
+    const host = await ctx.newPage(), horch = p => { p.on('pageerror', e => fehler.push(e.message)); p.on('console', m => { if (/Ort aus|Ort:|Welt aus/.test(m.text())) fehler.push(m.text().slice(0, 300)); }); }; horch(host); await host.goto(`http://127.0.0.1:${srv.address().port}/`, { waitUntil: 'domcontentloaded' }); await host.waitForFunction(() => typeof startGameActual === 'function'); await host.evaluate(q => { window.AUFBAU = Object.fromEntries(Object.entries(q).map(([k, f]) => { try { return [k, eval('(' + f + ')')]; } catch { return [k, null]; } })); }, quellen); await host.evaluate(t => applyTheme(t), t);
+    const pp = ctx.waitForEvent('page'); await host.evaluate(() => openBoardPopout()); const b = await pp; horch(b); await b.setViewportSize({ width: 1280, height: 720 }); await b.waitForLoadState('load'); let t0 = Date.now(), leinwand = false; const zeilen = [];
+    for (const [name, art, tun] of SCHRITTE) {
+      const vor = fehler.length; await b.evaluate(() => { window.__fps = []; window.__fpsAn = true; let l = performance.now(); (function z(n) { if (!window.__fpsAn) return; window.__fps.push(n - l); l = n; requestAnimationFrame(z); })(l); }); await host.evaluate(tun); await host.evaluate(() => document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove()));
+      if (!leinwand && art) { await b.waitForFunction(() => document.documentElement.classList.contains('ort-szene'), null, { timeout: 30000 }).catch(() => {}); zeilen.push(`Aufbau ${((Date.now() - t0) / 1000).toFixed(1)} s`); leinwand = true; await b.evaluate(() => { const c = document.querySelector('#ort canvas'); if (c) c.dataset.erste = '1'; window.__fps = []; }); }
+      if (BILDER) { await b.waitForTimeout(350); await b.screenshot({ path: path.join(OUT, `ortlauf-${t}-${zeilen.length}-fahrt.png`) }); }
+      if (art) await b.waitForFunction(() => window.__ort && window.__ort.neu < 0 && !window.__ort.fahrt && !window.__ort.klappert && window.__ort.misch >= 1, null, { timeout: 15000 }).catch(() => fehler.push('Raum wird nicht fertig')); else await b.waitForTimeout(700); await b.waitForTimeout(250);
+      const z = await b.evaluate(() => { window.__fpsAn = false; const f = window.__fps.slice(2).sort((a, b) => a - b), q = s => { const e = document.querySelector(s); return !!e; }; return { an: document.documentElement.classList.contains('ort-szene'), dieselbe: q('#ort canvas[data-erste]'), kasten: window.__ort ? JSON.stringify([...window.__ort.zellen.keys()].slice(0, 1)) : '', mittel: f.length ? f[f.length >> 1] : 0, max: f.length ? f[f.length - 1] : 0, haenger: f.filter(x => x > 200).length, art: window.__ort && window.__ort.bau.art ? window.__ort.bau.art() : '' }; });
+      const gut = fehler.length === vor && z.an === !!art && z.dieselbe && (!art || z.art === art); gut ? ok++ : fehl++; zeilen.push(`${gut ? 'OK  ' : 'FEHL'} ${name.padEnd(30)} ${Math.round(z.mittel)} ms je Bild, laengster ${Math.round(z.max)} ms${gut ? '' : '  → ' + JSON.stringify(z) + ' ' + fehler.slice(vor).join(' | ')}`); if (BILDER) await b.screenshot({ path: path.join(OUT, `ortlauf-${t}-${zeilen.length}.png`) });
+    }
+    console.log(`── ${t}\n` + zeilen.join('\n')); await ctx.close();
+  } await br.close(); srv.close(); console.log(`${ok} OK, ${fehl} FEHL`); process.exit(fehl ? 1 : 0);
+})();

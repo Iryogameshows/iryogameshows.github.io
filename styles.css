@@ -10161,32 +10161,32 @@ body:has(#jury-screen.active) { height: 100vh; }
 :root[data-theme="T"] body { font-synthesis: none; }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="T"] .tile { animation: none; } }
 
-/* ── Echte Orte am Beamer (mainscreen/orte.js setzt html.ort-an) ──────────
-   Was dort als Ding im Raum haengt, verliert hier Flaeche und Rand. Text auf
-   Klappen schreibt der Raum selbst, alles andere bleibt Text aus der Show. */
+/* ── Echte Orte am Beamer (mainscreen/orte.js setzt html.ort-an, ort-szene) ──
+   Das Spiel steht als Ding im Raum. Von der Seite bleibt nichts stehen ausser dem Bild oder Video
+   einer Frage: es liegt im Bilderrahmen des Raums (--ort-x/y/w/h, html.ort-bild). */
 html.ort-an { background: #0D0A08 !important; }
 html.ort-an body { background: transparent !important; }
 html.ort-an body::before, html.ort-an body::after { display: none; }
-html.ort-an :is(.tp-stage, .board, .jeopardy-board, .wwm-ladder, #tournament-board-content, .team-panel, .jeopardy-team, .wwds-team, .tp-team, .ddf-player, .pih-score, .q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text, .tile, .tile-inner, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt, #jeopardy-clue-ov) { background: none !important; box-shadow: none !important; border-color: transparent !important; animation: none !important; backdrop-filter: none !important; }
-html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::before, html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::after { display: none !important; }
-html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt), html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt) *:not(.wwds-tag) { color: transparent !important; text-shadow: none !important; background: none !important; border-color: transparent !important; }
-html.ort-an :is(.q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text), html.ort-an :is(.ddf-player, .pih-score) { color: #1B140D !important; text-shadow: none !important; }
-html.ort-an .pih-score, html.ort-an .pih-score :not(.pmini-av) { color: #1B140D !important; text-shadow: none !important; }
-html.ort-an .ddf-player-name { color: #1B140D !important; }
-html.ort-an .finale-big-q, html.ort-an .finale-big-q * { color: #1B140D !important; text-shadow: none !important; }
-html.ort-an #main-logo { filter: drop-shadow(0 2px 2px rgba(0,0,0,.7)) drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
-html.ort-an .winner-text { color: transparent !important; text-shadow: none !important; }
-html.ort-an :is(#ddf-vote-grid, #final-scores, .finale-header, .finale-scores, .finale-reveal-cards) :not(b, strong, .pts, .finale-title, .finale-score-pts, .finale-reveal-pts, .finale-reveal-answer) { color: #F6EEDC !important; }
-html.ort-an :is(.pih-bid-row, .pih-team, .result-card, .finale-score-card, .finale-reveal-team, .finale-big-q) { background: none !important; box-shadow: none !important; border-color: transparent !important; }
-html.ort-an :is(.pih-bid-diff, .pih-team-hint, .jeopardy-clue-cat) { color: #D9CDB4 !important; opacity: 1; }
-html.ort-an :is(.tp-catchip, .tp-answer) { background: none !important; box-shadow: none !important; border-color: transparent !important; color: #FFF2D6 !important; }
-html.ort-an :is(.team-panel, .jeopardy-team, .wwds-team, .tp-team) * { color: #FFF8E6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.45) !important; }
-html.ort-an :is(.round-bar, #round-info, .ddf-alive, .ddf-note, .pih-note) { color: #FFF2D6 !important; text-shadow: 0 0 3px #0D0A08, 0 1px 8px #0D0A08, 0 0 18px #0D0A08; opacity: 1; }
-/* Joker am Bahnhof: lagen durchsichtig vor den hellen Tuerboegen */
-html.ort-an .wwm-ll { background: #14110F; color: #FFC53D; border-color: #4B5F56; }
-/* Das Spiel steht als Ding im Raum: von der Seite bleibt nichts stehen */
-html.ort-szene :is(.screen.active, #main-logo) { visibility: hidden !important; }
-html.ort-an body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
+html.ort-szene :is(.screen.active, #main-logo, header, .logo) { visibility: hidden !important; }
+html.ort-szene .screen.active { animation: none !important; transform: none !important; }
+html.ort-szene #jeopardy-clue-ov { visibility: hidden; background: none !important; }
+html.ort-bild #jeopardy-clue-ov { visibility: visible; position: fixed; inset: auto; left: var(--ort-x); top: var(--ort-y); width: var(--ort-w); height: var(--ort-h); min-height: 0; padding: 1.2vh 1vw; box-sizing: border-box; display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 1.5vw; overflow: hidden; animation: none; transform: none; }
+html.ort-bild #jeopardy-clue-ov > :is(.jeopardy-dd-banner, .jeopardy-clue-cat, .jeopardy-clue-pts, .jeopardy-clue-text, .jeopardy-clue-blank, .jeopardy-answer-text) { display: none !important; }
+html.ort-bild #jeopardy-clue-ov > * { margin: 0; min-width: 0; flex: 0 1 auto; }
+html.ort-bild #jeopardy-clue-ov > :is(img, video) { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 0; }
+html.ort-bild #jeopardy-clue-ov > .jeopardy-stage, html.ort-bild #jeopardy-clue-ov > .jeopardy-stage img { max-height: calc(var(--ort-h) - 2.4vh); width: auto; }
+html.ort-bild #jeopardy-clue-ov > :is(.jeopardy-series, .jeopardy-steps) { flex: 1 1 auto; zoom: .72; }
+/* Zahlenstrahl: Ding, Reihe und Stand untereinander, so gross wie der Rahmen es zulaesst */
+html.ort-bild #jeopardy-clue-ov > .jeopardy-strahl { flex: 1 1 auto; max-width: 100%; gap: .8vh; zoom: 1; }
+html.ort-bild .jeopardy-strahl-ding { padding: .5vh 1.2vw; margin: 0; }
+html.ort-bild .jeopardy-strahl-ding.mit-bild img { height: 8vh; width: auto; }
+html.ort-bild .jeopardy-strahl-reihe { width: 100%; padding: 1vh .6vw; }
+html.ort-bild .jeopardy-strahl-item { padding: .8vh .8vw; }
+html.ort-bild .jeopardy-strahl-item.bild .jstr-b { height: 9vh; width: auto; }
+html.ort-bild .jeopardy-strahl-item .jstr-t { font-size: 3vh; }
+html.ort-bild .jeopardy-strahl-item .jstr-w { font-size: 2.2vh; }
+html.ort-szene.ort-bild #pih-stage { visibility: visible; position: fixed; left: var(--ort-x); top: var(--ort-y); width: var(--ort-w); height: var(--ort-h); margin: 0; padding: 0; display: flex; align-items: center; justify-content: center; }
+html.ort-szene.ort-bild #pih-stage :is(img, video) { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0; box-shadow: none; border: 0; animation: none; }
 
 /* ── Echtes Material am Beamer (mainscreen/welt.js setzt html.welt-an) ──
    Die Wand dahinter ist jetzt unruhig: matte Schrift bekommt einen dunklen

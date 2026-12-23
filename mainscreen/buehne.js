@@ -319,11 +319,14 @@
        Screen, #pih-price so gross wie die ganze Buehne. Mit der Box stand
        die Kopie dort klein und neben der Mitte. */
     try { var rg = document.createRange(); rg.selectNodeContents(ziel); var tr = rg.getBoundingClientRect(); if (tr.width && tr.height) r = tr; } catch (e) {}
+    /* Steht das Spiel in einem Ort, landet die Kopie auf der Tafel im Raum (mainscreen/orte.js). */
+    var im = window.__ortZiel && window.__ortZiel(ziel), fs = parseFloat(cs.fontSize);
+    if (im) { var f = im.h / fs, bw = r.width * f, bh = r.height * f; r = { left: im.x - bw / 2, top: im.y - bh / 2, width: bw, height: bh, right: im.x + bw / 2, bottom: im.y + bh / 2 }; fs *= f; }
     var zeile = el('div', { position: 'absolute', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px',
       display: 'flex', alignItems: 'center', justifyContent: 'center', whiteSpace: 'nowrap',
       /* Einzeln statt cs.font: das Kurzwort ist leer, sobald etwas wie
          font-variant-numeric gesetzt ist - dann stand der Preis in 16 px da. */
-      fontFamily: cs.fontFamily, fontSize: cs.fontSize, fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
+      fontFamily: cs.fontFamily, fontSize: fs + 'px', fontWeight: cs.fontWeight, fontStyle: cs.fontStyle,
       fontStretch: cs.fontStretch, fontVariantNumeric: cs.fontVariantNumeric, lineHeight: cs.lineHeight, letterSpacing: cs.letterSpacing, textTransform: cs.textTransform, color: cs.color,
       textShadow: cs.textShadow, webkitTextStrokeWidth: cs.webkitTextStrokeWidth, webkitTextStrokeColor: cs.webkitTextStrokeColor });
     var kern = el('div', null, text);
@@ -340,7 +343,7 @@
     var name = ziel.textContent.trim();
     var kp = name && kopie(ziel, name);
     if (!kp) return null;
-    // Am Bahnhof steht der Sieger auf Klappen, sein Text in der Seite ist durchsichtig
+    // Im Ort steht der Sieger auf der Tafel, die Kopie nimmt deren Farbe
     if (html.classList.contains('ort-an')) kp.zeile.style.color = farbe('--accent-text', '#FFD23F');
     var gleich = /^unentschieden/i.test(name), heller = html.hasAttribute('data-theme-hell');
     var W = window.innerWidth, H = window.innerHeight;

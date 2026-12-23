@@ -41,6 +41,9 @@
 
   function flug(ov) {
     if (ruhig()) return;
+    /* Im Ort (mainscreen/orte.js) wechselt der Raum selbst von der Tafel zur Frage; ein Feld der Seite,
+       das losfliegen koennte, ist dort nicht zu sehen. */
+    if (html.classList.contains('ort-szene')) return;
     var col = Number(ov.dataset.col), row = Number(ov.dataset.row);
     var board = document.getElementById('jeopardy-board');
     if (!board || isNaN(col) || isNaN(row)) return;
