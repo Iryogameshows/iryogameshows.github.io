@@ -205,7 +205,8 @@ js/
   ddf.js        Der Dümmste fliegt
   pih.js        Der Preis ist heiß
   tp.js         Trivial Pursuit (Glücksrad statt Brett, Tortenstücke, Finalfrage)
-  jury.js       Die Jury spinnt (geheime Regeln, Handytexte; 3D siehe mainscreen/jury.js)
+  jury-regeln.js  die 100 geheimen Regeln der Jury samt Wortlisten; geprüft mit tools/shots/juryregeln.js
+  jury.js       Die Jury spinnt (Ablauf, Handytexte; 3D siehe mainscreen/jury.js)
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)
@@ -346,6 +347,7 @@ node shots.js                      # alle Shows x alle Richtungen, 1280x720
 node shots.js --basis              # vor einer Änderung: Studio-Blau merken
 node shots.js --vergleich          # danach: Studio-Blau unverändert?
 node shots.js --reduced            # mit „Bewegung reduzieren“: läuft noch etwas?
+node juryregeln.js                 # jede Jury-Regel gegen Beispieltexte, unter 1 s
 node jury3d.js                     # 3D-Bühne der Jury im echten Beamerfenster (Standbilder, ~2 min ohne Grafikkarte)
 node beamer.js --shows feud --themes K  # echtes Beamerfenster je Show und Richtung (welt.js, buehne.js)
 GPU=1 node orte.js --themes T,KO       # Orte in Bewegung: 23 Wechsel hintereinander in EINEM Beamerfenster

@@ -12,6 +12,23 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Die Jury spinnt: 80 neue geheime Regeln (jetzt 100)
+
+**David:** „mache nochmal 80 Regeln mehr, und sag mir wie genau das werten funktioniert".
+
+- **Gemacht:** Regeln aus `js/jury.js` nach `js/jury-regeln.js` gezogen und auf 100 erweitert (Länge 18, Buchstaben 30,
+  Inhalt 32, Form 20). Die 20 alten werten unverändert. Neu: `wie:[...]` nennt Regeln, die fast dasselbe werten; sie
+  stehen beim Entlarven nie zusammen unter den sechs Antworten.
+- **Warum so:** Bei 100 Regeln wäre „fünf Wörter" neben „sieben Wörter" Glückssache gewesen. Verworfen nach Messung:
+  „gleicher Anfang und Ende" (93 % normaler Sätze null Punkte), seltene Buchstaben, „Kreis schließt sich", Liebt P.
+- **Geprüft:** neues `tools/shots/juryregeln.js`: je Regel ein Text für 3 und einer für 0 Punkte, dazu 90 Partytexte, 0
+  Fehler. 12.000 Besetzungen: alle 100 gezogen, keine ähnlichen Paare, immer sechs Antworten. Alle Regeln einmal durch
+  Urteil, Abstimmung und Entlarvung. `shots.js` sechs Jury-Zustände × 4 Designs ohne Befund, längster Regeltext am Beamer
+  angesehen, `geraete.js` 55 OK, `ablauf.js` 56 OK, `check.js --types` ohne Meldung.
+- **Offen:** Themen-Regeln (Sport, Orte, Farben …) schlagen bei zufälligen Sätzen selten an, meist unter 10 %; das galt
+  schon für Tiere und Familie. Sie sind die dritte, schwere Puppe. Nicht mit echten Spielern ausprobiert.
+- **Fallstrick:** Neue Wörter unter sechs Buchstaben gelten nur als ganzes Wort samt Beugung, längere überall im Wort.
+
 ## 2026-12-23 — Livegang: Branch `claude/serene-ramanujan-21ceoo` auf `master`
 
 **David:** „stell live, das steht doch in der Md".

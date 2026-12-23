@@ -40,7 +40,7 @@ const JURY_IN_3D = ['kroko', 'oma', 'koenig'];
 /** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,score:number}} JurySpieler */
 /** @typedef {{figur:string,regel:string,optionen:string[]}} Juror */
 /** @typedef {{uid:string,text:string,noten:number[]|null,weg:boolean}} JuryText */
-/** @typedef {{id:string,gruppe:string,kurz:string,lang:string,note:(t:string)=>number}} JuryRegel */
+/** @typedef {{id:string,gruppe:string,kurz:string,lang:string,note:(t:string)=>number,wie?:string[]}} JuryRegel */
 
 let juryData = {
   themen: [
@@ -94,96 +94,12 @@ let juryState = {
   timer:0, timerInt:null, timeUp:false, bericht:'',
 };
 
-/* ── Die geheimen Regeln ───────────────────────────────────────────────────
-   Jede gibt 0 bis 3. Eine Jury bekommt nie zwei Regeln aus derselben Gruppe
-   ("kurz" und "lang" schloessen sich aus). Laenge und Buchstaben geben bei
-   jedem Text eine abgestufte Note - an ihnen kommt man voran; die dritte
-   Puppe aus Inhalt oder Form ist die harte Nuss (juryNeueBesetzung). */
+/* ── Die geheimen Regeln stehen in js/jury-regeln.js ───────────────────── */
 
-/** @param {string} t @returns {string[]} */
-function juryWoerter(t){ return String(t).match(/[A-Za-zÄÖÜäöüßéèàç0-9]+(?:[-'’][A-Za-zÄÖÜäöüß0-9]+)*/g) || []; }
-/** Anzahl → Note: ab `drei` gibt es 3, ab `zwei` 2, ab `eins` 1.
- *  @param {number} n @param {number} eins @param {number} zwei @param {number} drei */
-function juryStufe(n, eins, zwei, drei){ return n >= drei ? 3 : n >= zwei ? 2 : n >= eins ? 1 : 0; }
-/** Weniger ist besser. @param {number} n @param {number} drei @param {number} zwei @param {number} eins */
-function juryWenig(n, drei, zwei, eins){ return n <= drei ? 3 : n <= zwei ? 2 : n <= eins ? 1 : 0; }
-
-/** Fuer seltene Zutaten (Tiere, Zahlen, Kommas): schon die erste bringt 2.
- *  Mit 1/2/3 gab es in 20 Beispieltexten zu 80-95 % null Punkte - Runde 1
- *  verriet dann nichts. @param {number} n */
-function juryFund(n){ return n >= 2 ? 3 : n ? 2 : 0; }
-
-/** Wie viele Woerter gehoeren zum Thema? Kurze Stichwoerter muessen das ganze
- *  Wort sein (samt Beugung), sonst steckte "Ei" in "mein" und "Hunde" in
- *  "hundert". Ab sechs Buchstaben duerfen sie irgendwo im Wort stehen.
- *  Vorsatz `*`: trotz Kuerze ueberall ("Nudelsalat"). Vorsatz `=`: nur genau
- *  so ("Reis", nicht "Reise"; "Wein", nicht "weinen").
- *  @param {string} t @param {string} liste */
-function juryTreffer(t, liste){
-  const st = liste.split(' ');
-  return juryWoerter(t.toLowerCase()).filter(w => st.some(s =>
-    s[0] === '=' ? w === s.slice(1) : s[0] === '*' ? w.includes(s.slice(1)) : s.length >= 6 ? w.includes(s) : (w === s || (w.startsWith(s) && /^(e|n|en|s|es|er|chen)$/.test(w.slice(s.length)))))).length;
-}
-const JURY_ESSEN = '*brot brötchen *käse *wurst *pizza pasta *nudel nudeln *salat *suppe döner pommes burger =ei eier kuchen *torte keks kekse schoko schokolade eis apfel äpfel banane tomate tomaten gurke kartoffel kartoffeln zwiebel knoblauch =reis fisch *fleisch schnitzel bratwurst currywurst senf ketchup mayo butter milch bier =wein kaffee tee saft wasser honig marmelade nutella pudding joghurt müsli erbse erbsen bohne bohnen möhre karotte spinat pilz pilze speck schinken steak gulasch knödel spätzle brezel waffel pfannkuchen zucker salz pfeffer öl essig obst gemüse frühstück mittagessen abendessen essen snack chips lakritz bonbon gummibärchen hähnchen nugget nuggets mehl sahne cola limo limonade leberkäse sauerkraut melone ananas zitrone orange erdbeere kirsche traube nuss nüsse';
-const JURY_TIERE = 'hund hunde katze katzen kater maus mäuse ratte pferd kuh kühe schwein schweine schaf schafe ziege huhn hühner hahn ente enten gans gänse taube tauben vogel vögel adler eule papagei fisch hai wal delfin krake qualle krebs schnecke wurm würmer spinne ameise biene wespe =fliege mücke käfer raupe schmetterling frosch frösche kröte schlange krokodil dino dinosaurier schildkröte löwe tiger bär bären wolf wölfe fuchs füchse hase hasen igel dachs affe affen gorilla elefant giraffe zebra nashorn nilpferd kamel lama alpaka esel panda koala känguru pinguin robbe eisbär hamster meerschweinchen einhorn drache tier tiere dackel mops pudel elch hirsch reh wildschwein flamingo';
-const JURY_FAMILIE = 'oma opa mama papa mutter vater mutti vati bruder brüder schwester geschwister onkel tante cousin cousine neffe nichte sohn söhne tochter töchter kind kinder baby enkel schwager schwägerin schwiegermutter schwiegervater großmutter großvater eltern ehemann ehefrau mann frau zwilling zwillinge familie uroma stiefvater';
-const JURY_KOERPER = 'kopf haar haare auge augen nase ohr ohren mund zahn zähne zunge hals nacken schulter arm arme hand hände finger daumen bauch rücken po popo hintern arsch bein beine knie fuß füße zeh zehen herz leber niere lunge magen darm blut haut knochen gesicht stirn kinn bart brust ellenbogen hüfte gehirn hirn achsel wade popel muskel';
-const JURY_HOEFLICH = 'bitte danke dankeschön sorry entschuldigung entschuldige verzeihung verzeih leider gern gerne herzlich herzlichen liebe lieber lieb grüße hallo tschüss pardon freundlich geehrte geehrter geehrtes mahlzeit gesundheit prost willkommen tschuldigung höflich hochachtungsvoll moin servus gnädige gnädiger';
-const JURY_ZAHLEN = 'null zwei drei vier fünf sechs sieben =acht neun zehn elf zwölf dreizehn zwanzig dreißig vierzig fünfzig hundert tausend million millionen milliarde milliarden dutzend erste zweite dritte einmal zweimal dreimal halb hälfte doppelt';
-
-/** @type {JuryRegel[]} */
-const JURY_REGELN = [
-  // Länge
-  { id:'kurz', gruppe:'laenge', kurz:'Will es kurz', lang:'Je kürzer, desto besser. Bis vier Wörter gibt es alles.',
-    note: t => juryWenig(juryWoerter(t).length, 4, 7, 10) },
-  { id:'lang', gruppe:'laenge', kurz:'Liebt Gelaber', lang:'Je länger, desto besser. Ab 13 Wörtern gibt es alles.',
-    note: t => juryStufe(juryWoerter(t).length, 6, 9, 13) },
-  { id:'sieben', gruppe:'laenge', kurz:'Will genau sieben Wörter', lang:'Genau sieben Wörter. Jedes Wort daneben kostet einen Punkt.',
-    note: t => Math.max(0, 3 - Math.abs(juryWoerter(t).length - 7)) },
-  { id:'langwort', gruppe:'laenge', kurz:'Liebt ellenlange Wörter', lang:'Nur das längste Wort zählt. Ab 15 Buchstaben gibt es alles.',
-    note: t => juryStufe(Math.max(0, ...juryWoerter(t).map(w => w.length)), 8, 11, 15) },
-  // Buchstaben
-  { id:'ohneE', gruppe:'buchstabe', kurz:'Hasst den Buchstaben E', lang:'Je weniger E, desto besser. Ganz ohne gibt es alles.',
-    note: t => juryWenig((t.match(/[eéè]/gi) || []).length, 0, 2, 5) },
-  { id:'liebtK', gruppe:'buchstabe', kurz:'Liebt den Buchstaben K', lang:'Jedes K zählt. Ab vier gibt es alles.',
-    note: t => juryStufe((t.match(/k/gi) || []).length, 1, 2, 4) },
-  { id:'stabreim', gruppe:'buchstabe', kurz:'Mag Wörter mit gleichem Anfang', lang:'Je mehr Wörter mit demselben Buchstaben anfangen, desto besser. Ab vier gibt es alles.',
-    note: t => { /** @type {Record<string,number>} */ const z = {};
-      juryWoerter(t.toLowerCase()).forEach(w => { z[w[0]] = (z[w[0]] || 0) + 1; });
-      return juryStufe(Math.max(0, ...Object.values(z)), 2, 3, 4); } },
-  { id:'umlaut', gruppe:'buchstabe', kurz:'Steht auf Ä, Ö und Ü', lang:'Jedes Ä, Ö und Ü zählt. Ab zwei gibt es alles.',
-    note: t => juryFund((t.match(/[äöü]/gi) || []).length) },
-  { id:'doppel', gruppe:'buchstabe', kurz:'Mag Doppelbuchstaben', lang:'tt, ss, mm, nn … jedes Paar zählt. Ab vier gibt es alles.',
-    note: t => juryStufe((t.toLowerCase().match(/([a-zäöü])\1/g) || []).length, 1, 2, 4) },
-  // Inhalt
-  { id:'essen', gruppe:'inhalt', kurz:'Hat immer Hunger', lang:'Jedes Wort zum Essen oder Trinken zählt. Ab zwei gibt es alles.',
-    note: t => juryFund(juryTreffer(t, JURY_ESSEN)) },
-  { id:'tiere', gruppe:'inhalt', kurz:'Ist tierlieb', lang:'Jedes Tier zählt. Ab zwei gibt es alles.',
-    note: t => juryFund(juryTreffer(t, JURY_TIERE)) },
-  { id:'familie', gruppe:'inhalt', kurz:'Ist ein Familienmensch', lang:'Oma, Onkel, Schwester … jedes Familienmitglied zählt. Ab zwei gibt es alles.',
-    note: t => juryFund(juryTreffer(t, JURY_FAMILIE)) },
-  { id:'koerper', gruppe:'inhalt', kurz:'Interessiert sich für Körperteile', lang:'Nase, Knie, Hintern … jedes Körperteil zählt. Ab zwei gibt es alles.',
-    note: t => juryFund(juryTreffer(t, JURY_KOERPER)) },
-  { id:'ich', gruppe:'inhalt', kurz:'Kann Egoisten nicht leiden', lang:'Jedes „ich, mich, mir, mein“ kostet. Ganz ohne gibt es alles.',
-    note: t => juryWenig(juryWoerter(t.toLowerCase()).filter(w => /^(ich|mich|mir|mein(e|er|en|em|es)?)$/.test(w)).length, 0, 1, 2) },
-  { id:'hoeflich', gruppe:'inhalt', kurz:'Besteht auf Höflichkeit', lang:'Bitte, danke, leider, Entschuldigung … ab zwei höflichen Wörtern gibt es alles.',
-    note: t => juryFund(juryTreffer(t, JURY_HOEFLICH)) },
-  // Form
-  { id:'zahl', gruppe:'form', kurz:'Liebt Zahlen', lang:'Jede Zahl zählt, als Ziffer oder ausgeschrieben. Ab zwei gibt es alles.',
-    note: t => juryFund((t.match(/\d+/g) || []).length + juryTreffer(t, JURY_ZAHLEN)) },
-  { id:'frage', gruppe:'form', kurz:'Will etwas gefragt werden', lang:'Endet der Text mit einem Fragezeichen, gibt es alles. Steht es mittendrin, zwei Punkte.',
-    note: t => /\?[\s"“”'!.]*$/.test(t) ? 3 : t.includes('?') ? 2 : 0 },
-  { id:'ausruf', gruppe:'form', kurz:'Mag es, angeschrien zu werden', lang:'Jedes Ausrufezeichen und jedes Wort in GROSSBUCHSTABEN zählt. Ab zwei gibt es alles.',
-    note: t => juryFund((t.match(/!/g) || []).length + juryWoerter(t).filter(w => /[A-ZÄÖÜ]{2}/.test(w) && w === w.toUpperCase()).length) },
-  { id:'komma', gruppe:'form', kurz:'Liebt Kommas', lang:'Jedes Komma zählt. Ab zwei gibt es alles.',
-    note: t => juryFund((t.match(/,/g) || []).length) },
-  { id:'echo', gruppe:'form', kurz:'Will alles doppelt hören', lang:'Je öfter dasselbe Wort vorkommt, desto besser. Ab dreimal gibt es alles.',
-    note: t => { /** @type {Record<string,number>} */ const z = {};
-      juryWoerter(t.toLowerCase()).forEach(w => { z['w' + w] = (z['w' + w] || 0) + 1; });
-      return juryFund(Math.max(0, ...Object.values(z)) - 1); } },
-];
 /** @param {string} id @returns {JuryRegel} */
 function juryRegel(id){ return JURY_REGELN.find(r => r.id === id) || JURY_REGELN[0]; }
+/** @param {string} a @param {string} b */
+function juryAehnlich(a, b){ return (juryRegel(a).wie || []).includes(b) || (juryRegel(b).wie || []).includes(a); }
 
 /* ── Die Puppen ────────────────────────────────────────────────────────────
    Alle Koepfe haben Augen, Brauen und Mund an derselben Stelle - so passt jede
@@ -303,8 +219,10 @@ function juryNeueBesetzung(){
   const gruppen = shuffled(['laenge', 'buchstabe', Math.random() < .6 ? 'inhalt' : 'form']);
   juryState.jury = figuren.map((figur, i) => {
     const regel = zuletzt(JURY_REGELN.filter(r => r.gruppe === gruppen[i]).map(r => r.id))[0];
-    const falsch = shuffled(JURY_REGELN.map(r => r.id).filter(id => id !== regel)).slice(0, JURY_OPTIONEN - 1);
-    return { figur, regel, optionen: shuffled([regel, ...falsch]) };
+    /* Keine zwei Antworten, die fast dasselbe werten: sonst waere der Verdacht Glueckssache. */
+    const optionen = [regel];
+    shuffled(JURY_REGELN.map(r => r.id)).forEach(id => { if (optionen.length < JURY_OPTIONEN && !optionen.some(o => o === id || juryAehnlich(o, id))) optionen.push(id); });
+    return { figur, regel, optionen: shuffled(optionen) };
   });
   juryState.benutzt = alt.concat(figuren, juryState.jury.map((/** @type {Juror} */ j) => j.regel));
 }
