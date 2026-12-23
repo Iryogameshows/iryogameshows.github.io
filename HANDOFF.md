@@ -12,6 +12,41 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — `f054608` `c99a5c2` `76fce86` `dc6ca83` `7a46a63` Intros räumlich, alle Sounds neu, vier 3D-Designs
+
+**David:** „Erst die Intros", „danach kannst du gern noch extra themes machen, mit so coolen 3d
+dingern", „und dann ganz wichtig: rework alle sounds, und mach die bisschen angenehmer und
+weniger Ki generisch". Nur Arbeitsbranch, nicht live.
+
+- **Fehler, der auch LIVE ist (`f054608` behebt ihn hier):** am Beamer zeigten Keller, Tag 2,
+  Geburtstag und eigene Intros keinen Text. `boardHiddenScreensCss()` in `js/feud.js` blendete
+  jeden `.screen` aus, die Intro-Bühnen sind aber `.screen.cs`. Jetzt `.screen:not(.cs)`.
+- **Intros:** `mainscreen/introwelt.js` legt hinter jedes der zehn Intros eine räumliche
+  WebGL-Kulisse (`introkulissen.js`), getaktet über `overlay.dataset.takt`. Ablauf, Texte,
+  Titel bleiben. Ohne WebGL2 oder mit „Bewegung reduzieren" läuft das alte CSS-Bild.
+- **Töne:** echte Aufnahmen (VSCO 2 Community Edition, CC0) in `vendor/klang.js`, gebaut mit
+  `tools/klang/baue.mjs`. `Instrumente` in `js/core.js` spielt sie; `SFX` und `INTRO_TON`
+  bauen darauf auf. Verworfen: Oszillatoren weiter verfeinern (war schon die zweite Fassung und
+  klang weiter nach Rechner). Base64 in einer .js-Datei, weil `fetch()` bei `file://` nicht geht.
+  Tonhöhen gemessen, nicht aus den Dateinamen: die zählen eine bis zwei Oktaven zu tief.
+  Synthetisch geblieben: Luftzüge, Gerätetöne, Rechteckton in Arcade. Jury-Töne unverändert.
+- **Vier neue Designs:** Tiefsee (W), Weltraum (G), Zuckerladen (Y), Lava (Z). Szenen in
+  `mainscreen/stoffe3d.js`, Material im CSS-Block vor „Echtes Material am Beamer". Hostseite und
+  Handys bekommen einen ruhigen Verlauf. Weltraum heißt G, weil X in `shots.js`/`beamer.js`
+  für Studio-Blau steht.
+- **Geprüft:** alle zehn Intros im echten Beamerfenster, 0 JS-Fehler; Abbruch räumt Leinwand und
+  Tonquellen weg; reduzierte Bewegung ohne Kulisse. Töne offline gerendert: Spielgeräusche
+  −27 bis −18 LUFS (Uhr −43), Spitzen unter −4 dB; Koffer nach 0,2 s geladen. Neue Designs:
+  `shots.js` 21 Zustände × 4 ohne Befund, `beamer.js` Feud, Jeopardy, WWM, WWDS, DDF, PIH, TP.
+  `ablauf.js` 56 OK, `check.js --types` ohne Meldung. `js/core.js` und `js/intro.js` änderten
+  nur Ton, deshalb kein voller `shots.js`-Lauf über die alten Richtungen.
+- **Offen:** Töne hat noch niemand abgenommen (hier nicht hörbar, nur gemessen). Bildrate auf
+  echter Grafikkarte, echter Beamer, `geraete.js` (WebKit) nicht gelaufen. Keller, Tag 2,
+  Geburtstag hatten nie Ton und haben weiter keinen.
+- **Fallstricke:** `source.stop()` vor `start()` wirft. Neue Richtung mit einstufiger Schrift:
+  `font-synthesis: none`, sonst läuft nachgemachtes Fett zu. `--ico-*` je Richtung setzen, sonst
+  sind die Logo-Symbole am Beamer schwarz.
+
 ## 2026-12-22 — `35b1373` `2da2f61` Alle 21 Designs aufgewertet (echtes Material am Beamer)
 
 **David:** „Ja, alle genauso" (nach der Neon-Bar). Nur Arbeitsbranch.
