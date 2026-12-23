@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury-Intro: Stimme ohne Hall und Metall
+
+**David:** „die hört sich so hallig an", „so metallisch".
+
+- **Gemacht:** Stimme neu bearbeitet, `vendor/stimme/jury-intro.mp3?v=2`. **Beim nächsten Tausch die Zahl hochzählen**, sonst
+  spielt der Browser die alte Datei.
+- **Ursache Hall:** Mein Kompressor (3:1 ab −22 dB) zog den Nachklang nach jeder Zeile um 7 bis 10 dB hoch. **Metall:** 4 bis 10 kHz
+  waren in der Aufnahme schon überbetont, der EQ gab noch drauf.
+- **Jetzt:** nur linker Kanal → Nachhall herausgerechnet (WPE, 14 Taps) → sanfter Expander → EQ (300 Hz −2, 1,25 kHz +4,
+  3,1 kHz +4, 7,5 kHz −5 dB) → Kompressor 2:1 ab −15 dB → Begrenzer. Kein `afftdn` mehr, das klingt schnell blechern.
+- **Geprüft:** Nachklang 50 ms nach Zeilenende −41 dB (vorher −25, roh −35). Windows-Spracherkennung 0,51 statt 0,42 im Mittel.
+  Beamerfenster lädt und startet die Datei, `ablauf.js` 56 OK.
+- **Offen:** nur gemessen, nicht gehört. Bleibt etwas übrig, steckt es in der Aufnahme; dann hilft neu aufnehmen.
+
 ## 2026-12-23 — Jury-Intro: Davids Stimme ist drin
 
 **David:** „den anfang logischerweise rausnehmen (das fick dich Jason am Ende bitte drin lassen), polier die mal auf dass
