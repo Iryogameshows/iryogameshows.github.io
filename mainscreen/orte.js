@@ -69,9 +69,11 @@
   }
   function mass() { var px = Math.min(window.devicePixelRatio || 1, 2) * faktor, w = Math.min(1920, Math.round(innerWidth * px)); return [w, Math.round(w * innerHeight / innerWidth)]; }
   function aufgeben(g) { console.warn('Ort aus:', g); tot = true; ende(); }
-  function ende() { html.classList.remove('ort-an', 'ort-szene'); raum = ''; if (ort) { try { ort.weg(); } catch (e) {} } ort = null; key = ''; if (wrap) wrap.remove(); wrap = null; }
+  function ende() { html.classList.remove('ort-an', 'ort-szene'); raum = ''; if (ort) { try { ort.weg(); } catch (e) {} } ort = window.__ort = null; key = ''; if (wrap) wrap.remove(); wrap = canvas = null; }
   function start(k) {
-    try { wrap = document.createElement('div'); wrap.id = 'ort'; wrap.setAttribute('data-nur-beamer', ''); wrap.style.cssText = 'position:fixed;inset:0;z-index:-2;pointer-events:none'; canvas = document.createElement('canvas'); canvas.style.cssText = 'width:100%;height:100%;display:block'; wrap.appendChild(canvas); canvas.addEventListener('webglcontextlost', function () { if (ort) aufgeben('Grafikkontext verloren'); });
+    try { wrap = document.createElement('div'); wrap.id = 'ort'; wrap.setAttribute('data-nur-beamer', ''); wrap.style.cssText = 'position:fixed;inset:0;z-index:-2;pointer-events:none'; canvas = document.createElement('canvas'); canvas.style.cssText = 'width:100%;height:100%;display:block'; wrap.appendChild(canvas); /* Nur der eigene Kontext zaehlt: weg() gibt den alten frei, und die Meldung dazu kommt erst an,
+         wenn der naechste Ort schon steht - sie schaltete sonst den neuen fuer den ganzen Abend ab. */
+      var eigene = canvas; canvas.addEventListener('webglcontextlost', function () { if (ort && canvas === eigene) aufgeben('Grafikkontext verloren'); });
       var m = mass(); raum = szene(k); ort = new window.Orte.Ort(canvas, m[0], m[1], window.Orte[raum ? k + ':' + raum : k], window.__ortProben || 32); key = k; sig = geo = ''; erst = schmutzig = true; document.body.insertBefore(wrap, document.body.firstChild); window.__ort = ort; letzt = seit = 0; lang = 25;
       /* Erst fuellen und uebersetzen, dann einblenden: bis dahin steht das Design aus styles.css. */
       ab = 0; if (raum) pruefeSzene(1e9); var meiner = ort; ort.bereit().then(function () { if (ort !== meiner) return; html.classList.toggle('ort-szene', !!raum); html.classList.add('ort-an'); ab = 0; schmutzig = true; requestAnimationFrame(bild); }); } catch (e) { aufgeben(e && e.message); }
