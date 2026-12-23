@@ -401,10 +401,11 @@ const Instrumente = (() => {
 })();
 
 /* ── Spielgeraeusche ──────────────────────────────────────────────────────
-   Sechs Ereignisse, eine kleine Hausband: Holz und Marimba fuer das Spiel,
-   Harfe und Horn fuer richtig, Tuba und Kontrabass fuer falsch, Blech und
-   Pauke fuer den Sieg. Alles in C, damit sich nichts reibt, wenn zwei
-   Geraeusche uebereinander liegen. */
+   Je Ereignis eine Aufnahme eines echten Vorgangs, keine Komposition. Zwei
+   Fassungen davor sind durchgefallen: Oszillatoren und kleine Melodien auf
+   echten Instrumenten ("die hoeren sich halt einfach krass ai an", David
+   2026-12-23). Er hat dann nach Gehoer ausgesucht. Nur Buzzer und Falsch sind
+   noch vorlaeufig. */
 const SFX = (() => {
   /** @type {AudioContext|null} */
   let ctx = null;
@@ -418,21 +419,18 @@ const SFX = (() => {
       comp.threshold.value = -8; comp.knee.value = 8; comp.ratio.value = 4;
       comp.attack.value = .004; comp.release.value = .2;
       comp.connect(ctx.destination);
-      bus = ctx.createGain(); bus.gain.value = .62; bus.connect(comp);
-      const hall = ctx.createGain(); hall.gain.value = .16;
-      bus.connect(hall); hall.connect(Instrumente.raum(ctx, comp, 1.1));
+      bus = ctx.createGain(); bus.connect(comp);
     }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
   }
   /** @param {string} name @param {number} at Versatz in Sekunden @param {number} v
-   *  @param {number} [ton] @param {{rate?:number, dauer?:number, ein?:number, aus?:number, ab?:number, seite?:number}} [o] */
-  function z(name, at, v, ton, o){
+   *  @param {{dauer?:number, aus?:number}} [o] */
+  function z(name, at, v, o){
     const c = ac();
-    Instrumente.spiel(c, bus, name, c.currentTime + .01 + at, Object.assign({ v, ton }, o));
+    Instrumente.spiel(c, bus, name, c.currentTime + .01 + at, Object.assign({ v }, o));
   }
   let enabled = storeGet('sfxEnabled') !== 'off';
-  let tack = false;
   return {
     get enabled(){ return enabled; },
     /** Fuer die 3D-Jury am Beamer (juryTonquelle): derselbe Ausgang, derselbe Schalter. */
@@ -443,65 +441,29 @@ const SFX = (() => {
       if (enabled) this.point();   // sofort hoerbar, dass er wieder an ist
       return enabled;
     },
-    // Gebuzzert: Schlag auf Holz, darueber ein Tischgloeckchen.
-    buzz(){ if(!enabled) return;
-      z('schlitz', 0, .42); z('holz', 0, .22);
-      z('marimba', .005, .34, 76); z('glocke', .01, .2, 88);
-    },
-    // Ein Punkt: Marimba und gezupfte Geigen, eine Quarte aufwaerts.
-    point(){ if(!enabled) return;
-      z('marimba', 0, .32, 79); z('pizz', 0, .16, 79);
-      z('marimba', .085, .36, 84); z('pizz', .085, .18, 84);
-    },
-    // Richtig: Harfe laeuft hoch, oben antworten Hoerner und Triangel.
-    correct(){ if(!enabled) return;
-      [72, 76, 79, 84].forEach((m, i) => { z('harfe', i * .07, .3, m); z('marimba', i * .07, .2, m); });
-      z('horn', .29, .2, 60); z('posaune', .29, .15, 64); z('trompete', .29, .12, 67); z('trompete', .29, .13, 72);
-      z('pizz', .29, .16, 84); z('triangel', .29, .07);
-    },
-    // Falsch: Tuba und Kontrabass, zwei Schritte abwaerts. Trocken, nicht boese.
-    wrong(){ if(!enabled) return;
-      z('tuba', 0, .3, 48); z('bass', 0, .3, 48); z('posaune', 0, .1, 60); z('pizz', 0, .12, 60);
-      z('tuba', .19, .36, 43); z('bass', .19, .36, 43); z('posaune', .19, .12, 55); z('pizz', .19, .12, 55); z('trommel', .19, .16);
-    },
-    // Uhr laeuft: Holz, abwechselnd hell und dunkel - tick, tack.
-    tick(){ if(!enabled) return;
-      tack = !tack;
-      z('claves', 0, .2, undefined, { rate: tack ? .8 : .66 });
-    },
-    // Sieg: Blaesertusch mit Pauke; der grosse nimmt Anlauf und bleibt stehen.
+    // Gebuzzert (vorlaeufig): die kleine Klingel an der Rezeption.
+    buzz(){ if(!enabled) return; z('klingel', 0, .86); },
+    // Ein Punkt: Glocke der Schreibmaschine am Zeilenende.
+    point(){ if(!enabled) return; z('schreibglocke', 0, .86); },
+    // Richtig: Klingel, und eine kleine Runde klatscht.
+    correct(){ if(!enabled) return; z('klingel', 0, .8); z('klatschen', .12, .38); },
+    // Falsch (vorlaeufig): zweimal auf Holz geklopft.
+    wrong(){ if(!enabled) return; z('klopfer', 0, .8); z('klopfer', .2, .9); },
+    // Uhr laeuft: eine Taste der Schreibmaschine.
+    tick(){ if(!enabled) return; z('taste', 0, .5); },
+    // Sieg: Applaus. Der grosse: der letzte Akkord einer Bigband, live im Club.
     fanfare(big){ if(!enabled) return;
-      /** @param {number} at @param {number[]} ak @param {number} v */
-      const tusch = (at, ak, v) => ak.forEach(m => z(m < 50 ? 'tuba' : m < 63 ? 'posaune' : 'trompete', at, v, m));
-      const C = [48, 60, 64, 67, 72], F = [53, 60, 65, 69, 77], G = [55, 59, 62, 67, 79];
-      [0, .13, .26].forEach(t => tusch(t, C, .15));
-      z('snare', 0, .1); z('snare', .13, .1); z('snare', .26, .12);
-      let ende = .42;
-      if (big){
-        tusch(.42, F, .19); z('pauke', .42, .3, undefined, { rate: 1.12 });
-        tusch(.74, F, .15); tusch(.87, G, .2); z('pauke', .87, .3, undefined, { rate: 1.26 });
-        z('besen', .5, .12, undefined, { dauer: .7, ein: .5 });
-        ende = 1.24;
-      }
-      const lang = big ? 2.2 : 1.1;
-      [[48, 'posauneL'], [60, 'hornL'], [64, 'posauneL'], [67, 'trompeteL'], [72, 'trompeteL']].forEach(([m, wer]) =>
-        z(String(wer), ende, big ? .2 : .17, Number(m), { dauer: lang * .6, aus: lang * .5 }));
-      z('pauke', ende, .42, undefined, { rate: .94 }); z('trommel', ende, .4); z('becken', ende, big ? .3 : .18);
-      [72, 76, 79, 84, 88, 91].slice(0, big ? 6 : 4).forEach((m, i) => z('harfe', ende + .05 + i * .06, .22, m));
-      if (big){
-        [48, 55, 64, 72, 79].forEach(m => z(m < 57 ? 'celli' : 'geigen', ende, .12, m, { ein: .35, dauer: 1.6, aus: 1.4 }));
-        z('windspiel', ende + .1, .14);
-      }
+      if (big) z('bigband', 0, .48); else z('beifall', 0, .65);
     },
     /** Alle Geraeusche der Reihe nach - zum Probehoeren im Menue.
      *  @returns {boolean} false, wenn der Ton gerade aus ist */
     preview(){
       if (!enabled) return false;
       /** @type {{name:string, ms:number}[]} */
-      const folge = [{name:'buzz',ms:0},{name:'point',ms:900},{name:'correct',ms:1700},
-                     {name:'wrong',ms:3000},{name:'tick',ms:3900},{name:'tick',ms:4300},{name:'fanfare',ms:4800}];
+      const folge = [{name:'buzz',ms:0},{name:'point',ms:1300},{name:'correct',ms:2600},
+                     {name:'wrong',ms:5400},{name:'tick',ms:6600},{name:'tick',ms:7300},{name:'fanfare',ms:8200}];
       folge.forEach(f => setTimeout(() => {
-        if (f.name === 'fanfare') this.fanfare(true); else this[f.name]();
+        if (f.name === 'fanfare') this.fanfare(false); else this[f.name]();
       }, f.ms));
       return true;
     },
@@ -516,7 +478,7 @@ function sfxPreview(btn){
   if (!SFX.preview()){ btn.textContent = '🔇 Ton ist aus'; setTimeout(() => { btn.textContent = '🎧 Töne probehören'; }, 1600); return; }
   const alt = btn.textContent;
   btn.disabled = true; btn.textContent = '🎧 läuft…';
-  setTimeout(() => { btn.disabled = false; btn.textContent = alt; }, 9000);
+  setTimeout(() => { btn.disabled = false; btn.textContent = alt; }, 13000);
 }
 
 // Drei Balken: der oberste voll golden (metallischer Verlauf), die zwei

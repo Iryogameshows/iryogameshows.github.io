@@ -5,6 +5,10 @@
    Aufnahmen von Orchesterinstrumenten, Lizenz CC0 1.0 (gemeinfrei):
    https://github.com/sgossner/VSCO-2-CE
 
+   Dazu einzelne Alltagsgeraeusche aus FSD50K (Freesound), nur Clips mit CC0 in den
+   Metadaten: https://huggingface.co/datasets/Fhrozen/FSD50k - die Zahl in FSD(...) ist die
+   Freesound-Nummer.
+
      node tools/klang/baue.mjs [Ordner]    (Ordner: Zwischenablage, Vorgabe tools/klang/quelle)
 
    Fehlende Aufnahmen werden geholt. Braucht ffmpeg. Als Zeichenkette in
@@ -38,21 +42,34 @@ const HOL = m => `Brass/F Horn/sus/MOHorn_sus_${m}_v2_1.wav`;
 const TUB = m => `Brass/Tuba/stac/Tuba3_stac_${m}_v2_rr1_Sum.wav`;
 const ORG = n => `Keys/Organ/Loud/Rode_Man3Open_${n}.wav`;
 const FLO = m => `Woodwinds/Flute/stac/LDFlute_stac_${m}_v2_rr1.wav`;
+const FSD = (n, teil = 'dev') => `fsd/${teil}/${n}.wav`;
+const FSD_NETZ = 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/';
+const MUS = t => `mus/${t}.mp3`;
+const MUS_NETZ = 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/';
 const P = 'Percussion/', V = 'VSCO 1 Percussion/', M = 'Miscellania Raw/Misc 1/';
 
 /** Name: [Laenge in s, [Tonhoehe oder 0, Datei], ...]
+ *  Drittes Feld wahlweise: Startstelle in s.
  *  Mehrere Dateien mit Tonhoehe 0 sind Spielarten: es klingt nie zweimal gleich. */
 const KOFFER = {
+  // Spielgeraeusche (SFX), David hat sie nach Gehoer ausgesucht
+  klingel:  [1.2, [0, FSD(434627)]],              // kleine Klingel an einer Rezeption
+  schreibglocke: [1.1, [0, FSD(433596, 'eval')]], // Schreibmaschine am Zeilenende
+  klatschen:[2.6, [0, FSD(138113)]],              // kleine Runde klatscht im Zimmer
+  beifall:  [5, [0, FSD(196091)]],               // begeisterter Applaus
+  // Letzter Akkord der U.S. Army Blues, live im Club (Public Domain Mark)
+  bigband:  [13.5, [0, MUS('U.S. Army Blues - Walk That Dog'), 192.45]],
+  klopfer:  [0.5, [0, FSD(406272)], [0, FSD(406278)]],
+  taste:    [0.35, [0, FSD(433600, 'eval')]],     // eine Taste der Schreibmaschine
+
   marimba:  [1.3, [48, MAR('C2')], [55, MAR('G2')], [65, MAR('F3')], [72, MAR('C4')], [79, MAR('G4')], [89, MAR('F5')]],
   glocke:   [1.8, [84, GLO('C5')], [96, GLO('C6')], [103, GLO('G6')]],
   harfe:    [2.0, [55, HAR('G3')], [65, HAR('F4')], [72, HAR('C5')], [79, HAR('G5')], [86, HAR('D6')]],
-  pizz:     [0.7, [59, PIZ('B2')], [66, PIZ('F#3')], [72, PIZ('C4')], [79, PIZ('G4')], [86, PIZ('D5')]],
   bass:     [1.2, [36, KBP('C1')], [44, KBP('G#1')], [52, KBP('E2')]],
   geigen:   [3.4, [62, GEI('D3')], [69, GEI('A3')], [76, GEI('E4')], [83, GEI('B4')]],
   celli:    [3.4, [36, CEL('C1')], [43, CEL('G1')], [50, CEL('D2')], [57, CEL('A2')]],
   trompete: [0.8, [60, TRS('C3')], [65, TRS('F3')], [70, TRS('A#3')], [77, TRS('F4')]],
   posaune:  [0.9, [41, POS('F1')], [46, POS('A#1')], [53, POS('F2')], [58, POS('A#2')], [65, POS('F3')]],
-  horn:     [0.8, [50, HOR('D2')], [57, HOR('A2')], [60, HOR('C3')]],
   tuba:     [0.8, [39, TUB('D#1')], [46, TUB('A#1')], [53, TUB('F2')]],
   trompeteL:[2.6, [67, TRL('G3')], [74, TRL('D4')]],
   posauneL: [2.6, [46, POL('A#1')], [53, POL('F2')], [61, POL('C#3')]],
@@ -69,14 +86,10 @@ const KOFFER = {
   schwell:  [4.4, [0, P + 'susCymb1-cresc-Median_v1.wav']],
   gong:     [4.0, [0, P + 'gongHit_mf.wav']],
   triangel: [1.8, [0, P + 'Triangle3-Hit_v2_rr1_Sum.wav']],
-  tamburin: [0.4, [0, P + 'Tamb1-Hit_v2_rr1_Sum.wav'], [0, P + 'Tamb1-Hit_v2_rr2_Sum.wav']],
   schuettel:[0.18, [0, V + "varWood/Camo's Shaker/shake1.wav"], [0, V + "varWood/Camo's Shaker/shake2.wav"]],
-  claves:   [0.2, [0, V + 'varWood/claves_mf_2.wav'], [0, V + 'varWood/claves_mp.wav']],
   holz:     [0.22, [0, V + 'varWood/wood_click3.wav'], [0, V + 'varWood/wood_click_f.wav'], [0, V + 'varWood/wood_click2_mp.wav']],
-  schlitz:  [0.5, [0, P + 'LogDrumLo_MedM_v2_rr1_Sum.wav'], [0, P + 'LogDrumLo_MedM_v2_rr2_Sum.wav']],
   conga:    [0.45, [0, P + 'Conga-HitN_v2_rr1_Sum.wav'], [0, P + 'Conga-HitN_v3_rr1_Sum.wav']],
   windspiel:[3.2, [0, V + 'varMetal/various/windchimes_fastAsc1.wav']],
-  ratsche:  [0.26, [0, P + 'Ratchet1-Crank_v1_rr1_Sum.wav'], [0, P + 'Ratchet1-Crank_v1_rr2_Sum.wav']],
   peitsche: [0.25, [0, V + 'varWood/slapstick2.wav']],
   glas:     [0.6, [0, M + 'glass_break2.wav'], [0, M + 'glass_break7.wav']],
   metall:   [0.8, [0, M + 'metal_hit8.wav'], [0, M + 'metal_hit2.wav'], [0, M + 'metal_hit6.wav']],
@@ -91,14 +104,14 @@ async function hol(pfad){
   const ziel = join(QUELLE, pfad);
   if (existsSync(ziel) && statSync(ziel).size) return ziel;
   mkdirSync(dirname(ziel), { recursive: true });
-  const r = await fetch(NETZ + pfad.split('/').map(encodeURIComponent).join('/'));
+  const r = await fetch(pfad.startsWith('fsd/') ? FSD_NETZ + pfad.slice(4) : pfad.startsWith('mus/') ? MUS_NETZ + encodeURIComponent(pfad.slice(4)) : NETZ + pfad.split('/').map(encodeURIComponent).join('/'));
   if (!r.ok) throw new Error(r.status + ' ' + pfad);
   writeFileSync(ziel, Buffer.from(await r.arrayBuffer()));
   return ziel;
 }
 /** Zuschneiden: Anlauf weg, Ende weich ausgeblendet, auf gleiche Spitze gebracht. */
-function schnitt(datei, dauer){
-  const roh = execFileSync('ffmpeg', ['-v', 'error', '-i', datei, '-ac', '1', '-ar', String(SR), '-af', 'highpass=f=28', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
+function schnitt(datei, dauer, ab = 0){
+  const roh = execFileSync('ffmpeg', ['-v', 'error', '-ss', String(ab), '-t', String(dauer + 1), '-i', datei, '-ac', '1', '-ar', String(SR), '-af', 'highpass=f=28', '-f', 'f32le', '-'], { maxBuffer: 1 << 28 });
   const x = new Float32Array(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length - roh.length % 4));
   let spitze = 0; for (const v of x) spitze = Math.max(spitze, Math.abs(v));
   let an = 0; while (Math.abs(x[an]) < spitze * .025) an++;
@@ -118,8 +131,8 @@ function schnitt(datei, dauer){
 const aus = {}; let bytes = 0, sek = 0;
 for (const [name, [dauer, ...teile]] of Object.entries(KOFFER)){
   aus[name] = [];
-  for (const [ton, pfad] of teile){
-    const mp3 = schnitt(await hol(pfad), dauer);
+  for (const [ton, pfad, ab] of teile){
+    const mp3 = schnitt(await hol(pfad), dauer, ab);
     bytes += mp3.length; sek += dauer;
     aus[name].push([ton, mp3.toString('base64')]);
   }
