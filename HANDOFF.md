@@ -12,6 +12,34 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — `a09cab5` Family Feud als Bahnsteig im Raum, ungeprüfter Zwischenstand, wartet auf Davids Urteil
+
+**David:** „aber das sieht nicht so aus wie die Originalfassung, das ist nicht so 3d, und sieht nicht so aus
+als würdest du die Skills nutzen die du hast". Vorbild ist der Hallen-Pilot `765b3ca`. Davor zum Schild um den
+Show-Namen: „gefällt mir nicht".
+
+- **Gemacht:** `tools/orte/bahnsteig.mjs` (nur `game-screen`): Klapptafel am Stahlträger, Frage im Leuchtkasten,
+  Teams als Überseekoffer mit Buzzer und Zettel, Fehler als Gepäckanhänger, Runde und Punkte am Gleisschild,
+  dahinter ein Zug. `dinge.mjs` = gemeinsame Dinge. `motor.mjs`: freie Kamera (`kamera`, `frei()`), Tafel im
+  Raum (`raum`). `mainscreen/orte.js`: `SZENEN` liest nur Inhalte, die Seite selbst ist ausgeblendet
+  (`html.ort-szene`).
+- **Warum so:** Die erste Fassung legte Schilder pixelgenau auf die Felder der Webseite, dadurch blieb alles
+  frontal und flach. Verworfen: diese Fassung mit Licht, Fenster und Tafeln weiter nachzubessern. Der Name der
+  Show steht im Bahnsteig nicht mehr, der Hallen-Pilot hatte auch keinen.
+- **Die anderen Shows** laufen in Design T noch in der flachen Halle (`bahnhof.mjs`), dort inzwischen ohne
+  Namensschild, mit ruhigeren Tafeln und ohne weiße Striche.
+- **Geprüft:** Notbehelf ohne Node (Beamerseite als Rahmen im Browser der App, RTX 3060, 1280x720): Feud normal,
+  lange Frage, 2 Fehlerstempel, dreistellige Punkte; Jeopardy läuft daneben weiter; 0 Meldungen, 30 Bilder/s
+  (so begrenzt).
+- **Offen:** `check.js`, `beamer.js`, `shots.js` nicht gelaufen: Node fehlt auf BASEMENT2, winget wartet auf die
+  Windows-Abfrage. `vendor/orte.js` ist mit esbuild 0.28.2 direkt gebaut. Nicht angesehen: drei Teams, acht
+  Antworten, Aufdecken in Bewegung, Wechsel Feud → Finale, Momente aus `buehne.js` (zielen auf die alten Felder).
+- **Fallstricke:** Weiße Striche im Standbild = NaN-Pixel in der Summe; `isnan()` streicht der D3D-Übersetzer weg,
+  `max(x, 0.)` wirkt. Ein nachgeladenes `<link>` für die Handschrift wirkte im Beamer nicht (vermutlich räumt der
+  Spiegel es weg), `FontFace` geht. Verdecktes Browserfenster rechnet nicht fertig.
+- **Skills:** `frontend-design`, `caveman`, `agent-skills` aus den Originalquellen nach `~/.claude/skills`
+  geladen. Mit der Cloud-Sitzung nicht abgeglichen, sie war von hier nicht lesbar.
+
 ## 2026-12-23 — Zwischenstand: Orte als Design, Bahnhof in Arbeit (unterbrochen)
 
 **David:** „ich meinte eher so wie dus vorhin gemacht hast mit sporthalle und so", „ich meine nicht
