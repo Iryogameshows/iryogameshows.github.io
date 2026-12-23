@@ -10018,6 +10018,80 @@ body:has(#jury-screen.active) { height: 100vh; }
 .jury-borte { position: absolute; z-index: 8; top: 0; left: 0; right: 0; height: 6.4cqh; pointer-events: none;
   background: radial-gradient(ellipse 50% 100% at 50% 0, var(--stoff) 0 84%, #E9C25A 86% 98%, transparent 100%) 0 0 / 8.333cqw 100%; filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
 
+/* ── W Tiefsee, G Weltraum, Y Zuckerladen, Z Lava ─────────────────────────
+   Vier Welten mit 3D-Koerpern hinter der Show (mainscreen/stoffe3d.js). Hier
+   nur das Material der Felder: Glas mit Luftblasen, Bordplatten, Zuckerguss,
+   Basalt mit Glut. Aufbau und Groessen kommen aus der Basis. */
+:root[data-theme="W"] {
+  --brd-surface: linear-gradient(180deg, rgba(5,58,68,.72), rgba(2,28,38,.82)); --brd-tex: linear-gradient(transparent, transparent); --brd-radius: 26px;
+  --brd-frame: 0 0 0 3px rgba(95,240,216,.55), 0 0 0 9px rgba(6,60,70,.85), 0 24px 50px rgba(0,8,14,.6); --brd-well: rgba(1,18,26,.75); --brd-inner: rgba(95,240,216,.25);
+  --tile: linear-gradient(168deg, #137783 0%, #0B525F 52%, #073946 100%); --tile-hover: linear-gradient(168deg, #1A909C, #0B5564); --tile-tex: radial-gradient(circle at 92% 24%, rgba(255,255,255,.18) 0 4px, transparent 5px), radial-gradient(circle at 88% 58%, rgba(255,255,255,.12) 0 2.5px, transparent 3.5px);
+  --tile-edge: inset 0 0 0 1.5px rgba(120,235,220,.42), inset 0 2px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,8,14,.45); --tile-radius: 18px; --tile-fg: #F2FFFC; --tile-font: 'Unbounded', sans-serif; --tile-num: #FFC2AE; --tile-num-glow: 0 2px 6px rgba(0,16,24,.7);
+  --tile-dim-fg: rgba(232,251,247,.5); --tile-head: linear-gradient(180deg, #FFB9A2, #F0866A); --tile-head-fg: #2A0B05; --tile-used: rgba(3,32,42,.7); --tile-rule: rgba(95,240,216,.35); --tile-bar: #04303A;
+  --tile-open: linear-gradient(168deg, #FFC6B2 0%, #FF9477 100%); --tile-open-edge: inset 0 2px 0 rgba(255,255,255,.55), 0 0 34px rgba(255,140,110,.65); --tile-open-fg: #2A0B05; --tile-open-dim: rgba(42,11,5,.7); --tile-pts-bg: rgba(42,11,5,.12); --tile-pts-rule: rgba(42,11,5,.3);
+  --tile-pick: rgba(95,240,216,.25); --tile-pick-fg: #D8FFF7; --tile-right: linear-gradient(180deg, #2FD08F, #0E7D55); --tile-right-fg: #02170F; --tile-reveal: thWAuf .8s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes thWAuf { 0% { transform: translateY(26px) scale(.7); opacity: .2; border-radius: 60px; } 60% { transform: translateY(-5px) scale(1.03); opacity: 1; } 100% { transform: none; } }
+:root[data-theme="W"] :is(.tile-answer, .jeopardy-cat, .wwds-cat .wc-name) { font-weight: 600; letter-spacing: -.2px; }
+:root[data-theme="W"] :is(.jeopardy-cell, .tile-num, .wwds-cat .wc-num) { font-family: 'Unbounded', sans-serif; font-weight: 700; }
+:root[data-theme="W"] { --ico-fill:#FFAB91; --ico-fstroke:#FFD9CC; --ico-fsw:1.2; --ico-line:#E8FBF7; --ico-cut:#02222C; --ico-dim:rgba(232,251,247,.28); --ico-filter:drop-shadow(0 0 9px rgba(95,240,216,.5)); }
+:root[data-theme="G"] { --ico-fill:#E2FA66; --ico-fstroke:#F3FFC0; --ico-fsw:1.2; --ico-line:#F1F3EF; --ico-cut:#05070B; --ico-dim:rgba(241,243,239,.28); --ico-filter:drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+:root[data-theme="Y"] { --ico-fill:#D81B60; --ico-fstroke:#8E0F3E; --ico-fsw:1.2; --ico-line:#4A1230; --ico-cut:#FFFFFF; --ico-dim:rgba(74,18,48,.25); --ico-filter:drop-shadow(0 3px 4px rgba(142,15,62,.25)); }
+:root[data-theme="Z"] { --ico-fill:#FFB03A; --ico-fstroke:#FFDFA6; --ico-fsw:1.2; --ico-line:#FFF0E2; --ico-cut:#140A07; --ico-dim:rgba(255,240,226,.28); --ico-filter:drop-shadow(0 0 10px rgba(255,98,20,.6)); }
+:root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) :is(.team-panel .t-score, .jeopardy-team .jt-score, .wwds-team .wt-money, .team-panel .t-name, .jeopardy-team .jt-name, .wwds-team .wt-name) { color: #FFFFFF; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+:root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .wwds-team { background-color: var(--panel); }
+/* Beide Schriften gibt es nur in einer Staerke - nachgemachtes Fett laeuft zu. */
+:root:is([data-theme="Y"], [data-theme="Z"]) body { font-synthesis: none; }
+:root[data-theme="Y"] .wwm-rung.safe :is(.wwm-amt, .wwm-num) { color: var(--accent-text); }
+:root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tp-team { background-color: var(--panel); }
+:root[data-theme="Z"] :is(.ddf-question, .pih-item, .tp-question) { font-family: 'Zilla Slab', serif; font-weight: 700; }
+:root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile.open :is(.tile-pts, .tile-num) { color: var(--tile-open-fg); text-shadow: none; }
+:root[data-theme="W"] .jeopardy-cat { font-size: .82rem; line-height: 1.25; }
+
+:root[data-theme="G"] {
+  --brd-surface: linear-gradient(180deg, rgba(24,29,38,.86), rgba(12,15,21,.9)); --brd-tex: linear-gradient(transparent, transparent); --brd-radius: 10px;
+  --brd-frame: 0 0 0 2px #59646F, 0 0 0 8px #171C24, 0 0 0 9px #59646F, 0 24px 50px rgba(0,0,0,.65); --brd-well: rgba(6,8,12,.8); --brd-inner: rgba(127,196,220,.22);
+  --tile: linear-gradient(180deg, #333D4A 0%, #252D38 55%, #1D242E 100%); --tile-hover: linear-gradient(180deg, #3E4A59, #28313D); --tile-tex: radial-gradient(circle, #6B7886 0 1.6px, #12161D 2.2px, transparent 2.8px) 7px 6px/8px 8px no-repeat, radial-gradient(circle, #6B7886 0 1.6px, #12161D 2.2px, transparent 2.8px) calc(100% - 7px) 6px/8px 8px no-repeat, radial-gradient(circle, #6B7886 0 1.6px, #12161D 2.2px, transparent 2.8px) 7px calc(100% - 6px)/8px 8px no-repeat, radial-gradient(circle, #6B7886 0 1.6px, #12161D 2.2px, transparent 2.8px) calc(100% - 7px) calc(100% - 6px)/8px 8px no-repeat;
+  --tile-edge: inset 0 0 0 1px #4C5866, inset 0 1px 0 1px rgba(255,255,255,.14), 0 6px 14px rgba(0,0,0,.5); --tile-radius: 5px; --tile-fg: #F1F3EF; --tile-font: 'Antonio', sans-serif; --tile-num: #E2FA66; --tile-num-glow: 0 0 14px rgba(226,250,102,.35);
+  --tile-dim-fg: rgba(241,243,239,.5); --tile-head: linear-gradient(180deg, #F0EDE4, #CFCBBF); --tile-head-fg: #14181D; --tile-used: rgba(13,17,23,.8); --tile-rule: rgba(127,196,220,.3); --tile-bar: #0B0E13;
+  --tile-open: linear-gradient(180deg, #F2FFB0 0%, #D3EE4E 100%); --tile-open-edge: inset 0 1px 0 rgba(255,255,255,.7), 0 0 32px rgba(214,240,80,.5); --tile-open-fg: #14180A; --tile-open-dim: rgba(20,24,10,.7); --tile-pts-bg: rgba(20,24,10,.12); --tile-pts-rule: rgba(20,24,10,.32);
+  --tile-pick: rgba(226,250,102,.2); --tile-pick-fg: #F3FFC0; --tile-right: linear-gradient(180deg, #4ADE80, #17803F); --tile-right-fg: #03180B; --tile-reveal: thGAuf .6s cubic-bezier(.3,.9,.3,1);
+}
+/* Luftschleuse: die Platte faehrt aus der Mitte auseinander. */
+@keyframes thGAuf { 0% { clip-path: inset(0 50% 0 50%); filter: brightness(2); } 45% { clip-path: inset(0 46% 0 46%); filter: brightness(2); } 100% { clip-path: inset(0 0 0 0); filter: none; } }
+:root[data-theme="G"] :is(.tile-answer, .jeopardy-cat, .wwds-cat .wc-name) { font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+:root[data-theme="G"] :is(.jeopardy-cell, .tile-num, .wwds-cat .wc-num, .t-score, .jt-score) { font-family: 'Antonio', sans-serif; font-weight: 700; letter-spacing: 1px; }
+:root[data-theme="G"] .jeopardy-cat { font-size: 1.1rem; }
+
+:root[data-theme="Y"] {
+  --brd-surface: linear-gradient(180deg, #FFFFFF, #FFF3EF); --brd-tex: linear-gradient(transparent, transparent); --brd-radius: 30px;
+  --brd-frame: 0 0 0 6px #FFFFFF, 0 0 0 12px #F58FAE, 0 26px 44px rgba(142,15,62,.25); --brd-well: #FFE3E3; --brd-inner: rgba(216,27,96,.18);
+  --tile: linear-gradient(180deg, #E23A74 0%, #CB1757 60%, #B80F4B 100%); --tile-hover: linear-gradient(180deg, #EC4C83, #C9185A); --tile-tex: linear-gradient(180deg, rgba(255,255,255,.26) 0 30%, transparent 46%);
+  --tile-edge: inset 0 -4px 0 rgba(110,4,44,.35), 0 6px 12px rgba(142,15,62,.25); --tile-radius: 22px; --tile-fg: #FFFFFF; --tile-font: 'Lilita One', cursive; --tile-num: #FFE9B8; --tile-num-glow: 0 2px 0 rgba(110,4,44,.55);
+  --tile-dim-fg: rgba(255,255,255,.75); --tile-head: linear-gradient(180deg, #8FEBD3, #4FCDB0); --tile-head-fg: #053A2E; --tile-used: #FBD9DC; --tile-rule: rgba(255,255,255,.45); --tile-bar: #A80D45;
+  --tile-open: linear-gradient(180deg, #FFEFB5 0%, #FFCE57 100%); --tile-open-edge: inset 0 -4px 0 rgba(150,90,0,.25), 0 8px 18px rgba(200,130,0,.35); --tile-open-fg: #4A1230; --tile-open-dim: rgba(74,18,48,.7); --tile-pts-bg: rgba(74,18,48,.1); --tile-pts-rule: rgba(74,18,48,.25);
+  --tile-pick: rgba(255,200,74,.45); --tile-pick-fg: #4A1230; --tile-right: linear-gradient(180deg, #5FE0A6, #23B27A); --tile-right-fg: #03291A; --tile-reveal: thYAuf .7s cubic-bezier(.3,1.5,.5,1);
+}
+@keyframes thYAuf { 0% { transform: scale(.4, .2); } 35% { transform: scale(1.12, .82); } 60% { transform: scale(.94, 1.1); } 80% { transform: scale(1.03, .97); } 100% { transform: none; } }
+:root[data-theme="Y"] :is(.tile-answer, .jeopardy-cat, .jeopardy-cell, .tile-num, .wwds-cat .wc-name, .wwds-cat .wc-num) { font-family: 'Lilita One', cursive; font-weight: 400; letter-spacing: .4px; }
+:root[data-theme="Y"] .q-text { font-weight: 700; }
+
+:root[data-theme="Z"] {
+  --brd-surface: linear-gradient(180deg, rgba(34,25,21,.92), rgba(18,12,10,.94)); --brd-tex: linear-gradient(transparent, transparent); --brd-radius: 14px;
+  --brd-frame: 0 0 0 3px #57443A, 0 0 0 9px #1B1310, 0 0 26px 6px rgba(255,98,20,.45), 0 26px 50px rgba(0,0,0,.7); --brd-well: #0C0706; --brd-inner: rgba(255,106,26,.3);
+  --tile: linear-gradient(180deg, #51423A 0%, #3A2E28 50%, #2A201B 100%); --tile-hover: linear-gradient(180deg, #614F45, #3C2F28); --tile-tex: linear-gradient(transparent, transparent);
+  --tile-edge: inset 0 1px 0 rgba(255,230,205,.2), inset 0 -3px 0 rgba(0,0,0,.4), 0 0 0 1px #150D0A, 0 6px 14px rgba(0,0,0,.55); --tile-radius: 8px; --tile-fg: #FFF0E2; --tile-font: 'Bowlby One', sans-serif; --tile-num: #FFB03A; --tile-num-glow: 0 0 16px rgba(255,120,30,.6);
+  --tile-dim-fg: rgba(255,240,226,.5); --tile-head: linear-gradient(180deg, #FFB851, #F47A1E); --tile-head-fg: #1C0A03; --tile-used: rgba(20,13,11,.85); --tile-rule: rgba(255,150,60,.3); --tile-bar: #140C09;
+  --tile-open: linear-gradient(180deg, #FFD983 0%, #FF9A2E 60%, #F26E12 100%); --tile-open-edge: inset 0 1px 0 rgba(255,255,255,.6), 0 0 40px rgba(255,110,20,.8); --tile-open-fg: #1C0A03; --tile-open-dim: rgba(28,10,3,.7); --tile-pts-bg: rgba(28,10,3,.14); --tile-pts-rule: rgba(28,10,3,.35);
+  --tile-pick: rgba(255,140,40,.28); --tile-pick-fg: #FFE7C4; --tile-right: linear-gradient(180deg, #4CCB7C, #176B3A); --tile-right-fg: #03180B; --tile-reveal: thZAuf .8s cubic-bezier(.2,.8,.3,1);
+}
+/* Das Gestein glueht auf, bevor es seine Farbe findet. */
+@keyframes thZAuf { 0% { filter: brightness(.25) saturate(1.6); transform: scale(.96); } 40% { filter: brightness(2.4) saturate(1.3); transform: scale(1.03); } 100% { filter: none; transform: none; } }
+:root[data-theme="Z"] :is(.tile-answer, .jeopardy-cat, .jeopardy-cell, .tile-num, .wwds-cat .wc-name, .wwds-cat .wc-num) { font-family: 'Bowlby One', sans-serif; font-weight: 400; letter-spacing: 0; }
+:root[data-theme="Z"] .jeopardy-cat { font-size: .84rem; line-height: 1.2; }
+:root[data-theme="Z"] .q-text { font-weight: 700; font-size: 1.75rem; }
+@media (prefers-reduced-motion: reduce) { :root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile { animation: none; } }
+
 /* ── Echtes Material am Beamer (mainscreen/welt.js setzt html.welt-an) ──
    Die Wand dahinter ist jetzt unruhig: matte Schrift bekommt einen dunklen
    Hof, sonst verschwindet sie auf den Ziegeln. */
