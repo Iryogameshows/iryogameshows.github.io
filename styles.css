@@ -10127,8 +10127,18 @@ html.ort-an :is(.board, .jeopardy-board, .wwm-ladder, #tournament-board-content,
 html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::before, html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::after { display: none !important; }
 html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt), html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt) * { color: transparent !important; text-shadow: none !important; background: none !important; border-color: transparent !important; }
 html.ort-an :is(.q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text), html.ort-an :is(.ddf-player, .pih-score) { color: #1B140D !important; text-shadow: none !important; }
-html.ort-an :is(.team-panel, .jeopardy-team, .wwds-team) * { color: #FFF8E6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.45) !important; }
+html.ort-an .pih-score, html.ort-an .pih-score :not(.pmini-av) { color: #1B140D !important; text-shadow: none !important; }
+html.ort-an .finale-big-q, html.ort-an .finale-big-q * { color: #1B140D !important; text-shadow: none !important; }
+html.ort-an #main-logo { filter: drop-shadow(0 2px 2px rgba(0,0,0,.7)) drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+html.ort-an .winner-text { color: transparent !important; text-shadow: none !important; }
+html.ort-an :is(#ddf-vote-grid, #final-scores, .finale-header, .finale-scores, .finale-reveal-cards) :not(b, strong, .pts, .finale-title, .finale-score-pts, .finale-reveal-pts, .finale-reveal-answer) { color: #F6EEDC !important; }
+html.ort-an :is(.pih-bid-row, .pih-team, .result-card, .finale-score-card, .finale-reveal-team, .finale-big-q) { background: none !important; box-shadow: none !important; border-color: transparent !important; }
+html.ort-an :is(.pih-bid-diff, .pih-team-hint, .jeopardy-clue-cat) { color: #D9CDB4 !important; opacity: 1; }
+html.ort-an :is(.tp-catchip, .tp-answer) { background: none !important; box-shadow: none !important; border-color: transparent !important; color: #FFF2D6 !important; }
+html.ort-an :is(.team-panel, .jeopardy-team, .wwds-team, .tp-team) * { color: #FFF8E6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.45) !important; }
 html.ort-an :is(.round-bar, #round-info, .ddf-alive, .ddf-note, .pih-note) { color: #FFF2D6 !important; text-shadow: 0 0 3px #0D0A08, 0 1px 8px #0D0A08, 0 0 18px #0D0A08; opacity: 1; }
+/* Das Spiel steht als Ding im Raum: von der Seite bleibt nichts stehen */
+html.ort-szene :is(.screen.active, #main-logo) { visibility: hidden !important; }
 html.ort-an body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
 
 /* ── Echtes Material am Beamer (mainscreen/welt.js setzt html.welt-an) ──
