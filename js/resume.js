@@ -217,8 +217,11 @@ function resumeGame(ohneKlick){
       ensurePlayersConnected();
       showScreen('jury-screen');
       // Offenes Schreiben/Abstimmen geht mit den schon abgegebenen Eingaben weiter.
+      if (juryState.phase === 'schreiben' && juryState.zeitEnde && !juryState.timeUp && juryState.zeitEnde < Date.now() + 5000)
+        juryState.zeitEnde = Date.now() + 15000;   // waehrend des Neuladens abgelaufen: 15 s, damit die Handys wieder da sind
       juryKanalAbgleich();
       juryRender();
+      if (!juryState.timeUp) juryUhrLauf();
     }
     if (d.show === 'tp'){
       Object.assign(tpState, s, { spinning: false });

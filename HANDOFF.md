@@ -12,6 +12,26 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury: 90-Sekunden-Uhr beim Schreiben, Hintergrundmusik mit Waschmaschine
+
+**David:** „einen 90 sekunden timer während dem Schreiben der sätze", „eine dauerhafte Hintergrundmusik", „gern auch mit ein
+bisschen Kellerambiente (so ne Waschmaschine im Hintergrund)".
+
+- **Uhr:** Vorgabe 90 statt 60 s, groß am Beamer und auf jedem Handy, letzte 10 s rot mit Tick. Bei null schickt das Handy seinen
+  Entwurf, 2 s später sammelt der Host von selbst ein. Fehlt ein Satz von einem Gast ohne Handy oder hat niemand etwas, bleibt
+  „Zeit um!" stehen und der Host entscheidet. Hängt an einer festen Endzeit (`zeitEnde`), zählt also nach F5 richtig weiter.
+  Gespeicherte 60 (alte Vorgabe) werden einmalig zu 90, `jurySettings.v = 2`.
+- **Musik:** `js/jury-musik.js`, fünf Stücke im Wechsel (`vendor/musik/jury-*.mp3`), darunter durchgehend die Waschmaschine. Leiser
+  bei Urteil, Entlarvung und in den letzten 10 s, still im Intro. Knopf „🎵 Musik aus/an" im GM-Fenster und am Handy-GM.
+- **Quellen:** John Bartmann, Sammlung Public-Domain-Music auf Hugging Face; CC0 1.0 für „Robot Gypsy Jazz" per Websuche bestätigt,
+  die übrigen vier nicht einzeln nachgesehen. Waschmaschine: radio aporee, München, Public Domain Mark. David hat die sechs
+  Downloads freigegeben. Neu bauen: `node tools/klang/baue.mjs --jury`.
+- **Geprüft:** neu `tools/shots/juryzeit.js` 12 OK (Host, Beamer, Handy, F5, Undo, Musik); `ablauf.js` 56 OK, `rueckfall.js` 15 OK,
+  `shots.js` fünf Zustände × 3 ohne Befund, `check.js --types` ohne Meldung. Stückwechsel und Naht der Waschmaschine gemessen.
+- **Offen:** Musik nur gemessen, nicht gehört. „Robot Gypsy Jazz" hat laut Messung die meisten tiefen Anschläge; stört das David,
+  in `STUECKE` streichen. Lautstärke am Abend: `LAUT` in `js/jury-musik.js`.
+- **Fallstrick:** Testserver ohne Range springen beim Vorspulen an den Anfang, für Nahttests Blob-URLs nehmen.
+
 ## 2026-12-23 — Jury-Intro: Nebengeräusche aus der Stimme entfernt
 
 **David:** „a ist am besten finde ich. nur müssen halt die Hintergrund geräusche und so raus. also a nochmal polieren".

@@ -81,7 +81,7 @@ let juryData = {
 let juryState = {
   active:false,
   players:[], order:[], themaPos:0,
-  runden:3, juryAnzahl:2, roundTime:60,
+  runden:3, juryAnzahl:2, roundTime:90,
   /* jury → thema → schreiben → text (je Text erst ohne, dann mit Urteil)
      → stimmen → stand → naechste Runde … → entlarvung → naechste Jury … → done */
   phase:'jury',
@@ -91,7 +91,7 @@ let juryState = {
   textIdx:0, urteil:false,
   round:0, eingaben:{}, hostTexte:{},
   verlauf:[], tipps:{}, stand:[], enthuellt:0, benutzt:[],
-  timer:0, timerInt:null, timeUp:false, bericht:'',
+  zeitEnde:0, timerInt:null, timeUp:false, bericht:'',
 };
 
 /* ── Die geheimen Regeln stehen in js/jury-regeln.js ───────────────────── */
@@ -174,7 +174,7 @@ const JURY_HAND = `<svg viewBox="0 0 200 240" aria-hidden="true"><path d="M70 24
 /* ── Start und Ende ────────────────────────────────────────────────────── */
 
 const juryUndoStack = makeUndo(() => juryState, ['timerInt'], () => {
-  stopRoundClock(juryState, 'jury-timer');
+  juryStopTimer();   // zurueck ins Schreiben: ohne Uhr, „Zeit neu“ startet sie wieder
   juryState.active = true;
   juryKanalAbgleich();
   juryRender();
@@ -198,11 +198,11 @@ function startJury(){
       name:p.name, avatar:p.avatar, color:p.color, key:p.key, score:0,
     })),
     order: shuffled(themen), themaPos:0,
-    runden: zahl('jury-rounds', 3, 1, 5), juryAnzahl: zahl('jury-count', 2, 1, 3), roundTime: zahl('jury-time', 60, 0, 600),
+    runden: zahl('jury-rounds', 3, 1, 5), juryAnzahl: zahl('jury-count', 2, 1, 3), roundTime: zahl('jury-time', 90, 0, 600),
     phase:'jury', juryNr:0, runde:0, jury:[], texte:[], textIdx:0, urteil:false,
     round: juryState.round || 0, eingaben:{}, hostTexte:{},
     verlauf:[], tipps:{}, stand:[], enthuellt:0, benutzt:[],
-    timer:0, timerInt:null, timeUp:false, bericht:'',
+    zeitEnde:0, timerInt:null, timeUp:false, bericht:'',
   };
   juryUndoStack.reset();
   juryNeueBesetzung();
@@ -265,8 +265,11 @@ function juryOeffnen(){
   juryUndoStack.save();
   juryState.round = nextRoundId(juryState.round);
   juryState.eingaben = {}; juryState.hostTexte = {};
+  // Ende vor dem Phasenwechsel setzen: der schickt den Kopf samt Restzeit an die Handys.
+  juryState.timeUp = false;
+  juryState.zeitEnde = juryState.roundTime ? Date.now() + juryState.roundTime * 1000 : 0;
   juryPhase('schreiben');
-  if (juryState.roundTime) juryStartTimer();
+  juryUhrLauf();
 }
 /** Der Text eines Spielers: vom Host eingetragen schlaegt Handy.
  *  @param {JurySpieler} p @returns {string} */
@@ -429,8 +432,70 @@ function juryFinish(){
   SFX.fanfare(true);
 }
 
-function juryStartTimer(){ if (juryState.phase === 'schreiben' && juryState.roundTime) startRoundClock(juryState, 'jury-timer'); }
-function juryStopTimer(){ juryState.timeUp = false; stopRoundClock(juryState, 'jury-timer'); }
+/* ── Schreibzeit ───────────────────────────────────────────────────────────
+   Eigene Uhr statt startRoundClock: sie haengt an einer festen Endzeit. So geht
+   sie nach einem Neuladen richtig weiter, laeuft auch im verdeckten Fenster
+   nicht nach, und die Handys zaehlen dieselbe Zeit herunter (kopf.zeit). */
+const JURY_KNAPP = 10;         // ab hier rot und mit Tick
+/** Neu starten, auch vom Knopf „Zeit neu“. */
+function juryStartTimer(){
+  const s = juryState;
+  if (s.phase !== 'schreiben' || !s.roundTime) return;
+  s.timeUp = false;
+  s.zeitEnde = Date.now() + s.roundTime * 1000;
+  if (juryKanal.ref) juryKanal.ref.child('kopf/zeit').set(juryZeitFuersHandy()).catch(() => {});
+  juryUhrLauf();
+  updateGamemaster();
+}
+function juryStopTimer(){
+  const s = juryState;
+  if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; }
+  s.timeUp = false; s.zeitEnde = 0;
+  juryUhrZeigen(-1);
+}
+/** @param {number} rest Sekunden, -1 = keine Uhr */
+function juryUhrZeigen(rest){
+  const el = document.getElementById('jury-timer');
+  if (!el) return;
+  el.textContent = rest < 0 ? '' : rest ? '⏱ ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : '⏱ Zeit um!';
+  el.classList.toggle('knapp', rest >= 0 && rest <= JURY_KNAPP);
+}
+/** Was das Handy zum Mitzaehlen braucht: Serverzeit beim Schreiben plus Restsekunden. */
+function juryZeitFuersHandy(){
+  const rest = Math.ceil((juryState.zeitEnde - Date.now()) / 1000);
+  return rest > 0 ? { start: firebase.database.ServerValue.TIMESTAMP, dauer: rest } : null;
+}
+function juryUhrLauf(){
+  const s = juryState;
+  if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; }
+  if (s.phase !== 'schreiben' || !s.zeitEnde) { juryUhrZeigen(-1); return; }
+  let alt = -1;
+  const lauf = () => {
+    if (juryState !== s || s.phase !== 'schreiben') { clearInterval(s.timerInt); s.timerInt = null; return; }
+    const rest = Math.max(0, Math.ceil((s.zeitEnde - Date.now()) / 1000));
+    if (rest === alt) return;
+    const erste = alt < 0; alt = rest;
+    juryUhrZeigen(rest);
+    if (rest) { if (rest <= JURY_KNAPP && !erste) SFX.tick(); return; }
+    clearInterval(s.timerInt); s.timerInt = null;
+    s.timeUp = true;
+    SFX.point();
+    updateGamemaster();
+    // Die Handys schicken bei null ihren letzten Entwurf - dem noch Zeit lassen.
+    const ende = s.zeitEnde;
+    setTimeout(() => { if (juryState === s && s.zeitEnde === ende) juryZeitUm(); }, 2000);
+  };
+  s.timerInt = setInterval(lauf, 200);
+  lauf();
+}
+/** Zeit abgelaufen: selbst einsammeln. Nicht, wenn noch keiner etwas hat oder ein Gast
+ *  ohne Handy fehlt - dessen Satz tippt der Host ein, das entscheidet er. */
+function juryZeitUm(){
+  const s = juryState;
+  if (s.phase !== 'schreiben' || !s.timeUp) return;
+  if (!s.players.some(juryTextVon) || s.players.some((/** @type {JurySpieler} */ p) => !p.key && !juryTextVon(p))) return;
+  juryEinsammeln();
+}
 
 /* Toene zum Urteil, im Takt der CSS-Verzoegerungen (.jury-buehne, --d in
    styles.css: 0,5 s + 1,25 s je Puppe, Summe bei 4,4 s). */
@@ -483,6 +548,7 @@ function juryKopf(){
       optionen: j.optionen.map(id => ({ id, t:juryRegel(id).kurz })) })),
     protokoll: s.verlauf.map((/** @type {any} */ v) => ({ name:v.name, text:v.text, noten:v.noten })),
   };
+  if (text) k.zeit = juryZeitFuersHandy();
   if (!text){
     k.wert = juryTippWert(); k.fehl = JURY_FEHLTIPP;
     k.texte = juryMitStimmen() ? s.texte.map((/** @type {JuryText} */ t) => ({ uid:t.uid, text:t.text })) : [];
@@ -632,6 +698,7 @@ function juryRender(){
     + (sum >= 8 ? ' jubel' : '') + (t && sum <= 1 ? ' sturz' : '') + (s.phase === 'done' ? ' jubel' : '');
   juryFortschrittZeigen();
   updateGamemaster();
+  JURY_MUSIK.anwerfen();
 }
 function juryFortschrittZeigen(){
   const s = juryState;
@@ -698,14 +765,15 @@ function juryLoad(){
 }
 juryLoad();
 function jurySaveSettings(){
-  storeSetJson('jurySettings', { runden:juryState.runden, anzahl:juryState.juryAnzahl, zeit:juryState.roundTime, tourMode:fieldVal('jury-tour-mode') });
+  storeSetJson('jurySettings', { runden:juryState.runden, anzahl:juryState.juryAnzahl, zeit:juryState.roundTime, v:2, tourMode:fieldVal('jury-tour-mode') });
 }
 function juryLoadSettings(){
   const s = storeGetJson('jurySettings');
   if (!s) return;
   if (s.runden != null) fieldSet('jury-rounds', s.runden);
   if (s.anzahl != null) fieldSet('jury-count', s.anzahl);
-  if (s.zeit != null) fieldSet('jury-time', s.zeit);
+  // Bis v:2 waren 60 die Vorgabe und standen bei jedem im Speicher, gewaehlt oder nicht.
+  if (s.zeit != null) fieldSet('jury-time', !s.v && s.zeit === 60 ? 90 : s.zeit);
   if (s.tourMode === 'team' || s.tourMode === 'einzel') fieldSet('jury-tour-mode', s.tourMode);
 }
 
@@ -826,6 +894,7 @@ function juryGmControlsHtml(pfx){
     + `<button class="gm-btn gm-gold" onclick="${pfx}gmShowScreen('jury-setup-screen')">Nochmal</button>
        <button class="gm-btn gm-gray" onclick="${pfx}gmShowScreen('menu-screen')">Zum Menü</button>`;
   if (juryUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}juryUndo()">↩ Undo</button>`;
+  if (s.phase !== 'intro') b += `<button class="gm-btn gm-gray" onclick="${pfx}juryMusikUmschalten()">🎵 Musik ${JURY_MUSIK.an ? 'aus' : 'an'}</button>`;
   return b;
 }
 
@@ -868,7 +937,7 @@ function updateGamemasterJury(){
   <div class="panel">
     <div class="panel-head"><span>🏆 Wertung</span></div>
     ${[...s.players].sort((a, b) => b.score - a.score).map(p => `<div class="money"><span>${escapeHtml(p.label)}</span><strong>${p.score}</strong></div>`).join('')}
-    ${s.phase === 'schreiben' && s.roundTime ? `<div class="hint-line">${s.timeUp ? 'Zeit abgelaufen' : s.timerInt ? '⏱ Zeit läuft' : ''}</div>` : ''}
+    ${s.phase === 'schreiben' && s.roundTime ? `<div class="hint-line">${s.timeUp ? 'Zeit abgelaufen — bitte einsammeln, es fehlt noch etwas.' : s.timerInt ? '⏱ Zeit läuft, danach wird von selbst eingesammelt.' : ''}</div>` : ''}
   </div>
   ${gmNotesPanelHtml()}
   </div>

@@ -251,6 +251,9 @@
   #jury-thema{font-family:var(--font-display);font-size:1.45rem;font-weight:800;line-height:1.2;color:var(--accent-text);text-align:center;}
   #jury-text{height:7.4em;resize:none;padding:13px 15px;border-radius:12px;border:2px solid rgba(var(--fg-rgb),.2);background:var(--field-bg);color:var(--fg);font:700 1.1rem/1.35 var(--font-body);outline:none;-webkit-appearance:none;appearance:none;}
   #jury-text:focus{border-color:rgba(var(--gold-rgb),.6);background:var(--field-bg-focus);}
+  #jury-uhr{text-align:center;font-size:1.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--fg);}
+  #jury-uhr:empty{display:none;}
+  #jury-uhr.knapp{color:var(--st-bad);}
   #jury-rest{text-align:right;font-size:.8rem;margin-top:-8px;color:rgba(var(--fg-rgb),.55);font-variant-numeric:tabular-nums;}
   #screen-jury .btn{max-width:400px;}
   #screen-jury .btn:disabled{opacity:.45;box-shadow:none;}
@@ -707,6 +710,7 @@
 
   <!-- DIE JURY SPINNT -->
   <div id="screen-jury" class="screen">
+    <div id="jury-uhr" role="timer"></div>
     <div id="jury-thema"></div>
     <div id="jury-schreiben" style="display:flex;flex-direction:column;gap:14px;">
       <textarea id="jury-text" placeholder="Dein Satz" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"></textarea>
@@ -1511,7 +1515,24 @@
       }
     });
   }
+  /* Restzeit: der Host schreibt Serverzeit und Dauer, hier wird nur gezaehlt. Bei null geht
+     der Entwurf sofort raus, der Host sammelt zwei Sekunden spaeter ein. */
+  let juryVersatz = 0, juryNull = 0;
+  firebase.database().ref('.info/serverTimeOffset').on('value', s => { juryVersatz = Number(s.val()) || 0; });
+  function juryUhr(){
+    const el = document.getElementById('jury-uhr'), z = juryK && juryK.modus === 'text' && juryK.zeit;
+    const an = juryDran() && !juryFertig && z && Number(z.start) > 0 && Number(z.dauer) > 0;
+    const rest = an ? Math.max(0, Math.min(Number(z.dauer), Math.ceil((z.start + z.dauer * 1000 - Date.now() - juryVersatz) / 1000))) : -1;
+    const t = rest < 0 ? '' : rest ? '⏱ ' + Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : 'Zeit um!';
+    if (el.textContent !== t) { el.textContent = t; el.classList.toggle('knapp', rest >= 0 && rest <= 10); }
+    if (rest === 0 && juryNull !== z.start){
+      juryNull = z.start;
+      if (document.getElementById('jury-text').value.trim()) { clearTimeout(juryTippTimer); jurySchreiben(false).catch(() => {}); }
+    }
+  }
+  setInterval(juryUhr, 250);
   function showJury(){
+    juryUhr();
     if (!screenActive('screen-jury')) showScreen('screen-jury');
     if (!juryRef) juryEigeneHolen();
     const sig = juryK.round + ':' + juryFertig;

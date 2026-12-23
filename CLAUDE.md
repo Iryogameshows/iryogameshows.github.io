@@ -206,7 +206,8 @@ js/
   pih.js        Der Preis ist heiß
   tp.js         Trivial Pursuit (Glücksrad statt Brett, Tortenstücke, Finalfrage)
   jury-regeln.js  die 100 geheimen Regeln der Jury samt Wortlisten; geprüft mit tools/shots/juryregeln.js
-  jury.js       Die Jury spinnt (Ablauf, Handytexte; 3D siehe mainscreen/jury.js)
+  jury.js       Die Jury spinnt (Ablauf, Handytexte, Schreibzeit; 3D siehe mainscreen/jury.js)
+  jury-musik.js Hintergrundmusik der Jury: fünf Stücke im Wechsel, darunter die Waschmaschine; geprüft mit tools/shots/juryzeit.js
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)

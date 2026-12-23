@@ -10278,6 +10278,13 @@ html.jury3d #jury-punkte .pih-score { font-size: 2.5vh; padding: 2px 8px; backgr
 html.jury3d #jury-punkte .pih-score * { color: inherit; font-family: inherit; }
 html.jury3d .jury-kopf { position: absolute; z-index: 7; top: 1.4vh; right: 1.6vw; width: auto; gap: 1em; padding: .1em .6em; background: rgba(12,9,6,.72); color: #F3E3BE; font-size: 3vh; font-weight: 400; min-height: 0; }
 html.jury3d #jury-timer:empty { display: none; }
+/* Schreibzeit: gross, das Publikum schaut vom Handy kurz hoch. */
+#jury-screen:has(.p-schreiben) #jury-timer { font-size: 1.7em; line-height: 1; }
+html.jury3d #jury-screen:has(.p-schreiben) .jury-kopf { flex-direction: column; align-items: flex-end; gap: .1em; padding: .25em .6em .3em; }
+html.jury3d #jury-screen:has(.p-schreiben) #jury-timer { font-size: 7.4vh; }
+#jury-timer.knapp { color: #FF6B4A; animation: juryKnapp 1s ease-in-out infinite; }
+@keyframes juryKnapp { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { #jury-timer.knapp { animation: none; } }
 html.jury3d #jury-screen:not(:has(:is(.p-jury, .p-thema, .p-schreiben))) .jury-kopf { display: none; }
 
 /* Richtungen, deren --tile-open durchsichtig ist: dort kommt die Farbe sonst

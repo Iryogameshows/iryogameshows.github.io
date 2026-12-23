@@ -2,7 +2,10 @@
      vendor/klang.js          Spielgeraeusche (SFX in js/core.js)
      vendor/musik/<intro>.mp3 Musik der Film-Intros (INTRO_MUSIK in js/intro.js)
 
+     vendor/musik/jury-*.mp3  Hintergrundmusik der Jury (js/jury-musik.js)
+
      node tools/klang/baue.mjs [Ordner]   (Ordner fuer die Originale, Vorgabe tools/klang/quelle)
+     node tools/klang/baue.mjs --jury     nur die Musik der Jury
 
    Fehlende Originale werden geholt. Braucht ffmpeg. David hat alles nach Gehoer
    ausgesucht.
@@ -18,8 +21,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), VENDOR = join(HIER, '../../vendor');
-const QUELLE = process.argv[2] || join(HIER, 'quelle');
-const NETZ = { fsd: 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/', mus: 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/' };
+const NUR_JURY = process.argv.includes('--jury'), QUELLE = process.argv.slice(2).find(a => !a.startsWith('--')) || join(HIER, 'quelle');
+const NETZ = { fsd: 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/', mus: 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/', ia: 'https://archive.org/download/' };
 const FSD = (n, teil = 'dev') => ['fsd', `${teil}/${n}.wav`], MUS = t => ['mus', t + '.mp3'];
 /** Klaenge, die bis 8e7b05e im Browser gerechnet wurden (SFX, INTRO_TON), einmal aufgenommen. */
 const EIGEN = n => ['eigen', n + '.flac'];
@@ -45,11 +48,17 @@ const MUSIK = {
   arcade:      { von: EIGEN('arcade'), treffer: 0, hit: 0 },   // die Automatenmusik von vorher ohne Trommeln: David: "primaer hat mich eigentlich generell nur die Paukenschlaege gestoert"
 };
 const MUSIK_DAUER = 26;
+/** Hintergrund der Jury, ganze Stuecke. John Bartmann, CC0 1.0 (Album „Public Domain Soundtrack Music", Free Music
+ *  Archive; fuer „Robot Gypsy Jazz" nachgesehen, die uebrigen aus derselben gemeinfreien Sammlung). */
+const JURY = { tee: 'Mad Hatter Tea Party', robot: 'Robot Gypsy Jazz', picknick: 'Picnic On The Seine', grappa: 'Another Grappa, Monsieur?', cafe: 'Mellow Cafe Vibe' };
+/** Waschmaschine in einer Muenchner Altbauwohnung, radio aporee, Public Domain Mark 1.0. Vor 2:20 spielt der Nachbar
+ *  Klavier, bei 3:45 faehrt ein Laster vorbei: beides ausgelassen. */
+const KELLER = { von: ['ia', 'aporee_72206_84317/2WohnzimmerAltbauWaschmaschinelauftKlavierdrunter.mp3'], stuecke: [[142, 208], [242, 316]] };
 
 const SR = 44100;
 async function hol([art, pfad]){
   if (art === 'eigen') return join(HIER, 'eigen', pfad);
-  const ziel = join(QUELLE, art, pfad);
+  const ziel = join(QUELLE, art, pfad.replace(/\?/g, '_'));   // Windows kennt kein ? im Dateinamen
   if (existsSync(ziel) && statSync(ziel).size) return ziel;
   mkdirSync(dirname(ziel), { recursive: true });
   const r = await fetch(NETZ[art] + pfad.split('/').map(encodeURIComponent).join('/'));
@@ -69,6 +78,23 @@ async function geraeusch({ von, ab = 0, dauer, aus, filter }){
   for (let i = 0; i < n; i++) y[i] *= g * Math.min(1, i / e) * Math.pow(Math.min(1, (n - i) / a), 1.6);
   return ffmpeg(['-f', 'f32le', '-ac', '1', '-ar', String(SR), '-i', '-', '-c:a', 'libmp3lame', '-q:a', '5', '-f', 'mp3', '-'], Buffer.from(y.buffer));
 }
+/** LUFS eines Ausschnitts nach den Filtern. */
+function lufsVon(args){ const t = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args, '-f', 'null', '-'], { encoding: 'utf8' }).stderr; return Number(/I:\s+(-?[\d.]+) LUFS/.exec(t.slice(t.lastIndexOf('Summary')))?.[1]); }
+async function jury(){
+  mkdirSync(join(VENDOR, 'musik'), { recursive: true });
+  for (const [name, titel] of Object.entries(JURY)){
+    const q = ['-i', await hol(MUS('John Bartmann - ' + titel)), '-map', '0:a'];
+    // Stille am Ende weg; um 2,5 kHz etwas zurueck, damit man am Tisch reden kann.
+    const f = 'areverse,silenceremove=start_periods=1:start_threshold=-55dB,afade=t=in:d=0.4,areverse,equalizer=f=2600:t=q:w=0.8:g=-3', l = lufsVon([...q, '-af', f + ',ebur128']);
+    ffmpeg(['-y', ...q, '-map_metadata', '-1', '-af', `${f},volume=${-20 - l}dB`, '-ar', String(SR), '-c:a', 'libmp3lame', '-b:a', '112k', join(VENDOR, 'musik', `jury-${name}.mp3`)]);
+  }
+  const [a, b] = KELLER.stuecke, k = ['-i', await hol(KELLER.von)];
+  const f = `[0:a]atrim=${a[0]}:${a[1]},asetpts=PTS-STARTPTS[a];[0:a]atrim=${b[0]}:${b[1]},asetpts=PTS-STARTPTS[b];[a][b]acrossfade=d=5:c1=qsin:c2=qsin,highpass=f=45,lowpass=f=1900,equalizer=f=420:t=q:w=0.7:g=4`;
+  const l = lufsVon([...k, '-filter_complex', f + ',ebur128']);
+  ffmpeg(['-y', ...k, '-filter_complex', `${f},volume=${-28 - l}dB,alimiter=limit=0.5:level=0`, '-map_metadata', '-1', '-ar', String(SR), '-c:a', 'libmp3lame', '-b:a', '80k', join(VENDOR, 'musik', 'jury-keller.mp3')]);
+}
+await jury();
+if (NUR_JURY) { console.log('Musik der Jury: ' + Object.keys(JURY).length + ' Stuecke und der Keller'); process.exit(0); }
 const klang = {};
 for (const [name, was] of Object.entries(GERAEUSCHE)) klang[name] = (await geraeusch(was)).toString('base64');
 writeFileSync(join(VENDOR, 'klang.js'), '/* Erzeugt von tools/klang/baue.mjs - nicht von Hand aendern. Quellen und Lizenzen stehen dort. */\nwindow.KLANG=' + JSON.stringify(klang) + ';\n');
