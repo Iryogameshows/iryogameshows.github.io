@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Livegang: Branch `claude/serene-ramanujan-21ceoo` auf `master`
+
+**David:** „stell live, das steht doch in der Md".
+
+- **Gemacht:** `master` per Fast-Forward von `8e7b05e` auf den Arbeitsbranch gesetzt (64 Commits: zehn Orte, Nachtschicht,
+  neue Töne, räumliche Intros, aufgewertete Designs, vier 3D-Designs). Die Regel „nur Arbeitsbranch" ist damit erledigt,
+  es gilt wieder: Push auf `master` ohne Rückfrage (CLAUDE.md).
+- **Rechner BASEMENT2:** Node 26.15.1 ist per winget installiert, die GitHub-Anmeldung ist gespeichert. Ein
+  Anmeldefenster von 04:22 Uhr hing fest; Push neu gestartet, dann ging es sofort.
+- **Offen:** Zurück ginge es mit einem Revert auf `8e7b05e`. Echter Beamer nicht geprüft. Der Cache-Buster deckt am
+  Beamer nur `aufdecken.js` ab, im Zweifel dort Strg+F5.
+
 ## 2026-12-23 — `04d7c04` `1bb59d8` `6788b32` und Folgecommit: Zehn Orte, alle Shows als Dinge im Raum
 
 **David:** „hab ich nicht gesagt keine Fragen?" (auf meine Rückfrage, ob der Bahnsteig der Stil für alle ist).
