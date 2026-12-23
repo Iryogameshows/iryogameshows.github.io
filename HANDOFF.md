@@ -12,6 +12,52 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — `16dbd20` `498ec4e` `060eeed` `721a9cb` `541c17c` `68146ce` `129e936` `8d65603` `ce2d8c7` `cff6421` Nachtschicht: Fehlersuche über alles
+
+**David:** „Durchsuche mit 2 Agents den Code nach Fehlern, verbessere ihn, und such auch sonst nach Fehlern,
+zb. durchsichtige Flächen oder so in Themes. druchsuch ALLES". Nur Arbeitsbranch, `master` unberührt.
+
+- **Vorgehen:** zwei lesende Agenten (Spiellogik und Handys; Designs und Beamer), dazu eigene Messung. Jeden
+  Fund vor dem Fix selbst am Code geprüft.
+- **Hätte die Show getroffen:**
+  - Beamer: Nach der ersten Jeopardy-Frage war die Kulisse für den Rest der Show weg (`aufdecken.js` löschte alles
+    mit `[data-nur-beamer]`). Der Bahnhof stürzte bei jedem Aufdecken ab und schaltete sich bei jedem
+    Bildschirm- oder Designwechsel für den Abend ab.
+  - Turnier-Direktstart sperrte alle Handys aus. Nach einem TP-Sieg blieb das GM-Fenster in der nächsten Show bei
+    TP. Eine übersprungene Schätzfrage blockierte den Buzzer. „Beenden" ließ Overlays über dem Menü stehen.
+  - Doppelklick zählte doppelt: Strike, Finalantwort, Finalpunkte, nächste Runde, DDF- und PIH-Auswertung.
+  - Abgebrochenes Turnierspiel bekam das Ergebnis der nächsten Show. Nach F5 fehlten bei DDF, PIH und Jury die
+    Teams. Nachzügler blieben ausgesperrt. Fünf Gamepad-Knöpfe ohne Wirkung.
+- **Lesbarkeit:** Zustände (`.lead`, `.turn`, `.last`) ersetzten die Kachel durch 7 bis 9 % Farbe; Schrift mit
+  30 bis 45 % Deckkraft; feste Gründe mit Schrift aus der Richtung. Regeln: BAUPLAN 4.9, Orte 4.10.
+- **Neu im Repo:** `tools/shots/kontrast.js` (Schrift gegen echte Bildpunkte), `rueckfall.js` (15 Fälle),
+  `basis.js`. Begründung gegen „kein neues Testwerkzeug": `shots.js` meldete 1404 Bilder ohne Befund, während die
+  Messung über 1000 Stellen fand.
+- **Geprüft:** am Stand `ce2d8c7`: `check.js` und `--types` ohne Meldung, `shots.js` 54 Zustände × 26 Designs = 1404 Bilder ohne
+  Befund, `ablauf.js` 56 OK, `geraete.js` 55 OK (iPhone-Profile in WebKit), `rueckfall.js` 15 OK, `beamer.js` 18 Bilder ohne
+  Fehler. Kontrast am Beamer vorher → nachher: WWDS 205 → 5, Jeopardy 40 → 2, WWM 273 → 8, PIH 255 → 68, DDF 213 → 128,
+  Turnier 123 → 28. Rest vor allem Emojis, Herzen und gewollt Blasses. `cff6421` danach nur an Feud, Finale, TP, WWDS geprüft.
+  Gegenprobe: gegen `03d677f` scheitern 14 der 15 Fälle in `rueckfall.js`. 20 Designwechsel am Beamer: höchstens
+  2 aktive Grafikkontexte.
+- **Bewusst nicht geändert:** „kommt noch" im Turnier und unbelegte Strike-Kästen bleiben blass. Durchgeh-Seite
+  nicht angefasst.
+- **Offen:**
+  - `pages.yml` hängt den Cache-Buster am Beamer nur an `aufdecken.js`. Nach dem Livegang können `welt.js`,
+    `orte.js`, `buehne.js` und `vendor/orte.js` kurz alt bleiben. Braucht das `workflow`-Recht.
+  - PIH kennt nur zwei Teams, im Turnier mit drei stehen die übrigen „ohne Team" (Absicht unklar).
+  - Feud mit drei Teams ohne Finalfragen zeigt trotzdem „Das große Finale" (Absicht unklar).
+  - TP, DDF, PIH, Jury: „Fürs Turnier bereit", aber ohne Knopf zum Eintragen.
+  - `buehne.js`: Verlässt der Host Ergebnis oder Frage mitten im Moment, liegt der Schleier bis zu 3 s darüber
+    (am Code, nicht nachgestellt).
+  - Bahnhof: nur Family Feud steht im Raum. Aufbau eines Orts dauert rund 6 s, so lange steht das flache Design.
+  - Echter Beamer, 1920×1080, echte Handys: nicht geprüft.
+- **Rechner BASEMENT2:** Node liegt nur als Archiv im temporären Ordner, die Installation per winget wartet auf die
+  Windows-Abfrage. Git hat keinen Namen; Commits liefen mit der Kennung `Claude <noreply@anthropic.com>`.
+  Der Push wartete auf die GitHub-Anmeldung.
+- **Fallstricke:** `isnan()` streicht der D3D-Übersetzer weg. `[data-nur-beamer]` nie pauschal löschen. Tests mit
+  Zeitlimit und viele parallele Browser füllen den Speicher, dann stirbt das Beamerfenster im Test. Eine Messung
+  mitten im Einblenden zeigt für alle Texte 1,1.
+
 ## 2026-12-23 — `a09cab5` Family Feud als Bahnsteig im Raum, ungeprüfter Zwischenstand, wartet auf Davids Urteil
 
 **David:** „aber das sieht nicht so aus wie die Originalfassung, das ist nicht so 3d, und sieht nicht so aus
