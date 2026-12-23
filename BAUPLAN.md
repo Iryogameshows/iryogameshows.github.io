@@ -341,6 +341,16 @@ ein Team wurde übersprungen.
 **Ein neues Spiel setzt ALLES zurück**, auch den Undo-Stapel. Ohne
 `reset()` holte „↩ Undo" im ersten Zug den Spielstand des vorigen Spiels.
 
+**Was verzögert wirkt, braucht einen Griff zum Abbrechen.** Der Teamwechsel nach
+einem Strike kommt 750 ms später, die nächste Finalfrage 800 ms. Ohne gemerkten
+Timer zählte ein Doppelklick zweimal, Undo nahm den Strike zurück, aber das Team
+wechselte trotzdem. Undo, Rundenwechsel und „Beenden" räumen den Timer ab
+(`feudStrikeAbbrechen`, `feudFinaleAbbrechen`, `498ec4e`).
+
+**„Beenden" kennt jedes Overlay.** Was außerhalb der Screens am `body` hängt
+(Jeopardy-Frage, Gleichstand, Titelkarte), gehört in die Liste in `gmQuitShow`.
+Sonst liegt es über dem Menü, und nur F5 hilft.
+
 ### 3.5 Anzeige folgt dem Zustand — überall
 
 Ändert sich etwas, das im GM-Panel steht, gehört `updateGamemaster()` dazu.
@@ -375,6 +385,12 @@ Weitere Fallstricke an diesen Kanälen:
   alten Knoten stehen — und die Sperre mit ihm. Bei leerer Liste `null`.
 - **Wer zuerst drückt, gewinnt: `transaction`, nicht `set`.** Zwei gleichzeitige
   Finger ergeben sonst zwei Drehungen.
+- **Direkt nach dem Verbinden ist jede Liste leer.** Wer sie sofort zurückschreibt,
+  löscht sie: Der Direktstart aus dem Turnier sperrte so jedes Handy aus
+  (`lockedNames: []`). Erst `once('value')`, dann schreiben (`498ec4e`).
+- **Namen sind keine Schlüssel.** `. # $ / [ ]` sind in Firebase verboten und werfen
+  sofort, noch vor jedem `.catch`. Durch `fbSchluessel()`, auf dem Handy dieselbe
+  Regel in `amExcluded()`.
 - **Nur Verweise nach Firebase, keine Nutzlast.** Das Turnier merkt sich den
   *Dateinamen* eines Jeopardy-Boards, nicht das Board — mit eingebetteten
   Bildern sind das mehrere Megabyte bei jedem Schreibvorgang.
@@ -573,6 +589,37 @@ Leinwand, wenn nicht der Spiegel animiert, sondern das Beamerfenster:
   mitten im Lauf) räumt sofort auf. Neues Skript im Deploy-Cache-Buster
   (`pages.yml`) eintragen.
 
+### 4.9 Flächen decken, Schrift wird gemessen
+
+Der Grund einer Richtung ist gemustert oder bewegt sich. Eine Fläche mit wenigen
+Prozent Deckkraft, auf der Text steht, ist dort keine Fläche.
+
+- **Ein Zustand legt sich über die Kachel, er ersetzt sie nicht.** `.lead` und
+  `.active` setzten `background` auf 9 % Gold; die Schrift blieb die der Kachel und
+  stand im Zuckerladen weiß auf Creme. Richtig: `linear-gradient(gold, gold),
+  var(--tile-tex), var(--tile)`.
+- **Schrift auf einer Kachel nimmt `--tile-fg`**, nicht `--accent-text` und nicht
+  `--fg`. Der Akzent stand dort pink auf pink.
+- **Leise Zeilen nehmen `--muted`**, nicht die Textfarbe mit 35 %. Gemessen waren
+  das 2,1 bis 2,6, nötig sind 4,5.
+- **`--tile-dim-fg` gilt nur für verdeckte Felder.** Woanders benutzt, war sie bei
+  Papier und Memphis Weiß auf Weiß.
+- Prüfen mit `node tools/shots/kontrast.js <show> "" beamer`. `shots.js` meldet
+  solche Stellen nicht.
+
+### 4.10 Orte am Beamer (`tools/orte/`, `mainscreen/orte.js`)
+
+- **Das Spiel steht als Ding im Raum**, nicht auf den Feldern der Webseite. Die
+  erste Fassung legte Schilder pixelgenau auf die Seite und blieb flach (David,
+  2026-12-23: „das ist nicht so 3d"). Je Show ein Leser in `SZENEN` (nur Inhalte)
+  und eine Szene mit freier Kamera, Vorbild `bahnsteig.mjs`.
+- **Freigegebene Grafikkontexte melden sich verspätet.** Der Zuhörer prüft, ob
+  die Meldung seinen eigenen Canvas meint, sonst schaltet der alte Ort den neuen ab.
+- **Animationen im Test wirklich ablaufen lassen.** Der Ort stürzte bei jedem
+  Aufdecken ab, und jedes Standbild sah gut aus.
+- Körnung aus `rau`/`wolke` (Tabelle), nie Sinus je Bildpunkt; Texturen höchstens
+  1536 breit. Der Beamer steht beim Aufbau sonst sekundenlang still.
+
 ---
 
 ## 5 · Abnahme
@@ -660,6 +707,8 @@ node shots.js                           # alles, 1280x720, rund 5 Minuten
 node shots.js --shows jeop,buzzer --themes E,Studio --size 1920x1080
 node shots.js --basis                   # vor der Änderung: Studio-Blau merken
 node shots.js --vergleich               # danach: 0 Abweichungen erwartet
+GPU=1 node kontrast.js feud "" beamer   # Schrift gegen echte Bildpunkte, je Show rund 1,5 min
+GPU=1 node rueckfall.js                 # Doppelklick, Undo, Beenden, Turnierplatz: 15 Fälle, 40 s
 ```
 
 ### 5.1 Drei Regeln für den Test selbst

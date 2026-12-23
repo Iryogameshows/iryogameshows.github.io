@@ -30,6 +30,15 @@ node tools/shots/shots.js --vergleich         # Studio-Blau gegen die Basis
 Shows: `feud`, `jeop`, `wwm`, `wwds`, `gm`, `buzzer`, `buzzer-login`.
 `--themes E,J,Studio` grenzt die Richtungen ein, `--size` die Fenstergroesse.
 
+Danach die Schrift messen, je beruehrte Show, im echten Beamerfenster:
+
+```bash
+GPU=1 node tools/shots/kontrast.js pih "" beamer
+```
+
+`shots.js` sieht keine durchsichtigen Flaechen: am 2026-12-23 meldete es 1404
+Bilder ohne Befund, die Messung fand ueber 1000 Stellen.
+
 ## Auswerten - beides, nicht nur eins
 
 1. **Befunde lesen** (Ende der Ausgabe, Exit-Code 1 bei Befunden): JS-Fehler,
