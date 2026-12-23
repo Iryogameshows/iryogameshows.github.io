@@ -864,7 +864,7 @@ function pushGamemasterHtmlToFirebase(html) {
    weiter fest in die Ecke.
    Farbe ueber light-dark(): helle Richtungen setzen color-scheme:light
    (themeGmHtml), dort war Hellrot auf Creme kaum lesbar. */
-const GM_QUIT_CSS = `.gm-quit{flex-shrink:0;padding:6px 12px;border-radius:8px;border:1px solid rgba(232,69,60,.6);background:rgba(232,69,60,.16);color:light-dark(#B42318,#FF8A80);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;}
+const GM_QUIT_CSS = `.gm-quit{flex-shrink:0;padding:6px 12px;border-radius:8px;border:1px solid rgba(232,69,60,.6);background:color-mix(in srgb,#E8453C 16%,var(--panel,#101538));color:light-dark(#B42318,#FF8A80);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer;white-space:nowrap;}
 .gm-quit.fix{position:fixed;top:8px;right:8px;z-index:50;}
 .gm-quit:hover,.gm-quit:focus-visible{background:rgba(232,69,60,.32);outline:2px solid light-dark(#B42318,#FF8A80);outline-offset:1px;}
 .gm-head-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}`;

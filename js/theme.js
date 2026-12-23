@@ -895,8 +895,12 @@ body{background:var(--bg);background-image:var(--bg-img);background-size:var(--b
 .gm-title{color:var(--accent-text);}
 .panel,.score-card,.score-row{background:var(--panel);border-color:var(--line);}
 .score-row{border-left-color:var(--team);}
-.answer.hidden{background:rgba(var(--fg-rgb),.06);border-color:rgba(var(--fg-rgb),.18);}
-.info-card{background:rgba(var(--accent-text-rgb),.08);border-color:rgba(var(--accent-text-rgb),.3);color:var(--fg);}
+/* Deckend: Punkte, Streifen und Berge der Richtung liefen sonst durch die Antwortzeilen */
+.answer.hidden{background:color-mix(in srgb,var(--fg) 7%,var(--panel));border-color:rgba(var(--fg-rgb),.18);}
+.answer.shown{background:color-mix(in srgb,#22C55E 17%,var(--panel));}
+details.panel{background:color-mix(in srgb,var(--fg) 3%,var(--panel));border-color:rgba(var(--fg-rgb),.12);}
+.score-card.active{background:color-mix(in srgb,rgb(var(--gold-rgb)) 12%,var(--panel));}
+.info-card{background:color-mix(in srgb,var(--accent-text) 9%,var(--panel));border-color:rgba(var(--accent-text-rgb),.3);color:var(--fg);}
 .gm-btn.gold,.gm-btn.gm-gold{background:linear-gradient(180deg,rgb(var(--gold-rgb)),var(--gold-deep));color:var(--on-accent);}
 .gm-btn.red,.gm-btn.gm-red,.gm-btn.blue,.gm-btn.gm-blue,.gm-btn.orange,.gm-btn.gm-orange,.gm-btn.purple{color:#fff;}
 .notes-panel textarea{background:rgba(var(--fg-rgb),.05);color:var(--fg);}

@@ -1158,8 +1158,9 @@ body {
   font-size: .65rem; font-weight: 700; text-transform: uppercase;
   letter-spacing: 2px; color: inherit; opacity: .8;
 }
+/* Auf einer Kachel gilt deren Schriftfarbe: der Akzent stand im Zuckerladen pink auf pink */
 .finale-score-pts {
-  font-family: var(--font-display); font-size: 2.5rem; color: var(--accent-text);
+  font-family: var(--font-display); font-size: 2.5rem; color: var(--tile-fg, var(--accent-text));
 }
 /* Gleichstand um Platz 2 (js/feud.js, feudShowTieChoice): wie das
    Ausscheiden, aber ohne Klick - gewaehlt wird im GM-Fenster. */
@@ -1223,7 +1224,7 @@ body {
 .finale-reveal-answer.hit { color: #22C55E; }
 .finale-reveal-answer.miss { color: #E8453C; }
 .finale-reveal-pts {
-  font-family: var(--font-display); font-size: 2rem; color: var(--accent-text);
+  font-family: var(--font-display); font-size: 2rem; color: var(--tile-fg, var(--accent-text));
 }
 /* Niedriges Fenster (Beamer-Popout 1280x720): die Aufloesung war in allen
    Richtungen 157-280 px zu hoch, die Vergleichskarten ganz ausserhalb
@@ -3640,7 +3641,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   /* deckt: die Joker stehen frei auf dem Grund, am Beamer vor bewegten Bildern */
   background:color-mix(in srgb, var(--panel) 94%, var(--fg));border:2px solid rgba(var(--gold-rgb),.55);
 }
-.wwm-ll.used{opacity:.45;text-decoration:line-through;border-color:rgba(var(--fg-rgb),.15);color:rgba(var(--fg-rgb),.3);}
+.wwm-ll.used{opacity:.55;text-decoration:line-through;border-color:rgba(var(--fg-rgb),.25);color:rgba(var(--fg-rgb),.7);}
 .wwm-ladder{
   width:210px;flex-shrink:0;display:flex;flex-direction:column-reverse;gap:clamp(1px, .6vh - 2px, 3px);
   background:rgba(0,0,0,.25);border-radius:12px;padding:clamp(6px, 1.2vh, 10px);
@@ -9378,7 +9379,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: #161616;
   --tile-num: #111111;
   --tile-num-glow: none;
-  --tile-dim-fg: #555555;
+  --tile-dim-fg: #A09C92;
   --tile-bar: rgba(244,241,234,.05);
   --tile-rule: transparent;
   --tile-open: #2D5BD7;
@@ -9701,7 +9702,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    2,1-2,6 fuer die Teamnamen, 1,1-2,0 fuer die Antwort. */
 :root[data-theme-hell] :is(.finale-score-name, .finale-reveal-name),
 :root[data-theme="S"] :is(.finale-score-name, .finale-reveal-name),
-:root[data-theme="J"] :is(.finale-score-name, .finale-reveal-name) { color: rgba(var(--fg-rgb),.72); }
+:root[data-theme="J"] :is(.finale-score-name, .finale-reveal-name) { color: color-mix(in srgb, var(--tile-fg, var(--fg)) 82%, transparent); opacity: 1; }
 :root[data-theme-hell] .finale-reveal-answer.hit,
 :root[data-theme="S"] .finale-reveal-answer.hit { color: #15803D; }
 :root[data-theme-hell] .finale-reveal-answer.miss,
@@ -10146,6 +10147,8 @@ html.ort-an :is(.pih-bid-diff, .pih-team-hint, .jeopardy-clue-cat) { color: #D9C
 html.ort-an :is(.tp-catchip, .tp-answer) { background: none !important; box-shadow: none !important; border-color: transparent !important; color: #FFF2D6 !important; }
 html.ort-an :is(.team-panel, .jeopardy-team, .wwds-team, .tp-team) * { color: #FFF8E6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.45) !important; }
 html.ort-an :is(.round-bar, #round-info, .ddf-alive, .ddf-note, .pih-note) { color: #FFF2D6 !important; text-shadow: 0 0 3px #0D0A08, 0 1px 8px #0D0A08, 0 0 18px #0D0A08; opacity: 1; }
+/* Joker am Bahnhof: lagen durchsichtig vor den hellen Tuerboegen */
+html.ort-an .wwm-ll { background: #14110F; color: #FFC53D; border-color: #4B5F56; }
 /* Das Spiel steht als Ding im Raum: von der Seite bleibt nichts stehen */
 html.ort-szene :is(.screen.active, #main-logo) { visibility: hidden !important; }
 html.ort-an body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
