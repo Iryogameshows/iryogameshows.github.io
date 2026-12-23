@@ -3882,6 +3882,10 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .ddf-heart { font-size: 1.35rem; line-height: 1; margin-right: 2px; }
 .ddf-heart.full { color: #e23b3b; text-shadow: 0 0 6px rgba(226,59,59,.55), 0 1px 0 #000; }
 .ddf-heart.empty { color: #2a2a2a; text-shadow: 0 1px 0 #000; }
+/* Rote Herzen auf pinken und goldenen Kacheln: gemessen 1,4 und 1,3 */
+:root[data-theme="Y"] .ddf-heart.full { color: #FFE9F1; text-shadow: 0 1px 2px rgba(90,0,40,.6); }
+:root[data-theme="Y"] .ddf-heart.empty { color: rgba(90,0,40,.55); text-shadow: none; }
+:root[data-theme="S"] .ddf-heart.full { color: #7A1212; text-shadow: none; }
 
 .ddf-players { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 18px; }
 .ddf-player {
@@ -10226,6 +10230,8 @@ html.jury3d #jury-screen:not(:has(:is(.p-jury, .p-thema, .p-schreiben))) .jury-k
    vom Brett dahinter, hier haengt das Blatt frei vor der dunklen Buehne. */
 :root[data-theme="D"] .jury-buehne { --blatt: #FF5B1F; --blatt-fg: #0E0E0E; }
 :root[data-theme="J"] .jury-buehne { --blatt: #E9E9DF; --blatt-fg: #22332F; }
+/* Ohne den Schlitz der Klappen: er lief als Strich quer durch den Text */
+:root[data-theme="T"] .jury-buehne { --blatt: linear-gradient(180deg, #37383B, #26272A); }
 :root[data-theme="K"] .jury-buehne { --blatt: #FF6FB4; --blatt-fg: #22040F; }
 :root[data-theme="L"] .jury-buehne { --blatt: #EFE8D6; --blatt-fg: #1A1712; }
 :root[data-theme="M"] .jury-buehne { --blatt: linear-gradient(100deg, #FFB3D4, #C3B5FF 50%, #A3C3FF); --blatt-fg: #17122B; }
