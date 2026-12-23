@@ -12,25 +12,30 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-23 — Töne Runde 2: Auswahl läuft (noch kein Code)
+## 2026-12-23 — `cdace83` Spielgeräusche nach Davids Gehör, Auswahl läuft weiter
 
-**David** zu den Instrumenten-Tönen aus `76fce86`: „Töne nochmal ändern", „die hören sich halt
-einfach krass ai an".
+**David** zu den Instrumenten-Tönen aus `76fce86`: „die hören sich halt einfach krass ai an".
+Er sucht seitdem auf einer Hörseite aus (privates Artifact „Töne aussuchen", drei Runden).
 
-- **Vermutung:** nicht die Aufnahmen, sondern die kleinen Melodien daraus (Dreiklang hoch, Tuba
-  zwei Schritte runter) klingen nach Rechner. Neuer Ansatz: ein Ereignis = eine echte Aufnahme,
-  keine Komposition.
-- **Quelle:** FSD50K auf Hugging Face (`Fhrozen/FSD50k`), je Clip die Lizenz aus
-  `metadata/*_clips_info_FSD50K.json` geprüft, nur CC0. Freesound-Nummern der Auswahl:
-  Buzzer 221515, 164089, 210269, 68999 · Punkt 404477, 433596, 349277, 361743 · Richtig 333405,
-  333420, 209578, 434627+138113 · Falsch 124996, 333393, 175409, 332563 · Uhr 408741, 372515,
-  403001 · Sieg 403057, 333404, 196091 · groß 397434, 333404+361551, 346689 · Geisterbahn 432056,
-  195738, 398430, 273466, 171510, 417660, 222537, 406197, 110141, 386213, 398734, 315933, 430977,
-  394071.
-- **Stand:** David wählt auf einer Hörseite (privates Artifact „Töne aussuchen") je Ereignis aus
-  und entscheidet, ob Intros Musik oder nur Geräusche bekommen.
-- **Offen:** Einbau in `tools/klang/baue.mjs`, `SFX` (`js/core.js`), `INTRO_TON` (`js/intro.js`)
-  nach seiner Auswahl; Koffer-Instrumente, die dann niemand mehr spielt, entfernen.
+- **Ansatz jetzt:** ein Ereignis = eine echte Aufnahme, keine Komposition. Verworfen: kleine
+  Melodien auf echten Instrumenten.
+- **Fest gewählt und eingebaut** (`SFX` in `js/core.js`): Punkt Schreibmaschinen-Glocke (433596),
+  Richtig kleine Klingel mit Applaus (434627 + 138113), Uhr Schreibmaschinen-Taste (433600),
+  kleiner Sieg Applaus (196091), großer Sieg letzter Akkord der U.S. Army Blues „Walk That Dog"
+  ab 192,45 s. Zahlen sind Freesound-Nummern.
+- **Zweimal abgelehnt:** alles für Buzzer (Rezeptionsklingel, Türsummer, Fahrradklingel, Hupe,
+  Ladenglöckchen, Klopfen) und Falsch (Ohh, Buhen, Posaune, Türsummer, Holz, Wagenrücklauf,
+  Schublade, Kontrabass). Vorläufig läuft Klingel bzw. zweimal Holz.
+- **Intros:** Musik „abhängig vom Intro". Je Intro zwei bis drei Stücke auf der Hörseite, Titel-
+  schlag auf `hit` gelegt. Im Code spielt noch die alte Instrumenten-Partitur (`INTRO_TON`).
+- **Lizenz:** Geräusche FSD50K, je Clip CC0 in den Metadaten geprüft. Musik aus
+  `SoundSafari/Public-Domain-Music` (Hugging Face): bei U.S. Army, Old Guard und Pipe Choir steht
+  die Freigabe in der Datei; bei Komiku, Loyalty Freak Music, Zane Little, HoliznaCC0, Soft and
+  Furious, TRG Banks nur über die Sammlung. John Bartmann ausgelassen (Namensnennung nötig).
+  Bei den Army Blues ist die Aufnahme frei, der Komponist von „Walk That Dog" nicht geprüft.
+- **Geprüft:** `check.js --types` ohne Meldung, Töne offline gerendert, Lautstärken danach an die
+  Hörseite angeglichen (die letzten drei Pegel nicht erneut gemessen).
+- **Offen:** Buzzer, Falsch, Intro-Musik einbauen; danach unbenutzte Instrumente aus dem Koffer.
 
 ## 2026-12-23 — `f054608` `c99a5c2` `76fce86` `dc6ca83` `7a46a63` Intros räumlich, alle Sounds neu, vier 3D-Designs
 
