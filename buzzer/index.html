@@ -973,12 +973,17 @@
   }
   let online=false, buzzFailed=false;
   let lastStatusText='';
-  let myTeam=null, teamNames=[], presenceCount=0, joinLocked=false, lockedNames=[];
+  let myTeam=null, teamNames=[], presenceCount=0, joinLocked=false, lockedNames=[], presenceRef=null;
   let estActive=false, estQuestion='', estRound=0, estSubmitted=false, estText=false, estLocked=false;
 
   function myName(){ return acc ? acc.name : ''; }
   function locked(){ return Date.now() < lockUntil; }
-  function amExcluded(){ const n=myName(); return !!n && !!excludedSet[n]; }
+  // Schluesselregel wie fbSchluessel in js/core.js: . # $ / [ ] sind in Firebase verboten.
+  function amExcluded(){ const n=myName(); return !!n && !!excludedSet[n.replace(/[.#$/[\]]/g, '_')]; }
+  /* Wer waehrend einer laufenden Show dazukam, wurde beim Host nicht eingetragen
+     (registerPresence bricht bei Sperre ab) - und blieb es bis zum Neuladen, auch
+     fuer die naechste Show. Faellt die Sperre, jetzt nachholen. */
+  function nachmelden(vorher){ if (!vorher && nameAllowed() && online && acc && presenceRef) registerPresence(); }
   function nameAllowed(){ return !joinLocked || lockedNames.includes(myName()); }
 
   // Je Name liegen <name>.mp4 und <name>.gif in images/lobby-gifs/. Abgespielt
@@ -1719,7 +1724,9 @@
   ref.child('joinLocked').on('value', s => {
     const jetzt = !!s.val();
     if (joinLocked && !jetzt) clearActive();
+    const vorher = nameAllowed();
     joinLocked = jetzt;
+    nachmelden(vorher);
     refreshRoot();
   });
   /* Der Wechsel oben greift nicht, wenn die Sperre schon aus war - dann
@@ -1742,7 +1749,7 @@
     try { sessionStorage.setItem('buzzerReset', jetzt); } catch {}
     refreshRoot();
   });
-  ref.child('lockedNames').on('value', s => { lockedNames = s.val()||[]; refreshRoot(); });
+  ref.child('lockedNames').on('value', s => { const vorher = nameAllowed(); lockedNames = s.val()||[]; nachmelden(vorher); refreshRoot(); });
   db.ref('buzzer/presence').on('value', s => { presenceCount = Object.keys(s.val()||{}).length; refreshRoot(); });
 
   // ── Verbindung ──
@@ -1750,8 +1757,8 @@
   // das Neuanmelden der Presence. Früher hing der Listener in startPresence()
   // und wurde bei jedem Login erneut angehängt.
   // Deklaration bewusst VOR dem .info/connected-Listener: der greift auf
-  // presenceRef zu, und eine let-Variable ist bis zu ihrer Zeile nicht nutzbar.
-  let presenceRef = null;
+  // presenceRef zu, und eine let-Variable ist bis zu ihrer Zeile nicht nutzbar
+  // (deshalb steht sie oben bei joinLocked).
   // Firebase meldet beim Laden erst "nicht verbunden" und baut die Verbindung
   // dann auf. Ohne Schonfrist blitzt deshalb bei JEDEM Start eine Fehlermeldung
   // auf - und eine Warnung, die immer kommt, sieht man irgendwann nicht mehr.

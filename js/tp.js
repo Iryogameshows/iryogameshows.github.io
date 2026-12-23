@@ -282,6 +282,9 @@ function tpBuildWheel(){
    und vor jedem Urteil; 'spinning' bleibt aussen vor, sonst haengt das Rad
    nach einem Undo mitten in der Drehung fest. */
 const tpUndoStack = makeUndo(() => tpState, ['spinning'], () => {
+  // Das Rad gehoert auf das Handy des Teams, das nach dem Undo dran ist;
+  // tpRender macht es neu auf, aber nur, wenn es zu ist.
+  tpCloseSpin();
   tpRender();
   updateGamemaster();
 });
@@ -498,7 +501,7 @@ function tpExcludeTurnTeam(){
   if (!feudBuzzer.fbRef) return;
   /** @type {Record<string, boolean>} */
   const obj = {};
-  raus.forEach(n => { obj[n] = true; });
+  raus.forEach(n => { obj[fbSchluessel(n)] = true; });
   feudBuzzer.fbRef.child('excluded').set(raus.length ? obj : null).catch(()=>{});
 }
 
@@ -556,6 +559,9 @@ function tpJudgeFinal(ok){
     tpState.phase = 'done';
     SFX.fanfare(true);
     tpRender();
+    // Wie DDF und PIH: Spiel vorbei. Blieb es aktiv, zeigte das GM-Fenster in
+    // der naechsten Show weiter Trivial Pursuit (updateGamemaster prueft TP zuerst).
+    tpState.active = false;
     updateGamemaster();
     tpReportResult();
     return;
@@ -616,7 +622,7 @@ function tpRenderStage(){
     const name = tpState.teamNames[tpState.winner] || 'Das Team';
     setHtml('tp-stage', `<div class="tp-win">
       <div class="tp-win-title">🏆 ${escAttr(name)} gewinnt</div>
-      <div class="tp-win-sub">Alle sechs Stücke und die Schlussfrage.</div>
+      <div class="tp-win-sub">Alle ${tpCatCount()} Stücke und die Schlussfrage.</div>
       ${tpWedgeSvg(tpState.winner, 190)}
     </div>`);
     return;
@@ -625,7 +631,7 @@ function tpRenderStage(){
     const finalNow = tpState.finalTeam >= 0 || tpHasAll(tpState.turn);
     setHtml('tp-stage', `<div class="tp-hint">
       ${finalNow
-        ? 'Alle sechs Stücke sind da — jetzt geht es um die <b>Schlussfrage</b>. Rad drehen für die Kategorie.'
+        ? 'Alle Stücke sind da — jetzt geht es um die <b>Schlussfrage</b>. Rad drehen für die Kategorie.'
         : 'Rad drehen und die Kategorie ausspielen.'}
     </div>`);
     return;
@@ -976,7 +982,9 @@ function updateGamemasterTp(){
         (s.phase === 'answer' || (s.phase === 'steal' && s.stealShown))
           ? ' <span style="color:#22C55E;">· aufgedeckt</span>'
           : ' <span style="color:rgba(255,255,255,.35);">· noch verdeckt</span>'}</div>
-      ${s.phase === 'steal' ? `<div class="hint-line">🔔 Nachfassen läuft — die anderen Teams dürfen buzzern.</div>` : ''}`;
+      ${s.phase === 'steal' ? `<div class="hint-line">🔔 Nachfassen läuft — ${feudBuzzer.results.length
+        ? 'gebuzzert: <b>' + feudBuzzer.results.map((r, i) => (i + 1) + '. ' + escapeHtml(r.name)).join(' · ') + '</b>'
+        : 'die anderen Teams dürfen buzzern.'}</div>` : ''}`;
   } else {
     body = `<div class="question">${s.finalTeam >= 0 ? 'Schlussfrage' : 'Rad drehen'}</div>
       <div class="hint-line">${s.finalTeam >= 0

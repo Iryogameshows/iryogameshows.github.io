@@ -497,7 +497,7 @@ function tournamentEnterResult(i){
   for (const t of tournament.teams){
     const v = prompt(`Punkte für "${t}" in ${g.game}:`, '0');
     if (v === null) return; // abgebrochen
-    scores.push(Number(v) || 0);
+    scores.push(parseZahlDe(v) ?? 0);   // "1.500" ist hier tausendfuenfhundert, nicht 1,5
   }
   g.scores = scores; g.done = true;
   saveTournament();

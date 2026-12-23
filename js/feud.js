@@ -375,7 +375,15 @@ function revealAll() {
   updateRoundPts(); renderBoard(); updateGamemaster();
 }
 
+/* Der Teamwechsel nach einem Strike kommt 750 ms spaeter (das X steht so lange).
+   Solange er aussteht, zaehlt kein zweiter Strike - ein Doppelklick gab demselben
+   Team zwei -, und Undo, naechste Runde und Beenden nehmen ihn mit weg. */
+/** @type {any} */
+let feudStrikeTimer = null;
+function feudStrikeAbbrechen() { if (feudStrikeTimer) { clearTimeout(feudStrikeTimer); feudStrikeTimer = null; } }
+
 function addStrike() {
+  if (feudStrikeTimer) return;
   if (state.allOut) return;
   const t = state.currentTeam;
   if (state.teamStrikes[t] >= 3) return;
@@ -388,7 +396,8 @@ function addStrike() {
   updateGamemaster();
   // Jeder Strike gibt sofort ans nächste noch nicht ausgeschiedene Team weiter
   // (switchTeam() überspringt bereits 3x gestrikte Teams von selbst).
-  setTimeout(() => {
+  feudStrikeTimer = setTimeout(() => {
+    feudStrikeTimer = null;
     if (!switchTeam()) updateStrikes();
     updateGamemaster();
   }, 750);
@@ -498,7 +507,12 @@ function feudUndoRound() {
   return true;
 }
 
+let feudRundeTs = 0;
 function nextRound() {
+  // Doppelklick: uebersprang eine ganze Runde, und Undo holte nur eine zurueck.
+  if (performance.now() - feudRundeTs < 400) return;
+  feudRundeTs = performance.now();
+  feudStrikeAbbrechen();
   feudRoundUndo = state.currentRound + 1 < state.roundQuestions.length ? {
     currentRound: state.currentRound, scores: [...state.scores], revealed: [...state.revealed],
     roundPoints: state.roundPoints, teamStrikes: [...state.teamStrikes], currentTeam: state.currentTeam,
@@ -514,6 +528,7 @@ function nextRound() {
 
 function endGame() {
   setClass('gm-bar', 'visible', false);
+  resetMediaOverlay();
   feudBuzzDisconnect(); // ab jetzt läuft das Finale, kein Buzzer mehr nötig
   if (state.teamCount === 3) {
     const sorted = state.scores.map((s,i) => ({score:s, idx:i})).sort((a,b) => b.score - a.score);
@@ -551,6 +566,9 @@ function showResults() {
   if (!recordedToTournament) offerTournamentResult('Family Feud', state.teamNames, state.scores);
   recordAccountGameResult(state.teamNames, state.scores);
   showScreen('result-screen');
+  // Sonst blieb im GM-Fenster "Naechste Frage" stehen, und jeder Druck zaehlte
+  // die Finalpunkte noch einmal.
+  updateGamemaster();
   if (winners.length === 1) confetti();
 }
 
@@ -639,6 +657,7 @@ function finaleSaveUndo() {
 }
 function finaleUndo() {
   if (finaleState.phase !== 'answer' || !finaleUndoStack.length) return;
+  feudFinaleAbbrechen();
   const u = finaleUndoStack.pop();
   finaleState.currentTeamIdx = u.currentTeamIdx; finaleState.currentQ = u.currentQ;
   finaleState.scores = u.scores; finaleState.teamAnswers = u.teamAnswers;
@@ -694,6 +713,15 @@ function renderFinaleScores() {
   `).join('');
 }
 
+/* Zwischen Antwort und naechster Frage steht noch die alte Frage im GM-Fenster,
+   gezaehlt wird aber schon die neue. Bis sie da ist, nimmt das Finale nichts an -
+   ein Doppelklick beantwortete sonst eine Frage, die niemand gesehen hatte. */
+/** @type {any} */
+let finaleWarteTimer = null;
+function feudFinaleAbbrechen() { if (finaleWarteTimer) { clearTimeout(finaleWarteTimer); finaleWarteTimer = null; } }
+/** @param {number} ms */
+function finaleWeiterIn(ms) { feudFinaleAbbrechen(); finaleWarteTimer = setTimeout(() => { finaleWarteTimer = null; loadFinaleQuestion(); }, ms); }
+
 function loadFinaleQuestion() {
   if (finaleState.currentQ >= finaleState.questions.length) {
     if (finaleState.currentTeamIdx === 0) {
@@ -718,7 +746,7 @@ function loadFinaleQuestion() {
 
 function finalePickAnswer(i) {
   const q = finaleState.questions[finaleState.currentQ];
-  if (finaleState.phase !== 'answer' || !q || !q.answers[i]) return;
+  if (finaleWarteTimer || finaleState.phase !== 'answer' || !q || !q.answers[i]) return;
   // Dieselbe Antwort wie das erste Team zaehlt nicht (im GM ausgegraut;
   // hier die Wache fuer Fernbefehle).
   if (finaleState.currentTeamIdx === 1 && finaleState.teamAnswers[0][finaleState.currentQ] === i) return;
@@ -732,16 +760,16 @@ function finalePickAnswer(i) {
   showFlash();
   updateGamemaster();
   finaleState.currentQ++;
-  setTimeout(() => loadFinaleQuestion(), 800);
+  finaleWeiterIn(800);
 }
 
 function finaleMarkMiss() {
-  if (finaleState.phase !== 'answer' || !finaleState.questions[finaleState.currentQ]) return;
+  if (finaleWarteTimer || finaleState.phase !== 'answer' || !finaleState.questions[finaleState.currentQ]) return;
   finaleSaveUndo();
   finaleState.teamAnswers[finaleState.currentTeamIdx][finaleState.currentQ] = -1;
   updateGamemaster();
   finaleState.currentQ++;
-  setTimeout(() => loadFinaleQuestion(), 500);
+  finaleWeiterIn(500);
 }
 
 function startFinaleReveal() {
@@ -780,7 +808,7 @@ function loadRevealQuestion() {
       const names = [];
       if (team1Picked) names.push(escapeHtml(state.teamNames[finaleState.teams[0]]));
       if (team2Picked) names.push(escapeHtml(state.teamNames[finaleState.teams[1]]));
-      indicator = `<span style="font-size:.65rem;color:#FFD23F;font-weight:700;margin-left:8px;">← ${names.join(', ')}</span>`;
+      indicator = `<span class="finale-wahl">← ${names.join(', ')}</span>`;
     }
     return `
       <div class="tile open">
@@ -825,6 +853,7 @@ function loadRevealQuestion() {
 }
 
 function finaleNextReveal() {
+  if (!finaleState.active || finaleState.phase !== 'reveal') return;
   finaleState.revealQ++;
   loadRevealQuestion();
 }
@@ -1301,6 +1330,7 @@ function updateGamemaster() {
      zweites Mal auf. */
   if (screenActive('ddf-screen')) return updateGamemasterDdf();
   if (screenActive('pih-screen')) return updateGamemasterPih();
+  if (screenActive('tp-screen')) return updateGamemasterTp();
   if (screenActive('jury-screen')) return updateGamemasterJury();
   if (feudTieChoice && !gmActiveOverlay()) return updateGamemasterFeudTie();
   if (finaleState.active) return updateGamemasterFinale();

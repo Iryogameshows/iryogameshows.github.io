@@ -801,6 +801,7 @@ function saveSnapshot() {
 
 function undoLast() {
   // Nichts mehr in dieser Runde? Dann den Rundenwechsel selbst (feud.js).
+  feudStrikeAbbrechen();   // ein noch wartender Teamwechsel gehoert zum zurueckgenommenen Strike
   if (!actionHistory.length) { feudUndoRound(); return; }
   const prev = actionHistory.pop();
   feudLogAdd('↩ Rückgängig', 'grau');   // Verlauf im Feud-GM (feud.js)
@@ -895,6 +896,9 @@ function showScreen(id) {
      Whitelist gesehen hat. BOARD_PUBLIC_SCREENS ist dieselbe Liste, aus der
      auch das Popout-CSS gebaut wird; zwei Quellen wuerden auseinanderlaufen. */
   setBoardIdle(!BOARD_PUBLIC_SCREENS.includes(id));
+  // Zurueck im Menue ist kein Turnierspiel mehr offen. Sonst schrieb die naechste
+  // frei gestartete Show ihr Ergebnis in die Zeile des abgebrochenen Spiels.
+  if (id === 'menu-screen') tournamentReleaseActive();
   moveIntroPickerTo(id);
   if (id === 'intro-edit-screen') renderIntroEditor();
   if (id === 'setup-screen') {
@@ -1114,6 +1118,12 @@ function escJsArg(v) { return escAttr(JSON.stringify(v == null ? '' : v)); }
 
    Waehrung und Leerzeichen fliegen vorher raus, damit "1.299 €" durchgeht.
    @param {unknown} s @returns {number|null} null, wenn es keine Zahl ist */
+/** Name als Firebase-Schluessel: . # $ / [ ] sind dort verboten und werfen
+ *  sofort, noch vor jedem .catch ("Dr. No" legte so den Buzzer lahm). Dieselbe
+ *  Regel steht in buzzer/index.html (amExcluded).
+ *  @param {unknown} n @returns {string} */
+function fbSchluessel(n){ return String(n == null ? '' : n).replace(/[.#$/[\]]/g, '_'); }
+
 function parseZahlDe(s){
   let t = String(s == null ? '' : s).trim().replace(/[€\s]/g, '');
   if (!t) return null;
@@ -1621,7 +1631,17 @@ function saveQuestion() {
 // Abbrechen leerte frueher das Formular nicht - der Text blieb stehen und
 // landete beim naechsten "Speichern" als neue Frage.
 function cancelEdit() { feudCloseForm(); }
-function deleteQuestion(i, isFinale) { if(confirm('Löschen?')){(isFinale?finaleQuestions:questions).splice(i,1);saveToStorage();renderQuestionList();} }
+function deleteQuestion(i, isFinale) {
+  if (!confirm('Löschen?')) return;
+  (isFinale ? finaleQuestions : questions).splice(i, 1);
+  // Steht gerade eine Frage derselben Liste im Formular, rutscht ihr Platz mit -
+  // sonst ueberschrieb "Speichern" die Frage dahinter.
+  if (state.editingIndex >= 0 && !!state.editingFinale === !!isFinale) {
+    if (state.editingIndex === i) feudCloseForm();
+    else if (state.editingIndex > i) state.editingIndex--;
+  }
+  saveToStorage(); renderQuestionList();
+}
 function downloadJSON(data, filename) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
@@ -1861,12 +1881,16 @@ function ensurePlayersConnected(){
       allPlayers = Object.entries(v).map(([key, p]) => cleanPlayerAccount(key, p));
       if (screenActive('players-screen')) setPlayersTab(playersTab, true);
       refreshOpenRosterLobby();
+      // Nach F5 kommen die Accounts (und mit ihnen die Teams) erst nach dem Zeichnen an.
+      if (pihState.active && screenActive('pih-screen')) { pihRenderTeams(); updateGamemaster(); }
     });
     playersPresenceRef = firebase.database().ref('buzzer/presence');
     playersPresenceRef.on('value', snap => {
       onlinePlayerKeys = {};
       const v = snap.val() || {};
-      Object.keys(v).forEach(key => onlinePlayerKeys[key] = true);
+      // Nur Eintraege mit Namen: ein Teamklick auf einen Offline-Account legt
+      // sonst {team} ohne Namen an, und der Spieler galt als online.
+      Object.keys(v).forEach(key => { if (v[key] && v[key].name) onlinePlayerKeys[key] = true; });
       if (screenActive('players-screen') && playersTab === 'list') renderPlayersList();
       refreshOpenRosterLobby();
     });

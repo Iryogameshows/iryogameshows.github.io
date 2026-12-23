@@ -139,6 +139,7 @@ function pihCurrentItem(){ return pihData.items[pihState.order[pihState.idx]] ||
 /* Rueckgaengig - siehe makeUndo in core.js. Gesichert wird vor dem
    Auswerten und vor jedem Rundenwechsel. */
 const pihUndoStack = makeUndo(() => pihState, ['timerInt'], () => {
+  if (pihState.phase !== 'bid') pihCloseBids();   // sonst bleibt das Bieten auf den Handys offen
   pihRenderRound();
   updateGamemaster();
 });
@@ -504,7 +505,8 @@ function pihBidProgress(){
 
 function pihEvaluate(){
   const it = pihCurrentItem();
-  if (!it) return;
+  // Phase pruefen: ein Doppeltipp auf dem Gamepad zaehlte die Punkte sonst zweimal
+  if (!it || pihState.phase !== 'bid') return;
   const price = Number(it.price);
   const all = pihAllBids();
 
@@ -577,17 +579,20 @@ function pihEvaluate(){
 }
 
 function pihAfterResult(){
+  if (pihState.phase !== 'result') return;
   if (pihState.idx + 1 >= pihState.order.length) { pihFinish(); return; }
   pihNext();
 }
 
 function pihSkip(){
+  if (pihState.phase !== 'show') return;
   if (pihState.idx + 1 >= pihState.order.length) { pihFinish(); return; }
   pihNext();
 }
 
 function pihNext(){
   pihUndoStack.save();
+  pihState.timeUp = false;   // vor dem Stoppen, sonst bleibt "Zeit um!" stehen
   pihStopTimer();
   pihCloseBids();
   // Steht als Naechstes der Superpreis an, stehen jetzt die Vertreter fest -

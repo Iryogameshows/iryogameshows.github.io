@@ -115,6 +115,7 @@ function startDdf(){
 /* Rueckgaengig. Gesichert wird vor jedem Schritt, der Leben kostet oder die
    Runde weiterschiebt - genau dort tut ein Fehlklick weh. */
 const ddfUndoStack = makeUndo(() => ddfState, ['timerInt'], () => {
+  if (ddfState.phase !== 'vote') ddfCloseVote();   // sonst stand die Abstimmung auf den Handys weiter offen
   ddfRenderRound();
   ddfRenderPlayers();
   updateGamemaster();
@@ -204,6 +205,11 @@ function ddfShowMedia(which, i){
   renderMediaOverlay(arr);
 }
 
+/* Knopf im GM-Fenster: kennt nur die Nummer, welche Liste gilt, haengt an der Phase.
+   ddfShowMedia direkt am Knopf bekam die Nummer als Listenname und tat nichts. */
+/** @param {number} i */
+function ddfGmMedia(i){ ddfShowMedia(ddfAnswerRevealed() ? 'aMedia' : 'qMedia', i); updateGamemaster(); }
+
 function ddfRenderRound(){
   const q = ddfCurrentQuestion();
 
@@ -236,7 +242,7 @@ function ddfRenderRound(){
 function ddfRenderVoteGrid(){
   const grid = document.getElementById('ddf-vote-grid');
   if (!grid) return;
-  const hint = t => `<div style="width:100%;text-align:center;color:#9a9a9a;font-size:.85rem;margin-bottom:6px;">${t}</div>`;
+  const hint = t => `<div style="width:100%;text-align:center;color:var(--muted);font-size:.85rem;margin-bottom:6px;">${t}</div>`;
 
   if (ddfState.phase === 'vote') {
     const { done, total } = ddfVoteProgress();
@@ -246,13 +252,13 @@ function ddfRenderVoteGrid(){
     grid.innerHTML =
       hint(ddfState.runoff ? '🔁 Stichwahl läuft — auf den Handys abstimmen' : 'Abstimmung läuft — auf den Handys abstimmen') +
       `<div style="width:100%;text-align:center;font-size:1.6rem;font-weight:800;margin-bottom:8px;">
-         ${done} / ${total} <span style="font-size:.9rem;font-weight:600;color:#9a9a9a;">Stimmen</span>
+         ${done} / ${total} <span style="font-size:.9rem;font-weight:600;color:var(--muted);">Stimmen</span>
        </div>` +
       (guests.length ? hint('Gäste ohne Handy — Stimme eintragen:') +
         guests.map(g => {
           const chosen = ddfState.hostVotes[g.uid];
           return `<div style="width:100%;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:6px;">
-            <span style="min-width:110px;text-align:right;font-size:.8rem;color:#9a9a9a;">${escAttr(g.label)} →</span>
+            <span style="min-width:110px;text-align:right;font-size:.8rem;color:var(--muted);">${escAttr(g.label)} →</span>
             ${cands.map(c =>
               `<button class="btn ${chosen === c.uid ? 'btn-primary' : 'btn-secondary'}" style="padding:4px 10px;font-size:.7rem;"
                 onclick="ddfHostVote(${escJsArg(g.uid)}, ${escJsArg(c.uid)})">${escAttr(c.label)}</button>`
@@ -303,7 +309,10 @@ function ddfHostVote(voterKey, candKey){
 
 /* ── Ablauf ────────────────────────────────────────────────────────────── */
 
+/* Jeder Schritt prueft seine Phase: ein Doppeltipp auf dem Gamepad kommt an, bevor
+   dort das neue Panel steht. Ohne das kostete "Auswerten" zwei Herzen (BAUPLAN 3.4). */
 function ddfReveal(){
+  if (ddfState.phase !== 'question') return;
   ddfUndoStack.save(); ddfStopTimer();
   const q = ddfCurrentQuestion();
   if (q) ddfLog().push({ round: ddfState.round || 1, uid: null, name: 'alle', q: q.q, answer: q.answer, ok: null });
@@ -360,7 +369,7 @@ function ddfMark(ok){
   ddfRenderRound();
 }
 // Rundenende von Hand, z. B. wenn die Zeit um ist und keiner mehr dran ist.
-function ddfEndRound(){ ddfUndoStack.save(); ddfStopTimer(); ddfState.phase = 'answer'; ddfRenderRound(); }
+function ddfEndRound(){ if (ddfState.phase !== 'question') return; ddfUndoStack.save(); ddfStopTimer(); ddfState.phase = 'answer'; ddfRenderRound(); }
 
 // Protokoll fuer das GM-Panel, nach Runde gruppiert, neueste oben. Nur hier,
 // nicht auf der Leinwand (BAUPLAN 4.1).
@@ -466,6 +475,7 @@ function ddfVoteCounts(){
 // Auswerten: Höchstzahl gewinnt (bzw. verliert). Bei Gleichstand Stichwahl
 // zwischen den Betroffenen; steht es dann wieder gleich, entscheidet der Host.
 function ddfEvaluateVote(){
+  if (ddfState.phase !== 'vote') return;
   const counts = ddfVoteCounts();
   const max = Math.max(...Object.values(counts), 0);
   const top = Object.keys(counts).filter(u => counts[u] === max);
@@ -496,7 +506,7 @@ function ddfEvaluateVote(){
 
 function ddfApplyLoss(uid){
   const p = ddfByUid(uid);
-  if (!p || p.out) return;
+  if (!p || p.out || ddfState.phase === 'result' || ddfState.phase === 'done') return;
   ddfUndoStack.save();
   p.lives--;
   if (p.lives <= 0) { p.lives = 0; p.out = true; }
@@ -513,12 +523,15 @@ function ddfStartRunoff(){
 }
 
 function ddfAfterResult(){
+  if (ddfState.phase !== 'result') return;
   if (ddfAlive().length <= 1) { ddfFinish(); return; }
   ddfNext();
 }
 
 function ddfNext(){
+  if (ddfState.phase === 'question' || ddfState.phase === 'done') return;
   ddfUndoStack.save();
+  ddfState.timeUp = false;   // vor dem Stoppen, sonst bleibt "Zeit um!" in der neuen Frage stehen
   ddfStopTimer();
   ddfCloseVote();
   activeMediaSlot = null; renderMediaOverlay(null);
@@ -878,7 +891,7 @@ function updateGamemasterDdf(){
        <div class="hint-line">Antwort: <b style="color:#FFD23F;">${escapeHtml(q.answer)}</b>${
          ddfAnswerRevealed() ? ' <span style="color:#22C55E;">· aufgedeckt</span>' : ' <span style="color:rgba(255,255,255,.35);">· noch verdeckt</span>'}</div>
        ${qNoteHtml(q.note)}
-       ${mediaControlButtonsHtml(ddfAnswerRevealed() ? q.aMedia : q.qMedia, 'ddfShowMedia')}`
+       ${mediaControlButtonsHtml(ddfAnswerRevealed() ? q.aMedia : q.qMedia, 'ddfGmMedia')}`
     : `<div class="hint-line">Keine Frage offen.</div>`;
 
   if (s.phase === 'vote' || s.phase === 'runoffAnnounce'){

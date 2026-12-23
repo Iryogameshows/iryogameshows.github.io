@@ -237,6 +237,7 @@ function wwmEnd(amount, jackpot){
   showEl('tour-record-btn', false);
   const recordedToTournament = tournamentAutoRecordIfActive([wwmState.name], [amount]);
   showEl('tour-goto-btn', recordedToTournament);
+  resetMediaOverlay();
   showScreen('result-screen');
   updateGamemaster();
   if (amount > 0) confetti(jackpot);

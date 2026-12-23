@@ -28,7 +28,8 @@ function rosterSeed(game) {
   const r = roster(game);
   if (r.seeded) return;
   const online = Object.keys(onlinePlayerKeys || {}).filter(k => onlinePlayerKeys[k]);
-  if (!online.length && !(allPlayers || []).length) return;   // noch nichts geladen
+  // Die Accounts kommen vor der Presence an. Schon dann abzuhaken hiess: niemand vorausgewaehlt.
+  if (!online.length) return;
   online.forEach(k => r.selected.add(k));
   r.seeded = true;
 }

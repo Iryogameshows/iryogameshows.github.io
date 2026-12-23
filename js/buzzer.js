@@ -60,11 +60,22 @@ function currentBuzzer(){ return activeBuzzerContext === 'jeopardy' ? jeopardyBu
 // wieder reinkommen.
 function lockBuzzerJoins(buzzer){
   if (!buzzer.fbRef) return;
+  const ref = buzzer.fbRef;
   const names = buzzer.presence.map(p => p.name);
   // lobbyReset auch hier: wer ohne Einrichtung startet (Turnier, Fortsetzen),
   // steht sonst mit dem Merker der vorigen Show schon im Intro am Buzzer.
-  buzzer.fbRef.update({ joinLocked: true, lockedNames: names, ...RUNDEN_ZU,
-    lobbyReset: firebase.database.ServerValue.TIMESTAMP }).catch(()=>{});
+  const frisch = { ...RUNDEN_ZU, lobbyReset: firebase.database.ServerValue.TIMESTAMP };
+  if (names.length) { ref.update({ joinLocked: true, lockedNames: names, ...frisch }).catch(()=>{}); return; }
+  /* Leere Liste heisst meist: gerade erst verbunden, die Presence ist noch nicht
+     da - so beim Direktstart aus dem Turnier, das vorige Spiel hatte getrennt.
+     Sofort gesperrt stuende dann JEDES Handy auf "gesperrt" (nachgestellt
+     2026-12-23). Deshalb erst die Namen holen, dann sperren. */
+  ref.update(frisch).catch(()=>{});
+  ref.child('presence').once('value').then(s => {
+    /** @type {any[]} */
+    const da = Object.values(s.val() || {});
+    return ref.update({ joinLocked: true, lockedNames: da.map(p => p && p.name).filter(Boolean) });
+  }).catch(()=>{});
 }
 
 /* Ein offener Runden-Zweig aus einer frueheren Show haelt die Handys fest:
@@ -78,7 +89,7 @@ function lockBuzzerJoins(buzzer){
    Deshalb schliessen das erste Verbinden einer Lobby und jeder Spielstart
    alle mit (seit 2026-12 auch buzzer/jury/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
 const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false,
-  'jury/kopf/active': false };
+  'jury/kopf/active': false, 'strahl/active': false };
 
 /* Was das erste Verbinden einer Lobby schreibt: Sperre los, offene Runden zu,
    und lobbyReset neu. An lobbyReset erkennt das Handy, dass eine neue Show
@@ -181,9 +192,9 @@ function assignPlayerTeam(key, teamIdx){
     if (pp) pp.team = wert;
   });
   try {
-    firebase.database().ref('buzzer/players/' + key + '/team').set(teamIdx).catch(e => console.error('assignPlayerTeam failed', e));
+    firebase.database().ref('buzzer/players/' + key + '/team').set(wert).catch(e => console.error('assignPlayerTeam failed', e));
     const presenceRef = currentBuzzer().presenceRef;
-    if (presenceRef) presenceRef.child(key).update({ team: teamIdx }).catch(()=>{});
+    if (presenceRef) presenceRef.child(key).update({ team: wert }).catch(()=>{});
   } catch (e) { console.error('assignPlayerTeam: keine Verbindung', e); }
   // Steht gerade eine Teilnehmer-Auswahl offen (DDF, Der Preis ist heiss),
   // nimmt ein Team-Klick den Spieler zugleich in die Runde - wer ein Team hat,
@@ -570,6 +581,9 @@ function feudBuzzConnect(){
   // - das Zeiten-Fenster bleibt stehen, bis die nächste Runde vorbereitet wird
   // (feudBuzzPrepare() setzt es dann zurück).
   attachBuzzerGameListeners(feudBuzzer, 'Family Feud', renderFeudBuzzer, (first) => {
+    // Trivial Pursuit und WWDS teilen sich diese Verbindung: ein Buzz beim
+    // Nachfassen darf nicht das Startteam von Feud setzen.
+    if (activeBuzzerContext !== 'feud') { updateGamemaster(); return; }
     const winnerTeam = first.team;
     const teamOk = Number.isInteger(winnerTeam) && winnerTeam >= 0 && winnerTeam < state.teamCount;
     feudLogAdd(`${first.name}${teamOk ? ` (${feudTeamName(winnerTeam)})` : ''} buzzert zuerst · ${first.t.toFixed(2).replace('.', ',')} s`, 'gold');
@@ -584,7 +598,7 @@ function feudBuzzConnect(){
       .filter(([id, p]) => p && p.name)
       .map(([id, p]) => cleanPresence(id, p))
       .sort((a, b) => (a.ts||0) - (b.ts||0));
-    renderSetupLobby('feud');
+    refreshOpenSetupLobby();   // Feud, WWDS und TP teilen sich diese Verbindung
     updateGamemaster();
   });
   renderFeudBuzzer();
@@ -708,12 +722,13 @@ function feudToggleMedia(slot) {
 // Zeiten-Fenster bleibt sichtbar stehen, bis die nächste Frage vorbereitet
 // wird (feudBuzzPrepare() setzt Ergebnisse/Anzeige dann zurück).
 function feudAutoSetStartTeam(i){
-  if (state.currentTeam === i) return; // schon gesetzt, z.B. durch GM-Klick
+  // Duell entschieden, keine weiteren Buzzes werten - auch wenn das Team schon dran war
+  feudBuzzer.armed = false;
+  if (feudBuzzer.fbRef) feudBuzzer.fbRef.update({ armed: false }).catch(()=>{});
+  if (state.currentTeam === i) { updateGamemaster(); return; }   // schon gesetzt, z.B. durch GM-Klick
   saveSnapshot();
   state.currentTeam = i;
   feudLogAdd(`${feudTeamName(i)} beginnt`);
-  feudBuzzer.armed = false; // Duell entschieden, keine weiteren Buzzes werten
-  if (feudBuzzer.fbRef) feudBuzzer.fbRef.update({ armed: false }).catch(()=>{});
   updateActiveTeam();
   updateGamemaster();
 }
@@ -747,6 +762,7 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   'jeopardyPlaySound','jeopardyRevealQuestion','jeopardyScore','jeopardySeriesReveal','jeopardySkip','jeopardyStageReveal',
   'jeopardyStopSound','jeopardyToggleAnswer','jeopardyToggleMedia','jeopardyUndo','jeopardyWrongReopen','jeopardyCloseTyped','nextRound','openJeopardyClue',
   'jeopardyEstimateOpen','jeopardyEstimateClose','jeopardyEstimateReopen',
+  'jeopardyStrahlPlatz','jeopardyStrahlUrteil','jeopardyStrahlWeiter',
   'wwdsAdjustBet','wwdsSetGuess','wwdsShowTieGuesses','wwdsStartMaster','wwdsMasterSet','wwdsRevealMaster','wwdsAfterMaster',
   'wwdsPick','wwdsSelect','wwdsLock','wwdsReveal','wwdsNext','wwdsAudience','wwdsStartTimer',
   'wwdsRevealTie','wwdsToggleMedia','gmBackToMenu','gmQuitShow','gmPlayAgain','gmGotoTournament',
@@ -756,7 +772,7 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   'tournamentShowBoard','tournamentCheckData','tournamentRecordPending',
   // Der Duemmste fliegt
   'ddfReveal','ddfStartTimer','ddfBeginVote','ddfNext','ddfEvaluateVote','ddfStartRunoff',
-  'ddfAfterResult','ddfQuit','ddfHostVote','ddfShowMedia',
+  'ddfAfterResult','ddfQuit','ddfHostVote','ddfGmMedia','ddfMark','ddfEndRound',
   // Der Preis ist heiss
   'pihBeginBids','pihEvaluate','pihSkip','pihAfterResult','pihQuit','pihStartTimer',
   'pihHostBidValue','pihShowMedia',

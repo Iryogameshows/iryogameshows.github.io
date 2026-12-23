@@ -52,6 +52,7 @@ let wwdsState = {
 
 /* Rueckgaengig - siehe makeUndo in core.js. */
 const wwdsUndoStack = makeUndo(() => wwdsState, ['timerInt'], () => {
+  if (wwdsState.phase !== 'question' && wwdsState.phase !== 'master') wwdsStopTimer();
   renderWwds();
   updateGamemaster();
 });
@@ -341,6 +342,7 @@ function wwdsNext(){
   wwdsState.used[wwdsState.currentCat] = true;
   wwdsState.currentCat = null;
   wwdsState.audienceShown = false;
+  resetMediaOverlay();
   wwdsStopTimer();
   // Hauptrunde vorbei, sobald jedes Team gleich oft dran war
   const done = wwdsState.used.filter(Boolean).length;
@@ -436,6 +438,7 @@ function wwdsRevealMaster(){
 function wwdsAfterMaster(){
   if (wwdsState.phase !== 'master' || !wwdsState.masterRevealed) return;
   wwdsUndoStack.save();
+  resetMediaOverlay();
   const max = Math.max(...wwdsState.scores);
   const leaders = wwdsState.scores.filter(s => s === max).length;
   if (leaders > 1){ wwdsToTie(); return; }
@@ -699,7 +702,7 @@ function gmBackToMenu(){ showScreen('menu-screen'); updateGamemaster(); }
    Menue" am Ende von DDF, PIH, TP). showScreen selbst steht bewusst nicht in
    GM_REMOTE_ALLOWED_FNS - es nimmt jede ID. Hier nur die Ziele, die die
    Knoepfe brauchen. @param {string} id */
-const GM_SCREENS = new Set(['menu-screen', 'ddf-setup-screen', 'pih-setup-screen', 'tp-setup-screen']);
+const GM_SCREENS = new Set(['menu-screen', 'ddf-setup-screen', 'pih-setup-screen', 'tp-setup-screen', 'jury-setup-screen']);
 function gmShowScreen(id){
   if (!GM_SCREENS.has(id)) return;
   showScreen(id);

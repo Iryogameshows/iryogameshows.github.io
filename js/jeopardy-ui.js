@@ -58,7 +58,7 @@ function jeopardyBuzzReopenCore(sperreErsten){
   if (jeopardyBuzzer.mode === 'firebase' && jeopardyBuzzer.fbRef){
     /** @type {Record<string, boolean>} */
     const excludedObj = {};
-    jeopardyBuzzer.excluded.forEach(n => excludedObj[n] = true);
+    jeopardyBuzzer.excluded.forEach(n => excludedObj[fbSchluessel(n)] = true);
     jeopardyBuzzer.fbRef.update({
       round: jeopardyBuzzer.round, live: true, armed: true,
       armStart: firebase.database.ServerValue.TIMESTAMP, buzzes: null,
@@ -338,8 +338,8 @@ function jeopardyFinishClue() {
   jeopardyStrahlClose();
   jeopardyStopSound(true);
   jeopardyBuzzClose();
-  if (jeopardyEstimate.open) jeopardyEstimateClose();
-  closeJeopardyClue();
+  resetMediaOverlay();   // ein eingeblendetes Bild deckte sonst das Board zu, ohne Knopf dafuer
+  closeJeopardyClue();   // macht auch das Eingabefeld auf den Handys zu
   renderJeopardyScores();
   renderJeopardyBoard();
   updateGamemaster();
@@ -394,7 +394,9 @@ function closeJeopardyClue() {
   const ov = document.getElementById('jeopardy-clue-ov');
   if (ov) ov.remove();
   // Läuft gerade eine Schätzfrage, holt das die Handys zurück in den Buzzer-Screen
-  if (jeopardyEstimate.open) jeopardyEstimateClose();
+  // - auch, wenn es erst gesperrt dastand (vor dem Aufdecken uebersprungen): sonst
+  // blieben die Handys dort haengen und konnten bei der naechsten Frage nicht buzzern.
+  if (jeopardyEstimate.open || jeopardyEstimate.locked) jeopardyEstimateClose();
 }
 
 function showJeopardyBoardTransition() {

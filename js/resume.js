@@ -157,6 +157,9 @@ function resumeGame(ohneKlick){
         showScreen('game-screen');
         resumeFeudRoundUi();
         feudBuzzPrepare();   // live, nicht scharf - der Host arm't wie gewohnt
+        // Frage schon offen und noch nichts passiert: das Duell laeuft noch. Der
+        // Aufdecken-Knopf stellt nicht mehr scharf, also hier.
+        if (state.questionRevealed && !state.revealed.some(Boolean) && !state.teamStrikes.some(Boolean)) feudBuzzArm();
       }
     }
     if (d.show === 'jeopardy'){
@@ -166,6 +169,7 @@ function resumeGame(ohneKlick){
       activeBuzzerContext = 'jeopardy';
       jeopardyBuzzConnect();
       jeopardyBuzzClose();
+      jeopardyEstimateClose();
       showScreen('jeopardy-screen');
       renderJeopardyScores();
       renderJeopardyBoard();
@@ -196,17 +200,20 @@ function resumeGame(ohneKlick){
         ddfState.phase = 'answer'; ddfState.votes = {}; ddfState.hostVotes = {};
         ddfState.runoff = null; ddfState.tied = null;
       }
+      ensurePlayersConnected();   // Teams stehen an den Accounts
       showScreen('ddf-screen');
       ddfRenderRound();
     }
     if (d.show === 'pih'){
       Object.assign(pihState, s, { timerInt: null });
       if (pihState.phase === 'bid'){ pihState.phase = 'show'; pihState.bids = {}; pihState.hostBids = {}; }
+      ensurePlayersConnected();
       showScreen('pih-screen');
       pihRenderRound();
     }
     if (d.show === 'jury'){
       Object.assign(juryState, s, { timerInt: null });
+      ensurePlayersConnected();
       showScreen('jury-screen');
       // Offenes Schreiben/Abstimmen geht mit den schon abgegebenen Eingaben weiter.
       juryKanalAbgleich();
@@ -263,8 +270,16 @@ function gmQuitShow(){
   juryState.active = false;
   finaleState.active = false;
   feudTieChoice = null;
+  feudStrikeAbbrechen(); feudFinaleAbbrechen();
+  // Sonst startete "Tutorial überspringen" in der naechsten Show die Fortsetzung der alten.
+  activeTutorialSkip = null;
+  // Eine offene Jeopardy-Frage liegt ausserhalb der Screens ueber allem, auch ueber dem Menue.
+  jeopardyState.currentClue = null;
+  try { closeJeopardyClue(); jeopardyStopSound(true); } catch {}
+  INTRO_MUSIK.stop();
+  tournamentReleaseActive();
   activeMediaSlot = null; renderMediaOverlay(null);
-  document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay').forEach(e => e.remove());
+  document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay,.elim-overlay,.finale-click-overlay,.feud-tie-overlay,#kg-overlay,#finale-reveal-comparison').forEach(e => e.remove());
   storeRemove(RESUME_KEY);
   // Beitrittssperre der beendeten Show loesen - sonst stehen Handys, die nicht
   // auf der Namensliste waren, bis zur naechsten Sitzung auf "gesperrt".
