@@ -12,6 +12,23 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Zwischenstand: Orte als Design, Bahnhof in Arbeit (unterbrochen)
+
+**David:** „ich meinte eher so wie dus vorhin gemacht hast mit sporthalle und so", „ich meine nicht
+genau die Halle, ich meinte in dem stil", „in der Richtung dann 10 stück". Zusätzliche Designs, die
+alten bleiben. Danach „kurze Unterbrechung".
+
+- **Gemacht:** `tools/orte/motor.mjs` (Raum, Klapptafel, Aufsummieren), `bahnhof.mjs`, `baue.mjs` →
+  `vendor/orte.js`; `mainscreen/orte.js` liest die Felder aus dem DOM (Tabelle `FELDER`); Design T
+  „Bahnhof" in `js/theme.js`, `styles.css`, `shots.js`, Durchgeh-Seite; `beamer.js` wartet auf das Bild.
+- **Warum so:** Kamera steht, also wird das Standbild über viele Durchgänge aufsummiert, nur Bewegtes
+  kostet je Bild. Ebene z=0 liegt pixelgenau auf dem Bildschirm, darum passt DOM-Text auf die Schilder.
+- **Geprüft:** Standbild ohne Show gerechnet und angesehen. Erster Lauf im echten Spiel (Feud,
+  Jeopardy, WWM) ist durch, die Bilder sind noch NICHT angesehen.
+- **Stopppunkt:** `tools/shots/out/beamer-{feud,jeop,wwm}-T.png` ansehen und nachbessern, dann übrige
+  Shows, `shots.js --themes T`, Film an David. Erst nach seinem Ja die neun weiteren Orte (Ideen:
+  Jahrmarkt, Supermarkt nachts, Elektroladen, Konditorei, Museumslager, Turnhalle aus `765b3ca`).
+
 ## 2026-12-23 — `cdace83` `e56acdc` `fed738d` `87c24ff` `b25c98a` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
 
 **David** zu den Instrumenten-Tönen aus `76fce86`: „die hören sich halt einfach krass ai an".

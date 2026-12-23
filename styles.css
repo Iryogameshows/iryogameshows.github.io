@@ -10098,6 +10098,39 @@ body:has(#jury-screen.active) { height: 100vh; }
 :root[data-theme="Z"] .q-text { font-weight: 700; font-size: 1.75rem; }
 @media (prefers-reduced-motion: reduce) { :root:is([data-theme="W"], [data-theme="G"], [data-theme="Y"], [data-theme="Z"]) .tile { animation: none; } }
 
+/* ── T Bahnhof ────────────────────────────────────────────────────────────
+   Klapptafel, Emailleschilder, Leuchtschild. So sieht es auf der Hostseite und
+   ohne WebGL aus; am Beamer steht dafuer ein echter Raum (html.ort-an). */
+:root[data-theme="T"] {
+  --brd-surface: linear-gradient(180deg, #2B3B35, #1C2723); --brd-tex: linear-gradient(transparent, transparent); --brd-radius: 12px; --brd-frame: 0 0 0 4px #4B5F56, 0 0 0 9px #22302B, 0 22px 46px rgba(0,0,0,.6); --brd-well: #0C0E0D; --brd-inner: rgba(255,197,61,.18);
+  --tile: linear-gradient(180deg, #2E2F31 0 49%, #0B0B0C 49% 51%, #242527 51%); --tile-hover: linear-gradient(180deg, #3A3B3E 0 49%, #0B0B0C 49% 51%, #2E2F32 51%); --tile-tex: linear-gradient(transparent, transparent); --tile-edge: inset 0 0 0 1px #0B0B0C, 0 4px 10px rgba(0,0,0,.5); --tile-radius: 5px;
+  --tile-fg: #F3EEDF; --tile-font: 'Bebas Neue', sans-serif; --tile-num: #FFC53D; --tile-num-glow: none; --tile-dim-fg: rgba(243,238,223,.5); --tile-head: linear-gradient(180deg, #2E2F31 0 49%, #0B0B0C 49% 51%, #242527 51%); --tile-head-fg: #F3EEDF; --tile-used: #101213; --tile-rule: rgba(255,197,61,.25); --tile-bar: #101213;
+  --tile-open: linear-gradient(180deg, #37383B 0 49%, #0B0B0C 49% 51%, #2B2C2F 51%); --tile-open-edge: inset 0 0 0 2px rgba(255,197,61,.75), 0 0 20px rgba(255,197,61,.25); --tile-open-fg: #FFFFFF; --tile-open-dim: rgba(255,197,61,.85); --tile-pts-bg: transparent; --tile-pts-rule: rgba(255,197,61,.35);
+  --tile-pick: rgba(255,197,61,.3); --tile-pick-fg: #FFE5A6; --tile-right: linear-gradient(180deg, #2E9C5C 0 49%, #0B2A18 49% 51%, #22784A 51%); --tile-right-fg: #FFFFFF; --tile-reveal: thTKlapp .55s ease-out;
+  --ico-fill:#FFC53D; --ico-fstroke:#FFE5A6; --ico-fsw:1.2; --ico-line:#F6EEDC; --ico-cut:#17120E; --ico-dim:rgba(246,238,220,.28); --ico-filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));
+}
+@keyframes thTKlapp { 0% { transform: perspective(600px) rotateX(-85deg); } 60% { transform: perspective(600px) rotateX(12deg); } 100% { transform: none; } }
+:root[data-theme="T"] :is(.tile-answer, .jeopardy-cat, .jeopardy-cell, .wwds-cat .wc-name, .wwm-opt, .wwds-opt) { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 2px; }
+:root[data-theme="T"] .jeopardy-cat { font-size: 1.15rem; }
+:root[data-theme="T"] :is(.wwm-opt, .wwds-opt) { font-size: 1.6rem; }
+:root[data-theme="T"] :is(.tile-answer, .tile-pts, .tile-num) { font-size: 1.6rem; font-weight: 400; }
+:root[data-theme="T"] body { font-synthesis: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-theme="T"] .tile { animation: none; } }
+
+/* ── Echte Orte am Beamer (mainscreen/orte.js setzt html.ort-an) ──────────
+   Was dort als Ding im Raum haengt, verliert hier Flaeche und Rand. Text auf
+   Klappen schreibt der Raum selbst, alles andere bleibt Text aus der Show. */
+html.ort-an { background: #0D0A08 !important; }
+html.ort-an body { background: transparent !important; }
+html.ort-an body::before, html.ort-an body::after { display: none; }
+html.ort-an :is(.board, .jeopardy-board, .wwm-ladder, #tournament-board-content, .team-panel, .jeopardy-team, .wwds-team, .tp-team, .ddf-player, .pih-score, .q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text, .tile, .tile-inner, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt, #jeopardy-clue-ov) { background: none !important; box-shadow: none !important; border-color: transparent !important; animation: none !important; backdrop-filter: none !important; }
+html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::before, html.ort-an :is(.board, .tile, .wwm-opt, .wwds-opt, .wwds-cat, .team-panel, .jeopardy-team, .wwds-team)::after { display: none !important; }
+html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt), html.ort-an :is(.tile, .jeopardy-cell, .jeopardy-cat, .wwds-cat, .wwm-opt, .wwds-opt) * { color: transparent !important; text-shadow: none !important; background: none !important; border-color: transparent !important; }
+html.ort-an :is(.q-text, .wwm-q, .wwds-q, .ddf-question, .pih-item, .tp-question, .jeopardy-clue-text, .jeopardy-answer-text), html.ort-an :is(.ddf-player, .pih-score) { color: #1B140D !important; text-shadow: none !important; }
+html.ort-an :is(.team-panel, .jeopardy-team, .wwds-team) * { color: #FFF8E6 !important; text-shadow: 0 2px 3px rgba(0,0,0,.45) !important; }
+html.ort-an :is(.round-bar, #round-info, .ddf-alive, .ddf-note, .pih-note) { color: #FFF2D6 !important; text-shadow: 0 0 3px #0D0A08, 0 1px 8px #0D0A08, 0 0 18px #0D0A08; opacity: 1; }
+html.ort-an body:has(#jeopardy-clue-ov) > :is(.screen, header, .logo, .iryo-logo, #logo) { visibility: hidden; }
+
 /* ── Echtes Material am Beamer (mainscreen/welt.js setzt html.welt-an) ──
    Die Wand dahinter ist jetzt unruhig: matte Schrift bekommt einen dunklen
    Hof, sonst verschwindet sie auf den Ziegeln. */

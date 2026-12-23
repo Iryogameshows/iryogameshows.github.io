@@ -676,6 +676,33 @@ const DESIGN_THEMES = [
       "--gold-pale": "#FFDFA6",
       "--ink": "#1C0A03"
     } },
+  /* Orte (David 2026-12-23: "so wie dus vorhin gemacht hast mit sporthalle", "in dem stil", "10 stück"):
+     am Beamer ein echter Raum, in dem das Spiel als Ding haengt (mainscreen/orte.js, tools/orte/).
+     Hier die Farben fuer Hostseite, Handys und Rechner ohne WebGL. */
+  { key: "T", name: "Bahnhof", hell: false,
+    fonts: FONT_BASE + 'inter_bebas-neue-015060.css',
+    vars: {
+      "--font-display": "'Bebas Neue', sans-serif",
+      "--font-body": "'Inter', sans-serif",
+      "--font-logo": "'Bebas Neue', sans-serif",
+      "--bg": "#17120E",
+      "--bg-img": "radial-gradient(ellipse 60% 55% at 50% 0%, rgba(255,190,110,.24) 0%, transparent 70%), linear-gradient(180deg, #241B14 0%, #120E0B 100%)",
+      "--bg-size": "auto",
+      "--panel": "#22302B",
+      "--panel-hi": "#2D3E37",
+      "--line": "#4B5F56",
+      "--fg": "#F6EEDC",
+      "--fg-rgb": "246,238,220",
+      "--fg-strong": "#FFFFFF",
+      "--muted": "#B7AC96",
+      "--pill-fg": "#E3D9C2",
+      "--accent-line": "#FFC53D",
+      "--gold-rgb": "255,197,61",
+      "--gold-deep": "#E09A1E",
+      "--gold-dark": "#7C5208",
+      "--gold-pale": "#FFE5A6",
+      "--ink": "#1A1206"
+    } },
 ];
 
 /* ── Logo je Richtung ─────────────────────────────────────────────────────
@@ -710,6 +737,7 @@ const DESIGN_LOGOS = {
   R: `<div style="display:flex;justify-content:center;align-items:center;gap:30px"><span style="position:relative;flex:none;width:200px;height:200px;border-radius:50%;background:repeating-radial-gradient(circle,#0A0A0A 0px,#0A0A0A 2px,#1B1B1B 2px,#1B1B1B 3px);box-shadow:0 14px 34px rgba(0,0,0,.6)"><span style="position:absolute;left:65px;top:65px;width:70px;height:70px;border-radius:50%;background:#F2A900;display:flex;align-items:center;justify-content:center"><span style="width:10px;height:10px;border-radius:50%;background:#111111"></span></span></span><span style="display:flex;flex-direction:column"><span style="font-family:'Antonio',sans-serif;font-weight:700;font-size:170px;line-height:.82;letter-spacing:-2px;text-transform:uppercase;color:#F4F1EA">Iryo</span><span style="margin-top:10px;font-family:'Antonio',sans-serif;font-weight:600;font-size:24px;letter-spacing:7px;color:#F2A900">GAMESHOW RECORDS</span></span></div>`,
   U: `<div style="display:flex;justify-content:center;padding:6px 0"><div style="position:relative;padding:40px 56px 44px;background:linear-gradient(180deg,#1C1026 0%,#0B0712 100%);border:7px solid #4A2A12;border-radius:18px;box-shadow:0 0 70px rgba(255,122,24,.22),inset 0 0 60px rgba(0,0,0,.85)"><span style="position:absolute;left:16px;right:16px;top:12px;height:16px;background:radial-gradient(circle at 8px 8px,#FFE2B8 0px,#FF7A18 4px,rgba(255,122,24,.25) 7px,rgba(255,122,24,0) 11px) 0 0/32px 16px"></span><span style="position:absolute;left:16px;right:16px;bottom:12px;height:16px;background:radial-gradient(circle at 8px 8px,#FFE2B8 0px,#FF7A18 4px,rgba(255,122,24,.25) 7px,rgba(255,122,24,0) 11px) 0 0/32px 16px"></span><span style="display:block;text-align:center;font-family:'Nosifer',cursive;font-size:104px;line-height:1.25;color:#FF7A18;text-shadow:0 0 30px rgba(255,122,24,.55),0 6px 0 #5A2400">IRYO</span><span style="display:block;margin-top:10px;text-align:center;font-family:'Rye',serif;font-size:30px;letter-spacing:9px;padding-left:9px;color:#F3E7CF;text-shadow:0 0 18px rgba(124,255,61,.45)">GEISTERBAHN</span></div></div>`,
   V: `<div style="display:flex;justify-content:center;padding:8px 0"><div style="padding:34px 60px 30px;background:linear-gradient(180deg,#3A1A78 0%,#1A0840 100%);border:6px solid #F5B83D;border-radius:40px 40px 90px 90px;box-shadow:0 0 0 6px #4A1A80,0 0 70px rgba(196,107,255,.35),inset 0 0 50px rgba(0,0,0,.6);text-align:center"><span style="display:block;font-family:'Luckiest Guy',cursive;font-size:120px;line-height:1;color:#FFC83B;text-shadow:0 6px 0 #7B35C2,0 12px 0 #4A1A80,0 0 40px rgba(255,200,59,.45)">IRYO</span><span style="display:block;margin-top:8px;font-family:'Nunito',sans-serif;font-weight:900;font-size:26px;letter-spacing:10px;padding-left:10px;color:#FFF6E0">DRACHENWELT</span><span style="display:flex;justify-content:center;gap:14px;margin-top:14px"><span style="width:20px;height:20px;background:#FF3B5C;clip-path:polygon(20% 35%,38% 10%,62% 10%,80% 35%,50% 95%)"></span><span style="width:20px;height:20px;background:#3BE07A;clip-path:polygon(20% 35%,38% 10%,62% 10%,80% 35%,50% 95%)"></span><span style="width:20px;height:20px;background:#3B9BFF;clip-path:polygon(20% 35%,38% 10%,62% 10%,80% 35%,50% 95%)"></span><span style="width:20px;height:20px;background:#FFC83B;clip-path:polygon(20% 35%,38% 10%,62% 10%,80% 35%,50% 95%)"></span><span style="width:20px;height:20px;background:#C46BFF;clip-path:polygon(20% 35%,38% 10%,62% 10%,80% 35%,50% 95%)"></span></span></div></div>`,
+  T: `<div style="display:flex;justify-content:center;padding:14px 0"><div style="padding:18px;background:#2C3E37;border-radius:16px;box-shadow:inset 0 0 0 5px #4B5F56,0 16px 34px rgba(0,0,0,.5)"><div style="display:flex;gap:7px">${'IRYO'.split('').map(b => `<span style="width:92px;height:140px;border-radius:7px;background:linear-gradient(180deg,#2E2F31 0 49%,#0C0C0D 49% 51%,#242527 51%);font-family:'Bebas Neue',sans-serif;font-size:142px;line-height:150px;text-align:center;color:#F3EEDF">${b}</span>`).join('')}</div><span style="display:block;margin-top:12px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1;letter-spacing:15px;padding-left:15px;color:#FFC53D">GAMESHOW</span></div></div>`,
   W: `<div style="display:flex;flex-direction:column;align-items:center;padding:14px 0"><span style="position:relative;display:inline-block;font-family:'Unbounded',sans-serif;font-weight:800;font-size:128px;line-height:1;letter-spacing:-4px;color:#E8FBF7;text-shadow:0 0 34px rgba(95,240,216,.55)">IRYO</span><svg viewBox="0 0 420 34" style="width:420px;height:34px;margin-top:10px" fill="none" stroke="#5FF0D8" stroke-width="5" stroke-linecap="round"><path d="M5 17 q17 -22 34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0 t34 0"/></svg><span style="margin-top:12px;font-family:'Unbounded',sans-serif;font-weight:500;font-size:24px;letter-spacing:12px;padding-left:12px;color:#FFAB91">GAMESHOW</span></div>`,
   G: `<div style="display:flex;justify-content:center;padding:10px 0"><div style="position:relative;width:520px;height:270px"><span style="position:absolute;left:135px;top:10px;width:250px;height:250px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#9FD0D2 0%,#3E7F8C 38%,#12313C 72%,#071016 100%)"></span><span style="position:absolute;left:0;top:96px;width:520px;height:78px;box-sizing:border-box;border:9px solid #D9CDB6;border-radius:50%;transform:rotate(-12deg);clip-path:polygon(0 46%,100% 46%,100% 100%,0 100%)"></span><span style="position:absolute;left:0;right:0;top:46px;text-align:center;font-family:'Antonio',sans-serif;font-weight:700;font-size:138px;line-height:1;letter-spacing:14px;padding-left:14px;color:#FFFFFF;text-shadow:0 4px 22px rgba(5,7,11,.8)">IRYO</span><span style="position:absolute;left:0;right:0;top:206px;text-align:center;font-family:'Antonio',sans-serif;font-weight:700;font-size:26px;letter-spacing:16px;padding-left:16px;color:#E2FA66;text-shadow:0 2px 10px #05070B">GAMESHOW</span></div></div>`,
   Y: `<div style="display:flex;justify-content:center;padding:12px 0"><div style="position:relative;padding:26px 58px 30px;border-radius:90px;background:linear-gradient(180deg,#FF7FA6 0%,#E0286A 100%);box-shadow:0 14px 0 #A5104A,0 26px 34px rgba(142,15,62,.3),inset 0 8px 0 rgba(255,255,255,.45);text-align:center"><span style="display:block;font-family:'Lilita One',cursive;font-size:132px;line-height:1;letter-spacing:4px;color:#FFFFFF;text-shadow:0 7px 0 #A5104A">IRYO</span><span style="display:block;margin-top:4px;font-family:'Lilita One',cursive;font-size:32px;letter-spacing:9px;padding-left:9px;color:#FFE3A3">GAMESHOW</span></div></div>`,

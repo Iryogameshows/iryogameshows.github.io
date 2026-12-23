@@ -249,7 +249,7 @@
 <dialog id="dlg-auswahl">
   <div class="d-kopf">
     <h2>Welche Zustände?</h2>
-    <span style="font-size:12px;color:var(--text-leise)">× 25 Richtungen</span>
+    <span style="font-size:12px;color:var(--text-leise)">× 26 Richtungen</span>
   </div>
   <div style="padding:12px 14px;max-height:56vh;overflow-y:auto;">
     <p style="font-size:12px;color:var(--text-leise);margin-bottom:10px;line-height:1.55;">
@@ -297,6 +297,7 @@ const RICHTUNGEN = [
   ['G', 'Weltraum'],
   ['Y', 'Zuckerladen'],
   ['Z', 'Lava'],
+  ['T', 'Bahnhof'],
 ];
 
 /* Die Host-Zustände aus shots.js (ALLE_SHOWS ohne die drei Handy-Seiten),
@@ -386,7 +387,7 @@ function sichern(){
 
 /* Die Schrittfolge. "Richtung für Richtung" geht eine Richtung komplett durch
    (Davids Wunsch), "Zustand für Zustand" zeigt denselben Bildschirm in allen
-   25 Richtungen hintereinander - dafür, wenn man Farben vergleichen will. */
+   26 Richtungen hintereinander - dafür, wenn man Farben vergleichen will. */
 /* Nur die angehakten Zustaende. Beim ersten Oeffnen ist das die Vorauswahl
    oben; danach gilt, was gespeichert ist. Leere Auswahl gibt es nicht - dann
    stuende die Seite vor nichts, also zurueck zur Vorauswahl. */
