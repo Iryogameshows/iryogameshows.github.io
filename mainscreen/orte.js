@@ -11,7 +11,7 @@
    Klassen am <html>: ort-an und ort-szene = der Raum ist zu sehen. */
 (function () {
   'use strict';
-  var html = document.documentElement, ORTE = { T: 1 }, hier = document.currentScript.src, tot = false, laedt = false, ort = null, key = '', wrap = null, canvas = null, schmutzig = true, sig = '', faktor = 1, lang = 25, seit = 0, letzt = 0, ab = 0, erst = true, da = false;
+  var html = document.documentElement, ORTE = { T: 1, JM: 1, SM: 1, EL: 1, KO: 1, MU: 1, TH: 1, WS: 1, HB: 1, GH: 1 }, hier = document.currentScript.src, tot = false, laedt = false, ort = null, key = '', wrap = null, canvas = null, schmutzig = true, sig = '', faktor = 1, lang = 25, seit = 0, letzt = 0, ab = 0, erst = true, da = false;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   /* ── Lesen ── */

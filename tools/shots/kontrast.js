@@ -7,7 +7,7 @@
    Gewollt blass sind unbelegte Strike-Kaesten, "kommt noch" im Turnier und Emojis. */
 'use strict';
 const { start, host, beamer, AUFBAU } = require('./basis.js'), fs = require('fs'), [, , sh, th, wo] = process.argv, BEAMER = wo === 'beamer';
-const T = th ? th.split(',').map(t => t === 'X' ? '' : t) : ['', ...'ABCDEFHIJKLMNOPQRSUVWGYZT'];
+const T = th ? th.split(',').map(t => t === 'X' ? '' : t) : ['', ...'ABCDEFHIJKLMNOPQRSUVWGYZT', 'JM', 'SM', 'EL', 'KO', 'MU', 'TH', 'WS', 'HB', 'GH'];
 (async () => { const s = await start(), fehler = [], funde = [];
   await Promise.all([0, 1, 2].map(async (_, k) => { const auf = sh.split(',').flatMap(a => T.map(t => [a, t])).filter((_, i) => i % 3 === k); for (const [show, t] of auf) { const c = await s.ctx({ ...(BEAMER ? {} : { reducedMotion: 'reduce' }) }), n = show + '/' + (t || 'Studio'); try { const h = await host(c, s.base, t, fehler, n), p = BEAMER ? await beamer(c, h, fehler, n) : h; await h.evaluate(AUFBAU[show]); await p.waitForTimeout(1500); await h.evaluate(() => { document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove()); const o = document.getElementById('gm-embed-overlay'); if (o) o.classList.remove('visible'); }); if (BEAMER) await p.waitForTimeout(2200);
       // Erst messen, wenn das Einblenden vorbei ist - sonst zaehlt halb durchsichtige Schrift als Fund (alle Texte ~1,1)

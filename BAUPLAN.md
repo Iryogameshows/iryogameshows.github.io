@@ -611,14 +611,31 @@ Prozent Deckkraft, auf der Text steht, ist dort keine Fläche.
 
 - **Das Spiel steht als Ding im Raum**, nicht auf den Feldern der Webseite. Die
   erste Fassung legte Schilder pixelgenau auf die Seite und blieb flach (David,
-  2026-12-23: „das ist nicht so 3d"). Je Show ein Leser in `SZENEN` (nur Inhalte)
-  und eine Szene mit freier Kamera, Vorbild `bahnsteig.mjs`.
+  2026-12-23: „das ist nicht so 3d").
+- **Drei Schichten, nie vermischen:** `mainscreen/orte.js` liest je Bildschirm nur
+  den Inhalt (`SZENEN`). `tools/orte/buehne.mjs` baut daraus Tafeln, Pulte, Rad
+  und Leiter (`AUFBAU`), gleich für alle Orte. Eine Datei je Ort liefert Raum,
+  Material (`stil`), Klappenschrift (`klappe`) und ihr Pult.
+- **Neue Show:** Leser in `SZENEN`, Aufbau in `AUFBAU`, Schritt in
+  `tools/shots/orte.js`. **Neuer Ort:** Datei nach Vorbild `bahnsteig.mjs`,
+  Eintrag in `baue.mjs`, `ORTE` in `mainscreen/orte.js`, Design in `js/theme.js`
+  samt Kachelfarben in `styles.css` (gelten ohne WebGL, für Host und Handys) und
+  Vorschaubild `designs/foto/<K>.jpg`.
+- **Laufende Zahlen nicht in den Aufbau.** Eine Uhr im Inhalt rechnete den Raum
+  jede Sekunde neu. Sie läuft über `bau.uhr()`, das Rad über `bau.radStellen()`.
+- **Schriften heißen im Ort `Ort <Familie>`.** Unter ihrem eigenen Namen gewann das
+  Stylesheet, und das ist ungeladen, sobald der Spiegel es neu einhängt: Fragen
+  standen mitten im Abend in Serifen da.
+- **Lebendes wird gegen die Tiefe des Standbilds geprüft** (`TL`, `TF` im Motor).
+  Dinge mit `depthWrite: false` (Dampf, Schein) stehen immer vorn.
+- **Heller Klappengrund:** `stil.zahl` färbt die ganze Klappe, nicht nur die Schrift.
 - **Freigegebene Grafikkontexte melden sich verspätet.** Der Zuhörer prüft, ob
   die Meldung seinen eigenen Canvas meint, sonst schaltet der alte Ort den neuen ab.
-- **Animationen im Test wirklich ablaufen lassen.** Der Ort stürzte bei jedem
-  Aufdecken ab, und jedes Standbild sah gut aus.
+- **In Bewegung prüfen** (`tools/shots/orte.js`), nicht nur Standbilder: Absturz
+  beim Aufdecken, Geisteruhr in der Kamerafahrt und Schriftausfall sah kein Bild.
 - Körnung aus `rau`/`wolke` (Tabelle), nie Sinus je Bildpunkt; Texturen höchstens
-  1536 breit. Der Beamer steht beim Aufbau sonst sekundenlang still.
+  1536 breit. Viele kleine Teile sind erlaubt, `verschmelzen()` fasst sie zusammen,
+  aber gleiche Dinge brauchen denselben Stoff (nicht `std()` je Stück).
 
 ---
 

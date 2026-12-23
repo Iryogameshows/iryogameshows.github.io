@@ -8,7 +8,7 @@
    Tafeln bei z=-1.5 zwischen y=2 und y=7.4, Pulte bei z=1.45, Aufhaengung bei stil.hang.
 
    Der Ort gibt zurueck: { kamera, stil, bild(t, dt), rechts(g, x), besuch(xs) }.  stil siehe STIL unten. */
-import { THREE, PI, hash, um, lw, tex, M, std } from './motor.mjs';
+import { THREE, PI, hash, um, lw, tex, M, std, verschmelzen } from './motor.mjs';
 import { rb, schild, setzen } from './dinge.mjs';
 
 /** Was ein Ort mindestens nicht setzen muss. */
@@ -139,7 +139,7 @@ export function buehne(o, ort) {
     },
     wwm(d) {
       const x = -.85, BW = 9.9, BH = 2.7, lang = Math.max(...d.felder.map(f => f.text.length)); leuchtkasten({ text: d.frage, x, y: 6.35, w: 9.4, h: 1.5, zeilen: 2, max: 160, aus: !d.frage }); const T = rahmen({ x, y: 3.85, w: BW, h: BH, rz: -.004, stege: [0] }), b = (BW - .7) / 2, sp = lang <= 16 ? raster(d.felder.map(f => f.text), 10, 16) : 0;
-      d.felder.forEach((f, i) => feld(T, { id: f.id, x: (i % 2 ? 1 : -1) * (b / 2 + .1), y: (i < 2 ? 1 : -1) * (BH - .5) / 4, w: b, h: .86, vorn: f.nr, text: f.text, hinten: f.hinten, stellen: 3, lampe: f.lampe, sp, max: .72, reihen: 3 })); leiter(d.leiter, 6.0, 4.3, 2.5, 6.1); mast(-6.95, d.mast, 4.3); d.joker.forEach((j, i) => marke(-3.7 + i * 2.85, j.text, j.weg)); uhrSetzen(3.6, 1.3, 1.2, .8); if (q.besuch) q.besuch([-3.7, -.85, 2]);
+      d.felder.forEach((f, i) => feld(T, { id: f.id, x: (i % 2 ? 1 : -1) * (b / 2 + .1), y: (i < 2 ? 1 : -1) * (BH - .5) / 4, w: b, h: .86, vorn: f.nr, text: f.text, hinten: f.hinten, stellen: 3, lampe: f.lampe, sp, max: .72, reihen: 3 })); leiter(d.leiter, 6.0, 4.62, 2.5, 5.45); mast(-6.95, d.mast, 4.3); d.joker.forEach((j, i) => marke(-3.7 + i * 2.85, j.text, j.weg)); uhrSetzen(3.6, 1.3, 1.2, .8); if (q.besuch) q.besuch([-3.7, -.85, 2]);
     },
     wahl(d) {
       const n = d.felder.length, c = n > 8 ? 3 : 2, r = Math.ceil(n / c), BW = 10.6, BH = 4.25, T = rahmen({ y: 4.15, w: BW, h: BH, rz: -.004 }), b = (BW - .5) / c, zh = (BH - .5) / r, sp = raster(d.felder.map(f => f.text), 9, 16);
@@ -173,11 +173,11 @@ export function buehne(o, ort) {
     },
   };
 
-  const klon = () => { if (!spiegel) return; spiegel.clear(); spiegel.add(o.fest.clone(), o.platten.clone()); };
+  verschmelzen(o.fest); if (spiegel) spiegel.add(o.fest.clone()); let bild = null; const klon = () => { if (!spiegel) return; if (bild) spiegel.remove(bild); spiegel.add(bild = o.platten.clone()); };
   return { kamera: q.kamera, stil: s,
     szene(d) {
       stifte = []; o.raum = null; o.ziele = {}; o.bildfeld = null; const neu = art && art !== d.art; if (rad && d.art !== 'tp') { o.leben.remove(rad.g); rad = null; } if (q.vorher) q.vorher(d); (AUFBAU[d.art] || AUFBAU.frage)(d);
-      const im = new THREE.InstancedMesh(stift, achse, Math.max(1, stifte.length)); im.userData.teilt = true; im.count = stifte.length; stifte.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; P(im); klon();
+      const im = new THREE.InstancedMesh(stift, achse, Math.max(1, stifte.length)); im.userData.teilt = true; im.count = stifte.length; stifte.forEach((m, i) => im.setMatrixAt(i, m)); im.castShadow = true; P(im); verschmelzen(o.platten); klon();
       if (neu) { /* neuer Aufbau: die Kamera kommt von der Seite heran */ const k = q.kamera, a = hash(o.t) < .5 ? -1 : 1; o.fahre({ p: [k.p[0] + a * 3.4, k.p[1] + .5, k.p[2] - 2.6], z: [k.z[0] - a * .5, k.z[1] + .25, k.z[2]], f: k.f }); } art = d.art;
     },
     /** @param {string|null} text Sekunden, null = keine Uhr */

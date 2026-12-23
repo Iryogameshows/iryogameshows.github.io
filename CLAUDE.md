@@ -216,8 +216,8 @@ gamepad/index.html  Handy-Gamepad
 mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selbst nichts aus)
   jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
-  orte.js       Design T: Orte in 3D (vendor/orte.js, gebaut mit tools/orte/baue.mjs - nie von Hand aendern);
-                Family Feud als Bahnsteig, die anderen Shows in der Bahnhofshalle
+  orte.js       zehn Designs als echte Räume (T Bahnhof, JM, SM, EL, KO, MU, TH, WS, HB, GH): liest je Bildschirm
+                den Inhalt (`SZENEN`) und gibt ihn an vendor/orte.js (gebaut mit tools/orte/baue.mjs, nie von Hand ändern)
   welt.js       echtes Material und Licht fuer alle Richtungen (WebGL2): liest aus dem DOM,
                 was leuchtet und was eine Flaeche hat; aendert an styles.css nichts
   stoffe.js     die Stoffe dazu, je Richtung ein Eintrag (Relief, Farbe, Bewegung als GLSL)
@@ -348,6 +348,7 @@ node shots.js --vergleich          # danach: Studio-Blau unverändert?
 node shots.js --reduced            # mit „Bewegung reduzieren“: läuft noch etwas?
 node jury3d.js                     # 3D-Bühne der Jury im echten Beamerfenster (Standbilder, ~2 min ohne Grafikkarte)
 node beamer.js --shows feud --themes K  # echtes Beamerfenster je Show und Richtung (welt.js, buehne.js)
+GPU=1 node orte.js --themes T,KO       # Orte in Bewegung: 23 Wechsel hintereinander in EINEM Beamerfenster
 node intros.js --nur tresor --zeiten 1,2.5  # Intros im echten Beamerfenster, Standbilder je Sekunde
 node ablauf.js                     # Host + Handy + Gamepad: welcher Screen wann (48 Punkte)
 GPU=1 node rueckfall.js            # Spiellogik: Doppelklick, Undo, Beenden, Turnierplatz (15 Faelle, 40 s)
