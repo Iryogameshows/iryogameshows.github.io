@@ -12,6 +12,26 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Töne Runde 2: Auswahl läuft (noch kein Code)
+
+**David** zu den Instrumenten-Tönen aus `76fce86`: „Töne nochmal ändern", „die hören sich halt
+einfach krass ai an".
+
+- **Vermutung:** nicht die Aufnahmen, sondern die kleinen Melodien daraus (Dreiklang hoch, Tuba
+  zwei Schritte runter) klingen nach Rechner. Neuer Ansatz: ein Ereignis = eine echte Aufnahme,
+  keine Komposition.
+- **Quelle:** FSD50K auf Hugging Face (`Fhrozen/FSD50k`), je Clip die Lizenz aus
+  `metadata/*_clips_info_FSD50K.json` geprüft, nur CC0. Freesound-Nummern der Auswahl:
+  Buzzer 221515, 164089, 210269, 68999 · Punkt 404477, 433596, 349277, 361743 · Richtig 333405,
+  333420, 209578, 434627+138113 · Falsch 124996, 333393, 175409, 332563 · Uhr 408741, 372515,
+  403001 · Sieg 403057, 333404, 196091 · groß 397434, 333404+361551, 346689 · Geisterbahn 432056,
+  195738, 398430, 273466, 171510, 417660, 222537, 406197, 110141, 386213, 398734, 315933, 430977,
+  394071.
+- **Stand:** David wählt auf einer Hörseite (privates Artifact „Töne aussuchen") je Ereignis aus
+  und entscheidet, ob Intros Musik oder nur Geräusche bekommen.
+- **Offen:** Einbau in `tools/klang/baue.mjs`, `SFX` (`js/core.js`), `INTRO_TON` (`js/intro.js`)
+  nach seiner Auswahl; Koffer-Instrumente, die dann niemand mehr spielt, entfernen.
+
 ## 2026-12-23 — `f054608` `c99a5c2` `76fce86` `dc6ca83` `7a46a63` Intros räumlich, alle Sounds neu, vier 3D-Designs
 
 **David:** „Erst die Intros", „danach kannst du gern noch extra themes machen, mit so coolen 3d
