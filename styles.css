@@ -273,7 +273,8 @@ body {
 .round-bar {
   display: flex; gap: 12px; align-items: center; justify-content: center;
   flex-wrap: wrap; text-align: center; max-width: 100%;
-  font-size: .75rem; color: rgba(var(--fg-rgb),.4);
+  /* --muted statt 40 % Deckkraft: auf dem Beamer gemessen waren das 2,1 bis 2,6 (2026-12-23) */
+  font-size: .75rem; color: var(--muted);
   letter-spacing: 2px; text-transform: uppercase; font-weight: 700;
 }
 .round-bar .pts { color: var(--accent-text); font-size: 1rem; }
@@ -343,7 +344,7 @@ body {
 .tile-num {
   width: 44px; display: flex; align-items: center; justify-content: center;
   font-family: var(--font-display); font-size: 1.4rem;
-  color: var(--tile-dim-fg, rgba(var(--fg-rgb),.35)); border-right: 1px solid var(--tile-rule, rgba(var(--fg-rgb),.06));
+  color: var(--tile-dim-fg, rgba(var(--fg-rgb),.6)); border-right: 1px solid var(--tile-rule, rgba(var(--fg-rgb),.06));
 }
 .tile:not(.open) .tile-center { flex: 1; display: flex; align-items: center; justify-content: center; }
 .tile:not(.open) .tile-center::after {
@@ -1107,7 +1108,7 @@ body {
   box-shadow: var(--brd-frame, none); color: var(--brd-fg, inherit);
   border-radius: var(--brd-radius, 14px); padding: 30px 44px; backdrop-filter: blur(8px);
 }
-.result-scores { line-height: 2.2; font-size: 1rem; color: rgba(var(--fg-rgb),.5); }
+.result-scores { line-height: 2.2; font-size: 1rem; color: var(--muted); }
 .result-scores strong { color: var(--accent-text); font-size: 1.5rem; font-family: var(--font-display); }
 /* Vier Knoepfe nebeneinander passen auf einen Beamer, aber nicht auf ein
    schmales Fenster: mit laufendem Turnier stehen hier "Ins Turnier
@@ -1127,10 +1128,10 @@ body {
 }
 .finale-team-label {
   font-size: .8rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 3px; color: rgba(var(--fg-rgb),.5); margin-top: 4px;
+  letter-spacing: 3px; color: var(--muted); margin-top: 4px;
 }
 .finale-q-info {
-  font-size: .75rem; color: rgba(var(--fg-rgb),.4);
+  font-size: .75rem; color: var(--muted);
   letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-top: 8px;
 }
 .finale-timer {
@@ -1152,10 +1153,10 @@ body {
   box-shadow: var(--tile-edge, none); color: var(--tile-fg, inherit);
   transition: border-color .3s, background .3s;
 }
-.finale-score-card.active { border-color: rgba(var(--gold-rgb),.3); background: rgba(var(--gold-rgb),.05); }
+.finale-score-card.active { border-color: rgba(var(--gold-rgb),.3); background: linear-gradient(rgba(var(--gold-rgb),.05), rgba(var(--gold-rgb),.05)), var(--tile-tex, none), var(--tile, rgba(var(--fg-rgb),.04)); }
 .finale-score-name {
   font-size: .65rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 2px; color: rgba(var(--fg-rgb),.4);
+  letter-spacing: 2px; color: inherit; opacity: .8;
 }
 .finale-score-pts {
   font-family: var(--font-display); font-size: 2.5rem; color: var(--accent-text);
@@ -1210,8 +1211,11 @@ body {
 }
 .finale-reveal-name {
   font-size: .65rem; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 2px; color: rgba(var(--fg-rgb),.4);
+  letter-spacing: 2px; color: inherit; opacity: .8;
 }
+/* "← Team Rot" an der gewaehlten Antwort: Schriftfarbe der Kachel. Fest gelb war es auf gelben und
+   cremefarbenen Kacheln unsichtbar. */
+.finale-wahl { font-size: .72rem; font-weight: 700; margin-left: 8px; color: inherit; opacity: .85; }
 .finale-reveal-answer {
   font-size: 1rem; font-weight: 700; margin: 8px 0;
 }
@@ -1409,7 +1413,7 @@ body:has(#gm-embed-overlay.visible) #host-quit { display: none !important; }
 .jeopardy-team.red { background: linear-gradient(180deg, #991B1B, #7F1D1D); }
 .jeopardy-team.blue { background: linear-gradient(180deg, #1E40AF, #1E3A8A); }
 .jeopardy-team.green { background: linear-gradient(180deg, #166534, #14532D); }
-.jeopardy-team .jt-name { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: rgba(var(--fg-rgb),.5); }
+.jeopardy-team .jt-name { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: rgba(var(--fg-rgb),.85); }
 .jeopardy-team .jt-score { font-family: var(--font-display); font-size: 2.2rem; color: var(--accent-text); }
 .jeopardy-board {
   width: 100%; display: grid;
@@ -1481,7 +1485,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 }
 .danger-title-sign svg { width: 90px; height: auto; filter: drop-shadow(0 0 25px rgba(255,200,0,.4)); }
 
-.jeopardy-clue-cat { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 4px; color: rgba(var(--fg-rgb),.4); }
+.jeopardy-clue-cat { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 4px; color: var(--muted); }
 .jeopardy-clue-cat-img { display: block; height: 72px; max-width: 240px; object-fit: contain; border-radius: 6px; }
 .jeopardy-dd-banner {
   font-family: var(--font-display); font-size: 2.6rem; letter-spacing: 6px;
@@ -1710,7 +1714,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   75% { transform: scale(1) translateX(0); box-shadow: inset 0 0 0 3px var(--red); }
   100% { transform: scale(1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
 }
-.jeopardy-strahl-zug { font-size: 1.1rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: rgba(var(--fg-rgb),.5); }
+.jeopardy-strahl-zug { font-size: 1.1rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
 .jeopardy-strahl-zug.gut { color: var(--green); }
 .jeopardy-strahl-zug.schlecht { color: var(--red); }
 /* Der laufende Punktestand des Zahlenstrahls, eine Zeile unter "wer ist
@@ -3633,9 +3637,10 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .wwm-ll{
   width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   font-weight:900;font-size:.85rem;color:var(--accent-text);
-  background:rgba(var(--fg-rgb),.05);border:2px solid rgba(var(--gold-rgb),.4);
+  /* deckt: die Joker stehen frei auf dem Grund, am Beamer vor bewegten Bildern */
+  background:color-mix(in srgb, var(--panel) 94%, var(--fg));border:2px solid rgba(var(--gold-rgb),.55);
 }
-.wwm-ll.used{opacity:.3;text-decoration:line-through;border-color:rgba(var(--fg-rgb),.15);color:rgba(var(--fg-rgb),.3);}
+.wwm-ll.used{opacity:.45;text-decoration:line-through;border-color:rgba(var(--fg-rgb),.15);color:rgba(var(--fg-rgb),.3);}
 .wwm-ladder{
   width:210px;flex-shrink:0;display:flex;flex-direction:column-reverse;gap:clamp(1px, .6vh - 2px, 3px);
   background:rgba(0,0,0,.25);border-radius:12px;padding:clamp(6px, 1.2vh, 10px);
@@ -3644,15 +3649,15 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   /* 15 Stufen: bei 1280x720 lief die Leiter unten aus dem Bild. Der
      Innenabstand schrumpft mit dem Fenster, ab ~920 px Hoehe wie frueher. */
   display:flex;justify-content:space-between;align-items:center;padding:clamp(1px, 1.2vh - 5px, 6px) 12px;border-radius:6px;
-  font-family:var(--font-display);font-size:1.05rem;letter-spacing:1px;color:rgba(var(--fg-rgb),.55);
+  font-family:var(--font-display);font-size:1.05rem;letter-spacing:1px;color:rgba(var(--fg-rgb),.7);
 }
-.wwm-rung .wwm-lvl{color:rgba(var(--fg-rgb),.3);font-size:.85rem;min-width:22px;}
+.wwm-rung .wwm-lvl{color:rgba(var(--fg-rgb),.62);font-size:.85rem;min-width:22px;}
 .wwm-rung.safe{color:#FFF;}
 .wwm-rung.safe .wwm-amt{color:var(--gold-pale);}
 .wwm-rung.current{background:var(--tile-pick, linear-gradient(90deg,#F59E0B,#C2410C));color:var(--tile-pick-fg, var(--fg));}
 .wwm-rung.current .wwm-lvl,.wwm-rung.current .wwm-amt{color:var(--tile-pick-fg, var(--fg));}
 .wwm-rung.won{color:var(--green);}
-.wwm-audience{display:flex;gap:14px;align-items:flex-end;justify-content:center;height:120px;margin-top:4px;}
+.wwm-audience{display:flex;gap:14px;align-items:flex-end;justify-content:center;/* Prozent stehen 20 px ueber, Buchstaben 22 px unter dem Balken: ohne den Rand lagen sie auf den Jokern */height:96px;margin:20px 0 22px;}
 /* Der Balken wird bei jedem Render per innerHTML neu erzeugt und bekommt seine
    Hoehe inline. Ein transition:height lief deshalb nie - das Publikumsergebnis
    stand fertig im Bild, statt zu wachsen. Jetzt waechst es aus dem Boden:
@@ -3691,11 +3696,11 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    inset-Schatten statt über background-image - letzteres hätte das Gradient
    der Teamfarbe (.red/.blue/.green) überschrieben und die Karte entfärbt. */
 .wwds-team.on{border-color:rgba(var(--gold-rgb),.55);box-shadow:0 0 18px rgba(var(--gold-rgb),.18),inset 0 0 0 999px rgba(var(--gold-rgb),.06);}
-.wwds-team .wt-name{font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(var(--fg-rgb),.55);}
+.wwds-team .wt-name{font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(var(--fg-rgb),.85);}
 .wwds-team.on .wt-name{color:var(--accent-text);}
 .wwds-team .wt-money{font-family:var(--font-display);font-size:2rem;line-height:1.1;color:var(--fg);}
 .wwds-team.on .wt-money{color:var(--accent-text);text-shadow:0 0 16px rgba(var(--gold-rgb),.3);}
-.wwds-team .wt-meta{font-size:.6rem;color:rgba(var(--fg-rgb),.35);letter-spacing:1px;}
+.wwds-team .wt-meta{font-size:.6rem;color:rgba(var(--fg-rgb),.8);letter-spacing:1px;}
 .wwds-team .wt-lock{margin-top:5px;font-family:var(--font-display);font-size:1.5rem;letter-spacing:3px;color:var(--accent-text);line-height:1.1;}
 
 .wwds-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;}
@@ -3708,7 +3713,9 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   transition:transform .15s,filter .15s;
 }
 .wwds-cat:hover:not(.done){transform:scale(1.03);filter:brightness(1.15);}
-.wwds-cat .wc-num{font-family:var(--font-display);font-size:1.1rem;color:var(--tile-dim-fg, rgba(var(--fg-rgb),.35));}
+/* Schriftfarbe der Kachel, nicht --tile-dim-fg: die gilt fuer verdeckte Felder und war bei
+   Papier und Memphis Weiss auf Weiss - die Kategorien hatten dort keine Nummern. */
+.wwds-cat .wc-num{font-family:var(--font-display);font-size:1.1rem;color:color-mix(in srgb, var(--tile-fg, var(--fg)) 78%, transparent);}
 .wwds-cat .wc-name{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;line-height:1.25;}
 .wwds-cat.done{background:var(--tile-used, linear-gradient(180deg,#243056,#141a33));cursor:default;opacity:.45;}
 .wwds-cat.done .wc-name{text-decoration:line-through;}
@@ -3793,7 +3800,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .wwds-abar .wa-let{position:absolute;bottom:-21px;left:0;right:0;text-align:center;font-weight:700;color:var(--fg);}
 
 .wwds-banner{font-family:var(--font-display);font-size:1.7rem;letter-spacing:4px;color:var(--accent-text);text-align:center;}
-.wwds-sub{font-size:.8rem;color:rgba(var(--fg-rgb),.4);text-align:center;font-weight:600;}
+.wwds-sub{font-size:.8rem;color:var(--muted);text-align:center;font-weight:600;}
 .wwds-bet-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:4px;}
 /* Schätzung bleibt unscharf, bis der Host sie aufdeckt. Solange steht ein
    Platzhalter im DOM, nicht die echte Zahl - unscharf heisst nicht geheim. */
@@ -3899,7 +3906,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   color: #4ade80; padding: 10px 20px 20px;
   animation: var(--tile-reveal, none);
 }
-.ddf-note { text-align: center; font-size: .85rem; color: #9a9a9a; padding-bottom: 12px; }
+.ddf-note { text-align: center; font-size: .85rem; color: var(--muted); padding-bottom: 12px; }
 .ddf-vote-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 10px 0 18px; }
 .ddf-vote-btn { min-width: 120px; }
 .ddf-media-bar { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; padding-bottom: 10px; }
@@ -3941,23 +3948,25 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 }
 .pih-rank {
   font-size: .7rem; font-weight: 900; min-width: 17px; text-align: center;
-  color: rgba(var(--fg-rgb),.3); font-variant-numeric: tabular-nums;
+  color: inherit; opacity: .75; font-variant-numeric: tabular-nums;
 }
 .pih-score-name { font-weight: 700; font-size: .88rem; }
 .pih-score-pts {
-  font-size: 1.1rem; font-weight: 900; color: var(--accent-text); line-height: 1;
+  font-size: 1.1rem; font-weight: 900; color: var(--tile-fg, var(--accent-text)); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 /* Wer fuehrt, faellt ins Auge, ohne zu leuchten - das Leuchten ist fuer den
    Moment reserviert, in dem jemand den Punkt holt (.picked). */
 .pih-score.lead {
-  background: rgba(var(--gold-rgb),.09);
+  /* Goldhauch UEBER der Kachel. Vorher ersetzte er sie: durchsichtiges Feld mit der Schriftfarbe
+     der Kachel, im Zuckerladen stand der Fuehrende weiss auf Creme (gemessen 1,1). */
+  background: linear-gradient(rgba(var(--gold-rgb),.09), rgba(var(--gold-rgb),.09)), var(--tile-tex, none), var(--tile, rgba(var(--fg-rgb),.04));
   border-color: rgba(var(--gold-rgb),.45);
 }
 .pih-score.lead .pih-rank { font-size: .85rem; }
 /* Null Punkte bleiben lesbar, nehmen aber kein Gold in Anspruch. */
-.pih-score.leer .pih-score-pts { color: rgba(var(--fg-rgb),.25); }
-.pih-score.leer .pih-score-name { color: rgba(var(--fg-rgb),.6); }
+.pih-score.leer .pih-score-pts { color: color-mix(in srgb, var(--tile-fg, var(--fg)) 72%, transparent); }
+.pih-score.leer .pih-score-name { color: color-mix(in srgb, var(--tile-fg, var(--fg)) 82%, transparent); }
 .pih-score.picked {
   border-color: var(--gold); box-shadow: 0 0 18px rgba(var(--gold-rgb),.38);
   transform: translateY(-2px);
@@ -3973,7 +3982,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   text-align: center; font-size: 2.6rem; font-weight: 800; color: var(--accent-text);
   text-shadow: 0 0 18px rgba(var(--gold-rgb),.35); padding: 4px 0 2px;
 }
-.pih-note { text-align: center; font-size: .85rem; color: #9a9a9a; padding-bottom: 10px; }
+.pih-note { text-align: center; font-size: .85rem; color: var(--muted); padding-bottom: 10px; }
 .pih-bid-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 6px 0 18px; }
 .pih-bid-row {
   width: 100%; max-width: 460px; margin: 0 auto; display: flex; align-items: center;
@@ -3991,7 +4000,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .pih-bid-row.bust .pih-bid-val { text-decoration: line-through; }
 .pih-bid-name { flex: 1; text-align: left; font-weight: 600; }
 .pih-bid-val { font-weight: 800; min-width: 90px; text-align: right; }
-.pih-bid-diff { min-width: 76px; text-align: right; font-size: .72rem; color: rgba(var(--fg-rgb),.45); }
+.pih-bid-diff { min-width: 76px; text-align: right; font-size: .72rem; color: inherit; opacity: .8; }
 
 #pih-editor { width: 100%; }
 .pih-card-head {
@@ -4190,7 +4199,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 .tp-team.blue.turn{border-color:var(--blue);box-shadow:0 0 28px rgba(var(--blue-rgb),.25);}
 .tp-team.green.turn{border-color:var(--green);box-shadow:0 0 28px rgba(var(--green-rgb),.25);}
 .tp-team-name{font-weight:900;font-size:1rem;letter-spacing:.5px;font-family:var(--tile-font, inherit);}
-.tp-team-sub{font-size:.72rem;color:rgba(var(--fg-rgb),.45);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.tp-team-sub{font-size:.72rem;color:rgba(var(--fg-rgb),.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
 .tp-pie{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));}
 
 .tp-board{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;}
@@ -4258,11 +4267,11 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   animation:tpStealPulse 1.4s ease-in-out infinite;
 }
 @keyframes tpStealPulse{0%,100%{opacity:1;}50%{opacity:.5;}}
-.tp-hint{color:rgba(var(--fg-rgb),.5);font-size:1rem;line-height:1.5;}
+.tp-hint{color:var(--muted);font-size:1rem;line-height:1.5;}
 
 .tp-win{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;}
 .tp-win-title{font-family:var(--font-display);font-size:2.6rem;color:var(--accent-text);letter-spacing:2px;}
-.tp-win-sub{color:rgba(var(--fg-rgb),.5);font-size:.9rem;}
+.tp-win-sub{color:var(--muted);font-size:.9rem;}
 
 .tp-editor-col{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0;}
 
@@ -4438,7 +4447,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    Herzen zählen. */
 .ddf-alive {
   text-align: center; font-size: .72rem; font-weight: 800; letter-spacing: 2px;
-  text-transform: uppercase; color: rgba(var(--fg-rgb),.35); margin-bottom: 10px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
 }
 
 /* ── Trivial Pursuit: eigene Kategorien ───────────────────────────────────
@@ -4530,12 +4539,12 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   padding:7px 16px;border-radius:10px;
   background:color-mix(in srgb, var(--team) 14%, transparent);
   box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--team) 45%, transparent);
-  opacity:.62;transition:opacity .2s ease, box-shadow .2s ease;
+  opacity:.88;transition:opacity .2s ease, box-shadow .2s ease;
 }
 .pih-team.lead{opacity:1;box-shadow:inset 0 0 0 2px var(--team),0 0 22px color-mix(in srgb, var(--team) 35%, transparent);}
 .pih-team-name{font-family:var(--font-body);font-weight:800;font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--fg);}
-.pih-team-pts{font-family:var(--font-display);font-size:1.7rem;line-height:1;color:var(--team);}
-.pih-team-hint{text-align:center;font-size:.62rem;color:rgba(var(--fg-rgb),.32);margin:-4px 0 8px;}
+.pih-team-pts{font-family:var(--font-display);font-size:1.7rem;line-height:1;color:color-mix(in srgb, var(--team) 52%, var(--fg));}
+.pih-team-hint{text-align:center;font-size:.62rem;color:var(--muted);margin:-4px 0 8px;}
 @media (max-width:760px){
   .pih-team{padding:6px 11px;}
   .pih-team-name{font-size:.68rem;letter-spacing:.5px;}
@@ -5672,7 +5681,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px;
   padding: 8px 0 0; border-radius: 0; background: none; border-top: 4px solid #2A2A2A;
   font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: .74rem; letter-spacing: 0; line-height: 1.1;
-  color: #4A4A4A; white-space: nowrap;
+  color: #8C8C8C; white-space: nowrap;
 }
 :root[data-theme="D"] .wwm-rung .wwm-lvl { display: none; }
 :root[data-theme="D"] .wwm-rung.won { border-top-color: #8A8A8A; color: #8A8A8A; }
@@ -6475,7 +6484,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 :root[data-theme="E"] .tile { min-height: clamp(38px, 7vh - 8px, 54px); }
 :root[data-theme="E"] .tile:hover:not(.open) { transform: none; }
 :root[data-theme="E"] .tile-num { font-family: 'Shrikhand', serif; font-size: 1.35rem; width: 54px; }
-:root[data-theme="E"] .tile:not(.open) .tile-num { color: #8C5A3A; }
+:root[data-theme="E"] .tile:not(.open) .tile-num { color: #C68D5E; }
 :root[data-theme="E"] .tile:not(.open) .tile-center::after { height: 6px; }
 :root[data-theme="E"] .tile.open .tile-answer { text-transform: none; letter-spacing: 0; font-weight: 700; font-size: 1.35rem; }
 :root[data-theme="E"] .tile.open .tile-pts { color: #2B1810; text-shadow: none; font-family: 'Shrikhand', serif; font-weight: 400; font-size: 1.6rem; box-shadow: none; padding-right: 24px; }
@@ -6514,7 +6523,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 :root[data-theme="E"] .wwm-rung {
   flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px;
   padding: 0; border-radius: 0; background: none; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: .62rem; letter-spacing: 0;
-  color: #8C5A3A; white-space: nowrap;
+  color: #C68D5E; white-space: nowrap;
 }
 :root[data-theme="E"] .wwm-rung::before { content: ''; width: 16px; height: 16px; border-radius: 50%; background: #3D2417; box-shadow: inset 0 0 0 2px #5A3622; }
 :root[data-theme="E"] .wwm-rung .wwm-lvl { display: none; }
@@ -6893,7 +6902,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: #E8E8E8;
   --tile-num: #111111;
   --tile-num-glow: none;
-  --tile-dim-fg: rgba(0,0,0,.35);
+  --tile-dim-fg: rgba(0,0,0,.62);
   --tile-bar: transparent;
   --tile-rule: #111111;
   --tile-open: #7CC4FF;
@@ -6967,7 +6976,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: #ECEAE4;
   --tile-num: #141414;
   --tile-num-glow: none;
-  --tile-dim-fg: rgba(20,20,20,.18);
+  --tile-dim-fg: rgba(20,20,20,.62);
   --tile-bar: transparent;
   --tile-rule: transparent;
   --tile-open: #F2C230;
@@ -7512,7 +7521,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: transparent;
   --tile-num: #26332E;
   --tile-num-glow: none;
-  --tile-dim-fg: rgba(237,237,230,.45);
+  --tile-dim-fg: rgba(237,237,230,.65);
   --tile-bar: transparent;
   --tile-rule: transparent;
   --tile-open: transparent;
@@ -8598,7 +8607,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: rgba(255,255,255,.03);
   --tile-num: #F5F7FF;
   --tile-num-glow: 0 0 18px rgba(183,166,255,.6);
-  --tile-dim-fg: rgba(245,247,255,.35);
+  --tile-dim-fg: rgba(245,247,255,.62);
   --tile-bar: rgba(255,255,255,.07);
   --tile-rule: transparent;
   --tile-open: linear-gradient(90deg, rgba(255,159,203,.32), rgba(183,166,255,.32) 50%, rgba(143,182,255,.32));
@@ -9312,7 +9321,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: transparent;
   --tile-num: #3255A4;
   --tile-num-glow: 3px 2px 0 rgba(255,72,176,.85);
-  --tile-dim-fg: rgba(50,85,164,.35);
+  --tile-dim-fg: rgba(50,85,164,.85);
   --tile-bar: transparent;
   --tile-rule: #3255A4;
   --tile-open: #E0309A;
@@ -9507,7 +9516,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-font: 'Rye', serif;
   --tile-num: #FF7A18;
   --tile-num-glow: 0 0 16px rgba(255,122,24,.8);
-  --tile-dim-fg: rgba(243,231,207,.45);
+  --tile-dim-fg: rgba(243,231,207,.65);
   --tile-head: linear-gradient(180deg, #2C1B12, #160D0A);
   --tile-head-fg: #FFD08A;
   /* Verbraucht heisst: die Birne ist durchgebrannt. */
@@ -10153,10 +10162,11 @@ html.welt-an:not([data-theme="O"], [data-theme="K"]) .round-bar { opacity: 1; co
 html.welt-an:not([data-theme="K"], [data-theme="O"]) { --muted: color-mix(in srgb, var(--fg, #fff) 74%, var(--bg, #0b1240)) !important; }
 /* Der Turnierstand stand frei auf dem Grund: jetzt liegt er auf einer Tafel. */
 html.welt-an:not([data-theme="K"], [data-theme="L"], [data-theme="O"], [data-theme="B"], [data-theme="D"]) #tournament-board-content { box-sizing: border-box; padding: 10px 24px; border-radius: 10px; background: color-mix(in srgb, var(--panel, #101a4a) 90%, transparent); }
-html.welt-an:not([data-theme="K"]) .pih-score.leer :is(.pih-score-name, .pih-score-pts, .pih-rank) { color: color-mix(in srgb, currentColor 40%, var(--fg, #fff)); }
+html.welt-an:not([data-theme="K"]) .pih-score.leer :is(.pih-score-name, .pih-score-pts, .pih-rank) { color: color-mix(in srgb, var(--tile-fg, var(--fg, #fff)) 88%, transparent); }
 html.welt-an[data-theme="S"] .pih-score.leer :is(.pih-score-name, .pih-score-pts, .pih-rank) { color: #1C1509; }
 /* Sichere Stufen standen hellgelb auf Weiss. */
 :root:is([data-theme="C"], [data-theme="F"], [data-theme="H"], [data-theme="N"], [data-theme="P"]) .wwm-rung.safe:not(.current) .wwm-amt { color: #8A5A00; }
+:root[data-theme="Q"] .wwm-rung.safe:not(.current) .wwm-amt { color: #A3176F; }
 /* Zeilen, die frei auf dem Material stehen, bekommen einen Hof in der Grundfarbe. */
 html.welt-an:not([data-theme="K"], [data-theme="O"]) :is(#round-info, .round-info, .jeopardy-board-info, .wwds-status, .wwm-info, .ddf-info, .pih-hint, .tp-status, .round-bar, .round-line) { text-shadow: 0 0 2px var(--bg), 0 0 5px var(--bg), 0 0 9px var(--bg), 0 0 14px var(--bg); }
 /* Was die Stoffe jetzt wirklich zeigen, braucht keinen gemalten Ersatz mehr. */

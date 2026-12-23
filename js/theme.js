@@ -471,7 +471,7 @@ const DESIGN_THEMES = [
       "--fg": "#3255A4",
       "--fg-rgb": "16,30,76",
       "--fg-strong": "#3255A4",
-      "--muted": "#6B7FA8",
+      "--muted": "#4C608C",
       "--pill-fg": "#3255A4",
       "--accent-line": "#FF48B0",
       "--gold-rgb": "255,72,176",
