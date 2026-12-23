@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-23 — `04d7c04` `1bb59d8` und Folgecommit: Zehn Orte, alle Shows als Dinge im Raum
+## 2026-12-23 — `04d7c04` `1bb59d8` `6788b32` und Folgecommit: Zehn Orte, alle Shows als Dinge im Raum
 
 **David:** „hab ich nicht gesagt keine Fragen?" (auf meine Rückfrage, ob der Bahnsteig der Stil für alle ist).
 Deshalb selbst entschieden: Bahnsteig-Stil für alle Shows, danach die neun weiteren Orte. Nur Arbeitsbranch.
@@ -28,7 +28,7 @@ Deshalb selbst entschieden: Bahnsteig-Stil für alle Shows, danach die neun weit
 - **Unterwegs behoben:** Geisteruhr in der Kamerafahrt; Fragen fielen mitten im Abend auf Serifen zurück; Lebendes hinter
   der Tafel stand davor; Umlautpunkte ragten in die Nachbarklappe. Regeln dazu: BAUPLAN 4.10.
 - **Geprüft:** `tools/shots/orte.js` (neu, 23 Wechsel je Ort in einem Beamerfenster): 230 von 230 in zehn Orten an
-  `1bb59d8`, am Endstand 92 von 92 in T, KO, MU, HB. Aufbau 1,6 bis 4,0 s, 10 ms je Bild auf der RTX 3060, in
+  `1bb59d8`, danach 92 von 92 in T, KO, MU, HB und am Endstand 92 von 92 in SM, JM, MU, T. Aufbau 1,6 bis 4,0 s, 10 ms je Bild auf der RTX 3060, in
   1920×1080 24 von 24 (GH, KO), längster Hänger 0,5 s. 24 Designwechsel: höchstens 2 Grafikkontexte. `shots.js` 54 Zustände × 9
   neue Designs ohne Befund (in zwei Teilen: der erste Lauf brach am eigenen Zeitlimit ab). `ablauf.js` 56 OK,
   `rueckfall.js` 15 OK, `geraete.js` 55 OK, `beamer.js` X, K, Y ohne Fehler, `check.js --types` ohne Meldung. Kontrast in den
