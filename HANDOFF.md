@@ -25,6 +25,11 @@ alten bleiben. Danach „kurze Unterbrechung".
   kostet je Bild. Ebene z=0 liegt pixelgenau auf dem Bildschirm, darum passt DOM-Text auf die Schilder.
 - **Geprüft:** Standbild ohne Show gerechnet und angesehen. Erster Lauf im echten Spiel (Feud,
   Jeopardy, WWM) ist durch, die Bilder sind noch NICHT angesehen.
+- **Weiter auf Davids PC** (er zieht die Sitzung um und steuert sie per `/rc`): einmal
+  `npm i --no-save three@0.188.0 esbuild` im Repo und `npm install` in `tools/shots`. Dort gibt es eine
+  Grafikkarte: `GPU=1` vor `beamer.js`, `intros.js`, `tools/orte/bild.cjs` nimmt sie statt der Software.
+  Die Bilder aus dem ersten Lauf liegen nur in der Cloud, also neu aufnehmen:
+  `node tools/shots/beamer.js --shows feud,jeop,wwm --themes T`.
 - **Stopppunkt:** `tools/shots/out/beamer-{feud,jeop,wwm}-T.png` ansehen und nachbessern, dann übrige
   Shows, `shots.js --themes T`, Film an David. Erst nach seinem Ja die neun weiteren Orte (Ideen:
   Jahrmarkt, Supermarkt nachts, Elektroladen, Konditorei, Museumslager, Turnhalle aus `765b3ca`).

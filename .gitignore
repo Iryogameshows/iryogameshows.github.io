@@ -19,3 +19,4 @@ sets/*-bilder/*.png
 # Das Repo ist oeffentlich und pages.yml laedt alles hoch (iryo.party/sets/...).
 sets/privat/
 tools/klang/quelle/
+node_modules/
