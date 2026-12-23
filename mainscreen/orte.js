@@ -9,7 +9,7 @@
    styles.css stehen: die Klasse ort-an am <html> schaltet um. */
 (function () {
   'use strict';
-  var html = document.documentElement, ORTE = { T: 1 }, hier = document.currentScript.src, tot = false, laedt = false, ort = null, key = '', wrap = null, canvas = null, schmutzig = true, sig = '', geo = '', ruhig = 0, faktor = 1, lang = 25, letzt = 0, ab = 0, erst = true, nr = 0, ids = new WeakMap(), raum = '';
+  var html = document.documentElement, ORTE = { T: 1 }, hier = document.currentScript.src, tot = false, laedt = false, ort = null, key = '', wrap = null, canvas = null, schmutzig = true, sig = '', geo = '', ruhig = 0, faktor = 1, lang = 25, seit = 0, letzt = 0, ab = 0, erst = true, nr = 0, ids = new WeakMap(), raum = '';
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function farbe(el) { return el.classList.contains('red') ? 'rot' : el.classList.contains('blue') ? 'blau' : el.classList.contains('green') ? 'gruen' : 'creme'; }
   function txt(el, q) { var e = q ? el.querySelector(q) : el; return e ? (e.textContent || '').replace(/\s+/g, ' ').trim() : ''; }
@@ -72,11 +72,15 @@
   function ende() { html.classList.remove('ort-an', 'ort-szene'); raum = ''; if (ort) { try { ort.weg(); } catch (e) {} } ort = null; key = ''; if (wrap) wrap.remove(); wrap = null; }
   function start(k) {
     try { wrap = document.createElement('div'); wrap.id = 'ort'; wrap.setAttribute('data-nur-beamer', ''); wrap.style.cssText = 'position:fixed;inset:0;z-index:-2;pointer-events:none'; canvas = document.createElement('canvas'); canvas.style.cssText = 'width:100%;height:100%;display:block'; wrap.appendChild(canvas); canvas.addEventListener('webglcontextlost', function () { if (ort) aufgeben('Grafikkontext verloren'); });
-      var m = mass(); raum = szene(k); ort = new window.Orte.Ort(canvas, m[0], m[1], window.Orte[raum ? k + ':' + raum : k], window.__ortProben || 32); key = k; html.classList.toggle('ort-szene', !!raum); sig = geo = ''; erst = schmutzig = true; document.body.insertBefore(wrap, document.body.firstChild); html.classList.add('ort-an'); window.__ort = ort; letzt = 0; requestAnimationFrame(bild); } catch (e) { aufgeben(e && e.message); }
+      var m = mass(); raum = szene(k); ort = new window.Orte.Ort(canvas, m[0], m[1], window.Orte[raum ? k + ':' + raum : k], window.__ortProben || 32); key = k; sig = geo = ''; erst = schmutzig = true; document.body.insertBefore(wrap, document.body.firstChild); window.__ort = ort; letzt = seit = 0; lang = 25;
+      /* Erst fuellen und uebersetzen, dann einblenden: bis dahin steht das Design aus styles.css. */
+      ab = 0; if (raum) pruefeSzene(1e9); var meiner = ort; ort.bereit().then(function () { if (ort !== meiner) return; html.classList.toggle('ort-szene', !!raum); html.classList.add('ort-an'); ab = 0; schmutzig = true; requestAnimationFrame(bild); }); } catch (e) { aufgeben(e && e.message); }
   }
   function bild(n) {
     if (!ort) return; requestAnimationFrame(bild); if (document.getElementById('kg-overlay')) return; pruefeFelder(n);
-    var still = ort.neu < 0 && ort.misch >= 1 && !ort.klappert; if (still && n - letzt < 30) return; var dt = n - letzt; letzt = n; if (dt < 1000 && !window.__weltFest) { lang = lang * .96 + dt * .04; ort.proJeBild = lang < 19 ? 2 : 1; if (n > 6000 && lang > 55) { if (faktor <= .5) return aufgeben('zu langsam'); faktor *= .75; lang = 30; var m = mass(); ort.groesse(m[0], m[1]); } }
+    var still = ort.neu < 0 && ort.misch >= 1 && !ort.klappert; if (still && n - letzt < 30) return; var dt = n - letzt; letzt = n; /* Bremse fuer schwache Rechner. Die ersten Sekunden zaehlen nicht: da baut der Ort Texturen, und ein
+       einzelner Haenger ist kein langsamer Rechner - sonst sank die Aufloesung schon beim Laden. */
+    if (!seit) seit = n; if (dt < 1000 && n - seit > 4000 && !window.__weltFest) { lang = lang * .96 + Math.min(dt, 200) * .04; ort.proJeBild = lang < 19 ? 2 : 1; if (lang > 55) { if (faktor <= .5) return aufgeben('zu langsam'); faktor *= .75; lang = 30; seit = n; var m = mass(); ort.groesse(m[0], m[1]); } }
     try { ort.bild(n / 1000); } catch (e) { aufgeben(e && e.message); }
   }
   /* Handschrift auf den Zetteln, Leuchtkasten fett: muessen da sein, bevor auf Leinwand gemalt wird */
