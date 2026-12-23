@@ -12,6 +12,24 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury-Intro: Davids Stimme ist drin
+
+**David:** „den anfang logischerweise rausnehmen (das fick dich Jason am Ende bitte drin lassen), polier die mal auf dass
+nichts mehr übersteuert".
+
+- **Gemacht:** `vendor/stimme/jury-intro.mp3` (60 s, mono, 1,2 MB), eingetragen in `JURY_INTRO_STIMME`. Damit entfallen die
+  Untertitel; lädt die Datei nicht, kommen sie zurück. Mikrofontest am Anfang und Mausklick am Ende sind raus.
+- **Übersteuerung:** Der rechte Kanal war hart abgeschnitten (16.190 Samples am Anschlag), der linke an denselben Stellen
+  heil. Deshalb nur links verwendet, nichts nachgerechnet. Danach Tiefen unter 75 Hz weg, leichtes Entrauschen, 320 Hz −3,5 dB,
+  3,2 kHz +5,5 dB, Zischlaute gebremst, Kompressor 3:1, Begrenzer. −16 LUFS, Spitze unter −1,5 dBFS.
+- **Zeiten:** Die Aufnahme lag 7,4 s hinter dem Film. Jede der 24 Zeilen sitzt jetzt einzeln auf ihrer Filmzeit, größte
+  Verschiebung 1,1 s bei „Handys raus" (sonst käme es nach dem Lichtausfall).
+- **Geprüft:** im Beamerfenster geladen und gestartet, 0 JS-Fehler; Stimme 13 bis 21 dB über dem Hintergrund, der letzte Satz
+  rund 10 dB; `ablauf.js` 56 OK, `rueckfall.js` 15 OK, `check.js --types` ohne Meldung.
+- **Offen:** Klang nur gemessen, nicht gehört. Rohaufnahme und Einzelspuren liegen nicht im Repo, sondern bei David
+  (`Documents\Audioaufzeichnungen`, `Documents\coding\gameshows\Jury-Intro`).
+- **Fallstrick:** Der letzte Satz ist für alle Gäste zu hören und liegt öffentlich auf iryo.party. So gewollt.
+
 ## 2026-12-23 — Die Jury spinnt: Intro-Film im Jackbox-Stil, Voiceover folgt
 
 **David:** „jetzt animier mir bitte so ein richtiges Jackbox like intro zu dem ich dann noch ein Voiceover aufnehme",
