@@ -12,30 +12,32 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-23 — `cdace83` Spielgeräusche nach Davids Gehör, Auswahl läuft weiter
+## 2026-12-23 — `cdace83` `e56acdc` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
 
 **David** zu den Instrumenten-Tönen aus `76fce86`: „die hören sich halt einfach krass ai an".
-Er sucht seitdem auf einer Hörseite aus (privates Artifact „Töne aussuchen", drei Runden).
+Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
 
-- **Ansatz jetzt:** ein Ereignis = eine echte Aufnahme, keine Komposition. Verworfen: kleine
-  Melodien auf echten Instrumenten.
-- **Fest gewählt und eingebaut** (`SFX` in `js/core.js`): Punkt Schreibmaschinen-Glocke (433596),
-  Richtig kleine Klingel mit Applaus (434627 + 138113), Uhr Schreibmaschinen-Taste (433600),
-  kleiner Sieg Applaus (196091), großer Sieg letzter Akkord der U.S. Army Blues „Walk That Dog"
-  ab 192,45 s. Zahlen sind Freesound-Nummern.
-- **Zweimal abgelehnt:** alles für Buzzer (Rezeptionsklingel, Türsummer, Fahrradklingel, Hupe,
-  Ladenglöckchen, Klopfen) und Falsch (Ohh, Buhen, Posaune, Türsummer, Holz, Wagenrücklauf,
-  Schublade, Kontrabass). Vorläufig läuft Klingel bzw. zweimal Holz.
-- **Intros:** Musik „abhängig vom Intro". Je Intro zwei bis drei Stücke auf der Hörseite, Titel-
-  schlag auf `hit` gelegt. Im Code spielt noch die alte Instrumenten-Partitur (`INTRO_TON`).
-- **Lizenz:** Geräusche FSD50K, je Clip CC0 in den Metadaten geprüft. Musik aus
-  `SoundSafari/Public-Domain-Music` (Hugging Face): bei U.S. Army, Old Guard und Pipe Choir steht
-  die Freigabe in der Datei; bei Komiku, Loyalty Freak Music, Zane Little, HoliznaCC0, Soft and
-  Furious, TRG Banks nur über die Sammlung. John Bartmann ausgelassen (Namensnennung nötig).
-  Bei den Army Blues ist die Aufnahme frei, der Komponist von „Walk That Dog" nicht geprüft.
-- **Geprüft:** `check.js --types` ohne Meldung, Töne offline gerendert, Lautstärken danach an die
-  Hörseite angeglichen (die letzten drei Pegel nicht erneut gemessen).
-- **Offen:** Buzzer, Falsch, Intro-Musik einbauen; danach unbenutzte Instrumente aus dem Koffer.
+- **Ansatz:** ein Ereignis = eine echte Aufnahme, keine Komposition; Intros = echte Stücke statt
+  Partituren. Verworfen: Oszillatoren, kleine Melodien auf echten Instrumenten, Intros nur mit
+  Geräuschen.
+- **Spielgeräusche** (`SFX`, `vendor/klang.js`): Punkt Schreibmaschinen-Glocke, Richtig Klingel
+  mit Applaus, Uhr Schreibmaschinen-Taste, kleiner Sieg Applaus, großer Sieg Bigband live.
+  Buzzer: „einfach ein buzzer sound", Falsch: „wie aus ner Fernseher Serie" → Summer einer
+  Waschanlage und lauter Summer, tiefer gelegt. Diese zwei hat er noch nicht gehört.
+- **Intro-Musik** (`INTRO_MUSIK` in `js/intro.js`, `vendor/musik/<intro>.mp3`): gewählt Primetime
+  (Kelli's Number), Tresor (Spy Theme), Geisterbahn (Sinister Abode), Outrun (Midnight Cruiser).
+  Vorläufig Arcade, Regie, Drache. `treffer`/`hit` in `tools/klang/baue.mjs` legen den stärksten
+  Einsatz auf den Titel; ändert sich `hit` in `INTRO_*`, dort mitziehen und neu bauen.
+- **Entfernt:** `INTRO_TON`, sieben Partituren, `Instrumente`, 40 Orchesterinstrumente.
+- **Lautheit:** Musik mit EINEM Faktor auf −17 LUFS. `loudnorm` in einem Durchgang verworfen, es
+  zieht die leise Stelle vor dem Titel hoch.
+- **Geprüft:** `check.js --types` ohne Meldung; Musik startet, folgt dem Bild, stoppt beim
+  Wegklicken, auch mit „Bewegung reduzieren", 0 JS-Fehler; Geräusche −18 bis −27 LUFS.
+- **Offen:** Rechte. Freigabe steht in der Datei bei U.S. Army Blues, Pipe Choir, Karen, Skidmore;
+  bei Zane Little und HoliznaCC0 nur über die Sammlung (Free Music Archive von hier nicht
+  erreichbar). Bei den Army Blues ist die Aufnahme frei, die Komponisten sind nicht geprüft.
+- **Fallstrick:** ohne Grafikkarte läuft die Audio-Uhr anfangs nach; `INTRO_MUSIK.start` rückt
+  zweimal nach (sofort und nach 1,2 s), danach nicht mehr.
 
 ## 2026-12-23 — `f054608` `c99a5c2` `76fce86` `dc6ca83` `7a46a63` Intros räumlich, alle Sounds neu, vier 3D-Designs
 
