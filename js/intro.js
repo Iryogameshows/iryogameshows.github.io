@@ -1784,7 +1784,7 @@ function introDracheHtml(tx){
 }
 
 const INTRO_FILME = {
-  drache:    { name:'Drachenflug', html: introDracheHtml, takt: INTRO_DR, bday: true },
+  drache:    { name:'Drachenflug', html: introDracheHtml, takt: INTRO_DR, bday: true, stumm: true },
   geisterbahn: { name:'Geisterbahn', html: introGeisterbahnHtml, takt: INTRO_GB },
   arcade:    { name:'Arcade',    html: introArcadeHtml,    takt: {} },
   primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT },
@@ -1808,7 +1808,7 @@ function playFilmIntro(key, onDone){
   overlay.dataset.takt = JSON.stringify(film.takt);
   overlay.innerHTML = film.html(introTexte);
   runKgIntro(overlay, onDone);
-  if (SFX.enabled) INTRO_MUSIK.start(key);
+  if (SFX.enabled && !film.stumm) INTRO_MUSIK.start(key);
   // runKgIntro hat seinen Klick-Haken zuerst angemeldet: steht hier schon
   // .leaving, wird das Intro gerade beendet - dann den Ton mitnehmen.
   overlay.addEventListener('click', () => { if (overlay.classList.contains('leaving')) INTRO_MUSIK.ausblenden(); });
@@ -2089,7 +2089,7 @@ function introVorab(an){
   // Die Buehnen haben je Text einen anderen Takt; vorab reicht der Standard, der Rest kommt beim Start.
   d.introTakt = !k ? '' : JSON.stringify(INTRO_FILME[k] ? INTRO_FILME[k].takt : { dur: fieldVal('intro-variant') === 'custom' ? introSeconds() : INTRO_PRESETS.keller.daten().seconds });
   d.intro = k;
-  if (INTRO_FILME[k]) INTRO_MUSIK.hol(k);
+  if (INTRO_FILME[k] && !INTRO_FILME[k].stumm) INTRO_MUSIK.hol(k);
 }
 
 /* Die Auswahl ueberlebt das Neuladen. Ohne das muesste der Host sie vor jeder

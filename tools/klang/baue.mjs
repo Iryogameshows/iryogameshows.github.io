@@ -5,7 +5,7 @@
      node tools/klang/baue.mjs [Ordner]   (Ordner fuer die Originale, Vorgabe tools/klang/quelle)
 
    Fehlende Originale werden geholt. Braucht ffmpeg. David hat alles nach Gehoer
-   ausgesucht, nichts davon ist synthetisch oder nachgespielt.
+   ausgesucht.
 
    Quellen: FSD50K (Freesound, nur Clips mit CC0 in den Metadaten; Zahl = Freesound-Nummer)
    und die Sammlung Public-Domain-Music, beide auf Hugging Face.
@@ -21,11 +21,13 @@ const HIER = dirname(fileURLToPath(import.meta.url)), VENDOR = join(HIER, '../..
 const QUELLE = process.argv[2] || join(HIER, 'quelle');
 const NETZ = { fsd: 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/', mus: 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/' };
 const FSD = (n, teil = 'dev') => ['fsd', `${teil}/${n}.wav`], MUS = t => ['mus', t + '.mp3'];
+/** Klaenge, die bis 8e7b05e im Browser gerechnet wurden (SFX, INTRO_TON), einmal aufgenommen. */
+const EIGEN = n => ['eigen', n + '.flac'];
 
 /** Name: Quelle, ab (s), dauer (s), aus = Ausklang (s), filter = ffmpeg-Filter davor */
 const GERAEUSCHE = {
-  buzzer:        { von: FSD(17468, 'eval'), ab: .2, dauer: .55, aus: .08, filter: 'lowpass=f=3600' },   // Summer einer Waschanlage
-  falsch:        { von: FSD(419086, 'eval'), ab: .3, dauer: .9, aus: .06, filter: 'asetrate=44100*.82,aresample=44100,lowpass=f=2600' }, // lauter Summer, tiefer: das "Aeaeh" aus dem Fernsehen
+  buzzer:        { von: EIGEN('buzzer'), dauer: .6, aus: .1 },         // der Glockenschlag von vorher (David: "der Originale war ok")
+  falsch:        { von: EIGEN('falsch'), dauer: .7, aus: .1 },         // vorlaeufig: der Ton von vorher
   schreibglocke: { von: FSD(433596, 'eval'), dauer: 1.1, aus: .4 },   // Schreibmaschine am Zeilenende
   klingel:       { von: FSD(434627), dauer: 1.2, aus: .4 },           // kleine Klingel an einer Rezeption
   klatschen:     { von: FSD(138113), dauer: 2.6, aus: 1.1 },          // kleine Runde klatscht im Zimmer
@@ -39,15 +41,14 @@ const MUSIK = {
   tresor:      { von: MUS('Pipe Choir - Spy Theme'), treffer: .4, hit: 3.5 },
   geisterbahn: { von: MUS('Zane Little - Sinister Abode'), treffer: 22.6, hit: 9 },
   outrun:      { von: MUS('Zane Little - Midnight Cruiser'), treffer: 8.8, hit: 7.6 },
-  // vorlaeufig, David hat die ersten Vorschlaege abgelehnt:
-  arcade:      { von: MUS('HoliznaCC0 - Unbeatable Arcade Machine'), treffer: 44.1, hit: 9.8 },
-  regie:       { von: MUS('Karen - The News Update'), treffer: 12.85, hit: 8.4 },
-  drache:      { von: MUS('Skidmore College Orchestra - X. La grande porte de Kiev Allegro alla breve. Maestoso. Con gran'), treffer: 97, hit: 8.6 },
+  arcade:      { von: EIGEN('arcade'), treffer: 0, hit: 0 },   // die Automatenmusik von vorher ohne Trommeln: "primaer haben mich die Paukenschlaege gestoert"
+  regie:       { von: EIGEN('regie'), treffer: 0, hit: 0 },    // vorlaeufig: die Musik von vorher ohne Trommeln
 };
 const MUSIK_DAUER = 26;
 
 const SR = 44100;
 async function hol([art, pfad]){
+  if (art === 'eigen') return join(HIER, 'eigen', pfad);
   const ziel = join(QUELLE, art, pfad);
   if (existsSync(ziel) && statSync(ziel).size) return ziel;
   mkdirSync(dirname(ziel), { recursive: true });
