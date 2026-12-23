@@ -5,7 +5,7 @@
      Rest der Szene gestrichen und alles federt von dort weiter, wo es gerade ist.
    - Der erste Stand nach dem Laden (F5 am Beamer) wird gestellt, nicht gespielt.
    - Eine Note hat mehrere Lesarten, sonst sieht man beim achten Text alles zum achten Mal. */
-import { Buehne } from './szene.mjs'; import { plane } from './ton.mjs';
+import { Buehne } from './szene.mjs'; import { plane } from './ton.mjs'; import { einbauen } from './intro.mjs';
 const TOTALE = { p: [.55, 1.6, 15.8], z: [.12, 1.85, 0], f: 20.5, blende: 2.4 };
 const NAH = [{ p: [-2.0, 1.25, 10.8], z: [-2.3, 1.09, 0], scharf: [-2.7, 1.2, .8], f: 15.2, zu: .018, blende: 1.7 }, { p: [.7, 1.1, 10.2], z: [.18, 1.32, 0], scharf: [.06, 1.2, .6], f: 17.8, zu: .024, blende: 1.7 }, { p: [1.6, 1.2, 11.2], z: [2.12, 1.24, 0], scharf: [2.66, 1.3, .6], f: 16.1, zu: .015, blende: 1.7 }];
 const RUHE = { y: 0, x: 0, z: 0, neig: 0, dreh: 0, nick: 0, roll: 0, maul: .02, braue: 0, braueH: 0, quetsch: 0, lx: -.6, ly: .06, lz: .46, rx: .6, ry: .06, rz: .46 };
@@ -20,7 +20,7 @@ const GRUSS = { kroko: ['Ruhe!', 'ruhe'], oma: ['Na?', 'na'], koenig: ['Hallo!',
 
 export class Spiel {
   /** tonquelle(): AudioContext des Hauptfensters oder null. Dort hat der Host geklickt, hier nie. */
-  constructor(canvas, w, h, tonquelle) { this.b = new Buehne(canvas, w, h); this.quelle = tonquelle || (() => null); this.alt = null; this.nr = 0; this.b.kam = [{ t: 0, ...TOTALE }]; this.b.tf.y.x = this.b.tf.y.z = 4.4; }
+  constructor(canvas, w, h, tonquelle) { this.b = new Buehne(canvas, w, h); this.quelle = tonquelle || (() => null); this.alt = null; this.nr = 0; this.b.kam = [{ t: 0, ...TOTALE }]; this.b.tf.y.x = this.b.tf.y.z = 4.4; this.introBauen(); }
 
   /* ── Handwerkszeug ── */
   T(t, f) { this.b.bei(this.t0 + t, f); }
@@ -32,15 +32,15 @@ export class Spiel {
   fahrt(t, d, k) { this.b.kam.push({ t: this.t0 + t, d, ...k }); }
   /** Neue Szene ab jetzt: alter Plan und alter Ton weg, Kamera startet, wo sie steht. */
   beginne() {
-    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; b.halt = null; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.istTotale = v.p.z > 15;
+    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; if (this.req) this.req.raeume(); if (this.untertitel) this.untertitel(''); b.halt = null; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.istTotale = v.p.z > 15;
     b.kam = [{ t: b.t, p: a(v.p), z: a(v.z), scharf: a(v.s), f: v.f, blende: v.b }]; b.strom.z = b.himmel.z = 1; b.konf.teile = b.konf.teile.slice(-380); b.tropfen.teile = b.tropfen.teile.slice(-60); b.blasen.forEach(x => { x.ab = Math.min(x.ab, b.t); });
     if (this.klang) { const { aus, ctx } = this.klang; try { aus.gain.cancelScheduledValues(ctx.currentTime); aus.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => aus.disconnect(), 400); } catch { /* Fenster des Hosts neu geladen */ } this.klang = null; }
     b.puppen.forEach(p => { p.p.dreh.k = 150; p.p.dreh.d = 15; p.p.y.k = 150; p.p.y.d = 13; });
   }
   /** Szene steht: Ton einplanen. */
   los(dauer) {
-    this.bis = this.t0 + dauer; const ctx = this.stumm ? null : this.quelle(); if (!ctx || ctx.state !== 'running') return; const b = this.b, t0 = this.t0, kam = b.kam;
-    this.L(0, 'keller', null, { d: dauer + .4 }); try { this.klang = { ctx, aus: plane(ctx, this.ton, { start: ctx.currentTime + .03, laut: .8, dauer: dauer + .5, blick: t => b.blick(t0 + Math.max(0, t), kam.reduce((n, k, j) => k.t <= t0 + t ? j : n, 0)) }) }; } catch (e) { console.warn('Jury-Ton', e); }
+    this.bis = this.t0 + dauer; this.uhr0 = performance.now() + 30; /* Stimme zum Intro (AudioBuffer aus dem Hauptfenster): laeuft auf derselben Uhr wie die Geraeusche */ const stimme = this.s && this.s.phase === 'intro' && this.stimme ? this.stimme() : null, ctx = this.stumm ? null : this.quelle(); if (!ctx || ctx.state !== 'running') return; const b = this.b, t0 = this.t0, kam = b.kam;
+    this.L(0, 'keller', null, { d: dauer + .4 }); try { this.klang = { ctx, aus: plane(ctx, this.ton, { start: ctx.currentTime + .03, laut: stimme ? .5 : .8, dauer: dauer + .5, blick: t => b.blick(t0 + Math.max(0, t), kam.reduce((n, k, j) => k.t <= t0 + t ? j : n, 0)) }) }; if (stimme) { const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = stimme; g.gain.value = 1; q.connect(g); g.connect(ctx.destination); q.start(ctx.currentTime + .03); const alt = this.klang.aus; this.klang.aus = { gain: { cancelScheduledValues: t => { alt.gain.cancelScheduledValues(t); g.gain.cancelScheduledValues(t); }, setTargetAtTime: (...a) => { alt.gain.setTargetAtTime(...a); g.gain.setTargetAtTime(...a); } }, disconnect: () => { alt.disconnect(); g.disconnect(); } }; } } catch (e) { console.warn('Jury-Ton', e); }
   }
   da(i) { return !this.s || this.s.phase !== 'entlarvung' || i >= this.s.weg; }
   ruhe(extra = {}) { this.b.puppen.forEach((p, i) => p.z({ ...RUHE, ...extra, y: this.da(i) ? extra.y || 0 : -2.7 })); }
@@ -54,7 +54,7 @@ export class Spiel {
   /* ── Vom Spiel ── */
   setze(s) {
     const b = this.b, a = this.alt; const neu = !b.puppen.length || s.figuren.join() !== (a && a.figuren.join()); if (neu) { b.puppen.forEach(p => { b.sz.remove(p.wurzel); p.wurzel.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }); (b.blasen || []).forEach(x => b.sz.remove(x.g)); b.besetze(s.figuren.map((k, i) => [k, s.namen[i]])); }
-    this.alt = s; this.s = s; this.nr++; this.beginne(); const f = this['p_' + s.phase] || this.p_stand; if (!a && s.phase !== 'jury') return this.stelle(s); f.call(this, s, a);
+    this.alt = s; this.s = s; this.nr++; this.beginne(); const f = this['p_' + s.phase] || this.p_stand; if (!a && s.phase !== 'jury' && s.phase !== 'intro') return this.stelle(s); f.call(this, s, a);
   }
   /** Fertiges Bild ohne Szene: nach dem Neuladen und bei „Bewegung reduzieren". */
   stelle(s) {
@@ -73,7 +73,7 @@ export class Spiel {
       this.T(t, () => p.z({ braueH: 1.3, nick: -.2, maul: .8 }).stoss({ y: p.key === 'koenig' ? 3 : 0, quetsch: -1.4, neig: 2 })); this.L(t + .03, 'stimme', i, { wer: p.key, wort: p.key === 'koenig' ? 'huch' : 'schreck', g: .6 });
       if (p.key === 'koenig') this.reihe(p, [t + .2, { y: -1, maul: 0 }], [t + .8, { y: -.6, dreh: -.5, braueH: .9 }], [t + 1.3, { y: 0, nick: -.2, dreh: -.4, braueH: .3 }]); else this.reihe(p, [t + .25, { maul: .02 }], [t + .5, { dreh: .3, nick: -.12, braueH: .3 }]); });
   }
-  p_thema(s) { this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); const q = this.tafel(.1, s.thema, ''); this.schreck(q + .3); this.los(q + 2.6); }
+  p_thema(s) { this.b.auf.z = 1; /* Intro in den ersten Sekunden uebersprungen: Vorhang war noch zu */ this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); const q = this.tafel(.1, s.thema, ''); this.schreck(q + .3); this.los(q + 2.6); }
   totale() { if (this.istTotale) this.fahrt(0, .8, TOTALE); else this.schnitt(0, TOTALE); }
   p_schreiben(s, a) { this.ruhe({ y: s.runde ? -.62 : 0 }); this.kellenWeg(); this.summeWeg(); this.totale(); if (a.phase !== 'thema') this.tafel(.1, s.thema, ''); [0, 1, 2].forEach(i => this.L(.05 + i * .09, 'plopp', i, { ab: true })); this.gast = this.b.t + 24; this.los(1.4); }
   p_stimmen() { this.liste(); } p_stand() { this.liste(); }
@@ -124,7 +124,9 @@ export class Spiel {
     if (this.s.phase === 'schreiben' && b.t > this.gast) { this.gast = b.t + 40; b.hinten.gast = b.t; }
   }
   /** Ein Bild. dt in Sekunden, darf ruckeln. */
-  bild(dt) { this.leben(); const b = this.b; let n = Math.min(14, Math.max(1, Math.round(dt * 120))); while (n--) b.schritt(1 / 120); b.bild(); }
+  bild(dt) { this.leben(); const b = this.b; let n = Math.min(14, Math.max(1, Math.round(dt * 120)));
+    /* Das Intro haengt an der Uhr, nicht an der Bildrate: sonst liefe die Stimme einem langsamen Rechner davon. */ if (this.uhr0 && this.s && this.s.phase === 'intro') { const fehlt = (performance.now() - this.uhr0) / 1000 - (b.t - this.t0); n = Math.min(240, Math.max(0, Math.round(fehlt * 120))); } while (n--) b.schritt(1 / 120); b.bild(); }
 }
 const HALTEN = { rx: 1.02, ry: .5, rz: .3 }, VORSTELLUNG = 'Jede Puppe hat eine geheime Regel.';
+einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN });
 window.JuryBuehne = Spiel;

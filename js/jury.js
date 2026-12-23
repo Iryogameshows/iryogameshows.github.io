@@ -547,6 +547,7 @@ function juryBeweisHtml(i){
 function juryBlattHtml(){
   const s = juryState;
   const kopf = (/** @type {string} */ t) => `<div class="jury-klein">${t}</div>`;
+  if (s.phase === 'intro') return kopf('Vorhang auf') + '<div class="jury-gross">Die Jury spinnt</div><div class="jury-unter">Gleich geht es los.</div>';
   if (s.phase === 'jury') return kopf(s.juryAnzahl > 1 ? `Jury ${s.juryNr + 1} von ${s.juryAnzahl}` : 'Heute im Gericht')
     + `<div class="jury-gross">${s.juryNr ? 'Neue Regeln!' : 'Die ehrenwerte Jury'}</div><div class="jury-unter">Jede Puppe hat eine geheime Regel. ${s.runden === 1 ? 'Eine Runde' : s.runden + ' Runden'}, um sie zu durchschauen.</div>`;
   if (s.phase === 'thema') return kopf('Das Thema') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>`;
@@ -609,7 +610,7 @@ function jurySchildHtml(j, i){
  *  Regeln nie: das Attribut haengt im Beamerfenster und waere dort nachzulesen. */
 function juryStandFuer3d(){
   const s = juryState, t = s.phase === 'text' ? s.texte[s.textIdx] : null, p = t && juryByUid(t.uid);
-  return JSON.stringify({ phase:s.phase, juryNr:s.juryNr, runde:s.runde, nr:s.textIdx, weg: s.phase === 'entlarvung' ? s.enthuellt : 0,
+  return JSON.stringify({ phase:s.phase, start: s.phase === 'intro' ? s.introStart : 0, juryNr:s.juryNr, runde:s.runde, nr:s.textIdx, weg: s.phase === 'entlarvung' ? s.enthuellt : 0,
     figuren: s.jury.map((/** @type {Juror} */ j) => j.figur), namen: s.jury.map((/** @type {Juror} */ j) => JURY_FIGUREN[j.figur].name),
     thema: juryThema(), text: t ? t.text : '', autor: p ? p.label : '', noten: t && s.urteil ? t.noten : null });
 }
@@ -719,11 +720,54 @@ function juryIntroThenGame(){
   runIntroThen(() => {
     const ov = document.createElement('div');
     ov.className = 'intro-overlay';
-    ov.innerHTML = `<div class="game-intro-sign">${gameCardIcon('jury')}</div>`;
+    ov.innerHTML = `<div class="game-intro-sign" data-jury>${gameCardIcon('jury')}</div>`;
     document.body.appendChild(ov);
-    ov.addEventListener('click', () => closeOverlay(ov, () => { runTutorial(juryTutorialSlides(), juryShowTitle); }));
+    juryStimmeLaden();
+    ov.addEventListener('click', () => closeOverlay(ov, () => juryIntroBereit(da => { if (da) juryIntroStart(); else runTutorial(juryTutorialSlides(), juryShowTitle); })));
   });
 }
+/* ── Das Intro ─────────────────────────────────────────────────────────────
+   Eine Minute Film auf der 3D-Buehne (tools/jury3d/intro.mjs), erklaert die Regeln und
+   ersetzt die Anleitungstafeln. Er ist eine Phase wie jede andere: der Beamer spielt, was
+   in data-spiel steht. Ohne 3D-Buehne kommen die Tafeln wie bisher.
+
+   Stimme: Datei nach vendor/stimme/ legen und hier eintragen, Laenge wie das Intro, ab
+   Sekunde 0 mitlaufend. Leer = Untertitel am Beamer. */
+const JURY_INTRO_STIMME = '';
+/** @type {AudioBuffer|null} */
+let juryStimmeDa = null;
+function juryStimmeLaden(){
+  const ctx = SFX.ctx();
+  if (!JURY_INTRO_STIMME || juryStimmeDa || !ctx) return;
+  fetch(JURY_INTRO_STIMME).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))).then(b => ctx.decodeAudioData(b))
+    .then(b => { juryStimmeDa = b; }).catch(e => console.warn('Stimme zum Jury-Intro:', e.message));
+}
+/** Holt sich der Beamer (mainscreen/jury.js), damit Stimme und Geraeusche auf einer Uhr laufen. */
+function juryStimmeBuffer(){ return juryStimmeDa; }
+/** Steht die 3D-Buehne? Sie laedt noch, wenn das Beamerfenster gerade erst aufging.
+ *  @param {(da:boolean) => void} weiter */
+function juryIntroBereit(weiter){
+  const bis = Date.now() + 6000;
+  (function warte(){
+    /** @type {any} */ let w = null;
+    try { w = boardWin && !boardWin.closed ? boardWin : null; } catch { /* Fenster zu */ }
+    const st = w ? w.jury3dStatus : 'aus';
+    if (st === 'da') return weiter(true);
+    if (st === 'aus' || Date.now() > bis) return weiter(false);
+    setTimeout(warte, 120);
+  })();
+}
+function juryIntroStart(){
+  if (!juryState.active) return;
+  juryState.introStart = Date.now();
+  juryState.phase = 'intro';
+  showScreen('jury-screen');
+  juryRender();
+  fadeOutBackdrop(document.querySelector('.black-backdrop'));
+}
+/** Knopf im GM-Fenster: nach dem Titel weiter, oder mittendrin ueberspringen. Gleich zum Thema: die
+ *  Vorstellung ('jury') hat der Film schon erledigt, sie kommt erst wieder mit der zweiten Jury. */
+function juryIntroWeiter(){ if (juryState.phase === 'intro') juryPhase('thema'); }
 function juryShowTitle(){
   showClickOverlay('welcome-overlay overlay-enter', `
     <div class="game-title-sign">${gameCardIcon('jury')}</div>
@@ -764,6 +808,7 @@ function juryGmControlsHtml(pfx){
   const s = juryState;
   const gold = (/** @type {string} */ fn, /** @type {string} */ t) => `<button class="gm-btn gm-gold" onclick="${pfx}${fn}">${t}</button>`;
   let b = '';
+  if (s.phase === 'intro') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryIntroWeiter()">Weiter zum Thema</button>`;
   if (s.phase === 'jury') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryZeigeThema()">Thema zeigen</button>`;
   if (s.phase === 'thema') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryOeffnen()">Handys öffnen</button>
     <button class="gm-btn gm-gray" onclick="${pfx}juryAnderesThema()">Anderes Thema</button>`;
@@ -786,7 +831,7 @@ function juryGmControlsHtml(pfx){
 
 function updateGamemasterJury(){
   const s = juryState;
-  const phasen = { jury:'Vorstellung', thema:'Thema', schreiben:'Schreiben', text:'Urteil', stimmen:'Abstimmung', stand:'Rundenstand', entlarvung:'Entlarvung', done:'Spielende' };
+  const phasen = { intro:'Intro', jury:'Vorstellung', thema:'Thema', schreiben:'Schreiben', text:'Urteil', stimmen:'Abstimmung', stand:'Rundenstand', entlarvung:'Entlarvung', done:'Spielende' };
   // Die Regeln stehen hier IMMER - auf der Leinwand erst bei der Entlarvung.
   let body = `<div class="question">${escapeHtml(juryThema())}</div>
     <div class="answer-list">${s.jury.map((/** @type {Juror} */ j) => `<div class="answer"><span class="text">${escapeHtml(JURY_FIGUREN[j.figur].name)}</span><span class="pts">${escapeHtml(juryRegel(j.regel).kurz)}</span></div>`).join('')}</div>`;

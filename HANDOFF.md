@@ -12,6 +12,30 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Die Jury spinnt: Intro-Film im Jackbox-Stil, Voiceover folgt
+
+**David:** „jetzt animier mir bitte so ein richtiges Jackbox like intro zu dem ich dann noch ein Voiceover aufnehme",
+danach „weiter, dazu müssen wir noch an der show schrauben" (was genau, ist offen).
+
+- **Gemacht:** 60 s Film auf der 3D-Bühne (`tools/jury3d/intro.mjs`), erklärt die Regeln und ersetzt am Beamer die
+  Anleitungstafeln. Neue Phase `intro` in `js/jury.js`. Neue Requisiten: Papphandy, Namenskarten, Herzen, Titelschilder.
+  Danach geht es direkt zum Thema, die Vorstellung kommt erst wieder mit Jury 2.
+- **Sprechtext** und Zeiten stehen in `tools/jury3d/introtext.mjs`, daraus kommen Untertitel und Teleprompter. Wer eine
+  Zeile verschiebt, muss in `intro.mjs` die Szene mitziehen.
+- **Voiceover einbauen:** Datei (60 s, ab Sekunde 0) nach `vendor/stimme/`, Pfad in `JURY_INTRO_STIMME` (`js/jury.js`).
+  Dann laufen Stimme und Geräusche auf einer Uhr, der Rest wird leiser, die Untertitel verschwinden.
+- **Für David:** `C:\Users\david\Documents\coding\gameshows\Jury-Intro\` mit Video, Teleprompter, Sprechtext und
+  getrennten Spuren für Musik und Geräusche (nicht im Repo, 200 MB).
+- **Neu rendern:** `SZENE=introprobe.mjs GPU=1 node tools/jury3d/film.mjs film …`, rund 8 Minuten für 1080p. Ton:
+  `ton-wav.mjs` mit `SZENE`, `NURTON=musik|geraeusche`.
+- **Geprüft:** ganzer Weg im echten Beamerfenster samt F5 (zeigt den fertigen Titel), Überspringen, ohne 3D (Tafeln wie
+  bisher), Probestimme startet mit dem Film. 8 ms je Bild auf der RTX 3060. `jury3d.js` 18 Bilder ohne Fehler, `ablauf.js`
+  56 OK, `rueckfall.js` 15 OK, `shots.js` fünf Jury-Zustände × 3 ohne Befund, `check.js --types` ohne Meldung.
+- **Offen:** Davids Aufnahme; sein Urteil zu Tempo und Witzen; Musik ist gerechnet (Klavier, Kamm, Dosen, ohne Trommel),
+  nicht echt eingespielt. Echter Beamer nicht geprüft.
+- **Fallstricke:** Der Film hing an der Bildrate und lief unter Last der Uhr hinterher; `uhr0` in `spiel.mjs` koppelt ihn fest.
+  `THREE` nie aus `szene.mjs` weiterreichen, das zieht das ganze Paket mit (+160 KB).
+
 ## 2026-12-23 — Die Jury spinnt: 80 neue geheime Regeln (jetzt 100)
 
 **David:** „mache nochmal 80 Regeln mehr, und sag mir wie genau das werten funktioniert".

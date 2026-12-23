@@ -231,7 +231,7 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
 tools/
   intros/       Intro-Labor: 18 Intro-Prototypen, NICHT Teil der Show
   reactbits/    Bauwerkzeug für vendor/reactbits.js
-  jury3d/       3D-Bühne der Jury: szene.mjs (Puppen, Keller), spiel.mjs (Regie je
+  jury3d/       3D-Bühne der Jury: szene.mjs (Puppen, Keller), intro.mjs (Film zum Start, Sprechtext in introtext.mjs), spiel.mjs (Regie je
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)

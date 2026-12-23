@@ -213,6 +213,7 @@ function resumeGame(ohneKlick){
     }
     if (d.show === 'jury'){
       Object.assign(juryState, s, { timerInt: null });
+      if (juryState.phase === 'intro') juryState.phase = 'thema';   // der Film faengt nicht noch einmal an
       ensurePlayersConnected();
       showScreen('jury-screen');
       // Offenes Schreiben/Abstimmen geht mit den schon abgegebenen Eingaben weiter.

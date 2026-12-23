@@ -777,7 +777,7 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   'pihBeginBids','pihEvaluate','pihSkip','pihAfterResult','pihQuit','pihStartTimer',
   'pihHostBidValue','pihShowMedia',
   // Die Jury spinnt
-  'juryZeigeThema','juryAnderesThema','juryOeffnen','juryStartTimer','juryEinsammeln','juryTextWeg','juryHostText',
+  'juryIntroWeiter','juryZeigeThema','juryAnderesThema','juryOeffnen','juryStartTimer','juryEinsammeln','juryTextWeg','juryHostText',
   'juryUrteil','juryNaechsterText','juryStimmenAuf','juryStandZeigen','juryNaechsteRunde','juryEntlarven','juryNaechsteJury','juryUndo','juryQuit',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',

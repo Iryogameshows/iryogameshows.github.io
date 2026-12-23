@@ -22,12 +22,15 @@
 
   function merk(v) { try { if (v === undefined) return localStorage.getItem('jury3dStufe') || ''; localStorage.setItem('jury3dStufe', v); } catch (e) {} return ''; }
   var g = merk();
+  /* 'laedt' | 'da' | 'aus': das Hauptfenster fragt, ob es das Intro zeigen kann (juryIntroBereit) */
+  window.jury3dStatus = 'aus';
   if (g === 'aus' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  window.jury3dStatus = 'laedt';
   if (g.indexOf('fest:') === 0) { fest = true; g = g.slice(5); }
   if (STUFEN.indexOf(g) >= 0) stufe = g;
 
   function aufgeben(grund) {
-    console.warn('Jury-Buehne in 3D aus:', grund); tot = true; html.classList.remove('jury3d'); window.jury3dAn = false;
+    console.warn('Jury-Buehne in 3D aus:', grund); tot = true; html.classList.remove('jury3d'); window.jury3dAn = false; window.jury3dStatus = 'aus';
     if (wrap) wrap.remove(); if (spiel) { try { spiel.stumm = true; spiel.beginne(); spiel.b.r.dispose(); } catch (e) {} } spiel = null;
   }
   function tonquelle() { try { return window.opener && window.opener.juryTonquelle ? window.opener.juryTonquelle() : null; } catch (e) { return null; } }
@@ -50,7 +53,12 @@
     try {
       wrap = document.createElement('div'); wrap.id = 'jury3d'; wrap.setAttribute('data-nur-beamer', ''); canvas = document.createElement('canvas'); wrap.appendChild(canvas);
       canvas.addEventListener('webglcontextlost', function () { aufgeben('Grafikkontext verloren'); });
-      var m = mass(); spiel = new window.JuryBuehne(canvas, m[0], m[1], tonquelle); groesse(); window.jury3dSpiel = spiel; schau();
+      var m = mass(); spiel = new window.JuryBuehne(canvas, m[0], m[1], tonquelle); groesse(); window.jury3dSpiel = spiel;
+      /* Stimme zum Intro kommt aus dem Hauptfenster; solange es keine gibt, stehen Untertitel im Bild */
+      spiel.stimme = function () { try { return window.opener && window.opener.juryStimmeBuffer ? window.opener.juryStimmeBuffer() : null; } catch (e) { return null; } };
+      var ut = document.createElement('div'); ut.className = 'jury-ut'; wrap.appendChild(ut);
+      spiel.untertitel = function (text, nur) { if (text ? !spiel.stimme() : !nur || ut.textContent === nur) ut.textContent = text; };
+      window.jury3dStatus = 'da'; schau();
     } catch (e) { aufgeben(e && e.message); }
   }
 
@@ -60,7 +68,7 @@
     var b = document.getElementById('jury-buehne'), sch = document.getElementById('jury-screen'), an = !!(b && sch && sch.classList.contains('active') && b.dataset.spiel);
     /* Bauen dauert ein, zwei Sekunden und haelt dabei auch das Hauptfenster an: deshalb schon,
        waehrend die Einrichtung oder eine Anleitungstafel steht, nicht erst mitten im Auftritt. */
-    if (!laedt && (an || document.querySelector('#jury-setup-screen.active, .tut-overlay .jury-tut-reihe'))) laden();
+    if (!laedt && (an || document.querySelector('#jury-setup-screen.active, .tut-overlay .jury-tut-reihe, .game-intro-sign[data-jury]'))) laden();
     if (!spiel) return;
     if (!an) { if (html.classList.contains('jury3d')) { html.classList.remove('jury3d'); window.jury3dAn = false; spiel.alt = null; spiel.b.auf.x = 0; stand = ''; spiel.beginne(); } return; }
     if (wrap.parentNode !== b) b.appendChild(wrap);

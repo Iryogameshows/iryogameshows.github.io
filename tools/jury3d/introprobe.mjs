@@ -1,0 +1,3 @@
+/* Das Intro als Film (fuer film.mjs und ton-wav.mjs mit SZENE=introprobe.mjs): dieselbe Szene wie in der Show. */
+import './spiel.mjs';
+window.probe = (canvas, w, h) => { const s = new window.JuryBuehne(canvas, w, h, () => null); s.setze({ phase: 'intro', figuren: ['kroko', 'oma', 'koenig'], namen: ['Richter Kroko', 'Oma Gerda', 'König Kurt'] }); s.ton.push({ t: 0, art: 'keller', ort: null, d: 60 }); s.b.tonliste = s.ton; if (window.nurTon) s.b.tonliste = s.ton.filter(e => window.nurTon === 'musik' ? e.art === 'noten' && !(e.bpm === 60) || e.art === 'flaschen' : !(e.art === 'noten' && e.bpm !== 60 || e.art === 'flaschen')); return window.b = s.b; };

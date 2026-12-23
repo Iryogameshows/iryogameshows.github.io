@@ -1,14 +1,14 @@
 /* Rendert die Probeszene ohne Fenster (Chromium, notfalls ohne Grafikkarte).
    node tools/jury3d/film.mjs bild <ziel.png|jpg> <t1,t2,...> [BxH] [stufe]   einzelne Zeiten, mehrere als Bogen
    node tools/jury3d/film.mjs film <ziel.mp4> <dauer> [fps] [BxH] [stufe] [ton.wav]
-   Umgebung: NM = Ordner mit node_modules (three, esbuild), DIR = Ordner fuer Einzelbilder,
+   Umgebung: GPU=1 = Grafikkarte, SZENE = andere Szene (introprobe.mjs), NM = Ordner mit node_modules (three, esbuild), DIR = Ordner fuer Einzelbilder,
    TEIL = Teilbilder je Filmbild (16), VON/BIS = nur diese Bildnummern, PROZ = Fenster nebeneinander (4), SP = Spalten im Bogen.
    'live' gerechnete Stufen bekommen vor jedem Einzelbild einen Anlauf von 10 Bildern,
    weil sie sich mit den vorigen verrechnen. */
 import fs from 'fs'; import path from 'path'; import os from 'os'; import { execFileSync } from 'child_process'; import { createRequire } from 'module'; import { fileURLToPath } from 'url';
-const hier = path.dirname(fileURLToPath(import.meta.url)), NM = path.resolve(process.env.NM || '.', 'node_modules'), brauche = createRequire(NM + '/x.js'), esbuild = brauche('esbuild'); let pw; try { pw = brauche('playwright'); } catch { pw = createRequire('/opt/node-tools/node_modules/x.js')('playwright'); }
+const hier = path.dirname(fileURLToPath(import.meta.url)), NM = path.resolve(process.env.NM || '.', 'node_modules'), brauche = createRequire(NM + '/x.js'), esbuild = brauche('esbuild'); let pw; try { pw = brauche('playwright'); } catch { try { pw = createRequire('/opt/node-tools/node_modules/x.js')('playwright'); } catch { /* auf dem PC: das playwright-core der Pruefwerkzeuge und das installierte Chrome */ const s = path.join(hier, '../shots/'), q = createRequire(s + 'x.js'), core = q('playwright-core'), { chromiumPfad } = q('./browser.js'); pw = { chromium: { launch: o => core.chromium.launch({ executablePath: chromiumPfad(), ...o }) } }; } }
 const [art, ziel, a, ...rest] = process.argv.slice(2), bh = z => z.split('x').map(Number), js = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'jury3d-')), 'szene.js');
-await esbuild.build({ entryPoints: [path.join(hier, 'probe.mjs')], bundle: true, format: 'iife', outfile: js, nodePaths: [NM], logLevel: 'error' });
+await esbuild.build({ entryPoints: [path.join(hier, process.env.SZENE || 'probe.mjs')], bundle: true, format: 'iife', outfile: js, nodePaths: [NM], logLevel: 'error' });
 const V = path.join(hier, '../../vendor/fonts/'), css = fs.readFileSync(V + 'permanent-marker_patrick-hand-ace58c.css', 'utf8').replace(/url\(([^)]+)\)/g, (m, u) => `url(data:font/woff2;base64,${fs.readFileSync(V + u.replace(/['"]/g, '')).toString('base64')})`);
 // Je Fenster ein eigener Browser: ohne Grafikkarte rechnet jeder auf einem Kern, ein gemeinsamer waere der Engpass
 const offen = [], start = async () => { const b = await pw.chromium.launch({ args: process.env.GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); offen.push(b); return b; };

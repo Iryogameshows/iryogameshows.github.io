@@ -10245,6 +10245,9 @@ html.welt-an[data-theme="K"] .tile.open .tile-inner { background: rgba(8,4,7,.5)
 #jury3d { display: none; }
 html.jury3d #jury3d { display: block; position: absolute; inset: 0; z-index: 0; background: #0B0A09; }
 #jury3d canvas { display: block; width: 100%; height: 100%; }
+/* Untertitel zum Intro, solange es keine Stimme gibt */
+.jury-ut { position: absolute; left: 50%; bottom: 3.2vh; translate: -50% 0; max-width: 88vw; padding: .22em .7em .3em; background: rgba(12,9,6,.86); color: #F6E9CB; font: 400 4.4vh/1.25 'Permanent Marker', cursive; text-align: center; text-wrap: balance; }
+.jury-ut:empty { display: none; }
 html.jury3d #jury-screen#jury-screen.active { position: fixed; inset: 0; z-index: 60; max-width: none; padding: 0; margin: 0; background: #0B0A09; font-family: 'Permanent Marker', cursive; }
 html.jury3d body > :not(#jury-screen):is(.screen, header, .logo, #iryo-hub-logo) { visibility: hidden; }
 html.jury3d .jury-buehne { --blatt: #C99F62; --blatt-fg: #17100A; position: absolute; inset: 0; border-radius: 0; box-shadow: none; background: none; isolation: auto; }
@@ -10270,7 +10273,7 @@ html.jury3d .jury-plaetze { left: 4cqw; right: 4cqw; bottom: 0; height: 100%; }
 html.jury3d .jury-indizien { inset: auto 0 20cqh; } html.jury3d .jury-indiz { font-size: 2.9cqh; font-weight: 400; background: #E6DBBE; color: #17100A; }
 /* Wertung: unten ueber den Namensschildern, aber nie waehrend die Jury spielt. */
 html.jury3d #jury-punkte { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; margin: 0; padding: 4vh 12px 1.4vh; justify-content: center; background: linear-gradient(transparent, rgba(12,9,6,.92) 45%); }
-html.jury3d #jury-screen:has(:is(.p-jury, .p-thema, .p-schreiben, .p-text, .p-done)) #jury-punkte { display: none; }
+html.jury3d #jury-screen:has(:is(.p-intro, .p-jury, .p-thema, .p-schreiben, .p-text, .p-done)) #jury-punkte { display: none; }
 html.jury3d #jury-punkte .pih-score { font-size: 2.5vh; padding: 2px 8px; background: none; color: #F3E3BE; border: 0; border-radius: 0; box-shadow: none; font-family: inherit; }
 html.jury3d #jury-punkte .pih-score * { color: inherit; font-family: inherit; }
 html.jury3d .jury-kopf { position: absolute; z-index: 7; top: 1.4vh; right: 1.6vw; width: auto; gap: 1em; padding: .1em .6em; background: rgba(12,9,6,.72); color: #F3E3BE; font-size: 3vh; font-weight: 400; min-height: 0; }
