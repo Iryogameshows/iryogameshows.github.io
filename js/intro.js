@@ -1787,8 +1787,8 @@ const INTRO_FILME = {
   drache:    { name:'Drachenflug', html: introDracheHtml, takt: INTRO_DR, bday: true, stumm: true },
   geisterbahn: { name:'Geisterbahn', html: introGeisterbahnHtml, takt: INTRO_GB },
   arcade:    { name:'Arcade',    html: introArcadeHtml,    takt: {} },
-  primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT },
-  regie:     { name:'Regie',     html: introRegieHtml,     takt: INTRO_RG },
+  primetime: { name:'Primetime', html: introPrimetimeHtml, takt: INTRO_PT, stumm: true },
+  regie:     { name:'Regie',     html: introRegieHtml,     takt: INTRO_RG, stumm: true },
   tresor:    { name:'Tresor',    html: introTresorHtml,    takt: INTRO_TR },
   outrun:    { name:'Outrun',    html: introOutrunHtml,    takt: INTRO_OR },
 };

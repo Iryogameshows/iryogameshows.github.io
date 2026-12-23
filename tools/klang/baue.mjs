@@ -27,7 +27,7 @@ const EIGEN = n => ['eigen', n + '.flac'];
 /** Name: Quelle, ab (s), dauer (s), aus = Ausklang (s), filter = ffmpeg-Filter davor */
 const GERAEUSCHE = {
   buzzer:        { von: EIGEN('buzzer'), dauer: .6, aus: .1 },         // der Glockenschlag von vorher (David: "der Originale war ok")
-  falsch:        { von: EIGEN('falsch'), dauer: .7, aus: .1 },         // vorlaeufig: der Ton von vorher
+  falsch:        { von: EIGEN('falsch'), dauer: .7, aus: .1 },         // der Ton von vorher
   schreibglocke: { von: FSD(433596, 'eval'), dauer: 1.1, aus: .4 },   // Schreibmaschine am Zeilenende
   klingel:       { von: FSD(434627), dauer: 1.2, aus: .4 },           // kleine Klingel an einer Rezeption
   klatschen:     { von: FSD(138113), dauer: 2.6, aus: 1.1 },          // kleine Runde klatscht im Zimmer
@@ -37,12 +37,10 @@ const GERAEUSCHE = {
 };
 /** treffer = Stelle im Stueck, die auf hit (Titel im Intro, siehe INTRO_* in js/intro.js) faellt */
 const MUSIK = {
-  primetime:   { von: MUS("U.S. Army Blues - Kelli's Number"), treffer: 12.8, hit: 7.85 },
-  tresor:      { von: MUS('Pipe Choir - Spy Theme'), treffer: .4, hit: 3.5 },
+  tresor:      { von: EIGEN('tresor'), treffer: 0, hit: 0 },   // die Musik von vorher ohne Trommeln
   geisterbahn: { von: MUS('Zane Little - Sinister Abode'), treffer: 22.6, hit: 9 },
   outrun:      { von: MUS('Zane Little - Midnight Cruiser'), treffer: 8.8, hit: 7.6 },
   arcade:      { von: EIGEN('arcade'), treffer: 0, hit: 0 },   // die Automatenmusik von vorher ohne Trommeln: "primaer haben mich die Paukenschlaege gestoert"
-  regie:       { von: EIGEN('regie'), treffer: 0, hit: 0 },    // vorlaeufig: die Musik von vorher ohne Trommeln
 };
 const MUSIK_DAUER = 26;
 

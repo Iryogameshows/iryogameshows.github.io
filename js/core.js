@@ -378,13 +378,13 @@ const SFX = (() => {
       if (enabled) this.point();   // sofort hoerbar, dass er wieder an ist
       return enabled;
     },
-    // Gebuzzert: heller Glockenschlag, der einzige Ton aus der ersten Fassung.
+    // Gebuzzert: heller Glockenschlag, aus der ersten Fassung.
     buzz(){ if (enabled) z('buzzer', .4); },
     // Ein Punkt: Glocke der Schreibmaschine am Zeilenende.
     point(){ if (enabled) z('schreibglocke', .86); },
     // Richtig: kleine Klingel, und eine kleine Runde klatscht.
     correct(){ if (enabled){ z('klingel', .8); z('klatschen', .38, .12); } },
-    // Falsch (vorlaeufig): zwei Toene abwaerts aus der ersten Fassung.
+    // Falsch: zwei Toene abwaerts, aus der ersten Fassung.
     wrong(){ if (enabled) z('falsch', .4); },
     // Uhr laeuft: eine Taste der Schreibmaschine.
     tick(){ if (enabled) z('taste', .5); },
