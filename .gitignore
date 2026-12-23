@@ -18,3 +18,4 @@ sets/*-bilder/*.png
 # Eigene Fragen-Sets, die nicht oeffentlich sein sollen: bleiben nur lokal.
 # Das Repo ist oeffentlich und pages.yml laedt alles hoch (iryo.party/sets/...).
 sets/privat/
+tools/klang/quelle/

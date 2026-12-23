@@ -316,123 +316,60 @@ function setClass(id, cls, on) {
 }
 
 // ── SFX ── Synthetisierte Soundeffekte (Web Audio API, keine externen Dateien nötig)
-/* ── Instrumente ──────────────────────────────────────────────────────────
-   Echte Aufnahmen statt Oszillatoren (seit 2026-12-22): Marimba, Harfe,
-   Blech, Streicher, Schlagwerk aus vendor/klang.js (VSCO 2, CC0, gebaut mit
-   tools/klang/baue.mjs). Die Fassung davor rechnete jeden Ton aus Sinus-
-   wellen mit Obertoenen und Hall; David: "rework alle sounds ... angenehmer
-   und weniger Ki generisch". Was dort fehlte, war nicht noch ein Teilton,
-   sondern der Anschlag, das Holz und die Ungleichmaessigkeit.
-
-   Ein Klang besteht aus einer oder mehreren Aufnahmen. Mit Tonhoehe wird die
-   naechstliegende genommen und leicht verstimmt abgespielt, ohne Tonhoehe
-   eine zufaellige - so klingt derselbe Vorgang nie zweimal gleich. */
-const Instrumente = (() => {
-  /** @typedef {{ton:number, buf:AudioBuffer, an:number, spitze:number}} Aufnahme */
-  /** @type {Record<string, Aufnahme[]>} */
-  const koffer = {};
-  /** @type {Promise<void>|null} */
-  let laedt = null;
-  /** Entpackt den Koffer. OfflineAudioContext, weil der ohne Klick entpacken darf.
-   *  @returns {Promise<void>} */
-  function laden(){
-    if (laedt) return laedt;
-    const roh = window.KLANG;
-    if (!roh || !window.OfflineAudioContext) return Promise.resolve();
-    const c = new OfflineAudioContext(1, 1, 44100);
-    laedt = Promise.all(Object.keys(roh).map(name => Promise.all(roh[name].map(([ton, b64]) => {
-      const bin = atob(b64), u = new Uint8Array(bin.length);
-      for (let i = 0; i < u.length; i++) u[i] = bin.charCodeAt(i);
-      return c.decodeAudioData(u.buffer).then(buf => {
-        // Je nach Browser bleibt vor dem Ton ein Stueck MP3-Vorlauf stehen.
-        const d = buf.getChannelData(0);
-        let max = 0, wo = 0, an = 0;
-        for (let i = 0; i < d.length; i++){ const a = Math.abs(d[i]); if (a > max){ max = a; wo = i; } }
-        while (an < wo && Math.abs(d[an]) < max * .02) an++;
-        return { ton, buf, an: Math.max(0, an / buf.sampleRate - .003), spitze: wo / buf.sampleRate };
-      });
-    })).then(liste => { koffer[name] = liste; }))).then(() => { delete window.KLANG; });
-    return laedt;
-  }
-  window.addEventListener('load', () => { laden().catch(e => console.warn('Klang:', e)); });
-
-  return {
-    laden, koffer,
-    /** @param {AudioContext} c @param {AudioNode} ziel @param {string} name @param {number} t
-     *  @param {{ton?:number, v?:number, rate?:number, dauer?:number, ein?:number, aus?:number, ab?:number, seite?:number}} [o]
-     *    ton: MIDI-Note, v: Spitzenpegel, dauer: danach ausblenden (aus: wie lange),
-     *    ein: weich einblenden, ab: Startpunkt in der Aufnahme, seite: -1 links .. 1 rechts
-     *  @returns {AudioBufferSourceNode|null} */
-    spiel(c, ziel, name, t, o){
-      const q = o || {}, l = koffer[name];
-      if (!l) return null;
-      let a = l[Math.floor(Math.random() * l.length)];
-      if (q.ton != null) for (const k of l) if (Math.abs(k.ton - q.ton) < Math.abs(a.ton - q.ton)) a = k;
-      const s = c.createBufferSource(); s.buffer = a.buf;
-      s.playbackRate.value = (q.rate || 1) * (q.ton != null && a.ton ? Math.pow(2, (q.ton - a.ton) / 12) : 1)
-        * (1 + (Math.random() - .5) * (q.ton != null ? .004 : .05));
-      const g = c.createGain(), v = (q.v == null ? .3 : q.v) * (.94 + Math.random() * .12);
-      g.gain.setValueAtTime(q.ein ? 0 : v, t);
-      if (q.ein) g.gain.linearRampToValueAtTime(v, t + q.ein);
-      if (q.dauer != null){
-        const ende = t + Math.max(q.ein || 0, q.dauer);
-        g.gain.setValueAtTime(v, ende);
-        g.gain.setTargetAtTime(0, ende, (q.aus || .12) / 3);
-      }
-      s.connect(g);
-      if (q.seite && c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = q.seite; g.connect(p); p.connect(ziel); }
-      else g.connect(ziel);
-      s.start(t, a.an + (q.ab || 0));
-      if (q.dauer != null) s.stop(t + Math.max(q.ein || 0, q.dauer) + (q.aus || .12) * 2.5);
-      return s;
-    },
-    /** Kleiner Raum hinter den Instrumenten: abklingendes Rauschen, dumpf gefiltert.
-     *  @param {AudioContext} c @param {AudioNode} ziel @param {number} sek @returns {ConvolverNode} */
-    raum(c, ziel, sek){
-      const n = Math.floor(c.sampleRate * sek), b = c.createBuffer(2, n, c.sampleRate);
-      for (let ch = 0; ch < 2; ch++){
-        const d = b.getChannelData(ch); let y = 0;
-        for (let i = 0; i < n; i++){ y += ((Math.random() * 2 - 1) - y) * (.5 - .4 * i / n); d[i] = y * Math.pow(1 - i / n, 3); }
-      }
-      const k = c.createConvolver(); k.buffer = b; k.connect(ziel);
-      return k;
-    },
-  };
-})();
-
 /* ── Spielgeraeusche ──────────────────────────────────────────────────────
    Je Ereignis eine Aufnahme eines echten Vorgangs, keine Komposition. Zwei
    Fassungen davor sind durchgefallen: Oszillatoren und kleine Melodien auf
    echten Instrumenten ("die hoeren sich halt einfach krass ai an", David
-   2026-12-23). Er hat dann nach Gehoer ausgesucht. Nur Buzzer und Falsch sind
-   noch vorlaeufig. */
+   2026-12-23). Er hat die Aufnahmen danach nach Gehoer ausgesucht. Sie stehen
+   in vendor/klang.js, geschnitten von tools/klang/baue.mjs. */
 const SFX = (() => {
+  /** @type {Record<string, {buf:AudioBuffer, an:number}>} */
+  const klang = {};
+  /** Entpackt vendor/klang.js. OfflineAudioContext, weil der ohne Klick entpacken darf.
+   *  @returns {Promise<void>} */
+  async function laden(){
+    const roh = window.KLANG;
+    if (!roh || !window.OfflineAudioContext) return;
+    delete window.KLANG;
+    const c = new OfflineAudioContext(1, 1, 44100);
+    await Promise.all(Object.keys(roh).map(async name => {
+      const buf = await c.decodeAudioData(Uint8Array.from(atob(roh[name]), z => z.charCodeAt(0)).buffer);
+      // Je nach Browser bleibt vor dem Ton ein Stueck MP3-Vorlauf stehen.
+      const d = buf.getChannelData(0); let an = 0;
+      while (an < d.length && Math.abs(d[an]) < .02) an++;
+      klang[name] = { buf, an: Math.max(0, an / buf.sampleRate - .003) };
+    }));
+  }
+  const bereit = new Promise(ok => window.addEventListener('load', ok)).then(laden).catch(e => console.warn('Klang:', e));
+
   /** @type {AudioContext|null} */
   let ctx = null;
-  /** @type {GainNode|null} */
-  let bus = null;
+  /** @type {DynamicsCompressorNode|null} */
+  let aus = null;
   function ac(){
     if (!ctx){
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const comp = ctx.createDynamicsCompressor();
+      aus = ctx.createDynamicsCompressor();
       // Greift nur ein, wenn mehreres uebereinander liegt.
-      comp.threshold.value = -8; comp.knee.value = 8; comp.ratio.value = 4;
-      comp.attack.value = .004; comp.release.value = .2;
-      comp.connect(ctx.destination);
-      bus = ctx.createGain(); bus.connect(comp);
+      aus.threshold.value = -8; aus.knee.value = 8; aus.ratio.value = 4;
+      aus.attack.value = .004; aus.release.value = .2;
+      aus.connect(ctx.destination);
     }
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
     return ctx;
   }
-  /** @param {string} name @param {number} at Versatz in Sekunden @param {number} v
-   *  @param {{dauer?:number, aus?:number}} [o] */
-  function z(name, at, v, o){
-    const c = ac();
-    Instrumente.spiel(c, bus, name, c.currentTime + .01 + at, Object.assign({ v }, o));
+  /** @param {string} name @param {number} v Lautstaerke @param {number} [at] Versatz in Sekunden */
+  function z(name, v, at){
+    const c = ac(), k = klang[name]; if (!k || !aus) return;
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = k.buf; g.gain.value = v; s.connect(g); g.connect(aus);
+    s.start(c.currentTime + .01 + (at || 0), k.an);
   }
   let enabled = storeGet('sfxEnabled') !== 'off';
   return {
     get enabled(){ return enabled; },
+    /** Erfuellt, sobald alle Geraeusche entpackt sind. */
+    bereit,
     /** Fuer die 3D-Jury am Beamer (juryTonquelle): derselbe Ausgang, derselbe Schalter. */
     ctx(){ return enabled ? ac() : null; },
     toggle(){
@@ -441,20 +378,18 @@ const SFX = (() => {
       if (enabled) this.point();   // sofort hoerbar, dass er wieder an ist
       return enabled;
     },
-    // Gebuzzert (vorlaeufig): die kleine Klingel an der Rezeption.
-    buzz(){ if(!enabled) return; z('klingel', 0, .86); },
+    // Gebuzzert: kurzer Summer.
+    buzz(){ if (enabled) z('buzzer', .27); },
     // Ein Punkt: Glocke der Schreibmaschine am Zeilenende.
-    point(){ if(!enabled) return; z('schreibglocke', 0, .86); },
-    // Richtig: Klingel, und eine kleine Runde klatscht.
-    correct(){ if(!enabled) return; z('klingel', 0, .8); z('klatschen', .12, .38); },
-    // Falsch (vorlaeufig): zweimal auf Holz geklopft.
-    wrong(){ if(!enabled) return; z('klopfer', 0, .8); z('klopfer', .2, .9); },
+    point(){ if (enabled) z('schreibglocke', .86); },
+    // Richtig: kleine Klingel, und eine kleine Runde klatscht.
+    correct(){ if (enabled){ z('klingel', .8); z('klatschen', .38, .12); } },
+    // Falsch: der tiefe Summer aus jeder Fernsehshow.
+    wrong(){ if (enabled) z('falsch', .24); },
     // Uhr laeuft: eine Taste der Schreibmaschine.
-    tick(){ if(!enabled) return; z('taste', 0, .5); },
+    tick(){ if (enabled) z('taste', .5); },
     // Sieg: Applaus. Der grosse: der letzte Akkord einer Bigband, live im Club.
-    fanfare(big){ if(!enabled) return;
-      if (big) z('bigband', 0, .48); else z('beifall', 0, .65);
-    },
+    fanfare(big){ if (enabled) z(big ? 'bigband' : 'beifall', big ? .48 : .65); },
     /** Alle Geraeusche der Reihe nach - zum Probehoeren im Menue.
      *  @returns {boolean} false, wenn der Ton gerade aus ist */
     preview(){

@@ -151,7 +151,7 @@ nichts** — wer eine nutzt, trägt das `<script>`-Tag in `index.html` ein
 | `vendor/reactbits.js`, `reactbits.css` | gebaut aus `tools/reactbits/` | React-Bits-Komponenten |
 | `vendor/fonts/` | geholt mit `tools/fonts/hol.js` | alle Google-Schriften, nur latin/latin-ext (OFL/Apache) |
 | `vendor/jury3d.js` | gebaut mit `tools/jury3d/baue.mjs` | 3D-Bühne der Jury samt three.js (MIT) — nie von Hand ändern |
-| `vendor/klang.js` | gebaut mit `tools/klang/baue.mjs` | Instrumentenkoffer: echte Aufnahmen für Spielgeräusche und Intro-Musik (VSCO 2 CE, CC0) — nie von Hand ändern |
+| `vendor/klang.js`, `vendor/musik/` | gebaut mit `tools/klang/baue.mjs` | Spielgeräusche und Intro-Musik, echte Aufnahmen, von David nach Gehör ausgesucht; Quellen und Lizenzen im Bauwerkzeug — nie von Hand ändern |
 | `vendor/qrcode.min.js` | qrcodejs 1.0.0 (MIT) | QR-Codes für die Handy-Anmeldung |
 
 - GSAP: GreenSock-Standardlizenz. Beim Aktualisieren Version hier mitziehen.
@@ -195,7 +195,7 @@ js/
   core.js       Logo-Rendering, showScreen(), Gemeinsames  ← lädt zuerst im <body>
   intro.js      Alle Intros: playIntro(), drei Bühnen, Vorlagen (Keller, Tag 2,
                 Geburtstag), Film-Intros Arcade und Primetime (playFilmIntro,
-                reines CSS, Ton per WebAudio), Intro-Editor, Intro-Auswahl
+                reines CSS, Musik per INTRO_MUSIK), Intro-Editor, Intro-Auswahl
                 je Show (INTRO_SLOTS)
   feud.js       Family Feud
   jeopardy.js   Jeopardy-Logik
@@ -232,7 +232,7 @@ tools/
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
-  klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js packen (braucht ffmpeg)
+  klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js und vendor/musik/ (braucht ffmpeg)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen
   durchgang/    Durchgeh-Seite: jede Richtung × jeden Zustand anklickbar
                 ansehen, Urteil und Notiz, Bericht zum Kopieren (siehe unten)

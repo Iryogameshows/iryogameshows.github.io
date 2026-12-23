@@ -16,9 +16,8 @@ declare const QRCode: any;
    sondern der Grund, warum der Ton auch auf aelteren Apple-Geraeten laeuft. */
 interface Window {
   webkitAudioContext?: typeof AudioContext;
-  /* vendor/klang.js: Instrument -> [MIDI-Note oder 0, MP3 als base64][]. core.js
-     entpackt es und loescht es danach. */
-  KLANG?: Record<string, [number, string][]>;
+  /* vendor/klang.js: Name -> MP3 als base64. core.js entpackt es und loescht es danach. */
+  KLANG?: Record<string, string>;
   /* buzzer.js prueft vor dem Verbinden, ob das CDN-Skript ueberhaupt geladen
      wurde - ohne Netz fehlt es, und die App soll dann trotzdem starten. */
   firebase?: any;
