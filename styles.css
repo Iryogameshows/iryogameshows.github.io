@@ -7607,7 +7607,7 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
   --tile-used: transparent;
   --tile-num: #FFF8F0;
   --tile-num-glow: 0 0 6px #FF4FA3, 0 0 16px #FF4FA3;
-  --tile-dim-fg: rgba(255,243,224,.2);
+  --tile-dim-fg: rgba(255,243,224,.6);
   --tile-bar: transparent;
   --tile-rule: transparent;
   --tile-open: rgba(69,240,255,.06);
@@ -10133,6 +10133,13 @@ body:has(#jury-screen.active) { height: 100vh; }
 :root:is([data-theme="B"], [data-theme="O"]) :is(.wwds-opt.sel, .wwds-opt.right, .wwm-opt.selected, .wwm-opt.correct) :is(.wo-let, .wwm-letter) { color: inherit; }
 :root[data-theme="Q"] :is(.wwm-opt.wrong, .wwds-opt.bad), :root[data-theme="Q"] :is(.wwm-opt.wrong .wwm-letter, .wwds-opt.bad .wo-let) { color: #FFFFFF; }
 :root[data-theme-hell] .jeopardy-answer-text.visible { color: #15803D; }
+/* Platznummern, verdeckt und offen: 1,4 bis 2,7 */
+:root[data-theme="N"] .tile:not(.open) .tile-num { color: rgba(22,57,54,.8); }
+:root[data-theme="D"] .tile:not(.open) .tile-num { -webkit-text-stroke-color: #8A8A8A; }
+:root:is([data-theme="R"], [data-theme="V"], [data-theme="E"], [data-theme="S"]) .tile.open:not(.missed) .tile-num { color: var(--tile-open-fg, var(--tile-fg)); }
+:root[data-theme="W"] .finale-reveal-answer.miss { color: #FFC9C0; }
+:root[data-theme="H"] .round-bar .pts { color: #B3261A; }
+:root[data-theme="Q"] .tp-wheel-hub { color: #FFFFFF; }
 :root[data-theme-hell] :is(#feud-buzzer, #jeopardy-buzzer) { --fg: #fff; --fg-rgb: 255,255,255; --accent-text: #FFE9A0; --accent-text-rgb: 255,233,160; }
 
 /* ── T Bahnhof ────────────────────────────────────────────────────────────
