@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-23 — `cdace83` `e56acdc` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
+## 2026-12-23 — `cdace83` `e56acdc` `fed738d` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
 
 **David** zu den Instrumenten-Tönen aus `76fce86`: „die hören sich halt einfach krass ai an".
 Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
@@ -22,19 +22,24 @@ Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
   Geräuschen.
 - **Spielgeräusche** (`SFX`, `vendor/klang.js`): Punkt Schreibmaschinen-Glocke, Richtig Klingel
   mit Applaus, Uhr Schreibmaschinen-Taste, kleiner Sieg Applaus, großer Sieg Bigband live.
-  Buzzer: „einfach ein buzzer sound", Falsch: „wie aus ner Fernseher Serie" → Summer einer
-  Waschanlage und lauter Summer, tiefer gelegt. Diese zwei hat er noch nicht gehört.
+  Buzzer: die Summer abgelehnt, „Der Originale war ok" → Glockenschlag der Live-Fassung.
+  Falsch: vier Runden abgelehnt, vorläufig ebenfalls die Live-Fassung.
+- **Eigentlicher Störer:** „primär hat mich eigentlich generell nur die Paukenschläge gestört,
+  das is so ki". Gemeint sind `kick`, `aufprall`, `snare`, `wirbel` der alten Partituren.
+  Arcade und Regie spielen deshalb die Live-Fassung OHNE diese vier, einmal aufgenommen nach
+  `tools/klang/eigen/*.flac` (gerechnet aus `8e7b05e`). Drache: `stumm: true`, kein Ton.
 - **Intro-Musik** (`INTRO_MUSIK` in `js/intro.js`, `vendor/musik/<intro>.mp3`): gewählt Primetime
   (Kelli's Number), Tresor (Spy Theme), Geisterbahn (Sinister Abode), Outrun (Midnight Cruiser).
-  Vorläufig Arcade, Regie, Drache. `treffer`/`hit` in `tools/klang/baue.mjs` legen den stärksten
+  Regie ist noch vorläufig. `treffer`/`hit` in `tools/klang/baue.mjs` legen den stärksten
   Einsatz auf den Titel; ändert sich `hit` in `INTRO_*`, dort mitziehen und neu bauen.
 - **Entfernt:** `INTRO_TON`, sieben Partituren, `Instrumente`, 40 Orchesterinstrumente.
 - **Lautheit:** Musik mit EINEM Faktor auf −17 LUFS. `loudnorm` in einem Durchgang verworfen, es
   zieht die leise Stelle vor dem Titel hoch.
 - **Geprüft:** `check.js --types` ohne Meldung; Musik startet, folgt dem Bild, stoppt beim
   Wegklicken, auch mit „Bewegung reduzieren", 0 JS-Fehler; Geräusche −18 bis −27 LUFS.
-- **Offen:** Rechte. Freigabe steht in der Datei bei U.S. Army Blues, Pipe Choir, Karen, Skidmore;
-  bei Zane Little und HoliznaCC0 nur über die Sammlung (Free Music Archive von hier nicht
+- **Offen:** Falsch und Regie (Hörseite Runde fünf; dort auch die vier gewählten Intros gegen das
+  Original ohne Pauken). Rechte. Freigabe steht in der Datei bei U.S. Army Blues, Pipe Choir;
+  bei Zane Little nur über die Sammlung (Free Music Archive von hier nicht
   erreichbar). Bei den Army Blues ist die Aufnahme frei, die Komponisten sind nicht geprüft.
 - **Fallstrick:** ohne Grafikkarte läuft die Audio-Uhr anfangs nach; `INTRO_MUSIK.start` rückt
   zweimal nach (sofort und nach 1,2 s), danach nicht mehr.
