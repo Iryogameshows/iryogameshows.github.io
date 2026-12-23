@@ -4193,14 +4193,15 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Wer am Zug ist, muss man aus der letzten Reihe sehen - Rand allein reicht
    dafuer nicht, deshalb zusaetzlich ein Schein und ein Stueck Groesse. */
 .tp-team.turn{
-  border-color:var(--gold);background:rgba(var(--gold-rgb),.08);
+  /* Goldhauch ueber der Kachel, nicht statt ihr (BAUPLAN 4.9): im Zuckerladen stand das Team am Zug weiss auf Weiss */
+  border-color:var(--gold);background:linear-gradient(rgba(var(--gold-rgb),.08),rgba(var(--gold-rgb),.08)),var(--tile-tex, none),var(--tile, rgba(var(--fg-rgb),.04));
   box-shadow:0 0 28px rgba(var(--gold-rgb),.22);transform:translateY(-4px);
 }
 .tp-team.red.turn{border-color:var(--red);box-shadow:0 0 28px rgba(var(--red-rgb),.25);}
 .tp-team.blue.turn{border-color:var(--blue);box-shadow:0 0 28px rgba(var(--blue-rgb),.25);}
 .tp-team.green.turn{border-color:var(--green);box-shadow:0 0 28px rgba(var(--green-rgb),.25);}
 .tp-team-name{font-weight:900;font-size:1rem;letter-spacing:.5px;font-family:var(--tile-font, inherit);}
-.tp-team-sub{font-size:.72rem;color:rgba(var(--fg-rgb),.8);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.tp-team-sub{font-size:.72rem;color:color-mix(in srgb, var(--tile-fg, var(--fg)) 84%, transparent);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
 .tp-pie{display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45));}
 
 .tp-board{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;}
@@ -4441,9 +4442,9 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
    normale - das Rot ist für .picked reserviert, den Moment des Rauswurfs. */
 .ddf-player.last {
   border-color: rgba(226,59,59,.45);
-  background: rgba(226,59,59,.07);
+  background: linear-gradient(rgba(226,59,59,.07), rgba(226,59,59,.07)), var(--tile-tex, none), var(--tile, rgba(var(--fg-rgb),.04));
 }
-.ddf-player.last .ddf-player-name { color: #FFC9C9; }
+.ddf-player.last .ddf-player-name { color: color-mix(in srgb, #E23B3B 35%, var(--tile-fg, var(--fg))); }
 /* Wie viele noch im Spiel sind. Steht sonst nirgends - man musste die roten
    Herzen zählen. */
 .ddf-alive {
@@ -9717,8 +9718,6 @@ body:has(:is(#jeopardy-screen, #game-screen, #wwm-screen, #finale-screen, #ddf-s
 /* Helle Richtungen: Unterzeilen in 45 % Schrift lagen auf hellen Flaechen
    unter Kontrast 3 (gemessen 2,3 bis 2,9). Die gruene Loesung bei DDF
    (#4ade80) ist auf Creme kaum zu lesen. */
-:root[data-theme="S"] .tp-team-sub { color: rgba(var(--fg-rgb),.75); }
-:root[data-theme-hell] .tp-team-sub { color: rgba(var(--fg-rgb),.7); }
 :root[data-theme-hell] .tp-hint { color: rgba(var(--fg-rgb),.75); }
 :root[data-theme-hell] .ddf-answer { color: #15803D; }
 /* Die WWDS-Frage lag als rgba(0,0,0,.28) grau auf dem hellen Brett. */
