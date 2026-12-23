@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-23 — `cdace83` `e56acdc` `fed738d` `87c24ff` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
+## 2026-12-23 — `cdace83` `e56acdc` `fed738d` `87c24ff` `b25c98a` Alle Töne neu: echte Aufnahmen und echte Musik, von David ausgesucht
 
 **David** zu den Instrumenten-Tönen aus `76fce86`: „die hören sich halt einfach krass ai an".
 Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
@@ -26,12 +26,11 @@ Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
   Falsch: nach fünf Runden ebenfalls die Live-Fassung („Original, zwei Töne abwärts").
 - **Eigentlicher Störer:** „primär hat mich eigentlich generell nur die Paukenschläge gestört,
   das is so ki". Gemeint sind `kick`, `aufprall`, `snare`, `wirbel` der alten Partituren.
-  Arcade und Tresor spielen deshalb die Live-Fassung OHNE diese vier, einmal aufgenommen nach
+  Vier Intros spielen deshalb die Live-Fassung OHNE diese vier, einmal aufgenommen nach
   `tools/klang/eigen/*.flac` (gerechnet aus `8e7b05e`). Drache: `stumm: true`, kein Ton.
 - **Intro-Musik** (`INTRO_MUSIK` in `js/intro.js`, `vendor/musik/<intro>.mp3`): Geisterbahn
-  Sinister Abode, Outrun Midnight Cruiser (Zane Little), Arcade und Tresor Live-Fassung ohne
-  Trommeln. Drache gewollt stumm. Primetime und Regie vorerst stumm, dort hat er alles abgelehnt
-  (Bigband, Komiku, HoliznaCC0, Karen, Old Guard, Live-Fassung ohne Pauken). `treffer`/`hit` in `tools/klang/baue.mjs` legen den stärksten
+  Sinister Abode, Outrun Midnight Cruiser (Zane Little), Arcade, Tresor, Primetime und
+  Regie Live-Fassung ohne Trommeln („beide original ohne pauken"). Drache gewollt stumm. `treffer`/`hit` in `tools/klang/baue.mjs` legen den stärksten
   Einsatz auf den Titel; ändert sich `hit` in `INTRO_*`, dort mitziehen und neu bauen.
 - **Entfernt:** `INTRO_TON`, sieben Partituren, `Instrumente`, 40 Orchesterinstrumente.
 - **Lautheit:** Musik mit EINEM Faktor auf −17 LUFS. `loudnorm` in einem Durchgang verworfen, es
@@ -42,9 +41,12 @@ Danach vier Hörrunden auf einer privaten Seite (Artifact „Töne aussuchen").
   Abode; per Websuche, Seite selbst von hier gesperrt). „Walk That Dog" (großer Sieg): Aufnahme
   Public Domain Mark, komponiert von Regan Brough, dem Bassisten der Army Blues, laut dessen
   Kurzbiografie. Vermutlich als Dienstwerk frei, nicht bestätigt.
-- **Offen:** Musik für Primetime und Regie (Hörseite Runde sechs).
-- **Fallstrick:** ohne Grafikkarte läuft die Audio-Uhr anfangs nach; `INTRO_MUSIK.start` rückt
-  zweimal nach (sofort und nach 1,2 s), danach nicht mehr.
+- **Offen:** Test auf dem Show-PC. David will alles zusammen live stellen, auch die Reparatur des
+  Intro-Texts (`f054608`), nicht vorab.
+- **Fallstrick:** `a.currentTime = x` springt an den ANFANG, wenn der Server keine Range-Anfragen
+  kann (`seekable.end` ist dann 0). `INTRO_MUSIK.hol` lädt deshalb das ganze Stück als Blob,
+  `start` rückt nur nach, wenn die Stelle erreichbar ist. Gemessen: 0,09 s Versatz, vorher 1,3 bis
+  1,8 s; ohne Vorladen und ohne Grafikkarte bis 0,5 s.
 
 ## 2026-12-23 — `f054608` `c99a5c2` `76fce86` `dc6ca83` `7a46a63` Intros räumlich, alle Sounds neu, vier 3D-Designs
 
