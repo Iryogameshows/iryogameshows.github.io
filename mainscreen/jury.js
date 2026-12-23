@@ -58,6 +58,11 @@
       spiel.stimme = function () { try { return window.opener && window.opener.juryStimmeBuffer ? window.opener.juryStimmeBuffer() : null; } catch (e) { return null; } };
       var ut = document.createElement('div'); ut.className = 'jury-ut'; wrap.appendChild(ut);
       spiel.untertitel = function (text, nur) { if (text ? !spiel.stimme() : !nur || ut.textContent === nur) ut.textContent = text; };
+      /* Untertitel zu den Ansagen: der Text kommt im Spielstand mit, solange es keine Stimme gibt */
+      spiel.ansagetext = function (text) { ut.textContent = text; };
+      /* Mundbewegung und Klopfen aufs Mikrofon fuer die Moderatorpuppe */
+      spiel.stimmhuelle = function (key) { try { return window.opener && window.opener.juryStimmhuelle ? window.opener.juryStimmhuelle(key) : null; } catch (e) { return null; } };
+      spiel.klangdatei = function (key) { try { return window.opener && window.opener.juryKlangdatei ? window.opener.juryKlangdatei(key) : null; } catch (e) { return null; } };
       window.jury3dStatus = 'da'; schau();
     } catch (e) { aufgeben(e && e.message); }
   }

@@ -272,7 +272,7 @@ const AUFBAU = {
   // Feste Besetzung (Kroko/Oma/Koenig), damit --vergleich nichts wuerfelt.
   // new Function: shots.js schickt nur den Quelltext der Funktion in die Seite,
   // der Zustand z muss deshalb darin stehen und nicht im Umfeld.
-  ...Object.fromEntries(['jury', 'jury-thema', 'jury-schreiben', 'jury-text', 'jury-jubel', 'jury-sturz', 'jury-stimmen', 'jury-stand', 'jury-entlarvung', 'jury-ende', 'gm-jury'].map(z => [z, new Function('(' + (function (z) {
+  ...Object.fromEntries(['jury', 'jury-thema', 'jury-schreiben', 'jury-text', 'jury-jubel', 'jury-sturz', 'jury-stimmen', 'jury-stand', 'jury-entlarvung', 'jury-finale', 'jury-finale-satz', 'jury-ehrung', 'jury-pfui', 'jury-nase', 'jury-herz', 'jury-ende', 'gm-jury'].map(z => [z, new Function('(' + (function (z) {
     allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Maximilian'].map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C' }));
     Object.assign(roster('jury'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
     startJury();
@@ -281,6 +281,7 @@ const AUFBAU = {
       'Entschuldigung, ich habe im Treppenhaus einen Drachen getroffen, und der wollte bitte sehr lange über seine Steuererklärung reden, wirklich wahr.', 'Kaffee kaputt, Kopf kaputt, Karren kaputt.', 'Fragen Sie meinen Anwalt?', 'Sieben Zwerge haben mich zum Frühstück eingeladen.'];
     juryState.order = ['Warum kommst du schon wieder zu spät?'];
     juryState.jury = [['kroko', 'liebtK'], ['oma', 'kurz'], ['koenig', 'tiere']].map(([figur, regel]) => ({ figur, regel, optionen: [regel, 'lang', 'umlaut', 'zahl', 'echo', 'komma'] }));
+    juryState.finalThemen = ['Dein letztes Wort an die Jury.'];
     showScreen('jury-screen'); juryRender();
     if (z === 'jury') return;
     juryZeigeThema(); if (z === 'jury-thema') return;
@@ -305,6 +306,14 @@ const AUFBAU = {
     if (!runde()) return; juryNaechsteRunde(); if (!runde()) return; juryNaechsteRunde();
     juryEntlarven(0); if (z === 'jury-entlarvung') return;
     juryEntlarven(1); juryEntlarven(2); juryState.juryAnzahl = 1; juryNaechsteJury();
+    // Finale mit fester Besetzung: K wird B, kurz wird sieben, Tiere wird Essen
+    juryState.jury = juryState.jury.map((j, i) => ({ ...j, regel: ['liebtB', 'sieben', 'essen'][i], optionen: [['liebtB', 'liebtZ', 'liebtM', 'liebtF'], ['sieben', 'zehn', 'gerade', 'voll'], ['essen', 'natur', 'wetter', 'ort']][i] })); juryRender();
+    if (z === 'jury-finale') return;
+    juryZeigeThema(); if (z === 'jury-finale-satz') { juryOeffnen(); return; }
+    if (!runde()) return; juryNaechsteRunde(); juryZeigeThema(); if (!runde()) return; juryNaechsteRunde();
+    [0, 1, 2].forEach(i => juryEntlarven(i)); juryNaechsteJury(); if (z === 'jury-ehrung') return;
+    for (let i = 0; i < juryState.highlights.length; i++) { juryHighlight(i); if (z === 'jury-' + juryState.highlights[i].art) return; }
+    juryHighlight(juryState.highlights.length);
   }).toString() + ')(' + JSON.stringify(z) + ')')])),
   tp: () => {
     const mr = Math.random; Math.random = () => 0; startTp(); Math.random = mr;

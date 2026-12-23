@@ -53,6 +53,10 @@ function resumeSaveSoon(){
   resumeTimer = setTimeout(resumeSave, 400);
 }
 
+/* Ein verdecktes Hauptfenster (Beamer davor) bekommt Timer vom Browser erst Sekunden spaeter.
+   Wer in der Zeit neu laedt, verloere den letzten Schritt: beim Gehen sofort sichern. */
+window.addEventListener('pagehide', () => { if (resumeTimer) { clearTimeout(resumeTimer); resumeSave(); } });
+
 function resumeSave(){
   resumeTimer = null;
   if (resumeRestoring) return;
@@ -213,6 +217,7 @@ function resumeGame(ohneKlick){
     }
     if (d.show === 'jury'){
       Object.assign(juryState, s, { timerInt: null });
+      juryState.ansage = null; juryStimmeLaden();
       if (juryState.phase === 'intro') juryState.phase = 'thema';   // der Film faengt nicht noch einmal an
       ensurePlayersConnected();
       showScreen('jury-screen');

@@ -248,3 +248,26 @@ JURY_REGELN.push(
   { id:'verkleinern', gruppe:'form', kurz:'Findet alles Kleine niedlich', lang:'Wörter auf -chen und -lein zählen, etwa „Hündchen“. Ab zwei gibt es alles.',
     note: t => juryFund(juryWoerter(t).filter(w => (/^[A-ZÄÖÜ]/.test(w) || /[äöü].*chen$|^bisschen$/.test(w)) && w.length > 5 && /(chen|lein)$/i.test(w) && !JURY_KEIN_CHEN.test(w)).length) },
 );
+
+/* ── Verwandte Regeln fuers Finale ─────────────────────────────────────────
+   Im Finale verrutscht jede Regel ein bisschen: aus „Liebt K" wird „Liebt B", aus „genau
+   fuenf Woerter" „genau sieben". Jede Regel steht in genau einer Familie, jede Familie hat
+   mindestens fuenf Mitglieder. Gemessen in 20.000 gerechneten Finalen: der beste alte Satz
+   bringt danach noch 2,5 von 9 Punkten, Zufall 2,3. */
+const JURY_FAMILIEN = [
+  'kurz fuenf sieben zehn lang gerade fuenfzig voll',
+  'langwort schwerwort kurzwort winzig vierer letztlang erstkurz treppe schrumpf gleichlang',
+  'liebtK liebtZ liebtM liebtB liebtF liebtW liebtD liebtO liebtU liebtL liebtG liebtH',
+  'ohneE ohneA ohneI ohneS ohneN ohneR ohneT',
+  'stabreim vokalstart endetN endetE kette',
+  'umlaut doppel sch zwielaut vielfalt geizig',
+  'familie beruf koerper kleidung farbe liebe gefuehl',
+  'essen tiere natur wetter ort fahrzeug',
+  'wohnen technik zeit geld schule sport musik',
+  'krimi grusel maerchen eklig schimpf',
+  'ich hoeflich mega nein wir du ausrede',
+  'frage ausruf komma saetze ohnezeichen rede geheim emoji klein hauptwort',
+  'zahl echo gleichende egoist verbinden artikel vergleich wfrage vorsilbe verkleinern',
+].map(f => f.split(' '));
+/** @param {string} id @returns {string[]} die Geschwister, ohne die Regel selbst */
+function juryVerwandte(id){ return (JURY_FAMILIEN.find(f => f.includes(id)) || []).filter(x => x !== id); }

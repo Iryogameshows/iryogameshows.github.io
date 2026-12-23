@@ -692,8 +692,8 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div style="max-width:620px;margin:18px auto;">
     <div class="setup-row">
       <div class="team-card">
-        <div class="label">Anzahl Jurys (je drei neue Puppen)</div>
-        <input type="number" id="jury-count" min="1" max="3" value="2">
+        <div class="label">Anzahl Jurys (je drei neue Regeln)</div>
+        <input type="number" id="jury-count" min="1" max="3" value="1">
       </div>
       <div class="team-card">
         <div class="label">Runden je Jury</div>
@@ -710,6 +710,15 @@ document.write(new URLSearchParams(location.search).has('stumm')
         <select id="jury-tour-mode" class="tour-mode-select">
           <option value="team">Team (Summe)</option>
           <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Letzte Runde</div>
+        <select id="jury-finale" class="tour-mode-select">
+          <option value="an">Mit Finale</option>
+          <option value="aus">Ohne Finale</option>
         </select>
       </div>
     </div>

@@ -254,6 +254,9 @@
   #jury-uhr{text-align:center;font-size:1.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--fg);}
   #jury-uhr:empty{display:none;}
   #jury-uhr.knapp{color:var(--st-bad);}
+  #jury-doppelt{text-align:center;font-weight:800;font-size:.95rem;color:var(--fg);} #jury-doppelt:empty,#jury-finale:empty{display:none;}
+  .jury-alt{padding:9px 12px;margin-bottom:7px;border-radius:11px;background:rgba(var(--fg-rgb),.06);font-size:.92rem;line-height:1.35;}
+  .jury-alt s{color:rgba(var(--fg-rgb),.6);} .jury-alt ul{margin:5px 0 0;padding-left:1.2em;} 
   #jury-rest{text-align:right;font-size:.8rem;margin-top:-8px;color:rgba(var(--fg-rgb),.55);font-variant-numeric:tabular-nums;}
   #screen-jury .btn{max-width:400px;}
   #screen-jury .btn:disabled{opacity:.45;box-shadow:none;}
@@ -711,6 +714,7 @@
   <!-- DIE JURY SPINNT -->
   <div id="screen-jury" class="screen">
     <div id="jury-uhr" role="timer"></div>
+    <div id="jury-doppelt"></div>
     <div id="jury-thema"></div>
     <div id="jury-schreiben" style="display:flex;flex-direction:column;gap:14px;">
       <textarea id="jury-text" placeholder="Dein Satz" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"></textarea>
@@ -719,6 +723,7 @@
     <div id="jury-wahl"></div>
     <button class="btn" id="jury-send">Abschicken</button>
     <div class="lobby-sub" id="jury-hint" style="max-width:none;"></div>
+    <div id="jury-finale"></div>
     <div id="jury-protokoll"></div>
   </div>
 
@@ -1547,9 +1552,14 @@
     document.getElementById('jury-wahl').innerHTML = text ? '' : juryWahlHtml();
     if (!text) juryWahlKnoepfe();
     juryStand();
+    // Finale: jede Regel ist verrutscht. Die alte ist entlarvt, von den vier neuen stimmt eine.
+    const fin = juryK.finale;
+    document.getElementById('jury-doppelt').textContent = !fin ? '' : fin.faktor > 1 ? 'Finale: letzter Satz, doppelte Punkte!' : 'Finale: erster von zwei Sätzen';
+    document.getElementById('jury-finale').innerHTML = !fin || !text ? '' : '<div class="jury-h">Alle Regeln sind verrutscht<small>Je Puppe stimmt jetzt eine davon</small></div>'
+      + juryListe(juryK.jury).map((j, i) => `<div class="jury-alt"><b>${juryEsc(j.emoji)} ${juryEsc(j.name)}</b> <s>${juryEsc(juryListe(fin.alt)[i])}</s><ul>${juryListe(j.optionen).map(o => '<li>' + juryEsc(o.t) + '</li>').join('')}</ul></div>`).join('');
     const jury = juryListe(juryK.jury), prot = juryListe(juryK.protokoll).slice().reverse();
     document.getElementById('jury-protokoll').innerHTML = !prot.length
-      ? (text ? '<div class="lobby-sub" style="max-width:none;">Noch weiß niemand, was die Jury mag. Schreib einfach los.</div>' : '')
+      ? (text && !fin ? '<div class="lobby-sub" style="max-width:none;">Noch weiß niemand, was die Jury mag. Schreib einfach los.</div>' : '')
       : '<div class="jury-h">Bisherige Urteile<small>' + jury.map(j => juryEsc(j.emoji) + ' ' + juryEsc(j.name)).join(' · ') + '</small></div>'
         + prot.map(v => `<div class="jury-prot"><b>${juryEsc(v.name)}:</b> ${juryEsc(v.text)}<div>${
           juryListe(v.noten).map((n, i) => `<span class="n${Number(n) || 0}">${juryEsc((jury[i] || {}).emoji)} ${Number(n) || 0}</span>`).join('')}</div></div>`).join('');

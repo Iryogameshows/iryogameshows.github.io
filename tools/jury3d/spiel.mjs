@@ -5,7 +5,7 @@
      Rest der Szene gestrichen und alles federt von dort weiter, wo es gerade ist.
    - Der erste Stand nach dem Laden (F5 am Beamer) wird gestellt, nicht gespielt.
    - Eine Note hat mehrere Lesarten, sonst sieht man beim achten Text alles zum achten Mal. */
-import { Buehne } from './szene.mjs'; import { plane } from './ton.mjs'; import { einbauen } from './intro.mjs';
+import { Buehne } from './szene.mjs'; import { plane } from './ton.mjs'; import { einbauen } from './intro.mjs'; import { einbauenFinale } from './finale.mjs'; import { einbauenModerator } from './moderator.mjs';
 const TOTALE = { p: [.55, 1.6, 15.8], z: [.12, 1.85, 0], f: 20.5, blende: 2.4 };
 const NAH = [{ p: [-2.0, 1.25, 10.8], z: [-2.3, 1.09, 0], scharf: [-2.7, 1.2, .8], f: 15.2, zu: .018, blende: 1.7 }, { p: [.7, 1.1, 10.2], z: [.18, 1.32, 0], scharf: [.06, 1.2, .6], f: 17.8, zu: .024, blende: 1.7 }, { p: [1.6, 1.2, 11.2], z: [2.12, 1.24, 0], scharf: [2.66, 1.3, .6], f: 16.1, zu: .015, blende: 1.7 }];
 const RUHE = { y: 0, x: 0, z: 0, neig: 0, dreh: 0, nick: 0, roll: 0, maul: .02, braue: 0, braueH: 0, quetsch: 0, lx: -.6, ly: .06, lz: .46, rx: .6, ry: .06, rz: .46 };
@@ -20,27 +20,29 @@ const GRUSS = { kroko: ['Ruhe!', 'ruhe'], oma: ['Na?', 'na'], koenig: ['Hallo!',
 
 export class Spiel {
   /** tonquelle(): AudioContext des Hauptfensters oder null. Dort hat der Host geklickt, hier nie. */
-  constructor(canvas, w, h, tonquelle) { this.b = new Buehne(canvas, w, h); this.quelle = tonquelle || (() => null); this.alt = null; this.nr = 0; this.b.kam = [{ t: 0, ...TOTALE }]; this.b.tf.y.x = this.b.tf.y.z = 4.4; this.introBauen(); }
+  constructor(canvas, w, h, tonquelle) { this.b = new Buehne(canvas, w, h); this.quelle = tonquelle || (() => null); this.alt = null; this.nr = 0; this.b.kam = [{ t: 0, ...TOTALE }]; this.b.tf.y.x = this.b.tf.y.z = 4.4; this.introBauen(); this.festBauen(); this.modBauen(); }
 
   /* ── Handwerkszeug ── */
   T(t, f) { this.b.bei(this.t0 + t, f); }
   reihe(p, ...l) { l.forEach(([t, o]) => this.T(t, () => p.z(o))); }
   L(t, art, wo, x) { const o = typeof wo === 'number' ? [[-2.7, .06, 2.7][wo], 1.2, .3] : wo; this.ton.push({ t, art, ort: o, ...x }); }
   sagt(t, i, text, wort, d = 1, g = 1) { const p = this.b.puppen[i]; this.T(t, () => this.b.blase(p, text, d)); this.L(t, 'stimme', i, { wer: p.key, wort, g }); }
+  /** Aufnahme aus vendor/stimme/ zur Szenenzeit t. */
+  K(t, key, g = 1) { this.dateien.push({ t, key, g }); }
   rums(x, v) { this.b.puppen.forEach(p => { if (p.p.y.z > -1) p.stoss({ y: v / (1 + Math.abs(p.x0 - x) * .45), roll: (p.x0 - x) * -.12 * v }); }); }
   schnitt(t, k) { this.b.kam.push({ t: this.t0 + t, schnitt: true, ...k }); }
   fahrt(t, d, k) { this.b.kam.push({ t: this.t0 + t, d, ...k }); }
   /** Neue Szene ab jetzt: alter Plan und alter Ton weg, Kamera startet, wo sie steht. */
   beginne() {
-    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; if (this.req) this.req.raeume(); if (this.untertitel) this.untertitel(''); b.halt = null; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.istTotale = v.p.z > 15;
-    b.kam = [{ t: b.t, p: a(v.p), z: a(v.z), scharf: a(v.s), f: v.f, blende: v.b }]; b.strom.z = b.himmel.z = 1; b.konf.teile = b.konf.teile.slice(-380); b.tropfen.teile = b.tropfen.teile.slice(-60); b.blasen.forEach(x => { x.ab = Math.min(x.ab, b.t); });
+    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; if (this.req) this.req.raeume(); if (this.fest) this.fest.raeume(); this.modRaeumen(); if (this.untertitel) this.untertitel(''); b.halt = null; b.himmel.z = 1; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.dateien = []; this.istTotale = v.p.z > 15;
+    b.kam = [{ t: b.t, p: a(v.p), z: a(v.z), scharf: a(v.s), f: v.f, blende: v.b }]; b.strom.z = b.himmel.z = 1; b.konf.teile = b.konf.teile.slice(-380); b.tropfen.teile = b.tropfen.teile.slice(-60); b.blasen.forEach((x, i) => { x.ab = Math.min(x.ab, b.t); x.h = [1.72, 2.06, 2.28][i]; });
     if (this.klang) { const { aus, ctx } = this.klang; try { aus.gain.cancelScheduledValues(ctx.currentTime); aus.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => aus.disconnect(), 400); } catch { /* Fenster des Hosts neu geladen */ } this.klang = null; }
     b.puppen.forEach(p => { p.p.dreh.k = 150; p.p.dreh.d = 15; p.p.y.k = 150; p.p.y.d = 13; });
   }
   /** Szene steht: Ton einplanen. */
   los(dauer) {
     this.bis = this.t0 + dauer; this.uhr0 = performance.now() + 30; /* Stimme zum Intro (AudioBuffer aus dem Hauptfenster): laeuft auf derselben Uhr wie die Geraeusche */ const stimme = this.s && this.s.phase === 'intro' && this.stimme ? this.stimme() : null, ctx = this.stumm ? null : this.quelle(); if (!ctx || ctx.state !== 'running') return; const b = this.b, t0 = this.t0, kam = b.kam;
-    this.L(0, 'keller', null, { d: dauer + .4 }); try { this.klang = { ctx, aus: plane(ctx, this.ton, { start: ctx.currentTime + .03, laut: stimme ? .5 : .8, dauer: dauer + .5, blick: t => b.blick(t0 + Math.max(0, t), kam.reduce((n, k, j) => k.t <= t0 + t ? j : n, 0)) }) }; if (stimme) { const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = stimme; g.gain.value = 1; q.connect(g); g.connect(ctx.destination); q.start(ctx.currentTime + .03); const alt = this.klang.aus; this.klang.aus = { gain: { cancelScheduledValues: t => { alt.gain.cancelScheduledValues(t); g.gain.cancelScheduledValues(t); }, setTargetAtTime: (...a) => { alt.gain.setTargetAtTime(...a); g.gain.setTargetAtTime(...a); } }, disconnect: () => { alt.disconnect(); g.disconnect(); } }; } } catch (e) { console.warn('Jury-Ton', e); }
+    this.L(0, 'keller', null, { d: dauer + .4 }); try { this.klang = { ctx, aus: plane(ctx, this.ton, { start: ctx.currentTime + .03, laut: stimme ? .5 : .8, dauer: dauer + .5, blick: t => b.blick(t0 + Math.max(0, t), kam.reduce((n, k, j) => k.t <= t0 + t ? j : n, 0)) }) }; this.dateien.forEach(({ t, key, g }) => { const buf = this.klangdatei && this.klangdatei(key); if (!buf) return; const q = ctx.createBufferSource(), v = ctx.createGain(); q.buffer = buf; v.gain.value = g; q.connect(v); v.connect(this.klang.aus); q.start(ctx.currentTime + .03 + t); }); if (stimme) { const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = stimme; g.gain.value = 1; q.connect(g); g.connect(ctx.destination); q.start(ctx.currentTime + .03); const alt = this.klang.aus; this.klang.aus = { gain: { cancelScheduledValues: t => { alt.gain.cancelScheduledValues(t); g.gain.cancelScheduledValues(t); }, setTargetAtTime: (...a) => { alt.gain.setTargetAtTime(...a); g.gain.setTargetAtTime(...a); } }, disconnect: () => { alt.disconnect(); g.disconnect(); } }; } } catch (e) { console.warn('Jury-Ton', e); }
   }
   da(i) { return !this.s || this.s.phase !== 'entlarvung' || i >= this.s.weg; }
   ruhe(extra = {}) { this.b.puppen.forEach((p, i) => p.z({ ...RUHE, ...extra, y: this.da(i) ? extra.y || 0 : -2.7 })); }
@@ -53,13 +55,13 @@ export class Spiel {
 
   /* ── Vom Spiel ── */
   setze(s) {
-    const b = this.b, a = this.alt; const neu = !b.puppen.length || s.figuren.join() !== (a && a.figuren.join()); if (neu) { b.puppen.forEach(p => { b.sz.remove(p.wurzel); p.wurzel.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }); (b.blasen || []).forEach(x => b.sz.remove(x.g)); b.besetze(s.figuren.map((k, i) => [k, s.namen[i]])); }
+    const b = this.b, a = this.alt; /* verglichen wird, wer wirklich dasitzt: nach dem Menue ist alt leer, und ein Neubau liess je 64 Texturen liegen */ const neu = s.figuren.join() !== b.puppen.map(p => p.key).join(); if (neu) { b.puppen.forEach(p => { b.sz.remove(p.wurzel); p.wurzel.traverse(o => { if (o.geometry) o.geometry.dispose(); }); [p.kelleT].forEach(t => t.dispose()); }); (b.blasen || []).forEach(x => b.sz.remove(x.g)); b.besetze(s.figuren.map((k, i) => [k, s.namen[i]])); }
     this.alt = s; this.s = s; this.nr++; this.beginne(); const f = this['p_' + s.phase] || this.p_stand; if (!a && s.phase !== 'jury' && s.phase !== 'intro') return this.stelle(s); f.call(this, s, a);
   }
   /** Fertiges Bild ohne Szene: nach dem Neuladen und bei „Bewegung reduzieren". */
   stelle(s) {
     const b = this.b; b.auf.x = b.auf.z = 1; this.ruhe(); b.puppen.forEach(p => { p.p.y.x = p.p.y.z; }); b.kam = [{ t: b.t, ...TOTALE }]; const text = s.phase === 'text' ? s.text : s.phase === 'thema' || s.phase === 'schreiben' ? s.thema : '';
-    if (text) { b.schreibe(text, s.phase === 'text' ? s.autor : ''); b.tf.y.x = b.tf.y.z = 0; } if (s.noten) { s.noten.forEach((n, i) => { const p = b.puppen[i]; p.zeigeNote(n); p.p.kh.x = 0; p.z(HALTEN); }); b.summe(s.noten.reduce((x, y) => x + y, 0)); b.dk.x.x = b.dk.x.v = 0; b.dk.h.x = b.dk.h.z = 0; } this.los(.5);
+    if (text) { b.schreibe(text, s.phase === 'text' ? s.autor : ''); b.tf.y.x = b.tf.y.z = 0; } if (s.noten) { s.noten.forEach((n, i) => { const p = b.puppen[i]; p.zeigeNote(n); p.p.kh.x = 0; p.z(HALTEN); }); b.summe(s.noten.reduce((x, y) => x + y, 0) * (s.faktor || 1)); b.dk.x.x = b.dk.x.v = 0; b.dk.h.x = b.dk.h.z = 0; } this.stelleFest(s); this.los(.5);
   }
   p_jury() {
     const b = this.b; this.tafelHoch(); this.kellenWeg(); this.summeWeg(); b.auf.z = 0; b.puppen.forEach(p => p.z({ ...RUHE, y: -2.7 })); const z = b.auf.x > .2 ? 1.1 : .1, [K, O, R] = b.puppen; this.fahrt(0, 1, TOTALE); this.T(z, () => { this.fleckenWeg(); b.auf.z = 1; }); this.L(z, 'laken', [0, .1, 1]);
@@ -73,9 +75,9 @@ export class Spiel {
       this.T(t, () => p.z({ braueH: 1.3, nick: -.2, maul: .8 }).stoss({ y: p.key === 'koenig' ? 3 : 0, quetsch: -1.4, neig: 2 })); this.L(t + .03, 'stimme', i, { wer: p.key, wort: p.key === 'koenig' ? 'huch' : 'schreck', g: .6 });
       if (p.key === 'koenig') this.reihe(p, [t + .2, { y: -1, maul: 0 }], [t + .8, { y: -.6, dreh: -.5, braueH: .9 }], [t + 1.3, { y: 0, nick: -.2, dreh: -.4, braueH: .3 }]); else this.reihe(p, [t + .25, { maul: .02 }], [t + .5, { dreh: .3, nick: -.12, braueH: .3 }]); });
   }
-  p_thema(s) { this.b.auf.z = 1; /* Intro in den ersten Sekunden uebersprungen: Vorhang war noch zu */ this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); const q = this.tafel(.1, s.thema, ''); this.schreck(q + .3); this.los(q + 2.6); }
+  p_thema(s, a) { this.b.auf.z = 1; /* Intro in den ersten Sekunden uebersprungen: Vorhang war noch zu */ this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); const z = s.ansage && !(a && a.phase === 'thema') ? this.rundenschild(s.ansage) : .1; if (z > 1) this.tafelHoch(); const q = this.tafel(z, s.thema, ''); if (z > 1) this.T(z - .1, () => { this.b.tf.y.x = 4.4; }); this.schreck(q + .3); this.altKarten(s); this.los(q + 2.6); }
   totale() { if (this.istTotale) this.fahrt(0, .8, TOTALE); else this.schnitt(0, TOTALE); }
-  p_schreiben(s, a) { this.ruhe({ y: s.runde ? -.62 : 0 }); this.kellenWeg(); this.summeWeg(); this.totale(); if (a.phase !== 'thema') this.tafel(.1, s.thema, ''); [0, 1, 2].forEach(i => this.L(.05 + i * .09, 'plopp', i, { ab: true })); this.gast = this.b.t + 24; this.los(1.4); }
+  p_schreiben(s, a) { this.ruhe({ y: s.runde ? -.62 : 0 }); this.kellenWeg(); this.summeWeg(); this.totale(); if (a.phase !== 'thema') this.tafel(.1, s.thema, ''); [0, 1, 2].forEach(i => this.L(.05 + i * .09, 'plopp', i, { ab: true })); this.altKarten(s, a.phase !== 'thema'); this.gast = this.b.t + 24; this.los(1.4); }
   p_stimmen() { this.liste(); } p_stand() { this.liste(); }
   liste() { this.ruhe({ y: -.35 }); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); this.L(0, 'seil', [-.4, 3.3, .5]); this.T(.8, () => this.fleckenWeg()); this.los(1.4); }
 
@@ -103,12 +105,12 @@ export class Spiel {
     this.kelle(q, i, 3, { y: .16, nick: -.12, maul: 1, braueH: 1.4, lx: -.92, ly: 1.05, ry: .66 }); this.T(q, () => { p.stoss({ y: 4.5 }); b.wackel.v += 3; b.pendel.v += .5; b.strom.z = 1.32; b.strom.v += 6; b.knall(p.x0 - .04, -.35, -.3, 170, p.x0 - 1.1 * Math.sign(p.x0 || 1)); this.rums(p.x0, 1.8); }); this.T(q + 1.2, () => { b.strom.z = 1; }); this.L(q, 'knall', i); for (let k = 0; k < 6; k++) this.T(q + .34 + k * .2, () => p.z({ y: k % 2 ? .16 : -.04, lx: k % 2 ? -.78 : -1.05, roll: k % 2 ? .12 : -.12, maul: k % 2 ? .95 : .3 }));
     this.T(q + 1.6, () => p.z({ y: 0, roll: 0, maul: .1, lx: -.6, ly: .06 })); this.sagt(q + .1, i, text, wort, 1.35); this.L(q + .08, 'punkte', i, { wer: p.key, n: 3, takt: .3 }); return q + 1.85; }
   summe(t, n) {
-    const b = this.b, K = b.puppen[0]; this.fahrt(t, .9, TOTALE); this.T(t + .5, () => { b.dk.x.x = 5.5; b.dk.h.x = -1.02; b.summe(n); b.puppen.forEach(p => p.z({ dreh: p.x0 < 0 ? -.6 : -.65, nick: -.15, braueH: .9, roll: 0 })); }); this.L(t + .53, 'deckel', [-3.6, 3, 1.3]); this.T(t + .79, () => K.z({ y: -1.05, nick: .1, maul: 0 }).stoss({ y: -5 })); this.L(t + .79, 'plopp', 0, { ab: true }); this.T(t + 1.17, () => b.deckelHoch()); this.T(t + 1.35, () => { b.tf.rz.v -= .35; b.wackel.v += 3; b.pendel.v += .2; }); this.L(t + 1.17, 'seil', [-3.6, 3, 1.3]); this.L(t + 1.5, 'scheppern', [-3.6, 3, 1.3]); this.L(t + 1.57, 'auslauf', [-3.6, 3, 1.3]); this.reihe(K, [t + 1.45, { y: 0, dreh: -.4, nick: -.25, maul: .4 }], [t + 1.75, { maul: .05, dreh: .15, nick: 0, braueH: .2 }]);
+    const b = this.b, K = b.puppen[0], mal = this.s.faktor || 1; this.fahrt(t, .9, TOTALE); this.T(t + .5, () => { b.dk.x.x = 5.5; b.dk.h.x = -1.02; b.summe(n * mal); b.puppen.forEach(p => p.z({ dreh: p.x0 < 0 ? -.6 : -.65, nick: -.15, braueH: .9, roll: 0 })); }); this.L(t + .53, 'deckel', [-3.6, 3, 1.3]); this.T(t + .79, () => K.z({ y: -1.05, nick: .1, maul: 0 }).stoss({ y: -5 })); this.L(t + .79, 'plopp', 0, { ab: true }); this.T(t + 1.17, () => b.deckelHoch()); this.T(t + 1.35, () => { b.tf.rz.v -= .35; b.wackel.v += 3; b.pendel.v += .2; }); this.L(t + 1.17, 'seil', [-3.6, 3, 1.3]); this.L(t + 1.5, 'scheppern', [-3.6, 3, 1.3]); this.L(t + 1.57, 'auslauf', [-3.6, 3, 1.3]); this.reihe(K, [t + 1.45, { y: 0, dreh: -.4, nick: -.25, maul: .4 }], [t + 1.75, { maul: .05, dreh: .15, nick: 0, braueH: .2 }]);
     const q = t + 1.8, sprecher = Math.random() < .5 ? 0 : 2 /* Omas Blase haengt hinter Krokos Kelle */, P = b.puppen[sprecher];
     if (n >= 8) { this.T(q, () => { b.knall(-2.7, -.35, -.3, 120, -1.5); b.knall(2.6, -.35, -.3, 120, 1.5); b.strom.z = 1.3; }); this.L(q, 'knall', 1); this.L(q + .1, 'flaschen', null, { bpm: 150, g: .6, noten: [[0, 41, .7], [.5, [60, 65], .35], [1, 36, .7], [1.5, [60, 64], .35], [2, 41, .7], [2.5, [60, 65, 69], .35], [3, [48, 60, 65, 69], 1.1]] }); this.L(q + .1, 'noten', null, { bpm: 150, g: .7, trommel: [0, 1, 2, 3], dose: [[.5, 760], [1.5, 760], [2.5, 760], [3, 900]] }); for (let k = 0; k < 12; k++) this.T(q + k * .2, () => b.puppen.forEach((p, i) => { const h = (k + i) % 2; p.z({ y: h ? .16 : -.04, lx: h ? -.78 : -1.05, ly: 1.05, roll: h ? .12 : -.12, maul: h ? .9 : .3, dreh: 0, braueH: 1.2 }); })); this.T(q + 2.4, () => { b.strom.z = 1; b.puppen.forEach(p => p.z({ ...HALTEN, y: 0, roll: 0, maul: .05, lx: -.6, ly: .06 })); }); }
     else if (n <= 1) { this.T(q, () => { b.tf.rz.z = -.16; b.tf.rz.v -= 1.4; b.wackel.v += 4; }); this.L(q, 'pappe', [-.4, 3.3, .5]); this.L(q + .02, 'seil', [2, 3.3, .5]); [[.1, .4], [.18, .9], [.26, .3], [.4, .8]].forEach(([d, z]) => this.T(q + d, () => { b.strom.z = z; })); this.L(q + .1, 'flacker', [-3.45, 4.1, 1.1]); this.L(q + .26, 'flacker', [-3.45, 4.1, 1.1]); b.puppen.forEach((p, i) => { this.reihe(p, [q + .1, { nick: -.3, maul: .5, braueH: 1.2, dreh: [.4, 0, -.4][i] }], [q + .5, { maul: .02 }], [q + 1.1, { nick: .22, dreh: 0, braueH: -.3 }]); }); this.T(q + 2, () => { b.strom.z = 1; }); }
     else b.puppen.forEach((p, i) => this.reihe(p, [q + .2 + i * .1, { dreh: [.1, 0, -.1][i], nick: .04, braueH: .1 }]));
-    this.sagt(q + .35, sprecher, ZAHL[n], n >= 8 ? 'drei2' : P.key === 'oma' ? 'na' : P.key === 'koenig' ? 'ohoh' : n > 4 ? 'fuenf' : 'tja', 1.3, .8); this.T(q + .35, () => P.z({ maul: .7 })); this.T(q + .6, () => P.z({ maul: .05 })); this.los(q + 2.9);
+    this.sagt(q + .35, sprecher, mal > 1 ? 'Doppelt: ' + n * mal + (n > 5 ? '!' : '.') : ZAHL[n], n >= 8 ? 'drei2' : P.key === 'oma' ? 'na' : P.key === 'koenig' ? 'ohoh' : n > 4 ? 'fuenf' : 'tja', 1.3, .8); this.T(q + .35, () => P.z({ maul: .7 })); this.T(q + .6, () => P.z({ maul: .05 })); this.los(q + 2.9);
   }
   p_entlarvung(s) {
     const b = this.b, i = s.weg - 1; this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); if (i < 0) { b.puppen.forEach((p, k) => this.T(.3 + k * .15, () => p.z({ maul: .5, braueH: 1.3, dreh: [.6, 0, -.6][k] }).stoss({ y: 2 }))); this.L(.3, 'stimme', 2, { wer: b.puppen[2].key, wort: 'ohoh', g: .8 }); this.reihe(b.puppen[0], [.8, { maul: .02 }]); this.reihe(b.puppen[1], [.8, { maul: .02 }]); this.reihe(b.puppen[2], [.9, { maul: .02 }]); return this.los(2); }
@@ -128,5 +130,5 @@ export class Spiel {
     /* Das Intro haengt an der Uhr, nicht an der Bildrate: sonst liefe die Stimme einem langsamen Rechner davon. */ if (this.uhr0 && this.s && this.s.phase === 'intro') { const fehlt = (performance.now() - this.uhr0) / 1000 - (b.t - this.t0); n = Math.min(240, Math.max(0, Math.round(fehlt * 120))); } while (n--) b.schritt(1 / 120); b.bild(); }
 }
 const HALTEN = { rx: 1.02, ry: .5, rz: .3 }, VORSTELLUNG = 'Jede Puppe hat eine geheime Regel.';
-einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN });
+einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenFinale(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenModerator(Spiel);
 window.JuryBuehne = Spiel;

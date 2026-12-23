@@ -12,6 +12,31 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-23 — Jury: Finale als Runde vier, Siegerehrung, Highlights, David als Puppe (NUR Arbeitsbranch)
+
+**David:** „bau lieber noch ne Finalrunde und dann siegerehrung und highlights wie bei Jackbox"; „1. 2. 3. Runden laufen alle
+gleich ab … dann als 4. Runde die Finalrunde"; „Bau mich als Puppe nach … mit nem Mikro"; „der kommt nur wenn ich spreche".
+Live erst nach seinem OK („Erst zeigen").
+
+- **Ablauf:** eine Jury (vorher zwei), drei gleiche Runden, Entlarvung, Finale, Ehrung, Highlights, Endstand. Abschaltbar in der
+  Einrichtung („Ohne Finale").
+- **Finale:** alle drei Regeln verrutschen zu einer verwandten (`JURY_FAMILIEN`), je Puppe vier Antworten am Handy, zwei Sätze, der
+  letzte zählt doppelt, Punktestand verdeckt. Gerechnet in je 20.000 Spielen gegen „nur eine Regel neu": Fairness gleich (96 zu
+  98 %), aber der alte Erfolgssatz bringt nur noch 2,5 statt 4,3 von 9 Punkten.
+- **Ehrung und Highlights:** Schilder und Pokal, danach bis zu sechs Karten, das Beste zuletzt. Turnier wird bei der Ehrung gemeldet,
+  ab da kein Undo.
+- **Puppe:** `david()` in `szene.mjs`, Auftritte in `moderator.mjs`. Mund folgt der Aufnahme (`juryStimmhuelle`). Tritt im Intro auf;
+  bei Runden, Finale und Ehrung erst, wenn die Datei in `JURY_STIMMEN` (`js/jury.js`) steht. Davids Foto liegt NICHT im Repo.
+- **Schneller:** Aufbau der 3D-Bühne 3,7 statt 14,8 s (so lange hingen Beamer und Hauptfenster, auch live). `rausch()` merkt sich
+  Eckwerte, 3 Mio. Vergleiche bitgleich.
+- **Behoben:** Rückkehr zur Jury ließ je 64 Texturen liegen. Spielstand wird beim Verlassen der Seite sofort gesichert (alle Shows).
+- **Geprüft:** neu `juryfinale.js` 21 Punkte; `juryzeit.js` 12, `ablauf.js` 56, `rueckfall.js` 15, `geraete.js` 55 OK; `jury3d.js`
+  33 Bilder ohne Fehler; `shots.js` neun Zustände × 3 ohne Befund.
+- **Quelle:** `vendor/stimme/mikro.mp3` = Freesound 149034 (FSD50K, CC0).
+- **Offen:** Davids Aufnahmen (Texte in `Documents\coding\gameshows\Jury-Ansagen`), sein OK, dann live.
+- **Fallstrick:** Lange nach einem Absturz gesucht, den es nicht gab: Bricht `timeout` einen Test ab, meldet Playwright „Target
+  crashed" und Chrome schreibt Absturzabbilder. Erst auf Exit-Code 124 schauen.
+
 ## 2026-12-23 — Jury: 90-Sekunden-Uhr beim Schreiben, Hintergrundmusik mit Waschmaschine
 
 **David:** „einen 90 sekunden timer während dem Schreiben der sätze", „eine dauerhafte Hintergrundmusik", „gern auch mit ein

@@ -33,6 +33,12 @@ const JURY_MAX_TEXT = 140;
 const JURY_OPTIONEN = 6;       // Antworten zur Auswahl beim Entlarven
 const JURY_STIMME = 2;         // Punkte je Stimme fuer den lustigsten Text
 const JURY_FEHLTIPP = -2;
+const JURY_FINALRUNDEN = 2;    // zwei Saetze: der erste zum Tasten, der letzte zaehlt doppelt
+const JURY_FINALTHEMEN = [
+  'Dein letztes Wort an die Jury.', 'Warum hast ausgerechnet du den Sieg verdient?', 'Eine Entschuldigung an alle drei Puppen.', 'Was steht morgen über diesen Abend in der Zeitung?',
+  'Besteche die Jury in einem Satz.', 'Was machst du als Erstes, wenn du gewinnst?', 'Ein Geständnis, das du besser für dich behalten hättest.', 'Verabschiede dich, als kämst du nie wieder.',
+  'Was findet die Polizei morgen in diesem Keller?', 'Deine Siegerrede, bevor du gewonnen hast.',
+];
 /** Puppen, die es in 3D gibt (tools/jury3d/szene.mjs). Nur sie werden besetzt; die
  *  uebrigen fuenf Figuren kommen dazu, sobald sie gebaut sind. */
 const JURY_IN_3D = ['kroko', 'oma', 'koenig'];
@@ -81,7 +87,7 @@ let juryData = {
 let juryState = {
   active:false,
   players:[], order:[], themaPos:0,
-  runden:3, juryAnzahl:2, roundTime:90,
+  runden:3, juryAnzahl:1, roundTime:90,
   /* jury → thema → schreiben → text (je Text erst ohne, dann mit Urteil)
      → stimmen → stand → naechste Runde … → entlarvung → naechste Jury … → done */
   phase:'jury',
@@ -91,6 +97,10 @@ let juryState = {
   textIdx:0, urteil:false,
   round:0, eingaben:{}, hostTexte:{},
   verlauf:[], tipps:{}, stand:[], enthuellt:0, benutzt:[],
+  /* finale → thema → schreiben → … → entlarvung → ehrung → highlight (je Karte) → done */
+  mitFinale:true, finale:false, finalThemen:[],
+  /** @type {{nr:number,titel:string,unter:string,text:string,dauer:number,key:string}|null} */ ansage:null,
+  archiv:[], spur:{}, highlights:[], hl:0,
   zeitEnde:0, timerInt:null, timeUp:false, bericht:'',
 };
 
@@ -174,6 +184,7 @@ const JURY_HAND = `<svg viewBox="0 0 200 240" aria-hidden="true"><path d="M70 24
 /* ── Start und Ende ────────────────────────────────────────────────────── */
 
 const juryUndoStack = makeUndo(() => juryState, ['timerInt'], () => {
+  juryStimmeAus(); juryState.ansage = null;
   juryStopTimer();   // zurueck ins Schreiben: ohne Uhr, „Zeit neu“ startet sie wieder
   juryState.active = true;
   juryKanalAbgleich();
@@ -198,10 +209,12 @@ function startJury(){
       name:p.name, avatar:p.avatar, color:p.color, key:p.key, score:0,
     })),
     order: shuffled(themen), themaPos:0,
-    runden: zahl('jury-rounds', 3, 1, 5), juryAnzahl: zahl('jury-count', 2, 1, 3), roundTime: zahl('jury-time', 90, 0, 600),
+    runden: zahl('jury-rounds', 3, 1, 5), juryAnzahl: zahl('jury-count', 1, 1, 3), roundTime: zahl('jury-time', 90, 0, 600),
     phase:'jury', juryNr:0, runde:0, jury:[], texte:[], textIdx:0, urteil:false,
     round: juryState.round || 0, eingaben:{}, hostTexte:{},
     verlauf:[], tipps:{}, stand:[], enthuellt:0, benutzt:[],
+    mitFinale: fieldVal('jury-finale') !== 'aus', finale:false, finalThemen: shuffled(JURY_FINALTHEMEN), ansage:null,
+    archiv:[], spur:{}, highlights:[], hl:0,
     zeitEnde:0, timerInt:null, timeUp:false, bericht:'',
   };
   juryUndoStack.reset();
@@ -240,24 +253,112 @@ function juryQuit(){
    gemeinsames "Weiter", das je nach Phase etwas anderes taete. */
 
 /** @param {string} phase */
-function juryPhase(phase){ juryState.phase = phase; juryKanalAbgleich(); juryRender(); }
+function juryPhase(phase){
+  const s = juryState, vorher = s.phase;
+  juryStimmeAus();
+  s.phase = phase;
+  s.ansage = phase === 'thema' ? juryAnsage(vorher) : phase === 'ehrung' ? juryAnsageBauen('ehrung', 0, '', '') : null;
+  juryKanalAbgleich();
+  juryRender();
+  if (phase === 'finale') juryStimmeAn('finale'); else if (s.ansage) juryStimmeAn(s.ansage.key);
+}
 
-function juryThema(){ return juryState.order[juryState.themaPos % Math.max(1, juryState.order.length)] || ''; }
+/* ── Ansagen zwischen den Runden ───────────────────────────────────────────
+   Vor jedem Thema faellt ein Schild mit der Rundennummer, dazu spricht David. Die Datei
+   liegt in vendor/stimme/ und wird in JURY_STIMMEN eingetragen, sie beginnt mit Sekunde 0.
+   Leer = Untertitel. Das Finale erklaert eine eigene Szene (tools/jury3d/finaletext.mjs). */
+/** @type {Record<string,string>} */
+const JURY_STIMMEN = { runde1:'', runde2:'', runde3:'', letzter:'', finale:'', ehrung:'', mikro:'vendor/stimme/mikro.mp3' };
+/** @type {Record<string,string>} */
+const JURY_ANSAGEN = {
+  runde1: 'Runde eins. Ihr wisst noch gar nichts. Schreibt einfach los.',
+  runde2: 'Runde zwei. Dieselben Puppen, dieselben Regeln. Nur ihr seid hoffentlich schlauer.',
+  runde3: 'Runde drei. Eure letzte Chance, die drei zu durchschauen.',
+  letzter: 'Der letzte Satz. Jetzt zählt alles doppelt.',
+  ehrung: 'Die Siegerehrung. Bitte nicht weinen.',
+};
+/** @type {Record<string,AudioBuffer>} */
+const juryStimmen = {};
+/** Welche Ansage passt? Die gesprochenen gelten fuer den Normalfall: eine Jury, drei Runden. */
+function juryAnsageStimme(){
+  const s = juryState;
+  if (s.finale) return s.runde ? 'letzter' : '';
+  return s.juryAnzahl === 1 && s.runden === 3 ? 'runde' + (s.runde + 1) : '';
+}
+/** Wie viele Runden hat der Abend? Das Finale zaehlt als letzte mit. */
+function juryRundenGesamt(){ const s = juryState; return s.juryAnzahl > 1 ? s.runden : s.runden + (s.mitFinale ? 1 : 0); }
+/** @param {string} vorher Phase davor */
+function juryAnsage(vorher){
+  const s = juryState, key = juryAnsageStimme();
+  if (vorher === 'thema' || (s.finale && !s.runde)) return null;   // anderes Thema, oder das Finale ist gerade erklaert
+  return juryAnsageBauen(key, s.runde + 1, s.finale ? 'Letzter Satz' : 'Runde ' + (s.runde + 1), s.finale ? 'zählt doppelt' : 'von ' + juryRundenGesamt());
+}
+/** @param {string} key @param {number} nr @param {string} titel @param {string} unter */
+function juryAnsageBauen(key, nr, titel, unter){
+  const da = juryStimmen[key], text = JURY_ANSAGEN[key] || '';
+  return { key, nr, titel, unter, text: da ? '' : text, dauer: da ? da.duration + .3 : text ? 1.5 + text.length * .062 : 2.4 };
+}
+/** Lautstaerke einer Aufnahme je 1/50 s, 0 bis 1: danach bewegt die Puppe am Beamer den Mund.
+ *  @type {Record<string,{rate:number,werte:number[]}>} */
+const juryHuellen = {};
+/** @param {string} key */
+function juryStimmhuelle(key){
+  const b = key === 'intro' ? juryStimmeDa : juryStimmen[key];
+  if (!b) return null;
+  if (!juryHuellen[key]){
+    const d = b.getChannelData(0), n = Math.round(b.sampleRate / 50), w = [];
+    for (let i = 0; i + n <= d.length; i += n){ let q = 0; for (let k = i; k < i + n; k++) q += d[k] * d[k]; w.push(Math.sqrt(q / n)); }
+    const laut = [...w].sort((x, y) => y - x)[Math.floor(w.length * .06)] || 1;
+    juryHuellen[key] = { rate:50, werte:w.map(x => Math.min(1, x / laut)) };
+  }
+  return juryHuellen[key];
+}
+/** Kurze Klaenge, die der Beamer in seine Szene einplant (Klopfen aufs Mikrofon). @param {string} key */
+function juryKlangdatei(key){ return juryStimmen[key] || null; }
+/** @type {{q:AudioBufferSourceNode, g:GainNode, ctx:AudioContext}|null} */
+let juryStimmeLaeuft = null;
+/** @param {string} key */
+function juryStimmeAn(key){
+  const b = juryStimmen[key], ctx = SFX.ctx();
+  if (!b || !ctx) return;
+  const q = ctx.createBufferSource(), g = ctx.createGain();
+  q.buffer = b; q.connect(g); g.connect(ctx.destination); q.start(ctx.currentTime + .03);
+  const l = juryStimmeLaeuft = { q, g, ctx };
+  q.onended = () => { if (juryStimmeLaeuft === l) juryStimmeLaeuft = null; };
+}
+function juryStimmeAus(){
+  const l = juryStimmeLaeuft;
+  if (!l) return;
+  juryStimmeLaeuft = null;
+  l.g.gain.setTargetAtTime(0, l.ctx.currentTime, .05);
+  setTimeout(() => { try { l.q.stop(); } catch { /* schon zu Ende */ } }, 400);
+}
+
+function juryThema(){
+  const s = juryState, l = s.finale ? s.finalThemen : s.order;
+  return l[s.themaPos % Math.max(1, l.length)] || '';
+}
+/** So viele Saetze schreibt man fuer die Jury, die gerade sitzt. */
+function juryRunden(){ return juryState.finale ? JURY_FINALRUNDEN : juryState.runden; }
+/** Der letzte Satz des Finales zaehlt doppelt, die Stimmen dafuer auch. */
+function juryFaktor(){ return juryState.finale && juryState.runde === JURY_FINALRUNDEN - 1 ? 2 : 1; }
 /** @param {string} uid @returns {JurySpieler|null} */
 function juryByUid(uid){ return juryState.players.find((/** @type {JurySpieler} */ p) => p.uid === uid) || null; }
 /** @param {number[]|null} noten */
 function jurySumme(noten){ return noten ? noten.reduce((a, b) => a + b, 0) : 0; }
 /** Was ein richtiger Verdacht in dieser Runde bringt. */
-function juryTippWert(){ return 2 * (juryState.runden - juryState.runde); }
+function juryTippWert(){ return 2 * (juryRunden() - juryState.runde); }
 
 function juryZeigeThema(){
-  if (juryState.phase !== 'jury') return;
+  if (juryState.phase !== 'jury' && juryState.phase !== 'finale') return;
   juryUndoStack.save();
   juryPhase('thema');
 }
 function juryAnderesThema(){
   if (juryState.phase !== 'thema') return;
   juryState.themaPos++;
+  juryState.ansage = null;
+  juryStimmeAus();
   juryRender();
 }
 function juryOeffnen(){
@@ -325,7 +426,7 @@ function juryUrteil(){
   juryUndoStack.save();
   t.noten = s.jury.map((/** @type {Juror} */ j) => juryRegel(j.regel).note(t.text));
   const p = juryByUid(t.uid);
-  if (p) p.score += jurySumme(t.noten);
+  if (p) p.score += jurySumme(t.noten) * juryFaktor();
   s.verlauf.push({ runde:s.runde, uid:t.uid, name:p ? p.label : '?', text:t.text, noten:t.noten });
   s.urteil = true;
   juryRender();
@@ -367,9 +468,11 @@ function juryAuszaehlen(){
   const meiste = Math.max(0, ...Object.values(stimmen));
   s.stand = s.texte.map((/** @type {JuryText} */ t) => {
     const p = juryByUid(t.uid), n = stimmen[t.uid] || 0;
-    if (p) p.score += n * JURY_STIMME;
-    return { uid:t.uid, name:p ? p.label : '?', text:t.text, jury:jurySumme(t.noten), stimmen:n, liebling:n > 0 && n === meiste };
-  }).sort((/** @type {any} */ a, /** @type {any} */ b) => (b.jury + b.stimmen * JURY_STIMME) - (a.jury + a.stimmen * JURY_STIMME));
+    const plus = (jurySumme(t.noten) + n * JURY_STIMME) * juryFaktor();
+    if (p) p.score += n * JURY_STIMME * juryFaktor();
+    s.archiv.push({ uid:t.uid, name:p ? p.label : '?', text:t.text, thema:juryThema(), jury:jurySumme(t.noten), stimmen:n });
+    return { uid:t.uid, name:p ? p.label : '?', text:t.text, stimmen:n, plus, liebling:n > 0 && n === meiste };
+  }).sort((/** @type {any} */ a, /** @type {any} */ b) => b.plus - a.plus);
 }
 function juryStandZeigen(){
   if (juryState.phase !== 'stimmen') return;
@@ -384,7 +487,7 @@ function juryNaechsteRunde(){
   juryUndoStack.save();
   s.themaPos++;
   s.texte = []; s.eingaben = {}; s.hostTexte = {}; s.urteil = false; s.textIdx = 0;
-  if (s.runde + 1 < s.runden){ s.runde++; juryPhase('thema'); return; }
+  if (s.runde + 1 < juryRunden()){ s.runde++; juryPhase('thema'); return; }
   s.enthuellt = 0;
   juryPhase('entlarvung');
 }
@@ -408,6 +511,8 @@ function juryEntlarven(i){
   juryUndoStack.save();
   const v = juryVerdacht(i);
   v.richtig.concat(v.falsch).forEach(x => { const p = juryByUid(x.uid); if (p) p.score += x.punkte; });
+  v.richtig.forEach(x => { const z = s.spur[x.uid] = s.spur[x.uid] || { ok:0, nein:0 }; z.ok++; });
+  v.falsch.forEach(x => { const z = s.spur[x.uid] = s.spur[x.uid] || { ok:0, nein:0 }; z.nein++; });
   s.enthuellt++;
   juryRender();
   SFX.tick();
@@ -416,20 +521,106 @@ function juryEntlarven(i){
 function juryNaechsteJury(){
   const s = juryState;
   if (s.phase !== 'entlarvung' || s.enthuellt < s.jury.length) return;
-  if (s.juryNr + 1 >= s.juryAnzahl){ juryFinish(); return; }
+  if (s.finale) { juryEhrungAuf(); return; }
+  if (s.juryNr + 1 >= s.juryAnzahl){ if (s.mitFinale) juryFinaleAuf(); else juryEhrungAuf(); return; }
   juryUndoStack.save();
   s.juryNr++; s.runde = 0; s.verlauf = []; s.tipps = {}; s.stand = []; s.enthuellt = 0;
   juryNeueBesetzung();
   juryPhase('jury');
 }
+
+/* ── Finale ────────────────────────────────────────────────────────────────
+   Davids Idee: dieselben drei Puppen, aber jede Regel ist ein bisschen verrutscht. Zwei
+   Saetze, der letzte zaehlt doppelt. Verworfen: nur EINE Regel neu - dann bringt der alte
+   Erfolgssatz noch 4,3 von 9 Punkten und das Finale waere geschenkt (gerechnet, HANDOFF). */
+function juryFinaleAuf(){
+  const s = juryState;
+  juryUndoStack.save();
+  s.finale = true;
+  s.runde = 0; s.verlauf = []; s.tipps = {}; s.stand = []; s.enthuellt = 0; s.texte = [];
+  s.jury = s.jury.map((/** @type {Juror} */ j) => {
+    // Vier Antworten, wie David es ansagt. Fast gleiche schliessen sich aus: neu mischen, bis es aufgeht.
+    /** @type {string[]} */ let optionen = [];
+    for (let i = 0; i < 60 && optionen.length < 4; i++){
+      optionen = [];
+      shuffled(juryVerwandte(j.regel)).forEach(id => { if (optionen.length < 4 && !optionen.some(o => juryAehnlich(o, id))) optionen.push(id); });
+    }
+    return { figur:j.figur, regel: optionen[0], optionen: shuffled(optionen), alt:j.regel };
+  });
+  juryPhase('finale');
+}
+
+/* ── Siegerehrung und Highlights ───────────────────────────────────────────
+   Die Ehrung laeuft von selbst (Zeiten hier, damit Ton, 3D- und CSS-Buehne denselben Takt
+   haben), die Highlights blaettert der Host. Ab hier gibt es kein Undo mehr: das Ergebnis
+   ist beim Turnier gemeldet. */
+/** Die drei besten Plaetze, bei Gleichstand mehrere Namen auf einem. */
+function juryPodium(){
+  const l = [...juryState.players].sort((/** @type {JurySpieler} */ a, /** @type {JurySpieler} */ b) => b.score - a.score);
+  /** @type {{platz:number,punkte:number,leute:JurySpieler[]}[]} */ const stufen = [];
+  l.forEach((/** @type {JurySpieler} */ p, /** @type {number} */ i) => {
+    const st = stufen[stufen.length - 1];
+    if (st && st.punkte === p.score) st.leute.push(p); else if (stufen.length < 3 && i < 3) stufen.push({ platz:i + 1, punkte:p.score, leute:[p] });
+  });
+  return stufen.map(st => ({ platz:st.platz, punkte:st.punkte, namen: st.leute.map(p => p.label),
+    avatare: st.leute.map(p => typeof p.avatar === 'string' && p.avatar.length < 12 ? p.avatar : ''), farbe: st.leute[0].color || '' }));
+}
+/** Sekunde, in der ein Platz enthuellt wird. Reihenfolge wie juryPodium: der Sieger zuerst.
+ *  @param {number} n */
+function juryEhrungZeiten(n){
+  const vor = juryState.ansage ? Math.max(2.4, juryState.ansage.dauer - .8) : 2.4;   // erst sagt David die Ehrung an
+  return (n > 2 ? [8.6, 4.4, 1.4] : n > 1 ? [5.6, 1.4] : [3]).map(t => t + vor);
+}
+function juryEhrungAuf(){
+  const s = juryState;
+  juryStopTimer();
+  s.highlights = juryHighlightsSuchen(); s.hl = 0;
+  s.bericht = tournamentReportTeamless('Die Jury spinnt', s.players, (/** @type {any} */ p) => p.score, fieldVal('jury-tour-mode'));
+  juryUndoStack.reset();
+  juryPhase('ehrung');
+  juryTonTimer.forEach(clearTimeout);
+  juryTonTimer = juryEhrungZeiten(juryPodium().length).map((t, i) => window.setTimeout(() => {
+    if (juryState === s && s.phase === 'ehrung') { if (i) SFX.correct(); else SFX.fanfare(true); }
+  }, t * 1000 + 350));
+}
+/** Was von dem Abend bleibt, das Beste zum Schluss. Kein Satz kommt zweimal. */
+function juryHighlightsSuchen(){
+  const s = juryState, a = s.archiv;
+  /** @type {any[]} */ const weg = [];
+  /** @param {(x:any) => number} wert @param {number} ab */
+  const bester = (wert, ab) => { const x = a.filter((/** @type {any} */ y) => !weg.some(z => z.text === y.text)).sort((/** @type {any} */ p, /** @type {any} */ q) => wert(q) - wert(p))[0]; if (!x || wert(x) < ab) return null; weg.push(x); return x; };
+  const spur = s.players.map((/** @type {JurySpieler} */ p) => ({ name:p.label, ok:(s.spur[p.uid] || {}).ok || 0, nein:(s.spur[p.uid] || {}).nein || 0 }));
+  /** @param {string} art @param {string} titel @param {any} x @param {string} zusatz */
+  const satz = (art, titel, x, zusatz) => x && { art, titel, text:x.text, name:x.name, thema:x.thema, zusatz };
+  const mal = (/** @type {number} */ n, /** @type {string} */ e, /** @type {string} */ m) => `${n} ${n === 1 ? e : m}`;
+  // Reihenfolge der Suche = Wichtigkeit, Reihenfolge der Liste = Auftritt.
+  const herz = bester(x => x.stimmen * 100 + x.jury, 100), jury = bester(x => x.jury * 10 + x.stimmen, 40), pfui = bester(x => (x.jury <= 1 ? 1000 - x.jury * 400 + x.text.length : 0), 1), roman = bester(x => x.text.length, 70);
+  const nase = [...spur].sort((x, y) => y.ok - x.ok || x.nein - y.nein)[0], holz = [...spur].sort((x, y) => y.nein - x.nein || x.ok - y.ok)[0];
+  return [
+    satz('pfui', 'Das tat weh', pfui, pfui ? pfui.jury + ' von 9 Punkten' : ''),
+    holz && holz.nein > 1 && { art:'holz', titel:'Auf dem Holzweg', text:`${holz.name} hat ${holz.nein}-mal voll daneben getippt.`, name:'', thema:'', zusatz:'Mutig war es' },
+    satz('roman', 'Der Roman des Abends', roman, roman ? roman.text.length + ' Zeichen' : ''),
+    nase && nase.ok > 0 && { art:'nase', titel:'Die Spürnase', text:`${nase.name} hat ${mal(nase.ok, 'Puppe', 'Puppen')} durchschaut.`, name:'', thema:'', zusatz:'Die Jury ist empört' },
+    satz('jury', 'Liebling der Jury', jury, jury ? jury.jury + ' von 9 Punkten' : ''),
+    satz('herz', 'Lustigster Satz des Abends', herz, herz ? mal(herz.stimmen, 'Stimme', 'Stimmen') : ''),
+  ].filter(Boolean);
+}
+/** Naechste Karte. Die Nummer kommt aus dem Knopf: ein zweiter Druck meint dieselbe.
+ *  @param {number} i */
+function juryHighlight(i){
+  const s = juryState;
+  if (i >= s.highlights.length) { juryFinish(); return; }
+  if (!(s.phase === 'ehrung' && i === 0) && !(s.phase === 'highlight' && i === s.hl + 1)) return;
+  s.hl = i;
+  juryPhase('highlight');
+  if (!jury3dLaeuft()) SFX.point();
+}
 function juryFinish(){
   const s = juryState;
-  if (s.phase === 'done') return;
-  juryStopTimer();
-  s.bericht = tournamentReportTeamless('Die Jury spinnt', s.players, (/** @type {any} */ p) => p.score, fieldVal('jury-tour-mode'));
+  if (s.phase !== 'highlight' && s.phase !== 'ehrung') return;
   s.active = false;
   juryPhase('done');
-  SFX.fanfare(true);
+  SFX.fanfare(false);
 }
 
 /* ── Schreibzeit ───────────────────────────────────────────────────────────
@@ -556,6 +747,7 @@ function juryKopf(){
     s.players.forEach((/** @type {JurySpieler} */ p) => { if (p.key && s.tipps[p.uid]) alt[p.key] = Object.fromEntries(Object.entries(s.tipps[p.uid]).map(([j, t]) => [j, /** @type {any} */ (t).regel])); });
     k.tipps = alt;
   }
+  if (s.finale) k.finale = { faktor:juryFaktor(), alt: s.jury.map((/** @type {any} */ j) => juryRegel(j.alt).kurz) };
   return k;
 }
 /** Handys auf den Stand der Phase bringen. Schickt die schon vorhandenen
@@ -581,7 +773,7 @@ function juryKanalZu(){
  *  @param {JuryText|null} t der Text, ueber den gerade geurteilt wird */
 function juryRenderPunkte(t){
   const spieler = juryState.players.map((/** @type {JurySpieler} */ p) =>
-    t && p.uid === t.uid ? { ...p, score: p.score - jurySumme(t.noten) } : p);
+    t && p.uid === t.uid ? { ...p, score: p.score - jurySumme(t.noten) * juryFaktor() } : p);
   const hot = t ? [t.uid] : [];
   const best = Math.max(0, ...spieler.map((/** @type {JurySpieler} */ p) => p.score));
   const liste = [...spieler].sort((a, b) => b.score - a.score);
@@ -616,28 +808,35 @@ function juryBlattHtml(){
   if (s.phase === 'intro') return kopf('Vorhang auf') + '<div class="jury-gross">Die Jury spinnt</div><div class="jury-unter">Gleich geht es los.</div>';
   if (s.phase === 'jury') return kopf(s.juryAnzahl > 1 ? `Jury ${s.juryNr + 1} von ${s.juryAnzahl}` : 'Heute im Gericht')
     + `<div class="jury-gross">${s.juryNr ? 'Neue Regeln!' : 'Die ehrenwerte Jury'}</div><div class="jury-unter">Jede Puppe hat eine geheime Regel. ${s.runden === 1 ? 'Eine Runde' : s.runden + ' Runden'}, um sie zu durchschauen.</div>`;
-  if (s.phase === 'thema') return kopf('Das Thema') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>`;
+  if (s.phase === 'finale') return kopf('Das Finale') + `<div class="jury-gross mittel">Alle drei Regeln sind verrutscht!</div>
+    <div class="jury-unter">Nur ein bisschen. Zwei Sätze, der letzte zählt doppelt.</div>
+    <div class="jury-liste alt">${s.jury.map((/** @type {any} */ j) => `<div><b>${escapeHtml(JURY_FIGUREN[j.figur].name)}</b><s>${escapeHtml(juryRegel(j.alt).kurz)}</s></div>`).join('')}</div>`;
+  if (s.phase === 'ehrung') { const pod = juryPodium(), z = juryEhrungZeiten(pod.length); return kopf('Siegerehrung') + `<div class="jury-podium">${pod.map((st, i) =>
+    `<div class="p${st.platz}" style="--t:${z[i]}s"><i>${st.avatare[0] || '★'}</i><b>${escapeHtml(st.namen.join(' & '))}</b><span>${st.punkte} Punkte</span><em>${st.platz}.</em></div>`).join('')}</div>`; }
+  if (s.phase === 'highlight') { const h = s.highlights[s.hl]; return !h ? '' : kopf(escapeHtml(h.titel)) + `<div class="jury-gross ${juryLaenge(h.text)}">${escapeHtml(h.text)}</div>
+    <div class="jury-autor">${escapeHtml(h.name)}</div><div class="jury-unter">${escapeHtml(h.zusatz)}</div>`; }
+  if (s.phase === 'thema') return kopf(s.finale ? (juryFaktor() > 1 ? 'Der letzte Satz zählt doppelt' : 'Das Finale') : s.ansage ? s.ansage.titel + ' ' + s.ansage.unter : 'Das Thema') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>`;
   if (s.phase === 'schreiben') return kopf('Schreibt auf euren Handys') + `<div class="jury-gross ${juryLaenge(juryThema())}">${escapeHtml(juryThema())}</div>
     <div class="jury-wer" id="jury-wer"></div>`;
   if (s.phase === 'text'){
     const t = s.texte[s.textIdx], p = t && juryByUid(t.uid);
     if (!t) return '';
     return kopf(escapeHtml(juryThema())) + `<div class="jury-gross ${juryLaenge(t.text)}">${escapeHtml(t.text)}</div>
-      <div class="jury-autor">${escapeHtml(p ? p.label : '')}</div><div class="jury-summe">${s.urteil ? jurySumme(t.noten) : ''}</div>
+      <div class="jury-autor">${escapeHtml(p ? p.label : '')}</div><div class="jury-summe">${s.urteil ? jurySumme(t.noten) * juryFaktor() : ''}</div>
       ${s.urteil && t.noten ? t.noten.map((/** @type {number} */ n, /** @type {number} */ i) => n ? '' : `<i class="jury-fleck" style="--n:${i}"></i>`).join('') : ''}`;
   }
   if (s.phase === 'stimmen') return kopf('Jetzt urteilt ihr') + `<div class="jury-unter gross">${juryMitStimmen() ? 'Wer war am lustigsten? Und welche' : 'Welche'} Puppe habt ihr durchschaut?</div>
     <div class="jury-liste zitate">${s.texte.map((/** @type {JuryText} */ t) => `<div>${escapeHtml(t.text)}</div>`).join('')}</div>
     <div class="jury-wer" id="jury-wer"></div>`;
-  if (s.phase === 'stand') return kopf(`Runde ${s.runde + 1} von ${s.runden}`) + `<div class="jury-liste stand">${s.stand.map((/** @type {any} */ r, /** @type {number} */ i) =>
+  if (s.phase === 'stand') return kopf(s.finale ? `Finale, Satz ${s.runde + 1} von ${juryRunden()}${juryFaktor() > 1 ? ': doppelte Punkte' : ''}` : `Runde ${s.runde + 1} von ${juryRundenGesamt()}`) + `<div class="jury-liste stand">${s.stand.map((/** @type {any} */ r, /** @type {number} */ i) =>
     `<div class="${r.liebling ? 'liebling' : ''}" style="--i:${i}"><b>${escapeHtml(r.name)}</b><span class="t">${escapeHtml(r.text)}</span>
-      <span class="z">${r.stimmen ? `<i>${'♥'.repeat(Math.min(5, r.stimmen))}</i>` : ''}+${r.jury + r.stimmen * JURY_STIMME}</span></div>`).join('')}</div>`;
+      <span class="z">${r.stimmen ? `<i>${'♥'.repeat(Math.min(5, r.stimmen))}</i>` : ''}+${r.plus}</span></div>`).join('')}</div>`;
   if (s.phase === 'entlarvung'){
     if (!s.enthuellt) return kopf('Die Entlarvung') + `<div class="jury-gross">Runter mit den Puppen!</div><div class="jury-unter">Wer hat wen durchschaut?</div>`;
     const i = s.enthuellt - 1, j = s.jury[i], v = juryVerdacht(i);
     const namen = (/** @type {any[]} */ l) => l.map(x => `${escapeHtml(x.name)}&nbsp;<b>${x.punkte > 0 ? '+' : ''}${x.punkte}</b>`).join(', ');
     return kopf(escapeHtml(JURY_FIGUREN[j.figur].name)) + `<div class="jury-gross mittel">${escapeHtml(juryRegel(j.regel).kurz)}</div>
-      <div class="jury-unter">${escapeHtml(juryRegel(j.regel).lang)}</div>
+      <div class="jury-unter">${escapeHtml(juryRegel(j.regel).lang)}${s.finale ? `<br><small>Vorher: ${escapeHtml(juryRegel(/** @type {any} */ (j).alt).kurz)}</small>` : ''}</div>
       <div class="jury-tipps">${v.richtig.length ? `<span class="ok">Durchschaut: ${namen(v.richtig)}</span>` : '<span>Niemand hat es gemerkt.</span>'}${v.falsch.length ? `<span class="nein">Daneben: ${namen(v.falsch)}</span>` : ''}</div>`;
   }
   const rang = [...s.players].sort((a, b) => b.score - a.score);
@@ -678,7 +877,12 @@ function juryStandFuer3d(){
   const s = juryState, t = s.phase === 'text' ? s.texte[s.textIdx] : null, p = t && juryByUid(t.uid);
   return JSON.stringify({ phase:s.phase, start: s.phase === 'intro' ? s.introStart : 0, juryNr:s.juryNr, runde:s.runde, nr:s.textIdx, weg: s.phase === 'entlarvung' ? s.enthuellt : 0,
     figuren: s.jury.map((/** @type {Juror} */ j) => j.figur), namen: s.jury.map((/** @type {Juror} */ j) => JURY_FIGUREN[j.figur].name),
-    thema: juryThema(), text: t ? t.text : '', autor: p ? p.label : '', noten: t && s.urteil ? t.noten : null });
+    thema: juryThema(), text: t ? t.text : '', autor: p ? p.label : '', noten: t && s.urteil ? t.noten : null,
+    // Die ALTEN Regeln sind entlarvt, die duerfen auf die Leinwand. Die neuen nie.
+    finale: s.finale, faktor: juryFaktor(), alt: s.finale ? s.jury.map((/** @type {any} */ j) => juryRegel(j.alt).kurz) : null,
+    ansage: s.ansage, stimme: s.phase === 'finale' && !!juryStimmen.finale,
+    podium: s.phase === 'ehrung' ? juryPodium() : null, zeiten: s.phase === 'ehrung' ? juryEhrungZeiten(juryPodium().length) : null,
+    hl: s.phase === 'highlight' ? s.highlights[s.hl] : null });
 }
 function juryRender(){
   const s = juryState;
@@ -686,7 +890,8 @@ function juryRender(){
   const sum = t ? jurySumme(t.noten) : -1;
   juryRenderPunkte(t);
   setText('jury-runde', s.phase === 'done' ? 'Spielende'
-    : `${s.juryAnzahl > 1 ? `Jury ${s.juryNr + 1} · ` : ''}Runde ${s.runde + 1} von ${s.runden}`);
+    : s.phase === 'ehrung' || s.phase === 'highlight' ? '' : s.finale ? `Finale · Satz ${s.runde + 1} von ${juryRunden()}`
+    : `${s.juryAnzahl > 1 ? `Jury ${s.juryNr + 1} · ` : ''}Runde ${s.runde + 1} von ${juryRundenGesamt()}`);
   setHtml('jury-buehne', `<div class="jury-licht"></div>
     <div class="jury-blatt">${juryBlattHtml()}</div>
     <div class="jury-plaetze">${s.jury.map(juryPlatzHtml).join('')}</div>
@@ -694,7 +899,7 @@ function juryRender(){
     <div class="jury-vorhang l"></div><div class="jury-vorhang r"></div><div class="jury-borte"></div>`);
   const b = document.getElementById('jury-buehne');
   if (b) b.dataset.spiel = juryStandFuer3d();
-  if (b) b.className = 'jury-buehne p-' + s.phase + (t ? ' urteil' : '')
+  if (b) b.className = 'jury-buehne p-' + s.phase + (t ? ' urteil' : '') + (s.finale ? ' finale' : '')
     + (sum >= 8 ? ' jubel' : '') + (t && sum <= 1 ? ' sturz' : '') + (s.phase === 'done' ? ' jubel' : '');
   juryFortschrittZeigen();
   updateGamemaster();
@@ -765,15 +970,17 @@ function juryLoad(){
 }
 juryLoad();
 function jurySaveSettings(){
-  storeSetJson('jurySettings', { runden:juryState.runden, anzahl:juryState.juryAnzahl, zeit:juryState.roundTime, v:2, tourMode:fieldVal('jury-tour-mode') });
+  storeSetJson('jurySettings', { runden:juryState.runden, anzahl:juryState.juryAnzahl, zeit:juryState.roundTime, v:3, finale: juryState.mitFinale ? 'an' : 'aus', tourMode:fieldVal('jury-tour-mode') });
 }
 function juryLoadSettings(){
   const s = storeGetJson('jurySettings');
   if (!s) return;
   if (s.runden != null) fieldSet('jury-rounds', s.runden);
-  if (s.anzahl != null) fieldSet('jury-count', s.anzahl);
+  // Bis v:3 waren zwei Jurys die Vorgabe. Seit dem Finale: drei gleiche Runden, dann Runde vier.
+  if (s.anzahl != null) fieldSet('jury-count', (s.v || 0) < 3 && s.anzahl === 2 ? 1 : s.anzahl);
   // Bis v:2 waren 60 die Vorgabe und standen bei jedem im Speicher, gewaehlt oder nicht.
   if (s.zeit != null) fieldSet('jury-time', !s.v && s.zeit === 60 ? 90 : s.zeit);
+  if (s.finale === 'an' || s.finale === 'aus') fieldSet('jury-finale', s.finale);
   if (s.tourMode === 'team' || s.tourMode === 'einzel') fieldSet('jury-tour-mode', s.tourMode);
 }
 
@@ -806,6 +1013,10 @@ const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=4';
 let juryStimmeDa = null;
 function juryStimmeLaden(){
   const ctx = SFX.ctx();
+  if (ctx) Object.keys(JURY_STIMMEN).forEach(k => {
+    if (JURY_STIMMEN[k] && !juryStimmen[k]) fetch(JURY_STIMMEN[k]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))).then(b => ctx.decodeAudioData(b))
+      .then(b => { juryStimmen[k] = b; }).catch(e => console.warn('Ansage ' + k + ':', e.message));
+  });
   if (!JURY_INTRO_STIMME || juryStimmeDa || !ctx) return;
   fetch(JURY_INTRO_STIMME).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))).then(b => ctx.decodeAudioData(b))
     .then(b => { juryStimmeDa = b; }).catch(e => console.warn('Stimme zum Jury-Intro:', e.message));
@@ -866,6 +1077,8 @@ function juryTutorialSlides(){
      <div class="tut-sub">Du glaubst, du kennst eine Regel? Tippe sie im Handy an.<br>
        Früh richtig bringt <b>${2 * runden} Punkte</b>, später weniger. Falsch kostet <b>${-JURY_FEHLTIPP}</b>.<br>
        Pro Puppe hast du nur einen Versuch.</div>`,
+    ...(fieldVal('jury-finale') === 'aus' ? [] : [`<div class="tut-big tut-gold" style="font-size:2.6rem;">Das Finale</div>
+     <div class="tut-sub">Dieselben Puppen, aber <b>jede Regel ist ein bisschen verrutscht</b>.<br>Zwei Sätze. Der letzte zählt <b>doppelt</b>.</div>`]),
   ];
 }
 
@@ -877,7 +1090,7 @@ function juryGmControlsHtml(pfx){
   const gold = (/** @type {string} */ fn, /** @type {string} */ t) => `<button class="gm-btn gm-gold" onclick="${pfx}${fn}">${t}</button>`;
   let b = '';
   if (s.phase === 'intro') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryIntroWeiter()">Weiter zum Thema</button>`;
-  if (s.phase === 'jury') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryZeigeThema()">Thema zeigen</button>`;
+  if (s.phase === 'jury' || s.phase === 'finale') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryZeigeThema()">Thema zeigen</button>`;
   if (s.phase === 'thema') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryOeffnen()">Handys öffnen</button>
     <button class="gm-btn gm-gray" onclick="${pfx}juryAnderesThema()">Anderes Thema</button>`;
   if (s.phase === 'schreiben') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryEinsammeln()">Texte einsammeln</button>`
@@ -886,10 +1099,12 @@ function juryGmControlsHtml(pfx){
     : s.textIdx + 1 < s.texte.length ? `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsterText()">Nächster Text →</button>`
     : `<button class="gm-btn gm-gold" onclick="${pfx}juryStimmenAuf()">Abstimmung öffnen</button>`;
   if (s.phase === 'stimmen') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryStandZeigen()">Auszählen</button>`;
-  if (s.phase === 'stand') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsteRunde()">${s.runde + 1 < s.runden ? 'Nächste Runde →' : 'Zur Entlarvung'}</button>`;
+  if (s.phase === 'stand') b += `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsteRunde()">${s.runde + 1 < juryRunden() ? (s.finale ? 'Letzter Satz: doppelt →' : 'Nächste Runde →') : 'Zur Entlarvung'}</button>`;
   if (s.phase === 'entlarvung') b += s.enthuellt < s.jury.length
     ? gold(`juryEntlarven(${s.enthuellt})`, escapeHtml(JURY_FIGUREN[s.jury[s.enthuellt].figur].name) + ' entlarven')
-    : `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsteJury()">${s.juryNr + 1 < s.juryAnzahl ? 'Nächste Jury →' : 'Endstand'}</button>`;
+    : `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsteJury()">${s.finale || (s.juryNr + 1 >= s.juryAnzahl && !s.mitFinale) ? 'Zur Siegerehrung' : s.juryNr + 1 < s.juryAnzahl ? 'Nächste Jury →' : 'Zum Finale'}</button>`;
+  if (s.phase === 'ehrung') b += gold('juryHighlight(0)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
+  if (s.phase === 'highlight') b += gold(`juryHighlight(${s.hl + 1})`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
   if (s.phase === 'done') return tournamentEndButtonHtml(pfx)
     + `<button class="gm-btn gm-gold" onclick="${pfx}gmShowScreen('jury-setup-screen')">Nochmal</button>
        <button class="gm-btn gm-gray" onclick="${pfx}gmShowScreen('menu-screen')">Zum Menü</button>`;
@@ -900,10 +1115,11 @@ function juryGmControlsHtml(pfx){
 
 function updateGamemasterJury(){
   const s = juryState;
-  const phasen = { intro:'Intro', jury:'Vorstellung', thema:'Thema', schreiben:'Schreiben', text:'Urteil', stimmen:'Abstimmung', stand:'Rundenstand', entlarvung:'Entlarvung', done:'Spielende' };
+  const phasen = { intro:'Intro', jury:'Vorstellung', thema:'Thema', schreiben:'Schreiben', text:'Urteil', stimmen:'Abstimmung', stand:'Rundenstand', entlarvung:'Entlarvung', finale:'Finale', ehrung:'Siegerehrung', highlight:'Highlights', done:'Spielende' };
   // Die Regeln stehen hier IMMER - auf der Leinwand erst bei der Entlarvung.
   let body = `<div class="question">${escapeHtml(juryThema())}</div>
     <div class="answer-list">${s.jury.map((/** @type {Juror} */ j) => `<div class="answer"><span class="text">${escapeHtml(JURY_FIGUREN[j.figur].name)}</span><span class="pts">${escapeHtml(juryRegel(j.regel).kurz)}</span></div>`).join('')}</div>`;
+  if (s.phase === 'ehrung' || s.phase === 'highlight') body = `<div class="hint-line">Highlights: ${s.highlights.map((/** @type {any} */ h, /** @type {number} */ i) => (s.phase === 'highlight' && i === s.hl ? '<b>' + escapeHtml(h.titel) + '</b>' : escapeHtml(h.titel))).join(' · ')}</div>`;
   if (s.phase === 'schreiben'){
     const f = juryFortschritt();
     body += `<div class="hint-line" style="margin-top:10px;">Abgegeben: <b>${f.done}/${f.total}</b> · Beim Einsammeln zählt auch, was noch nicht abgeschickt ist.</div>
@@ -930,7 +1146,7 @@ function updateGamemasterJury(){
   .money{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;margin-bottom:3px;}
   .money strong{color:#FFD23F;}
 </style></head><body>
-  ${gmHeaderHtml('Gamemaster', `Die Jury spinnt · ${/** @type {any} */ (phasen)[s.phase]}${s.phase === 'done' ? '' : ` · Runde ${s.runde + 1}/${s.runden}`}`)}
+  ${gmHeaderHtml('Gamemaster', `Die Jury spinnt · ${/** @type {any} */ (phasen)[s.phase]}${['done', 'ehrung', 'highlight'].includes(s.phase) ? '' : ` · ${s.finale ? 'Finale, Satz' : 'Runde'} ${s.runde + 1}/${juryRunden()}`}`)}
   <div class="gm-body">
   <div class="gm-main">${body}</div>
   <div class="gm-side">

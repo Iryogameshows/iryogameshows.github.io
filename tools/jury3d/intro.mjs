@@ -71,12 +71,18 @@ export function einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN }) {
     TEXT.forEach(([von, bis, text]) => { this.T(von, () => this.untertitel && this.untertitel(text)); this.T(bis + .35, () => this.untertitel && this.untertitel('', text)); });
 
     // ── 1 Keller: dunkel, die Birne springt an, der Vorhang ist zu ──
-    b.kam = [{ t: b.t, p: [.2, 1.9, 13.4], z: [-.5, 2.2, 0], f: 20, blende: 2 }]; this.fahrt(.4, 3.8, { p: [.45, 1.65, 15], z: [.1, 1.9, 0], f: 20.5, blende: 2.4 }); b.strom.x = b.strom.z = .03; b.himmel.x = b.himmel.z = .25;
+    const VORN = [-1.5, 1, 2.45]; b.kam = [{ t: b.t, p: [.2, 1.9, 13.4], z: [-.5, 2.0, 0], scharf: VORN, f: 20, blende: 2 }]; this.fahrt(.4, 3.8, { p: [.45, 1.65, 15], z: [.1, 1.9, 0], scharf: VORN, f: 20.5, blende: 2.4 }); b.strom.x = b.strom.z = .03; b.himmel.x = b.himmel.z = .25;
     [[.45, .7], [.52, .1], [.66, .85], [.74, .3], [.9, 1]].forEach(([t, z]) => this.T(t, () => { b.strom.z = z; })); this.T(1.1, () => { b.himmel.z = 1; b.pendel.v += .35; }); this.L(.45, 'flacker', [-3.45, 4.1, 1.1]); this.L(.66, 'flacker', [-3.45, 4.1, 1.1]); this.L(2.45, 'klopf', [2.4, .5, 0]); this.L(2.6, 'kram', 1);
     /* hinter dem Laken rumpelt es, Kroko schielt durch den Spalt */ this.T(2.3, () => { K.p.x.x = K.p.x.z = 2.72; K.z({ y: .3, nick: .05 }); }); this.T(2.45, () => { b.auf.v += .5; }); this.reihe(K, [3.0, { dreh: .5 }], [3.35, { dreh: -.45 }], [3.7, { dreh: .1, braueH: 1.4 }], [3.95, { y: -2.7 }]); this.L(3.95, 'plopp', 1, { ab: true }); this.T(4.6, () => { K.p.x.x = K.p.x.z = 0; });
 
+    // David vor dem geschlossenen Vorhang: klopft aufs Mikro, begruesst, stellt vor
+    if (this.modStimme('intro')) { this.modHer(.12, -1.5, { y: -.12 }); this.K(.15, 'mikro', 1.3); this.modTut([.2, { lx: .2, ly: .85, lz: .95, dreh: .1, nick: .12 }], [.35, { lx: .28, ly: .92 }], [.5, { lx: .18, ly: .84 }], [.65, { lx: .27, ly: .92 }], [.85, { lx: -.62, ly: .02, lz: .5, nick: 0, dreh: 0, braueH: .6 }], [2.55, { nick: .12, roll: .08, braueH: .1 }], [3.15, { dreh: .75, roll: 0 }], [3.75, { dreh: 0, nick: .04 }], [4.6, { dreh: .55, lx: -.1, ly: .7, lz: .9 }], [5.6, { dreh: .3, ly: .8 }], [6.2, { dreh: 0, ly: .02, lx: -.62 }]); this.modWeg(6.3);
+    /* „Nur leider keinen guten": leise von der Seite */ this.modHer(13.55, 1.36, { y: -.3, dreh: -.1, roll: -.1 }); this.modTut([14.0, { lx: -.34, ly: .78, lz: .92, nick: .05 }], [15.2, { lx: -.62, ly: .02, lz: .5 }]); this.modWeg(15.45);
+    /* „Handys raus. Gehirn aus." */ this.modHer(48.45, -1.75, { y: -.1 }); this.modTut([49.0, { lx: -.2, ly: .8, lz: .9, dreh: .4 }], [50.3, { dreh: 0, lx: -.5, ly: .95, lz: .3 }], [51.0, { ly: .02, lx: -.62, nick: .3 }]); this.modWeg(51.4);
+    /* der letzte Satz gehoert ihm allein */ this.modHer(56.65, 0, { y: -.32, braue: .25, braueH: -.2 }); this.modTut([57.0, { nick: .12 }], [57.85, { nick: -.12, braue: 0, braueH: 1.2 }]); this.modWeg(58.5); }
+
     // ── 2 Vorhang auf, drei Auftritte in Grossaufnahme ──
-    this.T(4.3, () => { b.auf.z = 1; }); this.L(4.3, 'laken', [0, .1, 1]); this.fahrt(4.3, 1.6, MITTE); kapelle(this, 4.5, 'dga', { g: .42 }); kapelle(this, 10.5, 'dg', { g: .4 });
+    this.T(4.3, () => { b.auf.z = 1; }); this.L(4.3, 'laken', [0, .1, 1]); this.fahrt(4.3, 1.6, { ...MITTE, scharf: VORN }); kapelle(this, 4.5, 'dga', { g: .42 }); kapelle(this, 10.5, 'dg', { g: .4 });
     this.schnitt(6.5, NAH[0]); this.T(6.55, () => K.z({ y: 0, maul: .9, nick: -.12, braueH: .7 }).stoss({ y: 5, neig: 1.6 })); this.L(6.55, 'plopp', 0); this.reihe(K, [6.8, { maul: .05 }], [7.05, { nick: .06, dreh: .28, braue: .3 }], [7.5, { dreh: 0, braueH: 1 }]);
     this.schnitt(8.0, NAH[1]); this.T(8.05, () => O.z({ y: 0, dreh: -1.1 }).stoss({ y: 4.4, neig: -1 })); this.L(8.05, 'plopp', 1); /* schaut in die falsche Richtung */ this.reihe(O, [8.55, { dreh: -.7, nick: -.1 }], [8.95, { dreh: .05, braueH: .9, maul: .25 }], [9.25, { maul: .02, braueH: .2 }]);
     this.schnitt(9.5, NAH[2]); this.T(9.55, () => C.z({ y: .22, maul: .5, nick: -.2, braueH: 1 }).stoss({ y: 5.6, roll: 2 })); this.L(9.55, 'plopp', 2); this.reihe(C, [9.8, { y: 0, maul: .02 }], [10.2, { lx: -.92, ly: 1.05, roll: -.12 }], [10.45, { lx: -.74 }], [10.65, { lx: -1.0 }], [10.95, { lx: -.6, ly: .06, roll: 0 }]); this.sagt(10.85, 2, 'Hallo!', 'hallo', .8, .55);
@@ -85,7 +91,7 @@ export function einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN }) {
 
     // ── 3 Geschmack: stolz, dann beleidigt ──
     this.fahrt(11.4, .1, MITTE); this.schnitt(11.45, MITTE); [K, O, C].forEach((p, i) => { this.reihe(p, [11.9 + i * .16, { nick: -.24, braueH: .5, dreh: [.35, 0, -.35][i] }], [12.4 + i * .16, { nick: .08 }], [12.75 + i * .16, { nick: -.16 }], [13.3 + i * .1, { nick: 0 }]); this.reihe(p, [14.75 + i * .14, { dreh: [.12, 0, -.12][i], nick: .12, braue: .55, braueH: -.7, maul: .02 }]); });
-    this.fahrt(14.6, 1.3, { p: [.2, 1.3, 11.4], z: [.02, 1.35, 0], f: 18.5, blende: 2 }); this.L(15.45, 'stimme', 0, { wer: 'kroko', wort: 'tja', g: .5 });
+    this.fahrt(13.5, .4, { ...MITTE, scharf: [1, 1.2, 1.6] }); this.fahrt(14.6, 1.3, { p: [.2, 1.3, 11.4], z: [.02, 1.35, 0], scharf: [1, 1.2, 1.5], f: 18.5, blende: 2 }); this.L(15.45, 'stimme', 0, { wer: 'kroko', wort: 'tja', g: .5 });
 
     // ── 4 Handy: tippt mit ──
     kapelle(this, 16.0, 'dba', { g: .34 }); this.T(15.75, () => { R.tippe(''); R.handyHer(); P.forEach(p => p.z({ ...RUHE })); }); this.schnitt(16.0, { p: [.75, 1.72, 10.4], z: [.12, 1.52, 2.75], scharf: [.12, 1.5, 2.9], f: 23.5, zu: .012, blende: 1.5 }); this.L(15.8, 'plopp', [.1, 0, 2.5]);

@@ -10003,6 +10003,16 @@ body:has(#jury-screen.active) { height: 100vh; }
 .jury-liste.stand > div { display: grid; grid-template-columns: minmax(2em, max-content) 1fr auto; gap: 1em; align-items: baseline; text-align: left; padding: .3cqh .7em; animation: juryZeile .4s calc(.35s + var(--i) * .09s) backwards; }
 .jury-liste.stand .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
 .p-done .jury-liste.stand { max-width: 60cqw; } .p-done .jury-liste.stand .t { font-weight: 700; }
+.jury-liste.alt { max-width: 62cqw; } .jury-liste.alt > div { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; text-align: left; } .jury-liste.alt b { text-align: right; } .jury-liste.alt s { opacity: .7; text-decoration-thickness: .16em; text-decoration-color: #C2212F; }
+.jury-buehne:is(.p-finale, .p-ehrung, .p-highlight) .jury-blatt { height: 64cqh; justify-content: safe center; }
+.jury-buehne:is(.p-finale, .p-ehrung, .p-highlight) .jury-puppe { translate: 0 47%; }
+/* Podium: jeder Platz kommt zu seiner Sekunde (--t aus juryEhrungZeiten) */
+.jury-podium { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: end; gap: 1.6cqw; width: 100%; }
+.jury-podium > div { display: grid; justify-items: center; gap: .4cqh; min-width: 0; animation: juryPlatz .55s var(--t) cubic-bezier(.2,.8,.3,1.25) backwards; }
+.jury-podium .p1 { order: 2; } .jury-podium .p2 { order: 1; } .jury-podium .p3 { order: 3; } .jury-podium :is(.p2 ~ .p2) { order: 3; }
+.jury-podium i { font-style: normal; font-size: 8cqh; line-height: 1.1; } .jury-podium b { font-size: 4.4cqh; line-height: 1.1; overflow-wrap: anywhere; text-align: center; } .jury-podium .p1 b { font-size: 6cqh; } .jury-podium span { font-size: 3cqh; font-weight: 600; }
+.jury-podium em { font-style: normal; font-weight: 900; font-size: 6cqh; width: 100%; text-align: center; background: #1D1420; color: #fff; border-radius: 3px 3px 0 0; padding: 1cqh 0; } .jury-podium .p1 em { padding: 5cqh 0; background: #C2212F; } .jury-podium .p2 em { padding: 2.6cqh 0; }
+@keyframes juryPlatz { from { opacity: 0; translate: 0 30cqh; } }
 .jury-liste.stand b, .jury-liste.stand .z { font-weight: 900; font-variant-numeric: tabular-nums; }
 .jury-liste.stand .z i { font-style: normal; color: #C2212F; margin-right: .5em; letter-spacing: 1px; }
 .jury-liste.stand .liebling { background: #1D1420; color: #fff; border-radius: 3px; } .jury-liste.stand .liebling .z i { color: #FF8B9B; }
@@ -10273,11 +10283,17 @@ html.jury3d .jury-plaetze { left: 4cqw; right: 4cqw; bottom: 0; height: 100%; }
 html.jury3d .jury-indizien { inset: auto 0 20cqh; } html.jury3d .jury-indiz { font-size: 2.9cqh; font-weight: 400; background: #E6DBBE; color: #17100A; }
 /* Wertung: unten ueber den Namensschildern, aber nie waehrend die Jury spielt. */
 html.jury3d #jury-punkte { position: absolute; z-index: 7; left: 0; right: 0; bottom: 0; margin: 0; padding: 4vh 12px 1.4vh; justify-content: center; background: linear-gradient(transparent, rgba(12,9,6,.92) 45%); }
+html.jury3d #jury-screen:has(:is(.p-ehrung, .p-highlight)) .jury-kopf { display: none; }
 html.jury3d #jury-screen:has(:is(.p-intro, .p-jury, .p-thema, .p-schreiben, .p-text, .p-done)) #jury-punkte { display: none; }
 html.jury3d #jury-punkte .pih-score { font-size: 2.5vh; padding: 2px 8px; background: none; color: #F3E3BE; border: 0; border-radius: 0; box-shadow: none; font-family: inherit; }
 html.jury3d #jury-punkte .pih-score * { color: inherit; font-family: inherit; }
 html.jury3d .jury-kopf { position: absolute; z-index: 7; top: 1.4vh; right: 1.6vw; width: auto; gap: 1em; padding: .1em .6em; background: rgba(12,9,6,.72); color: #F3E3BE; font-size: 3vh; font-weight: 400; min-height: 0; }
 html.jury3d #jury-timer:empty { display: none; }
+/* Finale, Siegerehrung, Highlights: die Buehne spielt sie selbst, kein Blatt davor. Der
+   Punktestand ist ab dem Finale geheim, sonst waere die Ehrung keine Ueberraschung. */
+html.jury3d .jury-buehne:is(.p-finale, .p-ehrung, .p-highlight) .jury-blatt { display: none; }
+#jury-screen:has(.finale:not(.p-done)) #jury-punkte, #jury-screen:has(:is(.p-ehrung, .p-highlight)) #jury-punkte { display: none !important; }
+html.jury3d .finale.p-schreiben:not(:has(.jury-indiz)) .jury-wer { font-size: 2.7cqh; }
 /* Schreibzeit: gross, das Publikum schaut vom Handy kurz hoch. */
 #jury-screen:has(.p-schreiben) #jury-timer { font-size: 1.7em; line-height: 1; }
 html.jury3d #jury-screen:has(.p-schreiben) .jury-kopf { flex-direction: column; align-items: flex-end; gap: .1em; padding: .25em .6em .3em; }
