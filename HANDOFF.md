@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-24 — Spiel 2: Idee steht („Das ist nicht, wonach es aussieht"), Stil offen (noch kein Code)
+## 2026-12-24 — Spiel 2: „Das ist nicht, wonach es aussieht" verworfen, neue Idee gesucht (noch kein Code)
 
 **David:** „nummer 1 passt sehr gut"; zum ersten Stilbild: „Absoluter kompletter Vollabbruch mit dem stil".
 
@@ -26,7 +26,11 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 - **Stil, alles abgelehnt:** Comic, PlayStation 1, Papiertheater, Buchmalerei, Kugelschreiber („nix davon gefällt mir"), danach in 3D
   Klemmbausteine und Vinyl-Wackelköpfe („sieht ganz schlimm aus"). Auf eine Liste mit Fall Guys, Wallace & Gromit, GTA-Ladebild, South
   Park, Sims und Überwachungskamera: „Keiner davon so wirklich, das soll schon weiter 3d sein".
-- **Offen:** Der Look. Fest steht nur: 3D. Keine weiteren Proben ins Blaue, erst eine Vorlage von David abwarten.
+- **3D-Looks, die David „besser" fand:** geschnitzte Marionetten auf einer alten Bühne und eine düstere Filmwelt mit Nebel. Bilder und
+  Quelltext in `Documents\coding\gameshows\Spiel2-3D`. Nur Standbilder, die Marionetten haben rund 1,76 Mio. Dreiecke. Uniformen dort
+  nicht grau mit Schultergurt lassen, das erinnert an alte deutsche Militäruniformen.
+- **Spielidee verworfen:** „Besser, aber ich glaub das Game ist es doch nicht".
+- **Offen:** Spielidee und Look für Spiel 2 und 3. Fest steht: 3D, Freunde kommen in einem der beiden als Figuren vor.
 
 ## 2026-12-23 — Jury: Finale als Runde vier, Siegerehrung, Highlights, David als Puppe (NUR Arbeitsbranch)
 
