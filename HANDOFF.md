@@ -12,6 +12,21 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — Spiel 2: Idee steht („Das ist nicht, wonach es aussieht"), Stil offen (noch kein Code)
+
+**David:** „nummer 1 passt sehr gut"; zum ersten Stilbild: „Absoluter kompletter Vollabbruch mit dem stil".
+
+- **Idee:** Einer wird in einer peinlichen Szene erwischt und redet sich 45 s laut heraus. Die anderen werfen per Handy Dinge ins
+  Bild, die er einbauen muss. Danach tippen alle, was nicht erklärt wurde. Freunde sind die erwischten Figuren.
+- **Regeln (gerechnet, nicht gespielt, je 8.000 Spiele):** Runde 1 einzeln, Runde 2 zu zweit; höchstens 7 Würfe je Auftritt. 100 Punkte
+  je erklärtem Ding, 150 für den Werfer, wenn es offen bleibt, 200 für den besten Wurf. Reden 41 bis 51 % der Punkte; immer „nicht erklärt" zu
+  tippen bringt nichts. Reine Auftrittszeit etwa 9 min zu viert, 13 zu sechst, 17 zu acht.
+- **Verworfen:** Einkaufswagen, Zensurbüro, Kellerderby, „Der war's!" (geheime Rollen); Sendeschluss, Der Keller lebt. Als Stil der
+  Comic mit dicken Linien und Rasterpunkten, auch nicht abgewandelt wieder vorschlagen.
+- **Offen:** Stilwahl aus vier Proben (PlayStation 1, Papiertheater, Buchmalerei, Kugelschreiber), liegen samt Quelle in
+  `Documents\coding\gameshows\Spiel2-Stile`. PlayStation 1 und Papiertheater sind WebGL und kommen nicht durch den Beamer-Spiegel,
+  sie brauchen eine eigene Bühne wie die Jury.
+
 ## 2026-12-23 — Jury: Finale als Runde vier, Siegerehrung, Highlights, David als Puppe (NUR Arbeitsbranch)
 
 **David:** „bau lieber noch ne Finalrunde und dann siegerehrung und highlights wie bei Jackbox"; „1. 2. 3. Runden laufen alle
