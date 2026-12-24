@@ -23,5 +23,8 @@ export class Ton {
   glocke(g = .5) { this.spiel('schreibglocke', { g }); } klingel(g = .45) { this.spiel('klingel', { g }); } klatschen(g = .4) { this.spiel('klatschen', { g }); } beifall(g = .6) { this.spiel('beifall', { g }); }
   tippen(x = 0) { this.spiel('taste', { r: .95 + Math.random() * .2, g: .13, x }); }
   plopp(x = 0) { this.spiel('taste', { r: 2.1, g: .6, x }); this.spiel('taste', { r: .5, g: .5, x, tief: 1200, in: .02 }); }
+  /** Wolle: dumpfes Rascheln aus der Applausaufnahme; eine Masche: leises Schnippen */
+  wolle(g = .5, x = 0) { this.spiel('klatschen', { r: .42, g: g * .35, x, tief: 700, dauer: .28 }); }
+  masche(x = 0) { this.spiel('taste', { r: 1.7 + Math.random() * .5, g: .10, x, tief: 3200, dauer: .05 }); }
   ende() { try { if (this.an) { this.an.aus.gain.value = 0; this.lauf.stop(); this.oszi.forEach(o => o.stop()); this.an.aus.disconnect(); this.an.k.disconnect(); } } catch (e) { /* schon zu */ } this.an = null; this.oszi = []; this.still = true; }
 }
