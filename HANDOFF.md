@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — Jury: Sprechtexte für Übergänge, Teleprompter für alle 14 Aufnahmen (noch kein Code)
+
+**David:** „gib mir alles was ich synchron muss bitte so mit teleprompter video", „ich brauch auch synchros für runden Übergänge".
+
+- **Gemacht:** acht neue Sätze (`stand1` bis `stand5` nach jedem Punktestand, `aufloesung`, `aufloesung2`, `ende`) zu den sechs
+  vorhandenen (`runde1` bis `3`, `finale`, `letzter`, `ehrung`). Film und Texte in `Documents\coding\gameshows\Jury-Ansagen`:
+  `Teleprompter-alle-Aufnahmen.mp4` (3:04, ohne Ton, damit nichts in die Aufnahme gerät), `Sprechtexte-alle-14.md`.
+- **Schneiden:** `bearbeitung/zeiten.json` dort nennt je Aufnahme den Beginn im Film. Nimmt David am Stück auf, genügt der Versatz zum ersten Satz.
+- **Offen:** Die acht neuen Schlüssel kennt `js/jury.js` noch nicht. Nötig: Plätze in `JURY_STIMMEN`, Abspielen in den Phasen `stand`,
+  `entlarvung` und `done`, Auftritt der Moderatorpuppe dort. Sprechen nur bei einer Jury mit drei Runden, wie die vorhandenen.
+  Davids Aufnahmen fehlen noch, den Text darf er ändern.
+
 ## 2026-12-24 — Identitäter: Frisur „zur Seite", Kieferbart, Poloshirt; zwei weitere Freunde als Figuren (NUR Arbeitsbranch)
 
 **David:** „warte 2 leute kommen noch", dann zwei Fotos; „arbeite ab jetzt immer mit 3 Agents".
