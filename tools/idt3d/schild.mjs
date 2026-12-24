@@ -9,7 +9,7 @@ export const CSS = `
 #idt3d .i-t{position:absolute;left:0;top:0;transition:opacity .45s;opacity:0;visibility:hidden}
 #idt3d .i-t.an{opacity:1;visibility:visible}
 #idt3d .i-schab{font-family:'IDT Schablone','Big Shoulders Stencil Display','Arial Narrow',sans-serif;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:.92}
-#idt3d .i-schatten{text-shadow:0 0 .5em rgba(0,0,0,.95),0 .04em .12em #000,0 0 1.4em rgba(0,0,0,.8)}
+#idt3d .i-schatten{text-shadow:0 0 .2em #000,0 .04em .06em #000}
 #idt3d .i-tinte{color:#17110b;transform-origin:0 0;will-change:transform;mix-blend-mode:multiply;transition:opacity .3s}
 #idt3d .i-l.oben::before{content:'';position:absolute;inset:0 0 auto;height:27%;background:linear-gradient(rgba(4,3,2,.86),rgba(4,3,2,.62) 45%,transparent)}
 #idt3d .i-kopf{left:0;right:0;top:calc(var(--e)*2.6);padding:0 calc(var(--e)*9);text-align:center}
@@ -60,5 +60,5 @@ export class Schrift {
   static ort(e, x, y) { e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
   static mitte(e, x, y) { e.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${y.toFixed(1)}px - 50%)`; }
   /** Größte Schrift, bei der der Text in seinen Kasten passt */
-  passen(e, box, max, min) { let a = min, b = max; const ok = s => { e.style.fontSize = s + 'px'; return e.scrollHeight <= box.h + 1 && e.scrollWidth <= box.b + 1; }; if (ok(max)) return max; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } ok(a); return a; }
+  passen(e, box, max, min) { let a = min, b = max; const ok = s => { e.style.fontSize = s + 'px'; return e.scrollHeight <= box.h + 1 && e.scrollWidth <= box.b + 1; }; if (ok(max)) return max; for (let i = 0; i < 6; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } ok(a); return a; }
 }

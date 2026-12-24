@@ -70,7 +70,7 @@
     var canvas = document.createElement('canvas'); wrap.appendChild(canvas);
     canvas.addEventListener('webglcontextlost', function () { if (!tot) aufgeben('Grafikkontext verloren'); });
     var m = mass(), b = new W.IdtBuehne(canvas, wrap, m[0], m[1], { ton: tonquelle, klang: function () { return W.KLANG || null; } });
-    return b.bereit(stufe).then(function () { if (tot) { b.aufraeumen(); return; } buehne = b; W.idt3dBuehne = b; W.idt3dStatus = 'da'; stand = ''; schau(); });
+    return b.bereit(stufe).then(function () { if (tot) { b.aufraeumen(); return; } buehne = b; W.idt3dBuehne = b; W.idt3dStatus = 'da'; stand = ''; groesse(); /* Fenster inzwischen gross gezogen? Jetzt umstellen, nicht beim Auftakt */ schau(); });
   }
 
   /* Was der Spiegel gebracht hat. */

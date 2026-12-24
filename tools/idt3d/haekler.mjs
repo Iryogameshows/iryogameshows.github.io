@@ -4,7 +4,7 @@
 import { kopfBauen, leibBauen } from './haekel.mjs'; import { sauber, schluessel } from './schema.mjs';
 export const GUETE = { fein: 1, grob: .42 };
 export class Haekler {
-  constructor() { this.lager = new Map(); this.offen = []; this.laeuft = false; this.takt = 9; }
+  constructor() { this.lager = new Map(); this.offen = []; this.laeuft = false; this.takt = 7; }
   get fleissig() { return this.offen.length > 0; }
   /** Netze einer Figur in 'fein' oder 'grob'. vorn = dringend. Ergebnis: { geos: {kopf, leib}|null, da: Promise } */
   hole(fig, stufe, vorn = false) {

@@ -31,6 +31,10 @@ const IDT_ZENSIERT = '▇▇▇▇▇ (vom Host zensiert)';
 const IDT_KNAPP = 10;          // ab hier rot und mit Tick
 /** Zeittafel der Aufloesung in Sekunden, dieselbe wie in styles.css (.p-aufloesung) und am Beamer. */
 const IDT_TAFEL = { wahl: 1.6, maske: 3, name: 4.2, punkte: 5.2 };
+/** Wie der Faelscher auf der 3D-Buehne sein Gesicht verliert, und um wie viele Sekunden Name und Punkte dann
+ *  spaeter kommen. Der Host wuerfelt die Art, damit Handys und Leinwand dieselbe Dauer kennen; die Buehne rechnet
+ *  ihre Zeiten selbst, tools/shots/idt3d.js vergleicht beide. @type {Record<string,number>} */
+const IDT_ENTHUELLUNG = { ribbeln: 1.1, abziehen: .25, klemmt: .75, niesen: 0, licht: 0 };
 /** Sekunde, in der ein Platz geehrt wird, der Sieger zuerst. Je nach Zahl der Stufen. */
 const IDT_EHRUNG = [[1.4], [4.4, 1.4], [7.4, 4.4, 1.4]];
 /** @type {Record<string,{titel:string,text:string}>} */
@@ -43,7 +47,7 @@ const IDT_REGELN = {
 /** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,figur:any,score:number}} IdtSpieler */
 /** unter: wer den Text auf Platz 1/2 geschrieben hat, null = das Ziel selbst.
  *  @typedef {{ziel:string,frager:string,unter:(string|null)[],echt:number,ids:string[],frage:string,texte:string[],zensiert:boolean[],
- *             wahl:number|null,tipps:Record<string,number>,punkte:{uid:string,plus:number}[],gespielt:boolean,weg:boolean}} IdtFall */
+ *             wahl:number|null,tipps:Record<string,number>,punkte:{uid:string,plus:number}[],gespielt:boolean,weg:boolean,art?:string}} IdtFall */
 /** @typedef {{id:string,uid:string,fall:number,platz:number,rolle:'echt'|'falsch'}} IdtAufgabe */
 
 let idtData = { fragen: IDT_FRAGEN.slice(), woerter: IDT_WOERTER.slice() };
@@ -57,7 +61,7 @@ let idtState = {
   wort: '', woerter: [], wortPos: 0, fragen: [], fragePos: 0,
   /** @type {IdtFall[]} */ faelle: [], nr: 0, schritt: 'frage',
   vorschlaege: {}, round: 0, eingaben: {}, hostEin: {}, paare: {}, pause: {}, dabei: [],
-  vorher: {}, archiv: [], highlights: [], hl: 0, geist: 0, halt: false,
+  vorher: {}, archiv: [], highlights: [], hl: 0, geist: 0, halt: false, letzteArten: [],
   zeitEnde: 0, timerInt: null, timeUp: false, bericht: '',
 };
 
@@ -176,7 +180,7 @@ function startIdt(){
     wort: '', woerter: shuffled(woerter), wortPos: 0, fragen: shuffled(fragen), fragePos: 0,
     faelle: [], nr: 0, schritt: 'frage',
     vorschlaege: {}, round: idtState.round || 0, eingaben: {}, hostEin: {}, paare: {}, pause: {}, dabei: people.map(p => p.key),
-    vorher: {}, archiv: [], highlights: [], hl: 0, geist: 0, halt: false,
+    vorher: {}, archiv: [], highlights: [], hl: 0, geist: 0, halt: false, letzteArten: [],
     zeitEnde: 0, timerInt: null, timeUp: false, bericht: '',
   };
   idtUndoStack.reset();
@@ -342,8 +346,9 @@ function idtAufloesen(){
   f.wahl = zeuge ? idtEingabe(zeuge).wahl : null;
   f.tipps = {};
   idtZuschauer(f, s.dabei).forEach(u => { const p = idtByUid(u), w = p ? idtEingabe(p).wahl : null; if (w !== null) f.tipps[u] = w; });
-  const erg = idtPunkte(f, idtFaktor());
+  const erg = idtPunkte(f, idtFaktor()), arten = Object.keys(IDT_ENTHUELLUNG).filter(a => !(s.letzteArten || []).includes(a));   // die letzten drei nicht noch einmal
   f.punkte = erg.punkte; f.gespielt = true;
+  f.art = arten[Math.floor(Math.random() * arten.length)]; s.letzteArten = (s.letzteArten || []).concat(f.art).slice(-3);
   f.punkte.forEach(x => { const p = idtByUid(x.uid); if (p) p.score += x.plus; });
   s.archiv.push({ ziel: f.ziel, frager: f.frager, unter: f.unter, echt: f.echt, frage: f.frage, texte: f.texte, zensiert: f.zensiert, wahl: f.wahl, tipps: f.tipps });
   idtPhase('fall', 'aufloesung');
@@ -353,7 +358,8 @@ function idtAufloesen(){
 function idtAufloesungTakt(richtig){
   // Die Handys schliessen sofort, verraten aber erst etwas, wenn es die Leinwand getan hat.
   if (idtKanal.ref) idtKanal.ref.child('kopf').update({ zeit: null, zu: true }).catch(() => {});
-  idtSpaeter(IDT_TAFEL.punkte, idtErgebnisSenden);
+  const f = idtFallJetzt(), spaeter = idt3dLaeuft() && f && f.art ? IDT_ENTHUELLUNG[f.art] || 0 : 0;   // die gezeichnete Buehne kennt nur ihre eine Art
+  idtSpaeter(IDT_TAFEL.punkte + spaeter, idtErgebnisSenden);
   if (idt3dLaeuft()) return;              // die 3D-Buehne bringt ihren eigenen Ton mit
   idtSpaeter(IDT_TAFEL.wahl, () => SFX.tick());
   idtSpaeter(IDT_TAFEL.maske, () => SFX.point());
@@ -720,7 +726,7 @@ function idtStandFuer3d(){
     zeitEnde: art ? s.zeitEnde : 0,
     fall: f ? { nr: s.nr + 1, von: s.faelle.length, schritt: s.schritt, ziel: f.ziel, frager: f.frager, frage: f.frage,
       antworten: s.schritt === 'frage' ? ['', ''] : idtTexte(f), beide: idtArt() === 'finale', getippt: t.done, tipper: t.total,
-      loesung: auf ? { echt: f.echt, unter: f.unter, wahl: f.wahl, tipps: [0, 1, 2].map(w => Object.values(f.tipps).filter(x => x === w).length), richtig: f.wahl === (f.echt < 0 ? 2 : f.echt), punkte: f.punkte } : null } : null,
+      loesung: auf ? { art: f.art || '', echt: f.echt, unter: f.unter, wahl: f.wahl, tipps: [0, 1, 2].map(w => Object.values(f.tipps).filter(x => x === w).length), richtig: f.wahl === (f.echt < 0 ? 2 : f.echt), punkte: f.punkte } : null } : null,
     stand: s.phase === 'stand' || s.phase === 'done' ? idtStand() : null,
     podium: s.phase === 'ehrung' ? idtPodium() : null,
     hl: s.phase === 'highlight' ? s.highlights[s.hl] || null : null,
@@ -896,30 +902,48 @@ function idtVorgabe(){
 
 /* ── Figuren im Setup ──────────────────────────────────────────────────── */
 
-let idtFigurOffen = '';
+let idtFigurOffen = '', idtVorgezeichnet = false;
+/** Beim ersten Malen uebersetzt der Browser seine Grafikprogramme fuer die gezeichneten Figuren, gemessen rund
+ *  eine halbe Sekunde. Hauptfenster und Beamer teilen sich die Grafikkarte: mitten im Auftritt stuende die
+ *  3D-Buehne so lange still. Darum hier einmal winzig, mit allem, was spaeter vorkommt (Filter, Maske, Kopf). */
+function idtVorzeichnen(){
+  if (idtVorgezeichnet) return;
+  idtVorgezeichnet = true;
+  const d = document.createElement('div'), f = idtFigurSauber({ haar: 'lang', brille: 'rund', bart: 'henri', kleidung: 'hemd', muster: 'karo', extra: 'kette' }), g = idtFigurSauber({ haar: 'locken', brille: 'eckig', bart: 'voll', extra: 'muetze', kleidung: 'hoodie' });
+  d.className = 'idt-vorab'; d.setAttribute('aria-hidden', 'true');
+  const wand = '<div class="idt-wand"><div class="idt-latte"><i><b>200</b><b>200</b></i></div></div><div class="idt-boden"></div>', b = (/** @type {string} */ kl, /** @type {string} */ inhalt) => `<div class="idt-buehne ${kl}">${wand}<div class="idt-inhalt">${inhalt}</div><div class="idt-dunkel"></div></div>`;
+  const platz = (/** @type {number} */ i, /** @type {string} */ kl) => `<div class="idt-platz p${i} ${kl}"><div class="idt-figur">${idtFigurSvg(f, kl === 'falsch' ? { id: 'vor' + i, maske: g } : { id: 'vor' + i })}</div><div class="idt-tafel"><div class="idt-text">A</div><i class="idt-hand l">${idtHandSvg(f, false)}</i><b class="idt-stempel">A</b></div><div class="idt-nummer">${i}</div></div>`;
+  const frage = `<div class="idt-frage"><div class="idt-zeuge">${idtFigurSvg(g, { id: 'vor7', nur: 'kopf' })}</div><div><span>A</span><q>A</q></div></div>`;
+  d.innerHTML = b('p-intro', idtTitelHtml('A', 'A', 'A') + `<div class="idt-reihe" style="--n:2"><div class="idt-steht">${idtFigurSvg(g, { id: 'vor8' })}<b>A</b></div><div class="idt-steht wartet">${idtFigurSvg(f, { id: 'vor9' })}<b>A</b></div></div>`)
+    + b('p-fall f-frage', frage + `<div class="idt-paar">${platz(1, '')}${platz(2, '')}</div>`) + b('p-fall f-aufloesung', frage + `<div class="idt-paar">${platz(3, 'echt')}${platz(4, 'falsch')}</div>`);
+  document.body.appendChild(d);
+  window.setTimeout(() => d.remove(), 5000);
+}
 /** Gerufen aus roster.js, sobald sich die Auswahl aendert. */
 function renderIdtFiguren(){
+  idtVorzeichnen();
   const l = rosterContestants('idt').filter(p => p.key);
   if (!l.some(p => p.key === idtFigurOffen)) idtFigurOffen = '';
   setText('idt-anzahl', l.length < IDT_MIN ? `Noch ${IDT_MIN - l.length} ${IDT_MIN - l.length === 1 ? 'Person fehlt' : 'Leute fehlen'}: es braucht mindestens drei mit Handy.` : l.length > IDT_MAX ? `${l.length} sind zu viele, bei zehn ist Schluss.` : `${l.length} spielen mit. Das macht ${l.length} Fälle je Runde.`);
   const offen = l.find(p => p.key === idtFigurOffen);
   setHtml('idt-figuren', !l.length ? '<div class="hint-line">Sobald jemand mitspielt, steht hier seine Figur.</div>'
     : `<div class="idt-galerie">${l.map((p, i) => `<button class="${p.key === idtFigurOffen ? 'an' : ''}" onclick="idtFigurWahl(${escJsArg(p.key)})">${idtFigurSvg(idtFigurVon(p.key, p.name), { nur: 'kopf', id: 'v' + i })}<span>${escapeHtml(p.name)}</span></button>`).join('')}</div>
-      ${offen ? idtFigurEditorHtml(offen) : '<div class="hint-line">Antippen, um jemanden umzuschnitzen.</div>'}`);
+      ${offen ? idtFigurEditorHtml(offen) : '<div class="hint-line">Antippen, um jemanden umzuhäkeln.</div>'}`);
 }
 /** @param {any} p */
 function idtFigurEditorHtml(p){
   /** @type {any} */ const f = idtFigurVon(p.key, p.name), frei = IDT_FARBEN_FREI;
   return `<div class="idt-werkbank"><div class="idt-vorschau">${idtFigurSvg(f, { id: 'gross' })}<b>${escapeHtml(p.name)}</b>
       <button class="btn btn-secondary btn-sm" onclick="idtFigurWuerfeln()">Würfeln</button><button class="btn btn-secondary btn-sm" onclick="idtFigurZurueck()">Zurücksetzen</button></div>
-    <div class="idt-felder">${Object.keys(IDT_FELDER).map(k => `<div class="idt-feld"><span>${IDT_FELDER[k]}</span><div>${IDT_FARBEN[k] || frei[k]
+    <div class="idt-felder">${Object.keys(IDT_FELDER).filter(k => !IDT_NUR[k] || IDT_NUR[k](f)).map(k => `<div class="idt-feld"><span>${IDT_FELDER[k]}</span><div>${IDT_FARBEN[k] || frei[k]
       ? (frei[k] ? `<button class="${f[k] ? '' : 'an'}" onclick="idtFigurFeld('${k}','')">${frei[k].ohne}</button>` : '') + (IDT_FARBEN[k] || frei[k].l).map(c => `<button class="farbe${f[k] === c ? ' an' : ''}" style="background:${c}" onclick="idtFigurFeld('${k}','${c}')" aria-label="${IDT_FELDER[k]} ${c}"></button>`).join('')
         + `<label class="farbe frei${!f[k] || (IDT_FARBEN[k] || frei[k].l).includes(f[k]) ? '' : ' an'}" title="Eigene Farbe"><input type="color" value="${escAttr(f[k] || (k === 'bartfarbe' ? f.haarfarbe : '#2B1C14'))}" onchange="idtFigurFeld('${k}', this.value)" aria-label="${IDT_FELDER[k]}: eigene Farbe">eigene</label>`
-      : IDT_WERTE[k].map(w => `<button class="${f[k] === w ? 'an' : ''}" onclick="idtFigurFeld('${k}','${w}')">${IDT_WORTE[w] || w}</button>`).join('')}</div></div>`).join('')}</div></div>`;
+      : IDT_SCHALTER.includes(k) ? [false, true].map(w => `<button class="${!!f[k] === w ? 'an' : ''}" onclick="idtFigurFeld('${k}',${w})">${w ? k : 'ordentlich'}</button>`).join('')
+      : IDT_WERTE[k].map(w => `<button class="${f[k] === w ? 'an' : ''}" onclick="idtFigurFeld('${k}','${w}')">${IDT_WORTE[k + ' ' + w] || IDT_WORTE[w] || w}</button>`).join('')}</div></div>`).join('')}</div></div>`;
 }
 /** @param {string} key */
 function idtFigurWahl(key){ idtFigurOffen = idtFigurOffen === key ? '' : key; renderIdtFiguren(); }
-/** @param {string} feld @param {string} wert */
+/** @param {string} feld @param {string|boolean} wert */
 function idtFigurFeld(feld, wert){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, /** @type {any} */ ({ ...idtFigurVon(idtFigurOffen, idtNameZu(idtFigurOffen)), [feld]: wert })); renderIdtFiguren(); }
 function idtFigurWuerfeln(){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, idtZufallsFigur(idtFigurOffen + Math.random())); renderIdtFiguren(); }
 /** @param {string} key */

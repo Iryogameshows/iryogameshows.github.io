@@ -1,6 +1,6 @@
 // @ts-check
 /* ═══ IDENTITAETER: DIE FIGUREN ═════════════════════════════════════════════
-   Jeder Account ist eine geschnitzte, matt bemalte Holzfigur. Dieses Skript kennt
+   Jeder Account ist eine gehaekelte Figur mit Knopfaugen und Haaren aus Garn. Dieses Skript kennt
    das Schema, wuerfelt je Account eine Figur (immer dieselbe, sie haengt am
    Schluessel), merkt sich angepasste Figuren auf dem Host und zeichnet sie als SVG.
 
@@ -9,18 +9,18 @@
      Felder aus data-spiel). Hier kommt kein Feld dazu, ohne dass es dort auch lebt.
    - Angepasste Figuren liegen nur im localStorage des Hosts. Aussehen echter Leute
      gehoert weder ins Repo noch in die Datenbank.
-   - Holz entsteht aus drei Dingen: flache Schnittflaechen statt weicher Verlaeufe,
-     Maserung quer durch die Farbe und abgestossene Kanten. Verworfen (David): dicker
-     Comic-Strich, Rasterpunkte, Glotzaugen, Glanzlichter wie auf Plastik.
+   - Das Aussehen folgt den Haekelfiguren der 3D-Buehne, dieselben Masse und Merkmale; die
+     Zeichnung steht im Editor, in Listen und als Rueckfall ohne 3D. Verworfen (David):
+     Comic, Papier, Klemmbausteine, glaenzendes Vinyl, geschnitzte Holzkoepfe.
    - Keine Filter: zehn Figuren mit feTurbulence ruckeln am Beamer.
    ════════════════════════════════════════════════════════════════════════ */
 
 /** @typedef {{haut:string,kopf:string,haar:string,haarfarbe:string,bart:string,brille:string,nase:string,augen:string,kleidung:string,farbe:string,extra:string,brauen:string,mund:string,muster:string,
- *            bartfarbe?:string,brillenfarbe?:string,augenfarbe?:string}} IdtFigur */
+ *            ausschnitt:string,rahmen:string,lippen:string,zerzaust?:boolean,bartfarbe?:string,brillenfarbe?:string,augenfarbe?:string,brauenfarbe?:string,farbe2?:string}} IdtFigur */
 
 /** Auswahlfelder. Der erste Wert ist der Rueckfall fuer alles Unbekannte. @type {Record<string,string[]>} */
 const IDT_WERTE = {
-  kopf: ['rund', 'lang', 'kantig', 'schmal'],
+  kopf: ['rund', 'lang', 'kantig', 'schmal', 'oval'],
   haar: ['glatze', 'stoppel', 'kurz', 'scheitel', 'wuschel', 'locken', 'lang', 'zopf', 'dutt', 'mittelscheitel'],
   bart: ['kein', 'stoppeln', 'schnauz', 'ziege', 'voll', 'henri'],
   brille: ['keine', 'rund', 'eckig', 'sonne'],
@@ -28,26 +28,36 @@ const IDT_WERTE = {
   augen: ['gross', 'muede', 'schmal'],
   kleidung: ['shirt', 'hoodie', 'hemd', 'pulli', 'jacke'],
   extra: ['nichts', 'kappe', 'muetze', 'kette'],
-  brauen: ['normal', 'dick', 'duenn'],
+  brauen: ['normal', 'dick', 'duenn', 'buschig'],
   mund: ['ernst', 'laecheln', 'schief'],
-  muster: ['glatt', 'tarn', 'streifen', 'karo'],
+  lippen: ['normal', 'voll', 'schmal'],
+  muster: ['glatt', 'tarn', 'streifen', 'karo', 'kritzel'],
+  ausschnitt: ['rund', 'v'],
+  rahmen: ['dick', 'duenn'],
 };
+/** Ja oder nein; nein steht nicht in der Figur. */
+const IDT_SCHALTER = ['zerzaust'];
 /** Farbfelder mit Vorschlaegen fuer den Editor. @type {Record<string,string[]>} */
 const IDT_FARBEN = {
   haut: ['#F0CDA8', '#E6B58C', '#D69E72', '#BD8053', '#99613A', '#744528', '#54301C'],
   haarfarbe: ['#241A15', '#46301F', '#6E4A2B', '#9A6B38', '#C79A54', '#9C4A24', '#8E8A84', '#D8D3C8'],
-  farbe: ['#8C3B32', '#B8693A', '#C29A45', '#6B7A45', '#3F6B58', '#3E6A7C', '#3D4F73', '#6A4B6E', '#5B5550', '#C9BFA9'],
+  farbe: ['#8C3B32', '#B8693A', '#D9BE4E', '#6B7A45', '#3F6B58', '#3E6A7C', '#3D4F73', '#6A4B6E', '#5B5550', '#C9A184', '#A3B9D4', '#141419'],
 };
-/** Farben, die fehlen duerfen: dann gilt die Haarfarbe, dunkles Gestell, dunkle Augen. @type {Record<string,{l:string[],ohne:string}>} */
+/** Farben, die fehlen duerfen: dann gilt die Haarfarbe, dunkles Gestell, ein Ton zur Kleidung. Die Augenfarbe
+ *  bleibt erhalten, zu sehen ist sie nicht: alle haben schwarze Knopfaugen. @type {Record<string,{l:string[],ohne:string}>} */
 const IDT_FARBEN_FREI = {
   bartfarbe: { l: IDT_FARBEN.haarfarbe, ohne: 'wie Haare' },
   brillenfarbe: { l: ['#17181B', '#6B4A2E', '#C08A63', '#B08A3A', '#8E979B', '#8C3B32'], ohne: 'dunkel' },
+  brauenfarbe: { l: IDT_FARBEN.haarfarbe, ohne: 'wie Haare' },
+  farbe2: { l: ['#2C3553', '#F3EBD6', '#8C3B32', '#D9BE4E', '#3F6B58', '#141419'], ohne: 'passend' },
   augenfarbe: { l: ['#4A2F1E', '#7A5630', '#6E7667', '#4F6E55', '#6F828C', '#4C6A86'], ohne: 'dunkel' },
 };
+/** Felder, die nur manchmal etwas bewirken: sonst fehlen sie im Editor. @type {Record<string,(f:any) => boolean>} */
+const IDT_NUR = { bartfarbe: f => f.bart !== 'kein', brillenfarbe: f => f.brille !== 'keine', rahmen: f => f.brille === 'eckig', zerzaust: f => f.haar === 'scheitel', farbe2: f => f.muster !== 'glatt', ausschnitt: f => ['shirt', 'hemd', 'jacke'].includes(f.kleidung) };
 /** Beschriftung im Editor. @type {Record<string,string>} */
-const IDT_FELDER = { haut: 'Haut', kopf: 'Kopf', haar: 'Haare', haarfarbe: 'Haarfarbe', bart: 'Bart', bartfarbe: 'Bartfarbe', brille: 'Brille', brillenfarbe: 'Brillenfarbe', nase: 'Nase', augen: 'Augen', augenfarbe: 'Augenfarbe', brauen: 'Brauen', mund: 'Mund', kleidung: 'Kleidung', farbe: 'Kleiderfarbe', muster: 'Muster', extra: 'Extra' };
+const IDT_FELDER = { haut: 'Haut', kopf: 'Kopf', haar: 'Haare', haarfarbe: 'Haarfarbe', zerzaust: 'Frisur', bart: 'Bart', bartfarbe: 'Bartfarbe', brille: 'Brille', rahmen: 'Rahmen', brillenfarbe: 'Brillenfarbe', nase: 'Nase', augen: 'Augen', brauen: 'Brauen', brauenfarbe: 'Brauenfarbe', mund: 'Mund', lippen: 'Lippen', kleidung: 'Kleidung', ausschnitt: 'Ausschnitt', farbe: 'Kleiderfarbe', muster: 'Muster', farbe2: 'Musterfarbe', extra: 'Extra' };
 /** @type {Record<string,string>} */
-const IDT_WORTE = { gross: 'groß', muede: 'müde', muetze: 'Mütze', ziege: 'Ziegenbart', voll: 'Vollbart', schnauz: 'Schnauzer', sonne: 'Sonnenbrille', stoppel: 'raspelkurz', wuschel: 'Wuschel', dutt: 'Dutt', zopf: 'Zopf', locken: 'Locken', scheitel: 'Scheitel', glatze: 'Glatze', kappe: 'Kappe', kette: 'Kette', shirt: 'T-Shirt', hoodie: 'Hoodie', hemd: 'Hemd', pulli: 'Pulli', jacke: 'Jacke', knolle: 'Knolle', mittelscheitel: 'Mittelscheitel', henri: 'Henriquatre', duenn: 'dünn', laecheln: 'lächelt', tarn: 'Tarnmuster', streifen: 'Streifen', karo: 'Karo' };
+const IDT_WORTE = { gross: 'groß', muede: 'müde', muetze: 'Mütze', ziege: 'Ziegenbart', voll: 'Vollbart', schnauz: 'Schnauzer', sonne: 'Sonnenbrille', stoppel: 'raspelkurz', wuschel: 'Wuschel', dutt: 'Dutt', zopf: 'Zopf', locken: 'Locken', scheitel: 'Scheitel', glatze: 'Glatze', kappe: 'Kappe', kette: 'Kette', shirt: 'T-Shirt', hoodie: 'Hoodie', hemd: 'Hemd', pulli: 'Pulli', jacke: 'Jacke', knolle: 'Knolle', mittelscheitel: 'Mittelscheitel', henri: 'Henriquatre', duenn: 'dünn', laecheln: 'lächelt', tarn: 'Tarnmuster', streifen: 'Streifen', karo: 'Karo', kritzel: 'Pinselstriche', v: 'V-Ausschnitt', 'lippen voll': 'voll', 'rahmen dick': 'gehäkelt', 'rahmen duenn': 'dünner Draht' };
 
 /** @param {any} v @param {string} sonst */
 function idtFarbe(v, sonst){ return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : sonst; }
@@ -58,6 +68,7 @@ function idtFigurSauber(f){
   Object.keys(IDT_FARBEN).forEach(k => { r[k] = idtFarbe(o[k], IDT_FARBEN[k][0]); });
   Object.keys(IDT_WERTE).forEach(k => { r[k] = IDT_WERTE[k].includes(o[k]) ? o[k] : IDT_WERTE[k][0]; });
   Object.keys(IDT_FARBEN_FREI).forEach(k => { const c = idtFarbe(o[k], ''); if (c) r[k] = c; });
+  IDT_SCHALTER.forEach(k => { if (o[k] === true) r[k] = true; });
   return r;
 }
 
@@ -69,7 +80,10 @@ function idtZufall(text){
   for (let i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
   return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-/** Plausible Figur zum Schluessel: kein Vollbart unterm Dutt, wenig Sonnenbrillen.
+/** Farben, die zusammen etwas hermachen: Kleidung, Musterfarbe. */
+const IDT_KLEIDER = [['#8C3B32', '#F3EBD6'], ['#B8693A', '#3D4F73'], ['#D9BE4E', '#3F6B58'], ['#6B7A45', '#D9C79A'], ['#3F6B58', '#D9BE4E'], ['#3E6A7C', '#F3EBD6'], ['#3D4F73', '#C9A184'], ['#6A4B6E', '#D8B4A0'], ['#C9A184', '#8C3B32'], ['#A3B9D4', '#2C3553'], ['#7A8F5A', '#2F3B2A'], ['#A8553F', '#E8CFA0'], ['#C98A9B', '#6A2F42'], ['#5B5550', '#C29A45']];
+/** Plausible Figur zum Schluessel: kein Vollbart unterm Dutt, wenig Sonnenbrillen, hoechstens zwei
+ *  auffaellige Dinge auf einmal, und die Kleidung hebt sich von den Haaren ab.
  *  @param {string} key @returns {IdtFigur} */
 function idtZufallsFigur(key){
   const z = idtZufall('idt:' + key);
@@ -78,19 +92,25 @@ function idtZufallsFigur(key){
   /** @param {[string,number][]} l */
   const gewicht = l => { let n = z() * l.reduce((s, x) => s + x[1], 0); for (const x of l){ n -= x[1]; if (n <= 0) return x[0]; } return l[0][0]; };
   const haut = eins(IDT_FARBEN.haut), dunkel = IDT_FARBEN.haut.indexOf(haut) > 3;
-  const haar = gewicht([['glatze', 5], ['stoppel', 9], ['kurz', 17], ['scheitel', 14], ['wuschel', 14], ['locken', 13], ['lang', 12], ['zopf', 8], ['dutt', 8], ['mittelscheitel', 9]]);
-  const lang = ['lang', 'zopf', 'dutt'].includes(haar);
-  return {
-    haut, kopf: eins(IDT_WERTE.kopf), haar,
-    haarfarbe: dunkel ? eins(['#241A15', '#241A15', '#46301F', '#8E8A84']) : eins(IDT_FARBEN.haarfarbe),
-    bart: lang ? 'kein' : gewicht([['kein', 50], ['stoppeln', 16], ['schnauz', 12], ['ziege', 8], ['voll', 14], ['henri', 9]]),
-    brille: gewicht([['keine', 62], ['rund', 17], ['eckig', 16], ['sonne', 5]]),
-    nase: eins(IDT_WERTE.nase), augen: gewicht([['gross', 45], ['muede', 27], ['schmal', 28]]),
-    kleidung: eins(IDT_WERTE.kleidung), farbe: eins(IDT_FARBEN.farbe),
-    extra: gewicht([['nichts', 66], ['kappe', 11], ['muetze', 11], ['kette', 12]]),
-    brauen: gewicht([['normal', 60], ['dick', 22], ['duenn', 18]]), mund: gewicht([['ernst', 40], ['laecheln', 38], ['schief', 22]]),
-    muster: gewicht([['glatt', 70], ['streifen', 14], ['karo', 12], ['tarn', 4]]),
+  const haar = gewicht([['glatze', 4], ['stoppel', 10], ['kurz', 17], ['scheitel', 14], ['wuschel', 13], ['locken', 14], ['lang', 13], ['zopf', 8], ['dutt', 8], ['mittelscheitel', 9]]);
+  const lang = ['lang', 'zopf', 'dutt'].includes(haar), haarfarbe = dunkel ? gewicht([['#241A15', 50], ['#46301F', 34], ['#6E4A2B', 8], ['#8E8A84', 8]]) : gewicht([['#241A15', 14], ['#46301F', 20], ['#6E4A2B', 19], ['#9A6B38', 13], ['#C79A54', 12], ['#9C4A24', 8], ['#BE5F22', 6], ['#8E8A84', 5], ['#D8D3C8', 3]]);
+  const bart = lang ? 'kein' : gewicht([['kein', 50], ['stoppeln', 16], ['schnauz', 12], ['ziege', 8], ['voll', 14], ['henri', 9]]);
+  const brille = gewicht([['keine', 60], ['rund', 17], ['eckig', 18], ['sonne', 5]]), voll = +(bart !== 'kein') + +(brille !== 'keine');
+  // Farbabstand zu den Haaren: sonst verschwimmt alles zu einem Klecks
+  const weit = (/** @type {string} */ a, /** @type {string} */ b) => idtRgb(a).reduce((n, v, i) => n + Math.abs(v - idtRgb(b)[i]), 0);
+  let kleid = eins(IDT_KLEIDER); for (let i = 0; i < 6 && (weit(kleid[0], haarfarbe) < 110 || weit(kleid[0], haut) < 90); i++) kleid = eins(IDT_KLEIDER);
+  const extra = gewicht([['nichts', voll > 1 ? 88 : 62], ['kappe', haar === 'glatze' ? 26 : 11], ['muetze', 12], ['kette', 9]]), muster = gewicht([['glatt', 60], ['streifen', 17], ['karo', 13], ['kritzel', 7], ['tarn', 3]]);
+  /** @type {IdtFigur} */ const f = {
+    haut, kopf: eins(IDT_WERTE.kopf), haar, haarfarbe, bart, brille,
+    nase: eins(IDT_WERTE.nase), augen: gewicht([['gross', 50], ['muede', 25], ['schmal', 25]]),
+    kleidung: gewicht([['shirt', 28], ['hoodie', 24], ['hemd', 16], ['pulli', 18], ['jacke', 14]]), farbe: kleid[0], extra,
+    brauen: gewicht([['normal', 52], ['dick', 22], ['duenn', 16], ['buschig', bart === 'kein' ? 4 : 14]]), mund: gewicht([['ernst', 34], ['laecheln', 44], ['schief', 22]]), muster,
+    lippen: gewicht([['normal', 66], ['voll', 16], ['schmal', 18]]), ausschnitt: gewicht([['rund', 82], ['v', 18]]), rahmen: gewicht([['dick', 55], ['duenn', 45]]),
   };
+  if (muster !== 'glatt' && muster !== 'tarn') f.farbe2 = kleid[1];
+  if (brille === 'eckig' && z() < .35) f.brillenfarbe = eins(['#6B4A2E', '#8C3B32', '#3D4F73']);
+  if (haar === 'scheitel' && z() < .4) f.zerzaust = true;
+  return f;
 }
 
 /* ── Speicher ──────────────────────────────────────────────────────────── */
@@ -142,7 +162,7 @@ function idtEintragZu(name){ const n = idtNameGlatt(name); return n ? idtEingele
 /** @param {IdtEintrag[]} l */
 function idtFigurenMerken(l){
   idtEingelesen = idtFigurenDazu(idtEingelesen, l);
-  // Frisch eingelesen schlaegt aelteres Schnitzen. Der Schluessel eines Accounts ist sein Name (playerKeyOf).
+  // Frisch eingelesen schlaegt aelter Angepasstes. Der Schluessel eines Accounts ist sein Name (playerKeyOf).
   const neu = l.flatMap(idtNamenVon).map(idtNameGlatt);
   Object.keys(idtFiguren).forEach(k => { const p = (allPlayers || []).find(a => a.key === k); if (neu.includes(idtNameGlatt(p ? p.name : k))) delete idtFiguren[k]; });
   storeSaveData('idtFiguren', idtFiguren, 'Die Figuren (Identitäter)');
@@ -160,212 +180,196 @@ function idtFigurSetzen(key, f){
 }
 
 /* ── Zeichnen ──────────────────────────────────────────────────────────────
-   Rahmen 200 x 380, Boden bei 366. Der Kopf ist fuer „rund" gezeichnet; die anderen
-   Formen schieben und stauchen Haare und Bart mit (m.b halbe Breite, m.o Scheitel,
-   m.u Kinn). Licht kommt von links oben, in jeder Figur gleich. */
+   Dieselben Masse wie die Haekelfiguren der 3D-Buehne (tools/idt3d/haekel.mjs), nur von vorn: Rahmen
+   170 x 272, Boden bei 268, eine Einheit dort sind 84 hier (idtX, idtY). Der Kopf hat eigene, groessere
+   Einheiten (idtKx, idtKy). Garn ist immer dasselbe Mittel: dunkler Rand, Farbe, darueber die Drehung
+   als kurze Striche. Licht kommt von links oben. */
 
 /** @param {string} h @returns {number[]} */
 function idtRgb(h){ return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
 /** @param {string} a @param {string} b @param {number} t 0 = a, 1 = b */
 function idtMisch(a, b, t){ const x = idtRgb(a), y = idtRgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
-/** Farbe, wie sie auf Holz stehen bleibt: etwas Holz scheint immer durch. @param {string} c */
-function idtLack(c){ return idtMisch(c, '#A07B52', .14); }
 /** @param {string} c @param {number} t */
 function idtTief(c, t){ return idtMisch(c, '#1F140D', t); }
 /** @param {string} c @param {number} t */
-function idtHell(c, t){ return idtMisch(c, '#FFEBCB', t); }
+function idtHell(c, t){ return idtMisch(c, '#FFF3DF', t); }
 
-/** @type {Record<string,{d:string,b:number,o:number,u:number}>} */
-const IDT_KOPF = {
-  rund:   { b: 40, o: 54, u: 139, d: 'M100 53C126 53 141 71 140 97C139 122 122 139 100 139C78 139 61 122 60 97C59 71 74 53 100 53Z' },
-  lang:   { b: 35, o: 45, u: 146, d: 'M100 44C123 44 135 62 135 92C135 122 121 146 100 146C79 146 65 122 65 92C65 62 77 44 100 44Z' },
-  kantig: { b: 39, o: 54, u: 141, d: 'M78 53L122 53C133 54 139 62 139 74L138 111C136 124 130 133 118 141L82 141C70 133 64 124 62 111L61 74C61 62 67 54 78 53Z' },
-  schmal: { b: 31, o: 49, u: 145, d: 'M100 48C120 48 131 65 131 90C131 110 116 145 100 145C84 145 69 110 69 90C69 65 80 48 100 48Z' },
-};
-
-/** Laengsmaserung ueber ein Rechteck. @param {() => number} z @param {number} x @param {number} y @param {number} w @param {number} h @param {number} n */
-function idtMaser(z, x, y, w, h, n){
-  let d = '';
-  const r = (/** @type {number} */ v) => v.toFixed(1);
-  for (let i = 0; i < n; i++){
-    const a = x + w * (i + .2 + z() * .6) / n, s = (z() - .5) * 9, von = y + (z() < .3 ? z() * h * .5 : -2), bis = y + (z() < .3 ? h * (.5 + z() * .5) : h + 2), l = bis - von;
-    d += `M${r(a)} ${r(von)}C${r(a + s)} ${r(von + l * .3)} ${r(a - s)} ${r(von + l * .66)} ${r(a + s * .4)} ${r(bis)}`;
+/** Breite und Hoehe der Koepfe. @type {Record<string,number[]>} */
+const IDT_KOPF = { rund: [1.08, .98], lang: [.93, 1.17], kantig: [1, 1.06], schmal: [.93, 1.06], oval: [.97, 1.12] };
+const IDT_KE = 104.2, IDT_KM = 76.5;   // Kopfeinheit und Kopfmitte in Bildpunkten
+/** @param {number} v */
+function idtN(v){ return String(Math.round(v * 10) / 10); }
+/** @param {number} x */ function idtX(x){ return 100 + x * 84; }
+/** @param {number} y */ function idtY(y){ return 268 - y * 84; }
+/** Weiche Linie durch Punkte. @param {number[][]} p @param {boolean} [koerper] sonst Kopfeinheiten */
+function idtBogen(p, koerper){
+  const q = p.map(([x, y]) => koerper ? [idtX(x), idtY(y)] : [100 + x * IDT_KE, IDT_KM - y * IDT_KE]);
+  let d = `M${idtN(q[0][0])} ${idtN(q[0][1])}`;
+  for (let i = 0; i < q.length - 1; i++){
+    const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], e = q[Math.min(q.length - 1, i + 2)];
+    d += `C${idtN(b[0] + (c[0] - a[0]) / 6)} ${idtN(b[1] + (c[1] - a[1]) / 6)} ${idtN(c[0] - (e[0] - b[0]) / 6)} ${idtN(c[1] - (e[1] - b[1]) / 6)} ${idtN(c[0])} ${idtN(c[1])}`;
   }
   return d;
 }
-/** Kurze Hohleisenschnitte. @param {number[][]} l Strecken x1,y1,x2,y2, Durchhang @param {string} f @param {number} b @param {number} [o] */
-function idtKerben(l, f, b, o){
-  return `<path d="${l.map(([a, c, e, g, k]) => `M${a} ${c}Q${(a + e) / 2 + (k || 0)} ${(c + g) / 2 + (k || 0) * .3} ${e} ${g}`).join('')}" fill="none" stroke="${f}" stroke-width="${b}" stroke-linecap="round" opacity="${o || .5}"/>`;
+/** Garn: ein Weg als gedrehter Faden. @param {string} d @param {string} c Farbe @param {number} b Dicke */
+function idtGarn(d, c, b){
+  return !d ? '' : `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${idtTief(c, .5)}" stroke-width="${idtN(b + 1.1)}"/><path d="${d}" stroke="${c}" stroke-width="${idtN(b)}"/><path d="${d}" stroke="${idtTief(c, .42)}" stroke-width="${idtN(b * .92)}" stroke-linecap="butt" stroke-dasharray=".8 ${idtN(Math.max(1.6, b * .55))}" opacity=".5"/></g>`;
+}
+/** Viele Straehnen in drei Toenen, damit das Haar Tiefe hat. @param {string[]} l @param {string} c @param {number} b */
+function idtStraehnen(l, c, b){
+  const hell = idtRgb(c).reduce((a, b) => a + b, 0) < 170 ? .22 : .12;
+  return [idtTief(c, .26), idtHell(c, hell * .4), idtHell(c, hell)].map((f, k) => idtGarn(l.filter((_, i) => i % 3 === k).join(''), f, b)).join('');
 }
 
 /** Haare. hinten liegt hinter Kopf und Schultern. @param {IdtFigur} f @returns {{hinten:string,vorn:string}} */
 function idtHaar(f){
-  const c = idtLack(f.haarfarbe), t = idtTief(c, .34), h = idtHell(c, .2), haut = idtLack(f.haut);
-  /** @param {string} d */
-  const masse = d => `<path d="${d}" fill="${c}"/>`;
-  const strich = (/** @type {number[][]} */ l, b = 1.7) => idtKerben(l, t, b, .75) + idtKerben(l.map(([a, y, e, g, k]) => [a - 2.2, y - .6, e - 2.2, g - .6, k]), h, b * .6, .5);
-  const deckel = 'M57 98C52 62 68 40 100 40C132 40 148 62 143 98L137.5 96C138 84 134 76 127 71C110 77 90 77 73 71C66 76 62 84 62.5 96Z';
+  const [kb, kh] = IDT_KOPF[f.kopf], c = idtTief(f.haarfarbe, .06), z = idtZufall('haar' + f.haar + f.haarfarbe), top = .62 * kh, um = (/** @type {number} */ a, /** @type {number} */ b) => a + (b - a) * z();
+  /** Kappe bis zur Haarlinie. @param {number} y vorn @param {number} s an den Seiten @param {number} r */
+  const kappe = (y, s, r) => `<path d="${idtBogen([[-.60 * kb * r, s], [-.60 * kb * r, .12], [-.52 * kb * r, .34 * kh], [-.30 * kb * r, .545 * kh * r], [0, .62 * kh * r], [.30 * kb * r, .545 * kh * r], [.52 * kb * r, .34 * kh], [.60 * kb * r, .12], [.60 * kb * r, s], [.53 * kb, y - .13], [.40 * kb, y - .02], [.2 * kb, y + .015], [0, y + .02], [-.2 * kb, y + .015], [-.40 * kb, y - .02], [-.53 * kb, y - .13], [-.60 * kb * r, s]])}Z" fill="${idtTief(c, .35)}"/>`;
+  /** Dunkler Grund hinter dem Kopf, damit zwischen Haar und Kopf nichts durchscheint. @param {number} b @param {number} u unten */
+  const grund = (b, u) => `<path d="${idtBogen([[-b, u], [-b * 1.02, .1], [-b * .86, .42 * kh], [-.30 * kb, top + .06], [0, top + .04], [.30 * kb, top + .06], [b * .86, .42 * kh], [b * 1.02, .1], [b, u]])}Z" fill="${idtTief(c, .45)}"/>`;
+  /** @type {string[]} */ const l = [];
   switch (f.haar){
-    case 'stoppel': return { hinten: '', vorn: `<path d="M48 100L48 40L152 40L152 100L140 95C137 83 131 74 124 70C110 74 90 74 76 70C69 74 63 83 60 95Z" fill="${idtMisch(c, haut, .3)}"/>`
-      + `<path d="${[[74, 62], [82, 57], [91, 55], [101, 54], [111, 56], [120, 60], [128, 66], [70, 72], [80, 66], [90, 63], [100, 62], [110, 64], [119, 68], [66, 82], [134, 80], [131, 74], [86, 70], [105, 70]].map(([x, y]) => `M${x} ${y}l1.4 3`).join('')}" stroke="${t}" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>` };
-    case 'kurz': return { hinten: '', vorn: masse(deckel) + `<path d="M100 40C132 40 148 62 143 98L137.5 96C138 84 134 76 127 71L112 74Z" fill="${t}" opacity=".45"/>`
-      + strich([[70, 52, 66, 72, -2], [81, 46, 78, 72, -2], [93, 43, 92, 74, -1], [106, 43, 107, 74, 1], [118, 46, 121, 71, 2], [130, 53, 134, 74, 2]]) };
-    case 'scheitel': return { hinten: '', vorn: masse('M57 99C51 64 64 42 84 41C92 35 132 36 144 64C147 76 146 88 143 99L137.5 96C138 88 137 82 134 77C114 80 92 74 79 58C77 69 64 76 62.5 96Z')
-      + `<path d="M79 58C92 74 114 80 134 77C137 82 138 88 137.5 96L143 99C146 88 147 76 144 64C128 72 98 66 82 44Z" fill="${t}" opacity=".32"/>`
-      + strich([[86, 45, 134, 62, -7], [84, 50, 136, 70, -5], [90, 41, 128, 50, -4], [76, 47, 65, 74, -3], [70, 52, 61, 82, -3]]) };
-    case 'wuschel': return { hinten: '', vorn: masse('M55 100C47 88 50 78 47 70L56 68C52 58 58 50 57 43L68 48C70 38 80 36 84 28L93 37C100 30 112 31 118 26L121 38C130 36 136 41 145 40L141 52C148 56 148 64 154 69L145 74C150 84 146 92 144 101L137.5 97C139 90 137 85 133 79L126 83L122 72L112 81L104 71L94 81L86 71L77 81L72 74C66 80 63 88 62.5 97Z')
-      + `<path d="M118 26L121 38C130 36 136 41 145 40L141 52C148 56 148 64 154 69L145 74C150 84 146 92 144 101L137.5 97C139 90 137 85 133 79L126 83L122 72Z" fill="${t}" opacity=".38"/>`
-      + strich([[60, 56, 64, 78, -3], [72, 48, 76, 72, -4], [85, 38, 88, 66, -4], [98, 40, 103, 66, 4], [113, 38, 112, 70, 4], [127, 45, 122, 68, 4], [138, 55, 132, 74, 3]], 2) };
+    case 'glatze': return { hinten: '', vorn: '' };
+    case 'stoppel': return { hinten: '', vorn: kappe(.325, .02, 1.045) + `<path d="${Array.from({ length: 150 }, () => { const a = um(-1.35, 1.35), r = Math.sqrt(z()), x = Math.sin(a) * r * .58 * kb, y = .34 + z() * (Math.sqrt(Math.max(0, 1 - (x / (.62 * kb)) ** 2)) * .64 * kh - .34); return `M${idtN(100 + x * IDT_KE)} ${idtN(IDT_KM - y * IDT_KE)}l${idtN(x * 3)} -3.4`; }).join('')}" stroke="${idtHell(c, .16)}" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>` };
+    case 'kurz':
+      for (let i = 0; i < 26; i++){ const u = i / 25 * 2 - 1, v = Math.max(0, 1 - Math.abs(u) * 1.35), x = Math.sin(u * 1.45) * .60 * kb; l.push(idtBogen([[u * .10 + .04, top + .02], [x * .55, top * (1 - .16 * u * u) + .06], [x * .96, .40 * kh - .30 * u * u + .07 + v * .06], [x * 1.02 + v * .05, (v ? .375 : .06) - (v ? 0 : (Math.abs(u) - .74) * .5) + v * .07 + um(-.02, .02)]])); }
+      return { hinten: '', vorn: kappe(.36, .02, 1.05) + idtStraehnen(l, c, 5.6) };
+    case 'scheitel':
+      for (let i = 0; i < 13; i++){ const u = i / 12; l.push(idtBogen([[-.24, top + .01], [-.34 - u * .10, top + .02 - u * .05], [-.52 * kb - u * .03, .30 + .1 * (1 - u)], [-.63 * kb, .16 - u * .16 + um(-.03, .03)]])); }
+      for (let i = 0; i < 30; i++){ const u = i / 29, x = -.16 + .76 * u, h = .03 + .08 * u, y = .45 - .18 * Math.max(0, Math.min(1, (x - .15) / .42)) - (f.zerzaust ? .10 : 0) + um(-.02, .03); l.push(idtBogen([[-.24, top + .01], [-.24 + (x + .24) * .3, top + h], [-.24 + (x + .24) * .72, top + h * .5 - u * .04], [x * kb + .02, (top + y) / 2 + .05], [x * kb + .06, y - .02]])); }
+      for (let i = 0; i < 8; i++) l.push(idtBogen([[.10, top + .08], [.45 * kb, top - .05], [.61 * kb + i * .004, .28], [.635 * kb, .12 - i * .03]]));
+      if (f.zerzaust) for (let i = 0; i < 7; i++) l.push(idtBogen([[.52 * kb, .34 - i * .02], [.66 * kb, .22 - i * .02], [.78 * kb + um(0, .06), .20 + um(-.05, .08)]]));
+      return { hinten: '', vorn: kappe(.42, .02, 1.05) + idtStraehnen(l, c, 5.2) };
+    case 'wuschel':
+      for (let i = 0; i < 78; i++){ const a = um(-1.75, 1.75), r = um(.40, .62), x = Math.sin(a) * r * kb, y = Math.max(.33 - Math.abs(a) * .12, Math.cos(a) * r * kh), w = um(-1, 1); l.push(idtBogen([[x * .9, y * .95], [x * 1.02 + w * .03, y + .07], [x * 1.12 + w * .10, y + um(.02, .13)], [x * 1.14 + w * .17, y + um(-.05, .09)]])); }
+      return { hinten: '', vorn: kappe(.34, -.10, 1.09) + idtStraehnen(l, c, 4.4) };
     case 'locken': {
-      const k = [[62, 86, 9], [58, 71, 10], [64, 57, 11], [75, 46, 12], [89, 39, 12], [104, 37, 12], [119, 41, 12], [131, 50, 12], [140, 63, 11], [143, 77, 10], [139, 90, 8], [72, 66, 9], [84, 58, 11], [98, 56, 11], [112, 58, 11], [125, 64, 9]];
-      return { hinten: '', vorn: k.map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r + 1.2}" fill="${t}"/><circle cx="${x - .8}" cy="${y - 1}" r="${r}" fill="${x > 118 ? idtTief(c, .14) : c}"/><path d="M${x - r * .5} ${y + r * .1}a${r * .5} ${r * .5} 0 1 1 ${r * .7} ${r * .42}" fill="none" stroke="${i % 3 ? t : h}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`).join('') };
+      let k = ''; for (let i = 0; i < 46; i++){ const a = i * 2.39996, r = Math.sqrt((i + .5) / 46), x = Math.sin(a) * r * .66 * kb, y = .30 + (Math.cos(a) * r * .5 + .5) * (Math.sqrt(Math.max(0, 1 - (x / (.70 * kb)) ** 2)) * .72 * kh - .30) - (Math.abs(x) > .48 * kb ? um(.05, .34) : 0), q = um(.052, .072) * IDT_KE, cx = 100 + x * IDT_KE, cy = IDT_KM - y * IDT_KE; k += `M${idtN(cx + q)} ${idtN(cy)}a${idtN(q)} ${idtN(q)} 0 1 1 ${idtN(-q * .5)} ${idtN(-q * .85)}a${idtN(q * .55)} ${idtN(q * .55)} 0 1 1 ${idtN(-q * .3)} ${idtN(q * .95)}`; }
+      return { hinten: '', vorn: kappe(.33, -.12, 1.10) + idtGarn(k, c, 4.6) };
     }
-    case 'lang': return { hinten: `<path d="M52 92C46 52 66 38 100 38C134 38 154 52 148 92C150 130 156 160 152 190L128 198L72 198L48 190C44 160 50 130 52 92Z" fill="${idtTief(c, .3)}"/>`,
-      vorn: masse('M54 128C46 72 60 39 100 39C140 39 154 72 146 128C148 150 150 166 148 184L135 186C138 150 141 118 134 92C126 86 108 74 100 56C92 74 74 86 66 92C59 118 62 150 65 186L52 184C50 166 52 150 54 128Z')
-      + `<path d="M100 39C140 39 154 72 146 128C148 150 150 166 148 184L135 186C138 150 141 118 134 92C126 86 108 74 100 56Z" fill="${t}" opacity=".32"/>`
-      + strich([[95, 45, 62, 88, -9], [90, 42, 57, 100, -10], [105, 45, 138, 88, 9], [110, 42, 143, 100, 10], [58, 108, 58, 180, -2], [142, 108, 142, 180, 2]]) };
-    case 'zopf': return { hinten: '', vorn: masse('M57 100C52 62 68 41 100 41C132 41 148 62 143 100L137.5 97C138 80 126 66 100 62C74 66 62 80 62.5 97Z')
-      + strich([[96, 45, 62, 86, -8], [92, 43, 58, 94, -11], [104, 45, 138, 86, 8], [108, 43, 142, 94, 11], [100, 43, 100, 61, 0]])
-      + [[143, 112, 9], [147, 127, 10], [149, 143, 10], [149, 159, 9.5], [147, 174, 8.5]].map(([x, y, r]) => `<path d="M${x - r} ${y - 6}Q${x} ${y - 12} ${x + r} ${y - 6}Q${x + r + 1} ${y + 5} ${x} ${y + 10}Q${x - r - 1} ${y + 5} ${x - r} ${y - 6}Z" fill="${c}"/><path d="M${x} ${y - 8}Q${x + r + 3} ${y - 2} ${x} ${y + 10}Q${x + 2} ${y} ${x} ${y - 8}Z" fill="${t}" opacity=".7"/>`).join('')
-      + `<path d="M140.5 185L151.5 185L150 201Q146 205 142.5 200Z" fill="${c}"/><path d="M140 180.5L152.5 180.5L152 187L140.5 187Z" fill="${idtHell(idtLack(f.farbe), .25)}"/>` };
-    case 'dutt': return { hinten: '', vorn: `<ellipse cx="101" cy="31" rx="19" ry="16.5" fill="${t}"/><ellipse cx="99.5" cy="29.5" rx="18" ry="15.5" fill="${c}"/>` + strich([[86, 26, 112, 24, 3], [85, 33, 114, 32, 3], [92, 40, 110, 39, 1]])
-      + masse('M57 98C52 62 68 42 100 42C132 42 148 62 143 98L137.5 95C137 78 124 65 100 62C76 65 63 78 62.5 95Z') + strich([[96, 46, 62, 84, -8], [90, 45, 58, 92, -10], [104, 46, 138, 84, 8], [110, 45, 142, 92, 10], [100, 45, 100, 61, 0]]) };
-    case 'mittelscheitel': return { hinten: `<path d="M54 78C54 52 74 42 100 42C126 42 146 52 146 78L147 104C141 111 134 113 128 112L72 112C66 113 59 111 53 104Z" fill="${idtTief(c, .36)}"/>`,
-      vorn: masse('M100 42C116 33 141 42 148 64C153 80 148 88 150 98C150 103 147 107 142 109C143 104 138 103 137 97C136 90 129 88 121 82C111 74 104 66 100 55C96 66 89 74 79 82C71 88 64 90 63 97C62 103 57 104 58 109C53 107 50 103 50 98C52 88 47 80 52 64C59 42 84 33 100 42Z')
-      + `<path d="M100 42C116 33 141 42 148 64C153 80 148 88 150 98C150 103 147 107 142 109C143 104 138 103 137 97C136 90 129 88 121 82C111 74 104 66 100 55Z" fill="${t}" opacity=".3"/>`
-      + strich([[95, 45, 74, 76, -9], [90, 42, 63, 82, -12], [82, 42, 56, 92, -12], [105, 45, 126, 76, 9], [110, 42, 137, 82, 12], [118, 42, 144, 92, 12], [54, 84, 55, 103, -3], [146, 84, 145, 103, 3]]) };
-    default: return { hinten: '', vorn: `<path d="M74 62L96 56L104 64L82 72Z" fill="${idtHell(haut, .3)}" opacity=".45"/>` };
+    case 'zopf': case 'dutt': {
+      const dutt = f.haar === 'dutt', hut = f.extra === 'kappe' || f.extra === 'muetze', kx = dutt ? 0 : .10; for (let i = 0; i < 27; i++){ const u = i / 26 * 2 - 1, x = Math.sin(u * 1.45) * .585 * kb, y = .385 - .07 * u * u - Math.max(0, Math.abs(u) - .62) * .95; l.push(idtBogen([[x, y], [x * .90 + kx * .1, y + (top - y) * .55], [x * .45 + kx * .5, top + .015 - u * u * .03], [kx, top + (dutt ? .05 : .01)]])); }
+      const haar = kappe(.38, -.06, 1.03) + idtStraehnen(l, c, 4.6);
+      if (dutt){ const bx = hut ? .62 * kb : 0, by = hut ? -.22 : top + .17, w = Array.from({ length: 9 }, (_, i) => { const a = i * .7; return idtBogen([[bx - .19 * Math.cos(a), by - .15 * Math.sin(a)], [bx + .05 * Math.sin(a), by + .09 * Math.cos(a)], [bx + .19 * Math.cos(a), by + .15 * Math.sin(a)]]); }), b = `<ellipse cx="${idtN(100 + bx * IDT_KE)}" cy="${idtN(IDT_KM - by * IDT_KE)}" rx="${hut ? 15 : 21}" ry="${hut ? 14 : 18.5}" fill="${idtTief(c, .3)}"/>` + (hut ? '' : idtStraehnen(w, c, 4.6)); return { hinten: b, vorn: haar }; }
+      const s = Array.from({ length: 13 }, (_, i) => { const w = i * .5; return idtBogen([[.46 * kb, .16], [.70 + .02 * Math.sin(w), .20 + .05 * Math.cos(w)], [.83 + .05 * Math.sin(w + 1), .03], [.84 + .06 * Math.sin(w * 1.7), -.22], [.80 + .07 * Math.sin(w * 2.3), -.48 - um(0, .10)]]); });
+      return { hinten: idtStraehnen(s, c, 4.6), vorn: haar };
+    }
+    case 'lang': {
+      /** @type {string[]} */ const h = []; for (let i = 0; i < 26; i++){ const u = i / 25 * 2 - 1, x = u * .74 * kb, w = um(-.05, .05); h.push(idtBogen([[u * .2, top], [x * .9, .2], [x * 1.05 + w, -.25], [x * 1.12 - w, -.62], [x * 1.05 + w, -.96 + um(-.08, .08)]])); }
+      [-1, 1].forEach(s => { for (let i = 0; i < 17; i++){ const u = i / 16, w = Math.sin(i * 1.9) * .05, x = .60 + u * .26; l.push(idtBogen([[-.09, top + .01], [-.09 + s * .24, top + .10 - u * .02], [s * (.44 + u * .08) * kb, top - .04 + u * .03], [s * (x + .01) * kb, .20], [s * (x + w) * kb, -.16], [s * (x + .03 - w) * kb, -.46], [s * (x - .03 + w) * kb, -.72 + um(-.05, .05)], [s * (x - .02 - w) * kb, -.96 + um(-.12, .14)]])); } });
+      [[.10, .37], [.22, .33], [.34, .28], [.45, .19], [.02, .42], [-.22, .37], [-.34, .29], [-.45, .19]].forEach(([x, y]) => l.push(idtBogen([[-.09, top + .02], [-.09 + (x + .09) * .5, top + .04], [x, (top + y) / 2 + .04], [x + (x > 0 ? .06 : -.06), y]])));
+      return { hinten: grund(.76 * kb, -.5) + idtStraehnen(h, idtTief(c, .25), 6), vorn: idtStraehnen(l, c, 4.7) };
+    }
+    default: {
+      /** @type {string[]} */ const h = []; for (let i = 0; i < 20; i++){ const u = i / 19 * 2 - 1, x = u * .66 * kb; h.push(idtBogen([[u * .2, top], [x, .15], [x * 1.05, -.15], [x * 1.0, -.38 + um(-.05, .05)]])); }
+      [-1, 1].forEach(s => { for (let i = 0; i < 17; i++){ const u = i / 16, w = Math.sin(i * 1.7) * .02; l.push(idtBogen([[s * .01, top + .02], [s * .16, top + .12 - u * .02], [s * (.38 + u * .06) * kb, top + .03], [s * (.565 + u * .06) * kb, .34], [s * (.655 + u * .07 + w) * kb, .10 - u * .06], [s * (.68 + u * .09 - w) * kb, (i % 4 ? -.10 : .05) - u * .14 + um(-.04, .04)]])); } });
+      [[.13, .40], [.25, .35], [.36, .36], [-.24, .36], [-.35, .37]].forEach(([x, y]) => l.push(idtBogen([[x > 0 ? .02 : -.02, top + .03], [x * .5, top + .07], [x, top - .10], [x * 1.16, y]])));
+      return { hinten: grund(.70 * kb, -.2) + idtStraehnen(h, idtTief(c, .3), 6), vorn: idtStraehnen(l, c, 5.4) };
+    }
   }
 }
 
-/** Kopfbedeckung, sitzt ueber den Haaren. @param {IdtFigur} f */
-function idtHut(f){
-  const c = idtTief(idtLack(f.farbe), .22), t = idtTief(c, .3), h = idtHell(c, .16);
-  if (f.extra === 'kappe') return `<path d="M56 76C54 48 74 33 100 33C126 33 146 48 144 76C116 66 84 66 56 76Z" fill="${c}"/><path d="M104 33C128 34 146 49 144 76C134 72 122 70 110 69Z" fill="${t}" opacity=".5"/>`
-    + `<path d="M52 77C74 63 126 63 148 77C152 82 149 86 144 85C116 75 84 75 56 85C51 86 48 82 52 77Z" fill="${t}"/><path d="M53 76.5C75 64 125 64 147 76.5C124 69 76 69 53 76.5Z" fill="${h}"/>`
-    + idtKerben([[100, 35, 100, 64, 0], [82, 37, 74, 67, -4], [118, 37, 126, 67, 4]], t, 1.3, .8) + `<ellipse cx="100" cy="33.5" rx="4" ry="2.6" fill="${t}"/>`;
-  if (f.extra === 'muetze') return `<path d="M58 74C54 46 74 27 100 27C126 27 146 46 142 74Z" fill="${c}"/><path d="M106 27C128 29 146 47 142 74L118 74Z" fill="${t}" opacity=".45"/>` + idtKerben([[100, 29, 100, 66, 0], [87, 31, 82, 66, -4], [74, 38, 67, 66, -4], [113, 31, 118, 66, 4], [126, 38, 133, 66, 4]], t, 2, .6)
-    + `<path d="M53 68C80 60 120 60 147 68L148 84C120 76 80 76 52 84Z" fill="${h}"/>` + idtKerben([60, 69, 78, 87, 96, 105, 114, 123, 132, 141].map(x => { const o = Math.pow((x - 100) / 47, 2) * 6; return [x, 63 + o, x, 77 + o, 0]; }), t, 1.8, .55);
-  return '';
+/** Kopfbedeckung, sitzt ueber den Haaren. @param {IdtFigur} f @param {string} id */
+function idtHut(f, id){
+  if (f.extra !== 'kappe' && f.extra !== 'muetze') return '';
+  const [kb, kh] = IDT_KOPF[f.kopf], c = idtTief(f.farbe, f.extra === 'kappe' ? .32 : .2), y = .27;
+  const dom = `<path d="${idtBogen([[-.635 * kb, y - .05], [-.60 * kb, .42 * kh], [-.37 * kb, (f.extra === 'kappe' ? .62 : .69) * kh], [0, (f.extra === 'kappe' ? .705 : .82) * kh], [.37 * kb, (f.extra === 'kappe' ? .62 : .69) * kh], [.60 * kb, .42 * kh], [.635 * kb, y - .05]])}L${idtN(100 - .635 * kb * IDT_KE)} ${idtN(IDT_KM - (y - .05) * IDT_KE)}Z"`;
+  const kuppel = `${dom} fill="${c}"/>${dom} fill="url(#${id}m)"/>${dom} fill="url(#${id}l)"/>`;
+  if (f.extra === 'kappe') return kuppel + idtGarn([-.36, 0, .36].map(x => idtBogen([[x * kb, y + .02], [x * .8 * kb, .50 * kh], [0, .70 * kh]])).join(''), idtTief(c, .2), 1.6)
+    + `<path d="${idtBogen([[-.50 * kb, y - .05], [-.30 * kb, y + .055], [0, y + .085], [.30 * kb, y + .055], [.50 * kb, y - .05], [.42 * kb, y - .075], [0, y - .045], [-.42 * kb, y - .075], [-.50 * kb, y - .05]])}Z" fill="${idtTief(c, .3)}"/>` + idtGarn(idtBogen([[-.50 * kb, y - .055], [-.25 * kb, y - .05], [0, y - .04], [.25 * kb, y - .05], [.50 * kb, y - .055]]), idtTief(c, .12), 3.4)
+    + `<circle cx="100" cy="${idtN(IDT_KM - .705 * kh * IDT_KE)}" r="4" fill="${idtTief(c, .25)}"/>`;
+  const by = IDT_KM - (.80 * kh + .10) * IDT_KE, b = idtHell(f.farbe, .12);
+  let r = ''; for (let i = 0; i < 40; i++){ const a = i * 2.39996, q = 14 * Math.sqrt((i + 1) / 40); r += `M${idtN(100 + Math.cos(a) * q * .55)} ${idtN(by + Math.sin(a) * q * .55)}L${idtN(100 + Math.cos(a) * (q + 2))} ${idtN(by + Math.sin(a) * (q + 2))}`; }
+  const band = `<path d="${idtBogen([[-.68 * kb, y - .06], [-.69 * kb, y + .10], [-.35 * kb, y + .165], [0, y + .18], [.35 * kb, y + .165], [.69 * kb, y + .10], [.68 * kb, y - .06], [.35 * kb, y + .0], [0, y + .015], [-.35 * kb, y + .0], [-.68 * kb, y - .06]])}Z" fill="${idtTief(f.farbe, .04)}"/>`;
+  return kuppel + band + `<path d="${Array.from({ length: 23 }, (_, i) => { const x = (i - 11) / 11 * .63 * kb, u = Math.abs(i - 11) / 11; return `M${idtN(100 + x * IDT_KE)} ${idtN(IDT_KM - (y + .165 - u * u * .07) * IDT_KE)}l0 ${idtN((.145 - u * u * .01) * IDT_KE)}`; }).join('')}" stroke="${idtTief(f.farbe, .38)}" stroke-width="1.7" opacity=".6"/><circle cx="100" cy="${idtN(by)}" r="14" fill="${idtTief(b, .3)}"/><path d="${r}" stroke="${b}" stroke-width="3" stroke-linecap="round"/>`;
 }
 
-/** Bart, am Kinn ausgerichtet. @param {IdtFigur} f */
+/** Bart aus kurzen Faeden. @param {IdtFigur} f */
 function idtBart(f){
-  const c = idtLack(f.bartfarbe || f.haarfarbe), t = idtTief(c, .36), haut = idtLack(f.haut);
-  // Henri: schmale Linie ueber der Lippe, an den Mundwinkeln hinunter in den Kinnbart, Wangen frei
-  if (f.bart === 'henri') return `<path d="M100 115.5C93 111.5 82 113 78 119.5C75.5 125 76 132 80 138C85 146 92 149 100 149C108 149 115 146 120 138C124 132 124.5 125 122 119.5C118 113 107 111.5 100 115.5ZM100 119C107 116 114 117 117 121.5C119 126 118 130 114.5 132.5C106 129 94 129 85.5 132.5C82 130 81 126 83 121.5C86 117 93 116 100 119Z" fill="${c}" fill-rule="evenodd"/><path d="M102 130C108 130 112 131 114.5 132.5C118 130 119 126 117 121.5L122 119.5C124.5 125 124 132 120 138C115 146 108 149 101 149Z" fill="${t}" opacity=".38"/>`
-    + idtKerben([[88, 134, 90, 146, 0], [95, 133, 96, 148, 0], [101, 132, 101, 148, 0], [107, 133, 106, 148, 0], [113, 134, 111, 145, 0], [88, 114, 81, 120, 0], [112, 114, 119, 120, 0]], t, 1.2, .6);
-  const schnauz = `<path d="M100 114C92 108 79 111 74 122C83 126 94 124 100 119C106 124 117 126 126 122C121 111 108 108 100 114Z" fill="${c}"/>` + idtKerben([[92, 114, 80, 121, 0], [96, 116, 88, 122, 0], [108, 114, 120, 121, 0], [104, 116, 112, 122, 0]], t, 1.3, .7);
-  if (f.bart === 'schnauz') return schnauz;
-  if (f.bart === 'ziege') return schnauz + `<path d="M88 131C94 134 106 134 112 131L108 149C105 156 95 156 92 149Z" fill="${c}"/><path d="M101 134L112 131L108 149C106 153 103 154 101 154Z" fill="${t}" opacity=".5"/>` + idtKerben([[95, 135, 96, 150, 0], [100, 135, 100, 153, 0], [105, 135, 104, 150, 0]], t, 1.2, .7);
-  if (f.bart === 'voll') return `<path d="M59 97C57 130 72 158 100 160C128 158 143 130 141 97C137 108 131 113 124 112C116 106 107 108 100 112C93 108 84 106 76 112C69 113 63 108 59 97Z" fill="${c}"/><path d="M106 160C130 155 143 130 141 97C137 108 131 113 124 112L118 134Z" fill="${t}" opacity=".42"/>`
-    + idtKerben([[66, 115, 74, 138, -2], [75, 118, 83, 148, -2], [86, 134, 91, 155, -1], [100, 136, 100, 157, 0], [114, 134, 109, 155, 1], [125, 118, 117, 148, 2], [134, 115, 126, 138, 2], [84, 114, 78, 121, 0], [116, 114, 122, 121, 0]], t, 1.6, .7);
-  if (f.bart === 'stoppeln') return `<path d="M61 104C64 126 80 139 100 139C120 139 136 126 139 104C132 114 124 115 116 112C106 109 94 109 84 112C76 115 68 114 61 104Z" fill="${idtMisch(c, haut, .55)}" opacity=".7"/>`
-    + `<path d="${[[70, 116], [76, 122], [83, 118], [82, 128], [90, 131], [98, 134], [107, 132], [115, 129], [118, 119], [124, 123], [130, 116], [92, 114], [108, 114]].map(([x, y]) => `M${x} ${y}l.8 2.6`).join('')}" stroke="${t}" stroke-width="1.3" stroke-linecap="round" opacity=".5"/>`;
-  return '';
+  const c = f.bartfarbe || f.haarfarbe, z = idtZufall('bart' + c); let r = '';
+  /** @param {number} n @param {(u:number) => number[]} ort @param {number} lang @param {number} b */
+  const fransen = (n, ort, lang, b) => idtGarn(Array.from({ length: n }, (_, i) => { const [x, y] = ort(Math.min(1, Math.max(0, (i + (z() - .5) * .5) / (n - 1)))), h = lang * (.75 + z() * .5); return idtBogen([[x, y], [x * 1.03, y - h * .5], [x * 1.01, y - h]]); }).join(''), c, b);
+  if (f.bart === 'voll') for (let k = 0; k < 4; k++) r += fransen(27 - k * 2, u => { const a = -1.25 + u * 2.5; return [Math.sin(a) * (.52 - k * .045), -.10 - k * .06 - .24 * Math.cos(a)]; }, .11, 3.6);
+  if (f.bart === 'henri' || f.bart === 'ziege') for (let k = 0; k < 3; k++) r += fransen(8 - k, u => [(u - .5) * (.23 - k * .035), -.315 - k * .045 - .02 * Math.cos((u - .5) * Math.PI)], .085, 3);
+  if (['schnauz', 'henri', 'voll'].includes(f.bart)) r += idtGarn([-1, 1].map(s => Array.from({ length: f.bart === 'henri' ? 2 : 3 }, (_, i) => idtBogen([[s * .02, -.158 - i * .018], [s * .08, -.156 - i * .02], [s * .15, -.19 - i * .018], [s * (.185 + i * .01), -.235 - i * .012]])).join('')).join(''), c, f.bart === 'henri' ? 2.4 : 3.8);
+  return r;
 }
 
 /** Der ganze Kopf samt Haaren, Bart, Brille und Hut. Dieselbe Zeichnung dient als Maske.
  *  @param {IdtFigur} f @param {string} id @returns {{hinten:string,vorn:string}} */
 function idtKopfSvg(f, id){
-  const m = IDT_KOPF[f.kopf], c = idtLack(f.haut), t = idtTief(c, .2), tt = idtTief(c, .42), h = idtHell(c, .26), z = idtZufall(id + f.haut + f.kopf);
-  const q = m.b / 40, ay = m.o + (m.u - m.o) * .475, ax = 16.5 * q + 1, ny = ay + 1, my = m.u - 17, br = idtTief(idtLack(f.haar === 'glatze' && f.haarfarbe === '#D8D3C8' ? '#8E8A84' : f.haarfarbe), .12);
-  const oben = `translate(100 ${m.o}) scale(${q.toFixed(3)} 1) translate(-100 -54)`, unten = `translate(100 ${m.u}) scale(${q.toFixed(3)} 1) translate(-100 -139)`;
-  const haar = idtHaar(f), hut = idtHut(f);
-  /** @param {number} s -1 links, 1 rechts */
-  const ohr = s => { const x = 100 + s * (m.b + 1.5); return `<path d="M${x - s * 5} ${ay - 7}C${x + s * 5} ${ay - 12} ${x + s * 8} ${ay - 3} ${x + s * 5} ${ay + 6}C${x + s * 3} ${ay + 13} ${x - s * 3} ${ay + 13} ${x - s * 5} ${ay + 9}Z" fill="${s < 0 ? c : t}"/><path d="M${x} ${ay - 4}Q${x + s * 4} ${ay} ${x} ${ay + 6}" fill="none" stroke="${tt}" stroke-width="1.5" stroke-linecap="round" opacity=".6"/>`; };
-  /** @param {number} s */
-  const auge = s => {
-    const x = 100 + s * ax, k = '#2B1C14', iris = f.augenfarbe ? idtMisch(f.augenfarbe, '#5B4632', .12) : '';
-    /** Farbige Augen: kleine bemalte Scheibe mit Pupille, ohne Weiss - sonst werden es Glotzaugen. @param {number} r @param {number} dy */
-    const bunt = (r, dy) => iris ? `<circle cx="${x}" cy="${ay + dy}" r="${r}" fill="${iris}"/><circle cx="${x}" cy="${ay + dy}" r="${(r * .58).toFixed(1)}" fill="${k}"/>` : '';
-    const hoehle = `<path d="M${x - 9} ${ay - 2}Q${x} ${ay - 10} ${x + 9} ${ay - 2}Q${x} ${ay + 8} ${x - 9} ${ay - 2}Z" fill="${t}" opacity=".5"/>`;
-    if (f.augen === 'schmal') return hoehle + `<path d="M${x - 6.5} ${ay + .5}Q${x} ${ay - 4.8} ${x + 6.5} ${ay + .5}Q${x} ${ay + 4.4} ${x - 6.5} ${ay + .5}Z" fill="${h}"/><path d="M${x - 3.4} ${ay - 1.4}Q${x} ${ay - 3.4} ${x + 3.4} ${ay - 1.4}L${x + 2.6} ${ay + 2.2}Q${x} ${ay + 3} ${x - 2.6} ${ay + 2.2}Z" fill="${k}"/>${bunt(2, .2)}<path d="M${x - 8} ${ay - .5}Q${x} ${ay - 6.4} ${x + 8} ${ay - .8}" fill="none" stroke="${tt}" stroke-width="2" stroke-linecap="round"/>`;
-    if (f.augen === 'muede') return hoehle + `<ellipse cx="${x}" cy="${ay + .5}" rx="4" ry="4.4" fill="${k}"/>${bunt(3, 1.2)}<path d="M${x - 7} ${ay + .6}Q${x} ${ay - 9} ${x + 7} ${ay + .6}Q${x} ${ay - 2} ${x - 7} ${ay + .6}Z" fill="${idtMisch(c, t, .5)}"/><path d="M${x - 6.5} ${ay + .4}Q${x} ${ay - 2} ${x + 6.5} ${ay + .4}" fill="none" stroke="${tt}" stroke-width="1.4" stroke-linecap="round"/><path d="M${x - 5} ${ay + 8}Q${x} ${ay + 10.5} ${x + 5} ${ay + 8}" fill="none" stroke="${tt}" stroke-width="1.1" stroke-linecap="round" opacity=".55"/>`;
-    return hoehle + `<ellipse cx="${x}" cy="${ay}" rx="4.2" ry="5" fill="${k}"/>${bunt(3.3, .3)}<path d="M${x - 6.5} ${ay - 2.5}Q${x} ${ay - 8.5} ${x + 6.5} ${ay - 2.5}" fill="none" stroke="${tt}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>`;
-  };
-  /** @param {number} s */
-  const braue = s => { const x = 100 + s * ax, y = ay - 13, a = f.augen === 'muede' ? 2 : f.augen === 'schmal' ? -1.5 : 0, d = f.brauen === 'dick' ? 2.6 : f.brauen === 'duenn' ? -1.7 : 0; return `<path d="M${x - s * 9} ${y + 2 - a}Q${x} ${y - 4 - d * .7} ${x + s * 9} ${y + 2.5 + a}Q${x} ${y + 1 + d * .3} ${x - s * 9} ${y + 5 - a + d * .8}Z" fill="${br}"/>`; };
-  /** @type {Record<string,number[]>} */ const NASEN = { klein: [16, 5.5, 2.5], knolle: [19, 8.5, 5.5], lang: [27, 6, 3.5], breit: [19, 11, 4] };
-  const [nl, nb, nr] = NASEN[f.nase], nu = ny + nl;
-  const nase = `<path d="M100 ${ny - 5}L${100 - nb} ${nu - nr}Q${100 - nb - 1} ${nu + 2} ${100 - nb * .3} ${nu + 2.5}L${100 + nb * .5} ${nu + 2.5}Q${100 + nb + 1} ${nu + 1} ${100 + nb} ${nu - nr}Z" fill="${h}"/><path d="M100 ${ny - 5}L${100 + 1.5} ${nu - 1}L${100 + nb * .5} ${nu + 2.5}Q${100 + nb + 1} ${nu + 1} ${100 + nb} ${nu - nr}Z" fill="${t}"/><path d="M${100 - nb * .7} ${nu + 2.8}Q100 ${nu + 5.5} ${100 + nb * .8} ${nu + 2.6}" fill="none" stroke="${tt}" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>`;
-  /** @type {Record<string,number[]>} linke Ecke, Mitte, rechte Ecke */ const MUND = { ernst: [.5, 1.5, .5], laecheln: [-1.5, 7.5, -2], schief: [2, 4.5, -4] };
-  const [ml, mm, mr] = MUND[f.mund], mund = `<path d="M${100 - 11 * q} ${my + ml}Q${100 - 1} ${my + mm} ${100 + 11 * q} ${my + mr}" fill="none" stroke="${idtTief(c, .62)}" stroke-width="2" stroke-linecap="round"/><path d="M${100 - 6 * q} ${my + 6}Q100 ${my + 8.5} ${100 + 6 * q} ${my + 5.5}" fill="none" stroke="${t}" stroke-width="2" stroke-linecap="round"/>`;
+  const [kb, kh] = IDT_KOPF[f.kopf], c = f.haut, t = idtTief(c, .3), E = IDT_KE, M = IDT_KM, x = (/** @type {number} */ v) => idtN(100 + v * E), y = (/** @type {number} */ v) => idtN(M - v * E), rx = .62 * kb * E, ry = .62 * kh * E;
+  const haar = idtHaar(f), hut = idtHut(f, id), br = f.brauenfarbe || idtTief(f.haarfarbe === '#D8D3C8' ? '#8E8A84' : f.haarfarbe, .35);
+  /** @param {string} form @param {string} farbe */
+  const wolle = (form, farbe) => `<${form} fill="${farbe}"/><${form} fill="url(#${id}m)"/><${form} fill="url(#${id}l)"/>`;
+  const kugel = `ellipse cx="100" cy="${M}" rx="${idtN(rx)}" ry="${idtN(ry)}"`;
+  const ohren = [-1, 1].map(s => wolle(`ellipse cx="${x(s * .635 * kb)}" cy="${y(-.03)}" rx="7" ry="12.5"`, idtTief(c, .06))).join('');
+  /* Bartschatten: jede Masche eine Spur dunkler oder heller */
+  let schatten = '';
+  if (f.bart === 'stoppeln'){ const z = idtZufall('stoppeln'), bf = f.bartfarbe || f.haarfarbe; for (let r = 0; r < 9; r++) for (let k = -9; k <= 9; k++){ const px = k * .058 + (r % 2) * .029, py = -.20 - r * .052, rand = -.17 - Math.max(0, .24 - Math.abs(px)) * .35; if (py > rand || Math.hypot(px / (.60 * kb), py / (.60 * kh)) > .97 || (Math.abs(px) < .13 && Math.abs(py + .25) < .035)) continue; schatten += `<path d="M${x(px - .03)} ${y(py)}l3 2.6l3 -2.6l0 3.4l-3 2.6l-3 -2.6z" fill="${bf}" opacity="${idtN(.3 + z() * .4)}"/>`; } }
+  const lid = { gross: .34, muede: .5, schmal: .56 }[f.augen] || .34;
+  const auge = (/** @type {number} */ s) => { const ax = 100 + s * .205 * E, ay = M - .05 * E, r = 8.6; return `<circle cx="${idtN(ax)}" cy="${idtN(ay)}" r="${r}" fill="#0C0908"/><circle cx="${idtN(ax - 2.7)}" cy="${idtN(ay + (lid > .4 ? 2 : .4))}" r="2" fill="#FFF6E4"/><path d="M${idtN(ax - r - .8)} ${idtN(ay - r + 2 * r * lid)}A${r + .8} ${r + .8} 0 0 1 ${idtN(ax + r + .8)} ${idtN(ay - r + 2 * r * lid)}Q${idtN(ax)} ${idtN(ay - r + 2 * r * lid - 2)} ${idtN(ax - r - .8)} ${idtN(ay - r + 2 * r * lid)}Z" fill="${idtHell(c, .14)}" stroke="${idtTief(c, .4)}" stroke-width=".7"/><path d="M${idtN(ax - r)} ${idtN(ay - r + 2 * r * lid)}Q${idtN(ax)} ${idtN(ay - r + 2 * r * lid - 2)} ${idtN(ax + r)} ${idtN(ay - r + 2 * r * lid)}" fill="none" stroke="#0C0908" stroke-width=".8" opacity=".5"/>`; };
+  const braue = (/** @type {number} */ s) => f.brauen === 'buschig' ? [0, 1, 2].map(j => idtBogen([[s * (.065 + j * .012), .212 + j * .021], [s * .19, .245 + j * .024], [s * (.325 - j * .02), .212 + j * .022]])).join('') : idtBogen([[s * .11, .235], [s * .2, .265], [s * .3, .235]]);
+  const [nr, nh] = /** @type {Record<string,number[]>} */ ({ klein: [.06, 1], knolle: [.085, 1], lang: [.066, 1.45], breit: [.085, .95] })[f.nase];
+  const lippe = f.lippen === 'voll' ? '#8C4A3C' : f.lippen === 'schmal' ? '#7A4034' : '#8A2F28';
+  /** @type {Record<string,number[][]>} */ const MUND = { ernst: [[-.115, -.252], [-.04, -.243], [.04, -.243], [.115, -.252]], laecheln: [[-.13, -.2], [-.07, -.245], [0, -.26], [.07, -.245], [.13, -.2]], schief: [[-.1, -.25], [0, -.25], [.12, -.2]] };
+  /** Unter einer Muetze ist oben kein Haar zu sehen. @param {string} h */
+  const unterHut = h => hut && h ? `<g clip-path="url(#${id}h)">${h}</g>` : h;
   let brille = '';
   if (f.brille !== 'keine'){
-    const g = f.brillenfarbe || (f.brille === 'sonne' ? '#221C1A' : '#3A2B20'), dunkel = '#221C1A', r = 10.5 * Math.max(.86, q), dick = f.brille === 'eckig' ? 2.8 : 2;
-    /** @param {number} s */
-    const glas = s => { const x = 100 + s * (ax + .5); return f.brille === 'rund' ? `<circle cx="${x}" cy="${ay}" r="${r}" fill="${h}" fill-opacity=".16" stroke="${g}" stroke-width="${dick}"/>`
-      : f.brille === 'eckig' ? `<path d="M${x - r} ${ay - r * .75}L${x + r} ${ay - r * .75}L${x + r * .9} ${ay + r * .72}L${x - r * .9} ${ay + r * .72}Z" fill="${h}" fill-opacity=".16" stroke="${g}" stroke-width="${dick}" stroke-linejoin="round"/>`
-      : `<path d="M${x - r - 1} ${ay - r * .72}L${x + r + 1} ${ay - r * .72}Q${x + r + 1} ${ay + r} ${x} ${ay + r}Q${x - r - 1} ${ay + r} ${x - r - 1} ${ay - r * .72}Z" fill="${dunkel}" stroke="${g}" stroke-width="1.4"/><path d="M${x - r * .6} ${ay - r * .5}L${x} ${ay - r * .5}L${x - r * .4} ${ay + r * .5}L${x - r * .8} ${ay + r * .2}Z" fill="#6B5A4C" opacity=".4"/>`; };
-    brille = glas(-1) + glas(1) + `<path d="M${100 - ax + r} ${ay - 2}Q100 ${ay - 5} ${100 + ax - r} ${ay - 2}M${100 - ax - r} ${ay - 2}L${100 - m.b} ${ay - 4}M${100 + ax + r} ${ay - 2}L${100 + m.b} ${ay - 4}" fill="none" stroke="${g}" stroke-width="${dick}" stroke-linecap="round"/>`;
+    const rund = f.brille === 'rund', sonne = f.brille === 'sonne', fein = f.rahmen === 'duenn', g = f.brillenfarbe || (rund ? '#B08A4A' : '#17181B'), B = (rund ? .165 : sonne ? .182 : fein ? .192 : .165) * E, H = (rund ? .155 : sonne ? .13 : fein ? .128 : .118) * E, gx = (rund ? .2 : fein || sonne ? .213 : .2) * E, my = M - .045 * E, dick = rund ? 2.4 : sonne ? 3.4 : fein ? 3 : 4.6;
+    const rahmen = [-1, 1].map(s => { const px = 100 + s * gx; return rund ? `M${idtN(px - B)} ${idtN(my)}a${idtN(B)} ${idtN(H)} 0 1 1 ${idtN(2 * B)} 0a${idtN(B)} ${idtN(H)} 0 1 1 ${idtN(-2 * B)} 0Z` : (() => { const q = sonne ? 9 : fein ? 8 : 5.5; return `M${idtN(px - B + q)} ${idtN(my - H)}h${idtN(2 * B - 2 * q)}q${q} 0 ${q} ${q}v${idtN(2 * H - 2 * q)}q0 ${q} ${-q} ${q}h${idtN(-2 * B + 2 * q)}q${-q} 0 ${-q} ${-q}v${idtN(-2 * H + 2 * q)}q0 ${-q} ${q} ${-q}Z`; })(); }).join('');
+    const steg = `M${idtN(100 - gx + B)} ${idtN(my - 2)}Q100 ${idtN(my - 6)} ${idtN(100 + gx - B)} ${idtN(my - 2)}M${idtN(100 - gx - B)} ${idtN(my - 3)}L${idtN(100 - rx - 1)} ${idtN(my - 1)}M${idtN(100 + gx + B)} ${idtN(my - 3)}L${idtN(100 + rx + 1)} ${idtN(my - 1)}`;
+    brille = (sonne ? `<path d="${rahmen}" fill="#0B0A0C"/>` + [-1, 1].map(s => `<path d="M${idtN(100 + s * gx - B * .6)} ${idtN(my - H * .55)}q${idtN(B * .4)} -2 ${idtN(B * .7)} 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".35"/>`).join('') : '')
+      + (rund || fein || sonne ? `<path d="${rahmen}${steg}" fill="none" stroke="${g}" stroke-width="${dick}" stroke-linejoin="round" stroke-linecap="round"/><path d="${rahmen}" fill="none" stroke="${idtHell(g, .5)}" stroke-width=".7" opacity=".5"/>` : idtGarn(rahmen + steg, g, dick));
   }
-  const L = 100 - m.b, R = 100 + m.b;
-  const vorn = `${ohr(-1)}${ohr(1)}<path d="${m.d}" fill="${c}"/>
-    <g clip-path="url(#${id}k)"><path d="M${R + 4} ${m.o - 6}L${100 + m.b * .42} ${m.o - 4}L${100 + m.b * .62} ${ay + 4}L${100 + m.b * .34} ${my - 2}L${100 + m.b * .1} ${m.u + 4}L${R + 4} ${m.u + 4}Z" fill="${t}" opacity=".55"/>
-      <path d="M${R + 4} ${ay - 12}L${100 + m.b * .82} ${ay + 4}L${100 + m.b * .55} ${m.u + 4}L${R + 4} ${m.u + 4}Z" fill="${t}" opacity=".6"/>
-      <path d="M${L - 4} ${ay - 8}L${100 - m.b * .8} ${ay + 6}L${100 - m.b * .42} ${my + 1}L${100 - m.b * .62} ${m.u}L${L - 4} ${m.u}Z" fill="${h}" opacity=".32"/>
-      <path d="M${100 - m.b * .5} ${m.u - 7}L${100 + m.b * .3} ${m.u - 6}L${100 + m.b * .4} ${m.u + 4}L${100 - m.b * .6} ${m.u + 4}Z" fill="${t}" opacity=".6"/>
-      <path d="${idtMaser(z, L, m.o, m.b * 2, m.u - m.o, 13)}" fill="none" stroke="${tt}" stroke-width=".8" opacity=".3"/>
-      <ellipse cx="${100 - ax - 3}" cy="${ay + 17}" rx="8" ry="5.5" fill="#B4452F" opacity=".13"/><ellipse cx="${100 + ax + 3}" cy="${ay + 17}" rx="8" ry="5.5" fill="#B4452F" opacity=".13"/></g>
-    ${f.bart === 'voll' ? '' : mund}${auge(-1)}${auge(1)}${braue(-1)}${braue(1)}
-    <g transform="${unten}">${idtBart(f)}${f.bart === 'voll' ? `<path d="M90 124Q99 129 110 123.5Q108 131 99 131Q92 130 90 124Z" fill="${idtTief(c, .5)}"/>` : ''}</g>
-    ${nase}${f.haar === 'stoppel' ? `<g clip-path="url(#${id}k)">` : ''}<g transform="${oben}">${hut && ['wuschel', 'locken', 'dutt'].includes(f.haar) ? `<g clip-path="url(#${id}h)">${haar.vorn}</g>` : haar.vorn}</g>${f.haar === 'stoppel' ? '</g>' : ''}${brille}<g transform="${oben}">${hut}</g>`;
-  return { hinten: haar.hinten ? `<g transform="${oben}">${haar.hinten}</g>` : '', vorn };
+  const vorn = `${ohren}${wolle(kugel, c)}${schatten}
+    <ellipse cx="${x(-.345)}" cy="${y(-.13)}" rx="13" ry="10" fill="url(#${id}w)"/><ellipse cx="${x(.345)}" cy="${y(-.13)}" rx="13" ry="10" fill="url(#${id}w)"/>
+    ${auge(-1)}${auge(1)}${idtGarn(braue(-1) + braue(1), br, /** @type {Record<string,number>} */ ({ dick: 6, duenn: 2.9, buschig: 3.4 })[f.brauen] || 5)}
+    ${idtGarn(idtBogen(MUND[f.mund] || MUND.ernst), lippe, f.lippen === 'voll' ? 4.9 : f.lippen === 'schmal' ? 2.8 : 4.3)}${idtBart(f)}
+    <ellipse cx="100" cy="${idtN(M + .06 * E + 3)}" rx="${idtN(nr * 1.1 * E)}" ry="${idtN(nr * nh * E)}" fill="${t}" opacity=".45"/>${wolle(`ellipse cx="100" cy="${y(-.06)}" rx="${idtN(nr * 1.1 * E)}" ry="${idtN(nr * nh * E)}"`, idtTief(c, .08))}
+    ${unterHut(haar.vorn)}${brille}${hut}`;
+  return { hinten: unterHut(haar.hinten), vorn };
 }
 
-/** Aufgemaltes Muster ueber Rumpf und Aermel, wird vom Aufrufer beschnitten. @param {IdtFigur} f @param {() => number} z */
-function idtMuster(f, z){
-  const c = idtLack(f.farbe), hell = (idtRgb(c).reduce((a, b) => a + b, 0) > 330);
-  if (f.muster === 'streifen') return [172, 192, 212, 232, 252].map(y => `<path d="M30 ${y}Q100 ${y + 5} 170 ${y}L170 ${y + 9}Q100 ${y + 14} 30 ${y + 9}Z" fill="${hell ? idtTief(c, .42) : idtHell(c, .5)}" opacity=".75"/>`).join('');
-  if (f.muster === 'karo') return `<path d="${[40, 62, 84, 106, 128, 150].map(x => `M${x} 150L${x} 270`).join('')}${[168, 190, 212, 234, 256].map(y => `M28 ${y}Q100 ${y + 4} 172 ${y}`).join('')}" fill="none" stroke="${idtTief(c, .4)}" stroke-width="8" opacity=".38"/><path d="${[51, 73, 95, 117, 139].map(x => `M${x} 150L${x} 270`).join('')}${[179, 201, 223, 245].map(y => `M28 ${y}Q100 ${y + 4} 172 ${y}`).join('')}" fill="none" stroke="${idtHell(c, .5)}" stroke-width="1.4" opacity=".6"/>`;
-  if (f.muster === 'tarn'){
-    const ton = [idtTief(c, .45), idtMisch(c, '#8A6B45', .5), idtHell(c, .3)]; let d = '';
-    for (let i = 0; i < 34; i++){
-      const x = 30 + (i % 7) * 23 + z() * 14, y = 158 + Math.floor(i / 7) * 24 + z() * 14, b = 9 + z() * 9, h = 5 + z() * 5, k = (z() - .5) * 8;
-      d += `<path d="M${(x - b).toFixed(1)} ${(y + k).toFixed(1)}C${(x - b * .6).toFixed(1)} ${(y - h * 1.3).toFixed(1)} ${(x + b * .2).toFixed(1)} ${(y - h * .3).toFixed(1)} ${(x + b * .7).toFixed(1)} ${(y - h).toFixed(1)}C${(x + b * 1.3).toFixed(1)} ${(y - h * .2).toFixed(1)} ${(x + b * .8).toFixed(1)} ${(y + h * .9).toFixed(1)} ${(x + b * .1).toFixed(1)} ${(y + h * .5).toFixed(1)}C${(x - b * .4).toFixed(1)} ${(y + h * 1.4).toFixed(1)} ${(x - b * .8).toFixed(1)} ${(y + h).toFixed(1)} ${(x - b).toFixed(1)} ${(y + k).toFixed(1)}Z" fill="${ton[i % 3]}" opacity=".85"/>`;
-    }
-    return d;
-  }
-  return '';
-}
-/** Umriss beider Aermel, fuer das Muster. @param {boolean} kurz */
-function idtAermel(kurz){ return [-1, 1].map(s => { const x = (/** @type {number} */ v) => 100 + s * v; return `M${x(40)} 163C${x(54)} 166 ${x(61)} 178 ${x(62)} 198L${kurz ? `${x(63)} 211L${x(46)} 214L${x(45)} 190` : `${x(66)} 252L${x(49)} 254L${x(46)} 200`}Z`; }).join(''); }
-
-/** Rumpf, Arme, Beine, Sockel. @param {IdtFigur} f @param {string} id */
+/** Ein Stueck Arm als Form, von und bis ab der Schulter gemessen. @param {number} s -1 links @param {number} von @param {number} bis @param {number} b */
+function idtArm(s, von, bis, b){ const w = .24, p = (/** @type {number} */ l) => [idtX(s * (.37 + Math.sin(w) * l)), idtY(1.5 - Math.cos(w) * l)], [ax, ay] = p(von), [bx, by] = p(bis), nx = Math.cos(w) * b * 84, ny = s * Math.sin(w) * b * 84; return `path d="M${idtN(ax - nx)} ${idtN(ay + ny * -1)}L${idtN(ax + nx)} ${idtN(ay + ny)}L${idtN(bx + nx)} ${idtN(by + ny)}A${idtN(b * 84)} ${idtN(b * 84)} 0 0 1 ${idtN(bx - nx)} ${idtN(by - ny)}ZM${idtN(ax - nx)} ${idtN(ay - ny)}A${idtN(b * 84)} ${idtN(b * 84)} 0 0 1 ${idtN(ax + nx)} ${idtN(ay + ny)}Z"`; }
+/** Rumpf, Arme, Beine und Kleidung. @param {IdtFigur} f @param {string} id */
 function idtKoerperSvg(f, id){
-  const c = idtLack(f.farbe), t = idtTief(c, .26), tt = idtTief(c, .48), h = idtHell(c, .18), haut = idtLack(f.haut), hautT = idtTief(haut, .24), z = idtZufall(id + f.farbe + f.kleidung);
-  const hose = idtMisch(idtTief(c, .62), '#4A4038', .55), hoseT = idtTief(hose, .34), schuh = '#3B2A1E', holz = '#B58A58', kurzarm = f.kleidung === 'shirt';
-  const rumpf = 'M85 155L115 155C134 157 147 164 150 180L144 266L56 266L50 180C53 164 66 157 85 155Z';
-  /** @param {number} s */
-  const arm = s => {
-    const x = (/** @type {number} */ v) => 100 + s * v, a = s < 0 ? c : t, ha = s < 0 ? haut : hautT;
-    return `<path d="M${x(40)} 163C${x(54)} 166 ${x(61)} 178 ${x(62)} 198L${x(66)} 252L${x(49)} 254L${x(46)} 200Z" fill="${kurzarm ? ha : a}"/>`
-      + (kurzarm ? `<path d="M${x(40)} 163C${x(54)} 166 ${x(61)} 178 ${x(62)} 198L${x(63)} 211L${x(46)} 214L${x(45)} 190Z" fill="${a}"/><path d="M${x(63)} 209L${x(46)} 212" stroke="${tt}" stroke-width="2" opacity=".6"/>` : `<path d="M${x(66)} 246L${x(49)} 248L${x(49)} 255L${x(66)} 253Z" fill="${s < 0 ? h : c}" opacity=".7"/>`)
-      + `<path d="M${x(50)} 254L${x(65.5)} 252C${x(69)} 260 ${x(68)} 271 ${x(62)} 276C${x(55)} 278 ${x(49)} 272 ${x(49)} 264Z" fill="${ha}"/><path d="M${x(58)} 264L${x(58)} 275M${x(62.5)} 262L${x(62)} 274" stroke="${idtTief(haut, .45)}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>`
-      + `<path d="M${x(46)} 176L${x(47)} 252" stroke="${tt}" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>`;
-  };
-  /** @param {number} s */
-  const bein = s => { const x = (/** @type {number} */ v) => 100 + s * v; return `<path d="M${x(1.5)} 262L${x(43)} 262L${x(37)} 346L${x(7)} 346Z" fill="${s < 0 ? hose : hoseT}"/><path d="M${x(24)} 264L${x(43)} 262L${x(37)} 346L${x(26)} 346Z" fill="${s < 0 ? idtHell(hose, .1) : idtTief(hoseT, .3)}" opacity=".55"/><path d="M${x(5)} 344L${x(38)} 344C${x(45)} 349 ${x(46)} 357 ${x(44)} 361L${x(5)} 361Z" fill="${s < 0 ? schuh : idtTief(schuh, .3)}"/><path d="M${x(5)} 357.5L${x(45)} 357.5" stroke="#8A6A48" stroke-width="1.6" opacity=".55"/>`; };
-  const muster = idtMuster(f, idtZufall('muster' + f.farbe));
+  const c = f.farbe, haut = idtTief(f.haut, .04), kurz = f.kleidung === 'shirt', X = idtX, Y = idtY;
+  /** @param {string} form @param {string} farbe */
+  const wolle = (form, farbe) => `<${form} fill="${farbe}"/><${form} fill="url(#${id}m)"/><${form} fill="url(#${id}l)"/>`;
+  const rumpf = idtBogen([[-.2, 1.69], [-.30, 1.62], [-.40, 1.48], [-.455, 1.25], [-.47, 1], [-.445, .80], [-.3, .73], [0, .72], [.3, .73], [.445, .80], [.47, 1], [.455, 1.25], [.40, 1.48], [.30, 1.62], [.2, 1.69]], true) + 'Z';
+  const ring = (/** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ b, /** @type {string} */ g) => idtGarn(idtBogen([[-w, y + .02], [-w * .5, y - .015], [0, y - .025], [w * .5, y - .015], [w, y + .02]], true), g, b);
+  /* Muster: eine Farbe je Masche waere zu fein, hier reichen die Formen */
+  const f2 = f.farbe2 || (f.muster === 'kritzel' ? '#2C3553' : idtHell(c, .38)); let muster = '';
+  if (f.muster === 'streifen') muster = [.90, 1.12, 1.34, 1.56].map(v => `<rect x="30" y="${idtN(Y(v + .055))}" width="140" height="9" fill="${f2}"/>`).join('');
+  if (f.muster === 'karo') for (let i = -6; i <= 6; i++) muster += `<rect x="${idtN(100 + i * 16 - 4)}" y="100" width="8" height="120" fill="${f2}" opacity=".55"/><rect x="30" y="${idtN(160 + i * 16 - 4)}" width="140" height="8" fill="${idtTief(c, .5)}" opacity=".5"/>`;
+  if (f.muster === 'tarn'){ const z = idtZufall('tarn' + c); for (let i = 0; i < 34; i++){ const px = 45 + z() * 110, py = 122 + z() * 88, r = 4 + z() * 6; muster += `<path d="M${idtN(px - r)} ${idtN(py)}q${idtN(r * .4)} ${idtN(-r)} ${idtN(r)} ${idtN(-r * .5)}t${idtN(r)} ${idtN(r * .6)}q${idtN(-r * .3)} ${idtN(r)} ${idtN(-r)} ${idtN(r * .5)}t${idtN(-r)} ${idtN(-r * .6)}z" fill="${[idtTief(c, .5), idtHell(c, .3), '#5E6146'][i % 3]}"/>`; } }
+  if (f.muster === 'kritzel') muster = idtGarn(['M78 142q8 -6 12 2t-2 12q-6 8 -2 18', 'M106 140q12 -4 14 8t-6 12l4 14', 'M88 168q8 -2 10 8', 'M118 178q8 2 6 10', 'M58 142l6 10', 'M140 146l-4 12'].join(''), f2, 3.6);
+  const aermel = [-1, 1].map(s => idtArm(s, .06, kurz ? .34 : .66, kurz ? .155 : .148)), saum = (/** @type {number} */ s) => { const l = kurz ? .36 : .69, h = kurz ? 12.6 : 11.6, px = X(s * (.37 + Math.sin(.24) * l)), py = Y(1.5 - Math.cos(.24) * l); return `M${idtN(px - h)} ${idtN(py + s * 3)}L${idtN(px + h)} ${idtN(py - s * 3)}`; };
   let extra = '';
-  if (f.kleidung === 'shirt') extra = `<path d="M84 155C88 168 112 168 116 155L112 154C108 162 92 162 88 154Z" fill="${tt}" opacity=".75"/>`;
-  if (f.kleidung === 'hoodie') extra = `<path d="M72 160C74 148 86 146 100 150C114 146 126 148 128 160C126 176 112 182 100 183C88 182 74 176 72 160Z" fill="${h}"/><path d="M100 150C114 146 126 148 128 160C126 176 112 182 100 183Z" fill="${t}" opacity=".7"/><path d="M82 157C86 167 114 167 118 157C112 152 88 152 82 157Z" fill="${tt}"/>
-    <path d="M90 180L88.5 204M110 180L111.5 201" stroke="${idtHell(c, .55)}" stroke-width="2.4" stroke-linecap="round"/><path d="M72 226L128 226L134 252L66 252Z" fill="${t}" opacity=".55"/><path d="M72 226L128 226" stroke="${tt}" stroke-width="1.8"/>`;
-  if (f.kleidung === 'hemd') extra = `<path d="M100 168L100 265" stroke="${tt}" stroke-width="1.8"/><path d="M94 168L94 265" stroke="${h}" stroke-width="1" opacity=".7"/><path d="M86 153L100 170L82 179L74 160Z" fill="${h}"/><path d="M114 153L100 170L118 179L126 160Z" fill="${idtHell(c, .06)}"/><path d="M86 153L100 170L114 153L108 152L100 160L92 152Z" fill="${tt}"/>${[186, 207, 228, 249].map(y => `<circle cx="97" cy="${y}" r="2.3" fill="${idtHell(c, .6)}"/>`).join('')}<path d="M113 194L131 193L130 211L114 212Z" fill="${tt}" opacity=".32"/>`;
-  if (f.kleidung === 'pulli') extra = `<path d="M82 156C82 147 90 146 100 147C110 146 118 147 118 156C116 166 84 166 82 156Z" fill="${h}"/><path d="M87 154C92 159 108 159 113 154C108 150 92 150 87 154Z" fill="${tt}"/>${idtKerben([[86, 152, 87, 162, 0], [93, 157, 94, 164, 0], [100, 158, 100, 165, 0], [107, 157, 106, 164, 0], [114, 152, 113, 162, 0]], tt, 1.4, .5)}
-    <path d="M57 254L143 254L144 266L56 266Z" fill="${t}" opacity=".6"/>${idtKerben([64, 73, 82, 91, 100, 109, 118, 127, 136].map(x => [x, 255, x, 265, 0]), tt, 1.6, .5)}
-    ${idtKerben([190, 206, 222, 238].flatMap((y, r) => [66, 78, 90, 102, 114, 126].map(x => [x + (r % 2) * 5, y, x + 5 + (r % 2) * 5, y + 5, 0])), tt, 1.5, .32)}`;
-  if (f.kleidung === 'jacke') extra = `<path d="M86 154L114 154L116 266L84 266Z" fill="${idtHell(idtLack('#CDBF9F'), .1)}"/><path d="M102 156L114 154L116 266L103 266Z" fill="#6B5637" opacity=".28"/><path d="M88 153C92 163 108 163 112 153" fill="none" stroke="#6B5637" stroke-width="2.2" opacity=".6"/><path d="M85 152L70 160L78 184L88 194L85 266L82 266L80 200Z" fill="${h}"/><path d="M115 152L130 160L122 184L112 194L115 266L118 266L120 200Z" fill="${tt}"/><path d="M62 226L78 223M122 223L138 226" stroke="${tt}" stroke-width="2.2" stroke-linecap="round"/>`;
-  if (f.extra === 'kette') extra += `<path d="M82 160C84 184 94 193 100 194C106 193 116 184 118 160" fill="none" stroke="#B08A3A" stroke-width="3" stroke-dasharray="1 4.2" stroke-linecap="round"/><path d="M100 192L106 200L100 209L94 200Z" fill="#B08A3A"/><path d="M100 192L106 200L100 209Z" fill="#6F5320"/>`;
-  return `<ellipse cx="100" cy="366" rx="66" ry="10" fill="#7A5733"/><path d="M34 360L34 366A66 10 0 0 0 166 366L166 360Z" fill="#8E673E"/><ellipse cx="100" cy="360" rx="66" ry="10" fill="${holz}"/><ellipse cx="100" cy="360" rx="48" ry="6.5" fill="none" stroke="#7A5733" stroke-width="1" opacity=".45"/><ellipse cx="103" cy="360.5" rx="27" ry="3.4" fill="none" stroke="#7A5733" stroke-width="1" opacity=".45"/>
-    ${bein(-1)}${bein(1)}<path d="M96.5 262L103.5 262L101 276L99 276Z" fill="#17100C" opacity=".6"/>
-    <path d="M87 128L113 128L115 160C108 165 92 165 85 160Z" fill="${hautT}"/><path d="M87 134L113 134L114 146C106 151 94 151 86 146Z" fill="${idtTief(haut, .42)}" opacity=".7"/>
-    ${arm(-1)}${arm(1)}${muster ? `<g clip-path="url(#${id}a)">${muster}<path d="M138 150L175 150L175 260L138 260Z" fill="${tt}" opacity=".34"/></g>` : ''}<path d="${rumpf}" fill="${c}"/>
-    <g clip-path="url(#${id}s)">${muster}<path d="M122 154L152 160L152 268L126 268L130 214Z" fill="${t}" opacity=".62"/><path d="M48 176L64 164L70 214L62 268L46 268Z" fill="${h}" opacity=".34"/><path d="M56 246L98 254L144 244L146 268L54 268Z" fill="${t}" opacity=".3"/></g><g clip-path="url(#${id}r)">${extra}
-      <path clip-path="url(#${id}s)" d="${idtMaser(z, 48, 154, 104, 114, 15)}" fill="none" stroke="${tt}" stroke-width=".9" opacity=".3"/>
-      <path d="M50 178l5 -7l3 5l-4 8zM146 196l5 -3l0 12l-4 -3zM55 258l5 3l-2 6l-6 0z" fill="${holz}" opacity=".75"/></g>
-    <path d="${idtMaser(z, 66, 268, 24, 74, 3)}${idtMaser(z, 111, 268, 22, 74, 3)}" fill="none" stroke="#120C08" stroke-width=".9" opacity=".3"/>`;
+  if (f.kleidung === 'hoodie') extra += `<path d="${idtBogen([[-.30, .88], [-.20, 1.13], [.20, 1.13], [.30, .88]], true)}Z" fill="${idtTief(c, .2)}" opacity=".7"/>` + idtGarn(idtBogen([[-.36, 1.60], [-.2, 1.50], [0, 1.47], [.2, 1.50], [.36, 1.60]], true), idtTief(c, .08), 13) + idtGarn(idtBogen([[-.13, 1.50], [-.15, 1.3], [-.145, 1.12]], true) + idtBogen([[.13, 1.50], [.15, 1.28], [.145, 1.07]], true), idtHell(c, .35), 2.6);
+  if (f.kleidung === 'pulli') extra += ring(1.55, .34, 9, idtTief(c, .1)) + idtGarn([-.13, .13].map(v => idtBogen([[v - .04, 1.42], [v + .04, 1.3], [v - .04, 1.18], [v + .04, 1.06], [v - .04, .95]], true) + idtBogen([[v + .04, 1.42], [v - .04, 1.3], [v + .04, 1.18], [v - .04, 1.06], [v + .04, .95]], true)).join(''), idtHell(c, .06), 3);
+  if (f.kleidung === 'jacke') extra += `<path d="M${idtN(X(-.17))} ${Y(1.62)}L${idtN(X(.17))} ${Y(1.62)}L${idtN(X(.10))} ${idtN(Y(.76))}L${idtN(X(-.10))} ${idtN(Y(.76))}Z" fill="#E4DCC8"/><path d="M${idtN(X(-.17))} ${Y(1.62)}L${idtN(X(.17))} ${Y(1.62)}L${idtN(X(.10))} ${idtN(Y(.76))}L${idtN(X(-.10))} ${idtN(Y(.76))}Z" fill="url(#${id}m)"/>` + idtGarn(idtBogen([[-.17, 1.6], [-.10, .78]], true) + idtBogen([[.17, 1.6], [.10, .78]], true), idtTief(c, .3), 5) + `<path d="${idtBogen([[-.16, 1.60], [-.34, 1.55], [-.27, 1.40], [-.14, 1.46]], true)}Z${idtBogen([[.16, 1.60], [.34, 1.55], [.27, 1.40], [.14, 1.46]], true)}Z" fill="${idtTief(c, .22)}"/>`;
+  if (f.kleidung === 'hemd') extra += idtGarn(idtBogen([[.045, 1.5], [.045, .82]], true), idtTief(c, .25), 1.4) + [1.36, 1.17, .98].map(v => `<circle cx="100" cy="${idtN(Y(v))}" r="2.8" fill="#EFE8D8"/>`).join('') + `<path d="${idtBogen([[0, 1.50], [-.13, 1.62], [-.27, 1.52], [-.14, 1.42]], true)}Z${idtBogen([[0, 1.50], [.13, 1.62], [.27, 1.52], [.14, 1.42]], true)}Z" fill="${idtTief(c, .14)}"/>`;
+  if (f.ausschnitt === 'v' && f.kleidung !== 'hoodie' && f.kleidung !== 'pulli') extra = `<path d="M${idtN(X(-.245))} ${idtN(Y(1.62))}L100 ${idtN(Y(1.13))}L${idtN(X(.245))} ${idtN(Y(1.62))}Z" fill="${f.haut}"/><path d="M${idtN(X(-.245))} ${idtN(Y(1.62))}L100 ${idtN(Y(1.13))}L${idtN(X(.245))} ${idtN(Y(1.62))}Z" fill="url(#${id}m)"/>` + idtGarn(`M${idtN(X(-.245))} ${idtN(Y(1.62))}L100 ${idtN(Y(1.13))}L${idtN(X(.245))} ${idtN(Y(1.62))}`, idtTief(c, .2), 4) + extra;
+  else if (!['hoodie', 'pulli'].includes(f.kleidung)) extra = ring(1.55, .30, 4.6, idtTief(c, .16)) + extra;
+  if (f.extra === 'kette') extra += `<path d="${idtBogen([[-.19, 1.50], [-.12, 1.38], [0, 1.33], [.12, 1.38], [.19, 1.50]], true)}" fill="none" stroke="#6d7076" stroke-width="3.6" stroke-dasharray="3 1.4"/><path d="${idtBogen([[-.19, 1.50], [-.12, 1.38], [0, 1.33], [.12, 1.38], [.19, 1.50]], true)}" fill="none" stroke="#DDE0E6" stroke-width="1.8" stroke-dasharray="3 1.4"/>`;
+  return `${[-1, 1].map(s => wolle(`rect x="${idtN(X(s * .235) - 16.8)}" y="${idtN(Y(.84))}" width="33.6" height="58" rx="15"`, '#3B4760')).join('')}
+    ${[-1, 1].map(s => idtGarn(`M${idtN(X(s * .245) - 18)} 264Q${idtN(X(s * .245))} 269 ${idtN(X(s * .245) + 18)} 264`, '#8A4B2E', 4.6) + wolle(`path d="M${idtN(X(s * .245) - 20)} 262C${idtN(X(s * .245) - 21)} 240 ${idtN(X(s * .245) + 21)} 240 ${idtN(X(s * .245) + 20)} 262Q${idtN(X(s * .245))} 267 ${idtN(X(s * .245) - 20)} 262Z"`, '#E9E2D2')).join('')}
+    ${[-1, 1].map(s => (kurz ? wolle(idtArm(s, .34, .72, .118), haut) : '') + wolle(`ellipse cx="${idtN(X(s * (.37 + Math.sin(.24) * .82)))}" cy="${idtN(Y(1.5 - Math.cos(.24) * .82))}" rx="12.6" ry="14"`, haut)).join('')}
+    ${aermel.map(a => `<${a} fill="${c}"/>`).join('')}<path d="${rumpf}" fill="${c}"/><g clip-path="url(#${id}s)">${muster}</g>${aermel.map(a => `<${a} fill="url(#${id}m)"/><${a} fill="url(#${id}l)"/>`).join('')}<path d="${rumpf}" fill="url(#${id}m)"/><path d="${rumpf}" fill="url(#${id}l)"/>
+    ${idtGarn(saum(-1) + saum(1), idtTief(c, .16), 4)}${ring(.83, .445, 5, idtTief(c, .12))}${ring(.775, .43, 4.4, idtTief(c, .2))}${extra}`;
+}
+/** Was in <defs> gehoert: Maschen, Licht, Wangen. @param {string} id @param {IdtFigur} f */
+function idtStoffe(id, f){
+  const kurz = f.kleidung === 'shirt', kleid = [-1, 1].map(s => `<${idtArm(s, .06, kurz ? .34 : .66, kurz ? .155 : .148)}/>`).join('');
+  return `<pattern id="${id}m" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M.5 .6L3.5 4.2L6.5 .6" fill="none" stroke="#1B110B" stroke-width="1.5" stroke-linejoin="round" opacity=".16"/><path d="M.9 -.6L3.5 2.4L6.1 -.6M.9 5.4L3.5 8.4L6.1 5.4" fill="none" stroke="#FFF3DF" stroke-width="1" opacity=".18"/></pattern>
+    <radialGradient id="${id}l" cx=".36" cy=".26" r=".82"><stop offset="0" stop-color="#FFF0D6" stop-opacity=".22"/><stop offset=".45" stop-color="#FFF0D6" stop-opacity="0"/><stop offset=".62" stop-color="#1F140D" stop-opacity="0"/><stop offset="1" stop-color="#1F140D" stop-opacity=".46"/></radialGradient>
+    <radialGradient id="${id}w"><stop offset="0" stop-color="#D6604A" stop-opacity=".45"/><stop offset="1" stop-color="#D6604A" stop-opacity="0"/></radialGradient>
+    <clipPath id="${id}s">${kleid}<path d="${idtBogen([[-.2, 1.69], [-.40, 1.48], [-.47, 1], [-.445, .80], [0, .72], [.445, .80], [.47, 1], [.40, 1.48], [.2, 1.69]], true)}Z"/></clipPath><clipPath id="${id}h"><path d="M-60 ${idtN(IDT_KM + 8)}L${idtN(100 - .62 * IDT_KOPF[f.kopf][0] * IDT_KE)} ${idtN(IDT_KM - .32 * IDT_KE)}L${idtN(100 + .62 * IDT_KOPF[f.kopf][0] * IDT_KE)} ${idtN(IDT_KM - .32 * IDT_KE)}L260 ${idtN(IDT_KM + 8)}V330H-60Z"/></clipPath>`;
 }
 
 let idtSvgNr = 0;
@@ -373,20 +377,18 @@ let idtSvgNr = 0;
  *  maske: eine zweite Figur. Dann steckt `figur` in deren Kleidern und traegt deren Gesicht als
  *         Maske davor - Klasse .idf-maske, styles.css laesst sie bei der Aufloesung fallen.
  *  nur:   'kopf' schneidet auf Kopf und Schultern zu (Listen, Editor).
- *  id:    fester Name fuer die Schnittmasken. Zwei gleiche im Dokument nur, wenn die Figur gleich ist;
+ *  id:    fester Name fuer Maschen und Schnittmasken. Zwei gleiche im Dokument nur, wenn die Figur gleich ist;
  *         ohne Angabe wird gezaehlt.
  *  @param {any} figur @param {{maske?:any,nur?:string,id?:string}} [o] @returns {string} */
 function idtFigurSvg(figur, o){
   const w = o || {}, f = idtFigurSauber(figur), m = w.maske ? idtFigurSauber(w.maske) : null, id = 'idf' + (w.id || ++idtSvgNr) + '_';
-  const kopf = idtKopfSvg(f, id), masks = m ? idtKopfSvg(m, id + 'm') : null, koerper = idtKoerperSvg(m || f, id);
-  /** @param {IdtFigur} g @param {string} i */
-  const schnitt = (g, i) => `<clipPath id="${i}k"><path d="${IDT_KOPF[g.kopf].d}"/></clipPath><clipPath id="${i}h"><path d="M40 66L160 66L160 210L40 210Z"/></clipPath>`;
-  return `<svg class="idf" viewBox="${w.nur === 'kopf' ? '30 10 140 176' : '30 6 140 372'}" aria-hidden="true"><defs>${schnitt(f, id)}${m ? schnitt(m, id + 'm') : ''}<clipPath id="${id}a"><path d="${idtAermel((m || f).kleidung === 'shirt')}"/></clipPath><clipPath id="${id}s"><path d="M85 155L115 155C134 157 147 164 150 180L144 266L56 266L50 180C53 164 66 157 85 155Z"/></clipPath><clipPath id="${id}r"><path d="M85 155L115 155C134 157 147 164 150 180L144 266L56 266L50 180C53 164 66 157 85 155ZM72 145L128 145L128 160L72 160Z"/></clipPath></defs>
+  const kopf = idtKopfSvg(f, id), masks = m ? idtKopfSvg(m, id) : null, koerper = idtKoerperSvg(m || f, id);
+  return `<svg class="idf" viewBox="${w.nur === 'kopf' ? '18 -14 164 206' : '15 -4 170 276'}" aria-hidden="true"><defs>${idtStoffe(id, m || f)}</defs>
     ${m && masks ? `<g class="idf-perueck">${masks.hinten}</g><g class="idf-echt">${kopf.hinten}</g>` : kopf.hinten}${koerper}
     <g class="idf-kopf">${m ? `<g class="idf-echt">${kopf.vorn}</g>` : kopf.vorn}</g>${masks ? `<g class="idf-maske">${masks.vorn}</g>` : ''}</svg>`;
 }
-/** Eine Hand, die von hinten ueber eine Tafelkante greift. @param {any} figur @param {boolean} rechts */
+/** Ein Faeustling, der von hinten ueber eine Tafelkante greift. @param {any} figur @param {boolean} rechts */
 function idtHandSvg(figur, rechts){
-  const f = idtFigurSauber(figur), c = idtLack(f.haut), t = idtTief(c, .22), tt = idtTief(c, .45);
-  return `<svg viewBox="0 0 60 44" aria-hidden="true"><g${rechts ? ' transform="translate(60 0) scale(-1 1)"' : ''}><path d="M8 16C10 5 24 2 36 4C48 5 54 11 53 20L52 30C51 37 44 38 42 32C41 40 32 41 30 34C28 41 20 40 19 33C15 37 8 34 8 26Z" fill="${rechts ? t : c}"/><path d="M19 32L20 16M30 33L31 15M42 31L41 15" stroke="${tt}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/><path d="M10 12C18 6 40 5 51 13C40 10 20 10 10 12Z" fill="${idtHell(c, .25)}" opacity=".5"/></g></svg>`;
+  const c = idtTief(idtFigurSauber(figur).haut, rechts ? .12 : .03), id = 'idh' + (rechts ? 'r' : 'l') + c.slice(1), form = 'path d="M12 4C24 -1 44 0 50 9C57 19 54 33 44 39C36 43 26 42 20 38C14 40 8 36 9 29C4 21 4 9 12 4Z"';
+  return `<svg viewBox="0 0 60 44" aria-hidden="true"><defs><pattern id="${id}" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M.5 .6L3.5 4.2L6.5 .6" fill="none" stroke="#1B110B" stroke-width="1.5" opacity=".24"/></pattern></defs><g${rechts ? ' transform="translate(60 0) scale(-1 1)"' : ''}><${form} fill="${c}"/><${form} fill="url(#${id})"/><path d="M10 29C14 26 20 28 20 38" fill="none" stroke="${idtTief(c, .45)}" stroke-width="1.8" stroke-linecap="round" opacity=".7"/></g></svg>`;
 }

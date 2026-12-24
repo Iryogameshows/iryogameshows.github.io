@@ -1,4 +1,5 @@
-/* Werkstoffe: bemaltes Holz für die Figuren, Putz, Boden und Papier für den Raum.
+/* Werkstoffe des Raums: bemaltes Holz für Tisch, Bank, Rahmen und Podeste, dazu Putz, Boden und Papier.
+   Die Figuren sind gehäkelt, ihre Wolle steht in haekel.mjs.
    Alles wird im Raum des Gegenstands gerechnet (Rauschwürfel aus bild.mjs), nicht über Bilder:
    die Maserung läuft durch das Holz hindurch, und nichts wächst im Speicher. */
 import * as THREE from 'three';
@@ -17,8 +18,7 @@ float faser(vec3 p){return ns(p*vec3(96.,3.2,96.))*.6+nf(p*vec3(210.,8.,210.))*.
 float webe(vec3 p){float a=sin((p.x+p.z*.7)*620.)*.5+.5,b=sin(p.y*520.+3.14*step(.5,a))*.5+.5;return a*.6+b*.4;}
 float H(vec3 p,float deck){float rg=ringe(p),fa=faser(p),po=smoothstep(.62,.78,n2(p*vec3(130.,9.,130.)))*smoothstep(.2,.8,rg);return(-.0022*rg-.0026*po+.0030*(fa-.5))*(1.-.6*deck)+.0036*(fb(p*6.)-.5)+deck*.0014*(ns(p*vec3(34.,2.6,34.)+40.)-.5);}
 `;
-/* Aufhellung nur für Figuren: weiches warmes Licht von vorn, damit Gesichter unter der Deckenlampe
-   lesbar bleiben, ohne dass der Raum seine Dunkelheit verliert. w = Stärke */
+/* weiches warmes Licht von vorn, w = Stärke */
 export const FUELL = { value: new THREE.Vector4(0, -.10, 1, .24) };
 export function holz({ ver = [3, 3, 3], ab = 0, rau = 1, spec = 1 } = {}) {
   const U = { uVer: { value: V(...ver) }, uAb: { value: ab }, uFu: FUELL, uN3: { value: rauschen() } }, m = new THREE.MeshStandardMaterial({ color: '#fff', roughness: .6, metalness: 0, envMapIntensity: .8 * spec }); m.userData.U = U; m.shadowSide = THREE.DoubleSide;
@@ -37,10 +37,6 @@ export function holz({ ver = [3, 3, 3], ab = 0, rau = 1, spec = 1 } = {}) {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{vec3 dx=dFdx(hP),dy=dFdy(hP);float h0=tuch_>.5?.0013*webe(hP)+.010*(fb(hP*5.)-.5):H(hP,deck_),px=vPh<-5.?0.:.0065*dFdx(vPh),py=vPh<-5.?0.:.0065*dFdy(vPh);float fern=clamp(1.6-length(dx)*90.,0.,1.);normal=relief(normal,vViewPosition,h0,(tuch_>.5?.0013*webe(hP+dx)+.010*(fb((hP+dx)*5.)-.5):H(hP+dx,deck_))+px,(tuch_>.5?.0013*webe(hP+dy)+.010*(fb((hP+dy)*5.)-.5):H(hP+dy,deck_))+py,1.15*fern);}');
   };
   m.customProgramCacheKey = () => 'idt-holz' + rau; return m;
-}
-/** Netz aus dem Schnitzer -> BufferGeometry */
-export function geometrie(n, haut = true) {
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(n.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n.nor, 4, true)); g.setAttribute('aux', new THREE.BufferAttribute(n.aux, 4, true)); g.setAttribute('farb', new THREE.BufferAttribute(n.farb, 4, true)); g.setAttribute('ph', new THREE.BufferAttribute(n.ph, 1)); if (haut) { g.setAttribute('skinIndex', new THREE.BufferAttribute(n.kn, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(n.ge, 4, true)); } g.setIndex(new THREE.BufferAttribute(n.pos.length / 3 < 65536 ? Uint16Array.from(n.idx) : n.idx, 1)); return g;
 }
 /** Beliebigen three.js-Körper als Holz verwendbar machen (Kisten, Bretter, Rahmen). */
 export function alsHolz(g, farbe = '#6b4527', { ab = .3, glanz = 0, teil = 0 } = {}) {
