@@ -1,7 +1,8 @@
-/* Identitaeter im Ganzen, nie gegen die echte Datenbank (fbshared.js).   GPU=1 node tools/shots/idt.js [regeln|spiel|layout]
+/* Identitaeter im Ganzen, nie gegen die echte Datenbank (fbshared.js).   GPU=1 node tools/shots/idt.js [regeln|spiel|handys|layout]
    regeln   10.000 Verteilungen je Spielerzahl (3 bis 10) und Rundenart, Punktevergabe Fall fuer Fall, Fragenkatalog (~20 s)
    spiel    zwei ganze Spiele mit 3 und mit 8 gespielten Handys bis zum Endstand, F5 in jeder Eingabephase, Undo,
             kein Verrat in data-spiel, kopf und fremden Auftraegen, stummes Handy (~100 s)
+   handys   dasselbe mit 3 und 8 echten Handyseiten (buzzer/index.html), die sich selbst bedienen (~4 min)
    layout   jede Phase in jeder Design-Richtung, 1280x720 und 1920x1080: nichts ragt heraus, nichts wird abgeschnitten (~60 s)
    Ohne Angabe alles. Bilder: out/idt-*.png. Code 1 bei Fehlern. */
 'use strict';
@@ -48,6 +49,24 @@ async function regeln(h) {
     return { aus, fehler, wieder, punkte, katalog: [fr.length, new Set(fr).size, Math.max(...fr.map(x => x.length)), fr.filter(x => !/[?.]$/.test(x)).length, fr.filter(x => /^Wie (viel|oft|alt|lange|groß|schwer)/.test(x)).length, wo.length, new Set(wo).size],
       arten: [1, 2, 3, 4].map(x => idtArten(x).join('+')), figur: [idtFigurSauber({ haut: 'rot', kopf: 'x', haar: 'dutt' }), JSON.stringify(idtZufallsFigur('a')) === JSON.stringify(idtZufallsFigur('a')), new Set(Array.from({ length: 200 }, (_, i) => JSON.stringify(idtZufallsFigur('k' + i)))).size] };
   });
+  // Figuren aus einer Datei: ueber den Namen, auch wenn der Account erst spaeter kommt (Namen hier erfunden)
+  const d = await h.evaluate(async () => {
+    const alt = allPlayers, f1 = { haut: '#112233', kopf: 'lang', haar: 'mittelscheitel', haarfarbe: '#221100', bart: 'henri', bartfarbe: '#334455', brille: 'rund', brillenfarbe: '#665544', nase: 'lang', augen: 'muede', augenfarbe: '#778899', brauen: 'dick', mund: 'schief', kleidung: 'jacke', farbe: '#010203', muster: 'tarn', extra: 'kette' };
+    const gl = (x, y) => JSON.stringify(x) === JSON.stringify(y), zu = n => idtFigurVon(n.toLowerCase(), n), an = l => { allPlayers = l.map(n => ({ key: n.toLowerCase(), name: n })); }, r = {};
+    an(['Zora']); Object.assign(roster('idt'), { selected: new Set(['zora']), guests: [], seeded: true }); idtFigurSetzen('zora', idtZufallsFigur('x'));
+    const lade = async text => { const t = new DataTransfer(), i = document.createElement('input'); i.type = 'file'; t.items.add(new File([text], 'f.json')); i.files = t.files; importIdtFiguren({ target: i }); await new Promise(ok => setTimeout(ok, 250)); };
+    await lade(JSON.stringify({ figuren: [{ name: ' ZO ra', namen: ['Zor Eins', 'zorzwei', 'ZORA', 7, ''], figur: f1 }, { name: 'Knut  Spät', figur: { ...f1, haar: 'unbekannt', augenfarbe: 'blau', brauen: 7 } }, { name: '', figur: f1 }, { figur: f1 }, null] }));
+    r.info = document.getElementById('idt-figuren-info').textContent; r.alleFelder = Object.keys(f1).every(k => zu('Zora')[k] === f1[k]);
+    r.weitereNamen = gl(zu('zoreins'), zu('Zora')) && gl(zu('ZorZwei'), zu('Zora')); r.keinTeiltreffer = ['Zor', 'Zorax', 'zorzwei2', 'eins'].every(n => gl(zu(n), idtZufallsFigur(n.toLowerCase())));
+    an(['Zora', 'knut spät']); const k = zu('knut spät'); r.spaeter = k.haar === 'glatze' && !('augenfarbe' in k) && k.brauen === 'normal' && k.haut === '#112233';
+    idtFigurOffen = 'zora'; idtFigurFeld('bartfarbe', ''); r.angepasst = !('bartfarbe' in zu('Zora')); idtFigurZurueck(); r.zurueck = zu('Zora').bartfarbe === '#334455';
+    const vor = JSON.stringify(idtEingelesen), dl = window.downloadJSON; let raus = null; await lade('{"figuren":[]}'); await lade('kaputt'); r.kaputtAendertNichts = JSON.stringify(idtEingelesen) === vor && JSON.stringify(idtFigurenAus(storeGetJson('idtFigurenNamen'))) === vor;
+    window.downloadJSON = x => { raus = JSON.parse(JSON.stringify(x)); }; exportIdtFiguren(); window.downloadJSON = dl; r.export = gl(raus.figuren.map(x => [x.name, x.namen]), [['ZO ra', ['Zor Eins', 'zorzwei']], ['Knut  Spät', undefined]]) && raus.figuren.every(x => x.figur.muster === 'tarn');
+    await lade(JSON.stringify(raus)); r.hinUndZurueck = JSON.stringify(idtEingelesen) === vor;
+    await lade(JSON.stringify({ figuren: [{ name: 'Zor Eins', figur: { ...f1, haut: '#998877' } }] })); r.nameWandert = zu('ZorEins').haut === '#998877' && zu('Zora').haut === '#112233' && idtEingelesen.length === 3;
+    idtEingelesen = []; idtFiguren = {}; localStorage.removeItem('idtFigurenNamen'); localStorage.removeItem('idtFiguren'); allPlayers = alt; return r;
+  });
+  check('Figuren einlesen: weitere Namen, kein Teiltreffer, spaeterer Account, Rangfolge, kaputte Datei, Export', Object.entries(d).every(([k, v]) => k === 'info' || v === true) && /^2 Figuren geladen, 1 davon hat/.test(d.info), d);
   console.log('     Spieler Art: % genau zwei Aufgaben, meiste Aufgaben, Faelle „beide falsch", % echt auf Platz 1, ms'); Object.entries(r.aus).forEach(([k, v]) => console.log('     ' + k.padEnd(10), v.join('  ')));
   check('240.000 Verteilungen halten alle Bedingungen', !r.fehler.length, r.fehler);
   check('Platz des Echten ist Zufall (48 bis 52 %)', Object.values(r.aus).every(v => v[3] > 48 && v[3] < 52));
@@ -84,14 +103,15 @@ async function spiel(s, n, f) {
     fieldSet('idt-rounds', 3); window.runIntroThen = () => {}; Object.assign(roster('idt'), { selected: new Set(keys), guests: [], seeded: true });
     tournament = tournamentClean({ name: 'T', teams: ['Rot', 'Blau'], games: [{ game: 'Identitäter', weight: 1, done: false, scores: null }] }); saveTournament(); activeTournamentGameIndex = 0;
     startIdt(); idtLos(); document.querySelectorAll('.black-backdrop,.intro-overlay').forEach(x => x.remove());
-    // Jeder Stand der Leinwand vor der Aufloesung muss dicht sein.
-    window.verrat = []; new MutationObserver(() => { const d = JSON.parse(document.getElementById('idt-buehne').dataset.spiel), g = idtState.faelle[idtState.nr]; if (!d.fall || d.fall.schritt === 'aufloesung') return;
-      const roh = JSON.stringify(d.fall); if (d.fall.loesung || /unter|echt"|"rolle/.test(roh)) verrat.push('loesung ' + roh); if (d.fall.schritt === 'frage' && d.fall.antworten.some(Boolean)) verrat.push('Antwort zu frueh'); if (d.fall.tipper !== idtState.dabei.length - 2) verrat.push('tipper ' + d.fall.tipper);
-      if (d.spieler.some(q => q.fertig && q.uid !== g.frager)) verrat.push('fertig verraet Rollen'); if (d.fall.schritt === 'antworten' && document.querySelector('#idt-buehne :is(.idf-maske, .idt-stempel, .idt-wahrheit, .falsch, .echt)')) verrat.push('Buehne verraet'); }).observe(document.getElementById('idt-buehne'), { attributes: true, childList: true });
   }, [keys, n]);
+  // Jeder Stand der Leinwand vor der Aufloesung muss dicht sein. Nach jedem Neuladen neu anhaengen, sonst prueft es nichts.
+  const waechter = () => h.evaluate(() => { window.verrat = window.verrat || []; window.gesehen = [0, 0]; new MutationObserver(() => { const d = JSON.parse(document.getElementById('idt-buehne').dataset.spiel), g = idtState.faelle[idtState.nr]; if (!d.fall || d.fall.schritt === 'aufloesung') return; gesehen[g.echt < 0 ? 1 : 0]++;
+      const roh = JSON.stringify(d.fall); if (d.fall.loesung || /unter|echt"|"rolle/.test(roh)) verrat.push('loesung ' + roh); if (d.fall.schritt === 'frage' && d.fall.antworten.some(Boolean)) verrat.push('Antwort zu frueh'); if (d.fall.tipper !== idtState.dabei.length - 2) verrat.push('tipper ' + d.fall.tipper);
+      if (d.spieler.some(q => q.fertig && q.uid !== g.frager)) verrat.push('fertig verraet Rollen'); if (d.fall.schritt === 'antworten' && document.querySelector('#idt-buehne :is(.idf-maske, .idt-stempel, .idt-wahrheit, .falsch, .echt)')) verrat.push('Buehne verraet'); }).observe(document.getElementById('idt-buehne'), { attributes: true, childList: true }); });
+  await waechter();
   const st = () => h.evaluate(() => ({ phase: idtState.phase, schritt: idtState.schritt, nr: idtState.nr, runde: idtState.runde, art: idtEingabeArt(), round: idtState.round, da: idtFortschritt(), punkte: idtState.players.map(q => q.score).join(), undo: idtUndoStack.can() }));
   const bis = (w, ms) => h.waitForFunction(w, null, { polling: 100, timeout: ms || 9000 }).then(() => true, () => false), gold = () => h.evaluate(() => { const d = document.createElement('div'); d.innerHTML = idtGmControlsHtml(''); const g = d.querySelectorAll('.gm-gold'); if (g.length !== 1) return 'Goldknoepfe: ' + g.length; const w = g[0].getAttribute('onclick'); (0, eval)(w); (0, eval)(w); return w; });
-  const neuladen = async () => { await h.reload({ waitUntil: 'domcontentloaded' }); await h.waitForFunction(() => typeof idtState === 'object' && document.readyState === 'complete' && idtState.active, null, { polling: 100, timeout: 8000 }); await h.evaluate(() => { const g = document.getElementById('host-gate'); if (g) g.style.display = 'none'; window.runIntroThen = () => {}; }); await warte(700); };
+  const verrat = [], neuladen = async () => { const schon = await h.evaluate(() => window.verrat || []); await h.reload({ waitUntil: 'domcontentloaded' }); await h.waitForFunction(() => typeof idtState === 'object' && document.readyState === 'complete' && idtState.active, null, { polling: 100, timeout: 8000 }); await h.evaluate(() => { const g = document.getElementById('host-gate'); if (g) g.style.display = 'none'; window.runIntroThen = () => {}; }); verrat.push(...schon); await waechter(); await warte(700); };
   const j = 'Spiel zu ' + n + ': ';
   check('· ' + j + 'Start', (await st()).phase === 'intro'); await gold(); check(j + 'Doppeldruck auf Gold macht nur einen Schritt', (await st()).phase === 'regel', await st());
 
@@ -129,9 +149,32 @@ async function spiel(s, n, f) {
   check(j + 'alle Faelle gespielt, „beide falsch" im Finale, Schweigen fuers tote Handy', e.archiv === n * 3 - (n > 3 ? 1 : 0) && e.art === Math.max(1, Math.round(n / 3)) && e.still >= 1, [e.archiv, e.art, e.still]);
   check(j + 'Highlights hoechstens fuenf, keins doppelt', e.hl.length <= 5 && e.hl.length > 0 && new Set(e.hl).size === e.hl.length, e.hl);
   check(j + 'Turnier hat das Ergebnis', e.turnier.done === true && e.turnier.scores.reduce((a, b) => a + b, 0) === e.summe && /eingetragen/.test(e.bericht), [e.turnier.scores, e.summe]);
-  check(j + 'nichts verraten: Leinwand', !(await h.evaluate(() => window.verrat || [])).length, await h.evaluate(() => (window.verrat || []).slice(0, 3)));
+  const [rest, gesehen] = await h.evaluate(() => [window.verrat, window.gesehen]); verrat.push(...rest); check(j + 'nichts verraten: Leinwand, auch nicht bei „beide falsch"', !verrat.length && gesehen[0] > 0 && gesehen[1] > 0, verrat.length ? verrat.slice(0, 3) : gesehen);
   const log = await p.evaluate(() => H.log); check(j + 'nichts verraten: kopf (' + log.length + ' Staende)', log.every(l => !/unter|loesung|echt|falsch|rolle|frage"|antworten":/.test(l)) && log.filter(l => l.includes('"active":true')).every(l => { const k = JSON.parse(l); return k.wer.length === n && ['fragen', 'antworten', 'tippen'].includes(k.phase) && k.round && k.runden === 3; }), log[log.length - 1]);
   check(j + 'am Ende ist der Kanal zu', await p.evaluate(() => H.kopf.active === false && !__fbGet('buzzer/idt/auftrag')));
+  await c.close();
+}
+
+/* ── Dasselbe mit den echten Handyseiten (buzzer/index.html) ── */
+async function echt(s, n, f) {
+  const c = await s.ctx({}), j = 'Echte Handys (' + n + '): '; await c.route('**/firebase-database-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: DB }));
+  const h = await B.host(c, s.base, '', f, 'Host echt'); await h.mouse.click(5, 5); const keys = ['anna', 'bert', 'carla', 'dieter', 'eva', 'frank', 'gina', 'hugo'].slice(0, n), konto = (k, i) => ({ key: k, name: k[0].toUpperCase() + k.slice(1), avatar: '🦊🐻🐸🐼🐯🐷🐵🐔'.match(/./gu)[i], color: '#22C55E' });
+  await h.evaluate(l => firebase.database().ref('buzzer/players').set(Object.fromEntries(l.map((k, i) => [k.key, { name: k.name, avatar: k.avatar, color: k.color, team: i % 2, seen: Date.now(), stats: { buzzes: 0, wins: 0, games: 0 } }]))), keys.map(konto));
+  await h.evaluate(() => showScreen('idt-setup-screen')); await h.waitForFunction(n => allPlayers.length === n, n, { polling: 100, timeout: 6000 });
+  const ps = []; for (let i = 0; i < n; i++) { const p = await c.newPage(); p.on('pageerror', e => f.push('Handy ' + keys[i] + ': ' + e.message)); await p.setViewportSize({ width: 390, height: 780 }); await p.addInitScript(k => { localStorage.setItem('buzzAccount', JSON.stringify(k)); }, konto(keys[i], i)); await p.goto(s.base + '/buzzer/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => !!document.querySelector('.screen.active') && typeof acc === 'object' && acc, null, { polling: 100, timeout: 9000 }); ps.push(p); }
+  await h.evaluate(([keys]) => { fieldSet('idt-rounds', 3); window.runIntroThen = () => {}; Object.assign(roster('idt'), { selected: new Set(keys), guests: [], seeded: true }); startIdt(); idtLos(); document.querySelectorAll('.black-backdrop,.intro-overlay').forEach(x => x.remove()); }, [keys]);
+  // Wie ein Mensch: Karte ausfuellen, Knopf druecken, tippen
+  for (const [i, p] of ps.entries()) await p.evaluate(i => { const q = x => document.querySelector(x), sicht = window.__sicht = {}, erg = window.__erg = []; let alt = '';
+    setInterval(() => { if (!q('#screen-idt.active')) return; const kn = q('#idt-knopf'), titel = [...document.querySelectorAll('#screen-idt .idt-titel')].filter(e => e.offsetWidth).map(e => e.textContent)[0] || ''; sicht[titel.replace(/(Frage an|Fälsche) .*/, '$1')] = 1;
+      const e = q('.idt-urteil'); if (e && e.textContent !== alt) { alt = e.textContent; erg.push(alt); } if (!e) alt = '';
+      if (q('#idt-schreiben') && !q('#idt-schreiben').hidden) { const t = q('#idt-text'); if (t.disabled) return; if (!t.value.trim()) { const v = document.querySelectorAll('[data-vor]'), w = q('#idt-wort'); if (v.length && i % 2) v[i % v.length].click(); else { t.value = 'Text ' + i + ' ' + Math.random().toString(36).slice(2, 6) + (w.hidden ? '' : ' ' + w.querySelector('b').textContent); t.dispatchEvent(new Event('input', { bubbles: true })); } return; } if (!kn.hidden && !kn.disabled) kn.click(); return; }
+      const w = [...document.querySelectorAll('#screen-idt [data-wahl]')].filter(b => !b.hidden && !b.disabled && b.offsetWidth); if (!w.length) return; if (!w.some(b => b.getAttribute('aria-pressed') === 'true')) w[Math.floor(Math.random() * w.length)].click(); else if (!kn.hidden && !kn.disabled) kn.click(); }, 350); }, i);
+  const st = () => h.evaluate(() => ({ phase: idtState.phase, schritt: idtState.schritt, art: idtEingabeArt(), round: idtState.round, um: idtState.timeUp, runde: idtState.runde, ende: idtState.zeitEnde - Date.now() })); let sack = '', um = 0;
+  for (let i = 0; i < 500; i++) { const x = await st(); if (x.phase === 'done') break; if (x.art) { if (!await h.waitForFunction(r => { if (idtState.timeUp) window.__um = 1; return idtState.round !== r || !idtEingabeArt(); }, x.round, { polling: 60, timeout: 40000 }).then(() => true, () => false)) { sack = JSON.stringify(x) + JSON.stringify(await h.evaluate(() => idtMuss().filter(p => !idtEingabe(p).fertig).map(p => [p.uid, idtState.eingaben[p.key]]))); break; } um += await h.evaluate(() => { const u = window.__um || 0; window.__um = 0; return u; }); continue; }
+    if (x.schritt === 'aufloesung' && !x.runde) await warte(6200); await h.evaluate(() => { const d = document.createElement('div'); d.innerHTML = idtGmControlsHtml(''); (0, eval)(d.querySelector('.gm-gold').getAttribute('onclick')); }); await warte(60); }
+  const e = await h.evaluate(() => ({ phase: idtState.phase, archiv: idtState.archiv.length, still: idtState.archiv.flatMap(x => x.texte).filter(t => t === IDT_SCHWEIGEN).length, ohne: idtState.archiv.filter(x => x.wahl === null).length, wort: idtState.archiv.slice(idtState.dabei.length, 2 * idtState.dabei.length).every(x => x.texte.every(t => idtGlatt(t).includes(idtGlatt(idtState.wort)))) }));
+  check(j + 'ganzes Spiel bis zum Endstand, alles von selbst eingesammelt', e.phase === 'done' && e.archiv === 3 * n && !sack && !um, sack || [e, 'Zeit abgelaufen: ' + um]); check(j + 'kein Schweigen, jeder Zeuge hat entschieden, Pflichtwort ueberall drin', !e.still && !e.ohne && e.wort);
+  const hs = await Promise.all(ps.map(p => p.evaluate(() => [Object.keys(__sicht), __erg.length, __erg[0]]))); check(j + 'jedes Handy sah Frage, Antwort, Faelschung, Pokerface und Ergebnis', hs.every(x => ['Deine Frage an', 'Antworte als du selbst', 'Fälsche', 'Pokerface'].every(t => x[0].includes(t)) && x[1] >= n), [hs[0], hs.map(x => x[1])]);
   await c.close();
 }
 
@@ -139,7 +182,7 @@ async function spiel(s, n, f) {
 async function layout(s, f) {
   const T = (process.argv[3] || ',A,B,C,D,E,F,H,I,J,K,L,M,N,O,P,Q,R,S,U,V,W,G,Y,Z,T,JM,SM,EL,KO,MU,TH,WS,HB,GH').split(','), Z = ['idt', 'idt-drei', 'idt-regel', 'idt-wort', 'idt-finale', 'idt-antworten', 'idt-frage', 'idt-fall-lang', 'idt-fall', 'idt-reingefallen', 'idt-beide', 'idt-stand', 'idt-ehrung', 'idt-pfusch', 'idt-kenner', 'idt-ende'], funde = {};
   await Promise.all([[1280, 720], [1920, 1080]].flatMap(g => [0, 1].map(async teil => { const c = await s.ctx({ viewport: { width: g[0], height: g[1] }, reducedMotion: 'reduce' }), h = await B.host(c, s.base, '', f, 'Layout'); await h.evaluate(() => { window.open = () => null; });
-    for (const z of Z.filter((_, i) => i % 2 === teil)) { await h.evaluate(B.AUFBAU[z]);
+    for (const z of Z.filter((_, i) => i % 2 === teil)) { await h.evaluate(B.AUFBAU[z]); await warte(400);
       for (const t of T) { const m = await h.evaluate(async t => { applyTheme(t); /* erst messen, wenn die Schrift der Richtung wirklich da ist: mit der Ersatzschrift passt alles */ for (let i = 0; i < 80 && ![...document.querySelectorAll('link[rel=stylesheet]')].every(l => l.sheet); i++) await new Promise(r => setTimeout(r, 25)); for (let i = 0; i < 3; i++) { document.body.offsetWidth; await new Promise(r => setTimeout(r, 15)); await document.fonts.ready; } const b = document.getElementById('idt-buehne').getBoundingClientRect(), aus = [], tol = 1.5, name = e => String(e.className.baseVal || e.className || e.tagName).split(' ').slice(0, 2).join('.');
         if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1) aus.push('Seite rollt'); if (b.height < innerHeight * .8) aus.push('Buehne klein ' + Math.round(b.height));
         const text = [...document.querySelectorAll('#idt-screen *')].filter(e => !e.closest('svg') && [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.checkVisibility({ opacityProperty: true }));
@@ -157,6 +200,7 @@ async function layout(s, f) {
   const s = await B.start(), f = []; fs.mkdirSync(OUT, { recursive: true });
   if (soll('regeln')) { const c = await s.ctx({}), h = await B.host(c, s.base, '', f, 'Regeln'); await regeln(h); await c.close(); }
   if (soll('spiel')) await Promise.all([3, 8].map(n => spiel(s, n, f)));
+  if (soll('handys')) for (const n of [3, 8]) await echt(s, n, f);
   if (soll('layout')) await layout(s, f);
   check('keine JS-Fehler', !f.length, f.slice(0, 5)); console.log(`\n${ok} OK, ${fehl} FEHL`); await s.ende(); process.exit(fehl ? 1 : 0);
 })().catch(e => { console.log('ABBRUCH', String(e.stack || e).slice(0, 700)); process.exit(1); });

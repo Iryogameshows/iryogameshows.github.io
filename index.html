@@ -804,6 +804,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
     <div class="setup-guests idt-werkstatt">
       <div class="label">Figuren schnitzen (optional)</div>
       <div id="idt-figuren"></div>
+      <div class="idt-datei">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">Figuren importieren <input type="file" accept=".json" onchange="importIdtFiguren(event)" style="display:none;"></label>
+        <button class="btn btn-secondary btn-sm" onclick="exportIdtFiguren()">Figuren exportieren</button>
+      </div>
+      <div class="idt-hinweis" id="idt-figuren-info">Zugeordnet wird über den Namen des Accounts. Alles bleibt auf diesem Rechner.</div>
     </div>
   </div>
   <div class="intro-slot" id="idt-intro-slot"></div>

@@ -170,7 +170,7 @@ function startIdt(){
   idtTimerWeg(); idtStopTimer();
   idtState = {
     active: true,
-    players: people.map((p, i) => ({ uid: p.key, label: rosterLabelFor(people, i), name: p.name, avatar: p.avatar, color: p.color, key: p.key, figur: idtFigurVon(p.key), score: 0 })),
+    players: people.map((p, i) => ({ uid: p.key, label: rosterLabelFor(people, i), name: p.name, avatar: p.avatar, color: p.color, key: p.key, figur: idtFigurVon(p.key, p.name), score: 0 })),
     runden, zeiten: { fragen: zahl('idt-t-fragen', 60, 0, 600), antworten: zahl('idt-t-antworten', 120, 0, 900), tippen: zahl('idt-t-tippen', 30, 0, 300) },
     phase: 'intro', start: Date.now(), runde: 0,
     wort: '', woerter: shuffled(woerter), wortPos: 0, fragen: shuffled(fragen), fragePos: 0,
@@ -545,7 +545,7 @@ function idtKopf(){
   const s = idtState;
   return { active: true, round: s.round, phase: idtEingabeArt() || 'tippen', zeit: idtEingabeArt() && s.zeitEnde ? idtZeitFuersHandy() : null,
     runde: s.runde + 1, runden: s.runden, art: idtArt(), wer: idtDabei().map(p => p.key),
-    ...(idtEingabeArt() ? {} : { zu: true }) };   // zu: Aufloesung laeuft, das Handy nimmt keinen Tipp mehr an
+    zu: s.phase === 'fall' && s.schritt === 'aufloesung' };   // zu: Aufloesung laeuft, das Handy nimmt keinen Tipp mehr an
 }
 /** @param {string} uid */
 function idtPerson(uid){ const p = idtByUid(uid); return { name: p ? p.label : '?', avatar: (p && p.avatar) || '', color: (p && p.color) || '' }; }
@@ -576,7 +576,7 @@ function idtAuftraege(mitErgebnis){
 /** @param {IdtFall} f @param {string} uid @param {string} rolle */
 function idtErgebnis(f, uid, rolle){
   const loesung = f.echt < 0 ? 2 : f.echt, plus = f.punkte.reduce((n, x) => n + (x.uid === uid ? x.plus : 0), 0), opfer = idtHereingefallen(f);
-  const wahr = f.echt < 0 ? 'Beide waren falsch' : `Nummer ${f.echt + 1} war echt`, z = idtName(f.frager);
+  const wahr = f.echt < 0 ? 'Beide waren falsch' : `Platz ${f.echt + 1} war echt`, z = idtName(f.frager);
   if (rolle === 'zeuge') return { richtig: f.wahl === loesung, plus, text: f.wahl === null ? `Zu lange gegrübelt. ${wahr}.` : f.wahl === loesung ? `Erwischt! ${wahr}.` : `Reingefallen. ${wahr}.` };
   if (rolle === 'zuschauer') return { richtig: f.tipps[uid] === loesung, plus, text: f.tipps[uid] === undefined ? `Kein Tipp. ${wahr}.` : f.tipps[uid] === loesung ? `Gutes Auge! ${wahr}.` : `Daneben. ${wahr}.` };
   if (rolle === 'echt') return { richtig: f.wahl === loesung, plus, text: f.echt < 0 ? 'Du warst gar nicht dabei. Beide haben gelogen.' : f.wahl === f.echt ? `${z} hat dich erkannt.` : f.wahl === null ? `${z} hat sich nicht getraut.` : `${z} hält dich für eine Fälschung.` };
@@ -761,7 +761,7 @@ function idtFallHtml(){
       <div class="idt-nummer">${i + 1}</div>
       ${auf ? `<div class="idt-wahrheit">${u ? `Das war ${escapeHtml(idtName(u))}` : `Wirklich ${ziel}`}${tipps ? `<small>${tipps} ${tipps === 1 ? 'Tipp' : 'Tipps'}</small>` : ''}</div>` : ''}</div>`;
   };
-  const wahl = f.wahl === null ? `${frager} schweigt.` : f.wahl === 2 ? `${frager} sagt: beide falsch!` : `${frager} sagt: Nummer ${f.wahl + 1}!`;
+  const wahl = f.wahl === null ? `${frager} schweigt.` : f.wahl === 2 ? `${frager} sagt: beide falsch!` : `${frager} sagt: Platz ${f.wahl + 1}!`;
   const beide = auf ? Object.values(f.tipps).filter(x => x === 2).length : 0;
   const punkte = f.punkte.filter(x => x.plus > 0);
   return `<div class="idt-frage ${idtLaenge(f.frage)}"><div class="idt-zeuge">${idtKopfbild(f.frager, 'z')}</div>
@@ -805,7 +805,7 @@ function idtInhaltHtml(){
   if (s.phase === 'highlight'){
     const h = s.highlights[s.hl], p = h && idtByUid(h.uid);
     return !h ? '' : `<div class="idt-karte"><div class="idt-bild">${p ? idtFigurSvg(p.figur, { id: 'h' }) : ''}</div><div class="idt-zettel"><span>${escapeHtml(h.titel)}</span>
-      ${h.frage ? `<q>${escapeHtml(h.frage)}</q>` : ''}<p class="${idtLaenge(h.text)}">${escapeHtml(h.text)}</p><b>${escapeHtml(p ? p.label : '')}</b><small>${escapeHtml(h.zusatz)}</small></div></div>`;
+      ${h.frage ? `<q>${escapeHtml(h.frage)}</q>` : ''}<p class="${idtLaenge(h.text)}">${escapeHtml(h.text)}</p>${h.frage && p ? `<b>${escapeHtml(p.label)}</b>` : ''}<small>${escapeHtml(h.zusatz)}</small></div></div>`;
   }
   const l = idtStand(), top = l.filter((/** @type {any} */ x) => x.punkte === l[0].punkte);
   return idtTitelHtml('Fall gelöst', top.length === 1 ? escapeHtml(idtName(top[0].uid)) + ' gewinnt!' : 'Gleichstand!', escapeHtml(s.bericht || (top.length > 1 ? top.map((/** @type {any} */ x) => idtName(x.uid)).join(' & ') : 'Alle anderen dürfen wieder sie selbst sein.'))) + idtRangHtml();
@@ -904,25 +904,49 @@ function renderIdtFiguren(){
   setText('idt-anzahl', l.length < IDT_MIN ? `Noch ${IDT_MIN - l.length} ${IDT_MIN - l.length === 1 ? 'Person fehlt' : 'Leute fehlen'}: es braucht mindestens drei mit Handy.` : l.length > IDT_MAX ? `${l.length} sind zu viele, bei zehn ist Schluss.` : `${l.length} spielen mit. Das macht ${l.length} Fälle je Runde.`);
   const offen = l.find(p => p.key === idtFigurOffen);
   setHtml('idt-figuren', !l.length ? '<div class="hint-line">Sobald jemand mitspielt, steht hier seine Figur.</div>'
-    : `<div class="idt-galerie">${l.map((p, i) => `<button class="${p.key === idtFigurOffen ? 'an' : ''}" onclick="idtFigurWahl(${escJsArg(p.key)})">${idtFigurSvg(idtFigurVon(p.key), { nur: 'kopf', id: 'v' + i })}<span>${escapeHtml(p.name)}</span></button>`).join('')}</div>
+    : `<div class="idt-galerie">${l.map((p, i) => `<button class="${p.key === idtFigurOffen ? 'an' : ''}" onclick="idtFigurWahl(${escJsArg(p.key)})">${idtFigurSvg(idtFigurVon(p.key, p.name), { nur: 'kopf', id: 'v' + i })}<span>${escapeHtml(p.name)}</span></button>`).join('')}</div>
       ${offen ? idtFigurEditorHtml(offen) : '<div class="hint-line">Antippen, um jemanden umzuschnitzen.</div>'}`);
 }
 /** @param {any} p */
 function idtFigurEditorHtml(p){
-  /** @type {any} */ const f = idtFigurVon(p.key);
+  /** @type {any} */ const f = idtFigurVon(p.key, p.name), frei = IDT_FARBEN_FREI;
   return `<div class="idt-werkbank"><div class="idt-vorschau">${idtFigurSvg(f, { id: 'gross' })}<b>${escapeHtml(p.name)}</b>
       <button class="btn btn-secondary btn-sm" onclick="idtFigurWuerfeln()">Würfeln</button><button class="btn btn-secondary btn-sm" onclick="idtFigurZurueck()">Zurücksetzen</button></div>
-    <div class="idt-felder">${Object.keys(IDT_FELDER).map(k => `<div class="idt-feld"><span>${IDT_FELDER[k]}</span><div>${IDT_FARBEN[k]
-      ? IDT_FARBEN[k].map(c => `<button class="farbe${f[k] === c ? ' an' : ''}" style="background:${c}" onclick="idtFigurFeld('${k}','${c}')" aria-label="${IDT_FELDER[k]} ${c}"></button>`).join('')
-        + `<label class="farbe frei${IDT_FARBEN[k].includes(f[k]) ? '' : ' an'}" title="Eigene Farbe"><input type="color" value="${escAttr(f[k])}" onchange="idtFigurFeld('${k}', this.value)" aria-label="${IDT_FELDER[k]}: eigene Farbe">eigene</label>`
+    <div class="idt-felder">${Object.keys(IDT_FELDER).map(k => `<div class="idt-feld"><span>${IDT_FELDER[k]}</span><div>${IDT_FARBEN[k] || frei[k]
+      ? (frei[k] ? `<button class="${f[k] ? '' : 'an'}" onclick="idtFigurFeld('${k}','')">${frei[k].ohne}</button>` : '') + (IDT_FARBEN[k] || frei[k].l).map(c => `<button class="farbe${f[k] === c ? ' an' : ''}" style="background:${c}" onclick="idtFigurFeld('${k}','${c}')" aria-label="${IDT_FELDER[k]} ${c}"></button>`).join('')
+        + `<label class="farbe frei${!f[k] || (IDT_FARBEN[k] || frei[k].l).includes(f[k]) ? '' : ' an'}" title="Eigene Farbe"><input type="color" value="${escAttr(f[k] || (k === 'bartfarbe' ? f.haarfarbe : '#2B1C14'))}" onchange="idtFigurFeld('${k}', this.value)" aria-label="${IDT_FELDER[k]}: eigene Farbe">eigene</label>`
       : IDT_WERTE[k].map(w => `<button class="${f[k] === w ? 'an' : ''}" onclick="idtFigurFeld('${k}','${w}')">${IDT_WORTE[w] || w}</button>`).join('')}</div></div>`).join('')}</div></div>`;
 }
 /** @param {string} key */
 function idtFigurWahl(key){ idtFigurOffen = idtFigurOffen === key ? '' : key; renderIdtFiguren(); }
 /** @param {string} feld @param {string} wert */
-function idtFigurFeld(feld, wert){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, /** @type {any} */ ({ ...idtFigurVon(idtFigurOffen), [feld]: wert })); renderIdtFiguren(); }
+function idtFigurFeld(feld, wert){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, /** @type {any} */ ({ ...idtFigurVon(idtFigurOffen, idtNameZu(idtFigurOffen)), [feld]: wert })); renderIdtFiguren(); }
 function idtFigurWuerfeln(){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, idtZufallsFigur(idtFigurOffen + Math.random())); renderIdtFiguren(); }
+/** @param {string} key */
+function idtNameZu(key){ const p = (allPlayers || []).find(a => a.key === key); return p ? p.name : key; }
 function idtFigurZurueck(){ if (!idtFigurOffen) return; idtFigurSetzen(idtFigurOffen, null); renderIdtFiguren(); }
+
+/** Alle, die mitspielen, dazu alle eingelesenen, auch wenn ihr Account noch fehlt. Weitere Namen bleiben dran. */
+function exportIdtFiguren(){
+  const l = idtEingelesen.map(x => ({ ...x }));
+  rosterContestants('idt').forEach(p => {
+    if (!p.key) return;
+    const alt = idtEintragZu(p.name) || idtEintragZu(p.key), figur = idtFigurVon(p.key, p.name);
+    if (alt) l[idtEingelesen.indexOf(alt)].figur = figur; else l.push(idtEintrag([p.name], figur));
+  });
+  downloadJSON({ figuren: l.map(x => x.namen.length ? x : { name: x.name, figur: x.figur }) }, 'identitaeter-figuren.json');
+}
+/** Datei { figuren:[{ name, namen, figur }] }, namen = weitere Account-Namen derselben Person. Bleibt auf diesem Rechner. @param {any} e */
+function importIdtFiguren(e){
+  readJsonFile(e, (/** @type {any} */ d) => {
+    const l = idtFigurenAus(d);
+    if (!l.length) throw new Error('Datei braucht eine Liste "figuren" mit name und figur');
+    idtFigurenMerken(l);
+    renderIdtFiguren();
+    const da = l.filter(x => (allPlayers || []).some(p => idtNamenVon(x).some(n => idtNameGlatt(p.name) === idtNameGlatt(n)))).length, rest = l.length - da;
+    setText('idt-figuren-info', `${l.length} ${l.length === 1 ? 'Figur' : 'Figuren'} geladen, ${da} davon ${da === 1 ? 'hat' : 'haben'} schon einen Account.${rest ? ' Der Rest wartet, bis sich jemand mit dem Namen anmeldet.' : ''}`);
+  });
+}
 
 /* ── Speichern ─────────────────────────────────────────────────────────── */
 
@@ -1056,11 +1080,13 @@ function idtGmFehlt(){
       ? idtGmFeld(p.uid, 'frage', (s.hostEin[p.uid] || {}).text || '', 'schreibt am Handy, oder hier eintragen', IDT_MAX_FRAGE)
       : auf.filter(a => a.uid === p.uid).map(a => idtGmFeld(p.uid, a.id, ((s.hostEin[p.uid] || {}).texte || {})[a.id] || '', `${a.rolle === 'echt' ? 'echt' : 'als ' + idtName(s.faelle[a.fall].ziel)}: ${s.faelle[a.fall].frage}`, IDT_MAX_ANTWORT)).join('')}</div></div>`).join('');
 }
+/** Wie das Handy das Pflichtwort sucht: Gross/klein, ss/ß und Bindestriche sind egal. @param {string} t */
+function idtGlatt(t){ return t.normalize('NFC').toLowerCase().replace(/ß/g, 'ss').replace(/[\s\u00AD\u2010-\u2015-]+/g, ''); }
 /** Ein Fall mit Loesung. @param {number} i */
 function idtGmFall(i){
-  const s = idtState, f = s.faelle[i], jetzt = i === s.nr, zu = jetzt && s.schritt === 'aufloesung', wort = idtWort().toLowerCase();
+  const s = idtState, f = s.faelle[i], jetzt = i === s.nr, zu = jetzt && s.schritt === 'aufloesung', wort = idtGlatt(idtWort());
   return `<div class="fall${jetzt ? ' jetzt' : ''}">${jetzt ? '' : `<div class="kopf"><span>Fall ${i + 1}: ${escapeHtml(idtName(f.frager))} fragt ${escapeHtml(idtName(f.ziel))}: ${escapeHtml(f.frage)}</span>${f.weg ? '<span>gestrichen</span>' : `<button class="gm-btn gm-gray" onclick="opener.idtFallWeg(${i})">Streichen</button>`}</div>`}
-    ${f.weg ? '' : [0, 1].map(p => `<div class="answer${f.unter[p] ? '' : ' echt'}"><span class="text"><b>${p + 1} · ${f.unter[p] ? 'falsch, von ' + escapeHtml(idtName(f.unter[p])) : 'ECHT'}</b>${escapeHtml(f.texte[p])}${f.zensiert[p] ? ' <i>(zensiert)</i>' : ''}${wort && !f.texte[p].toLowerCase().includes(wort) ? ' <i>(Pflichtwort fehlt)</i>' : ''}</span>
+    ${f.weg ? '' : [0, 1].map(p => `<div class="answer${f.unter[p] ? '' : ' echt'}"><span class="text"><b>${p + 1} · ${f.unter[p] ? 'falsch, von ' + escapeHtml(idtName(f.unter[p])) : 'ECHT'}</b>${escapeHtml(f.texte[p])}${f.zensiert[p] ? ' <i>(zensiert)</i>' : ''}${wort && !idtGlatt(f.texte[p]).includes(wort) ? ' <i>(Pflichtwort fehlt)</i>' : ''}</span>
       ${zu ? '' : `<span class="pts"><button class="gm-btn gm-gray" onclick="opener.idtZensieren(${i}, ${p})">${f.zensiert[p] ? 'Freigeben' : 'Zensieren'}</button></span>`}</div>`).join('')}</div>`;
 }
 function idtGmHaupt(){
@@ -1072,12 +1098,12 @@ function idtGmHaupt(){
   if (s.phase === 'antworten') return `<div class="question">Alle schreiben ihre Antworten${idtWort() ? ' mit „' + escapeHtml(idtWort()) + '“' : ''}</div>${idtGmFehlt()}
     <div class="answer-list" style="margin-top:12px;">${s.faelle.map((/** @type {IdtFall} */ x, /** @type {number} */ i) => `<div class="answer"><span class="text"><b>${escapeHtml(idtName(x.frager))} fragt ${escapeHtml(idtName(x.ziel))}</b>${escapeHtml(x.frage)}</span><span class="pts"><button class="gm-btn gm-gray" onclick="opener.idtFrageTauschen(${i})" title="Gegen einen Vorschlag tauschen">Frage tauschen</button></span></div>`).join('')}</div>`;
   if (f){
-    const z = idtByUid(f.frager), w = z && s.schritt === 'antworten' ? idtEingabe(z).wahl : f.wahl, fehlen = s.schritt === 'antworten' ? idtMuss().filter(p => !idtEingabe(p).fertig) : [], wahlText = (/** @type {number|null} */ n) => n === null ? 'noch nichts' : n === 2 ? 'beide falsch' : 'Nummer ' + (n + 1);
+    const z = idtByUid(f.frager), w = z && s.schritt === 'antworten' ? idtEingabe(z).wahl : f.wahl, fehlen = s.schritt === 'antworten' ? idtMuss().filter(p => !idtEingabe(p).fertig) : [], wahlText = (/** @type {number|null} */ n) => n === null ? 'noch nichts' : n === 2 ? 'beide falsch' : 'Platz ' + (n + 1);
     const rest = s.faelle.map((/** @type {IdtFall} */ _, /** @type {number} */ i) => i).filter((/** @type {number} */ i) => i > s.nr);
     return `<div class="question"><small>${escapeHtml(idtName(f.frager))} fragt ${escapeHtml(idtName(f.ziel))}</small>${escapeHtml(f.frage)}</div>
       ${f.echt < 0 ? '<div class="hint-line"><b>Beide falsch!</b></div>' : ''}<div class="answer-list">${idtGmFall(s.nr)}</div>
       ${s.schritt === 'antworten' ? `<div class="hint-line" style="margin-top:10px;">Zeuge ${escapeHtml(idtName(f.frager))}: <b>${wahlText(w)}</b>${fehlen.length ? ` · Es fehlen: <b>${fehlen.map(p => escapeHtml(p.label)).join(', ')}</b>` : ' · Alle haben getippt.'}</div>
-        <div class="zeile"><span>Zeuge sagt es laut:</span>${[0, 1].concat(art === 'finale' ? [2] : []).map(n => `<button class="gm-btn gm-gray" onclick="opener.idtHostWahl(${n})">${n === 2 ? 'Beide falsch' : 'Nummer ' + (n + 1)}</button>`).join('')}</div>` : ''}
+        <div class="zeile"><span>Zeuge sagt es laut:</span>${[0, 1].concat(art === 'finale' ? [2] : []).map(n => `<button class="gm-btn gm-gray" onclick="opener.idtHostWahl(${n})">${n === 2 ? 'Beide falsch' : 'Platz ' + (n + 1)}</button>`).join('')}</div>` : ''}
       ${s.schritt === 'aufloesung' ? `<div class="hint-line" style="margin-top:10px;">${escapeHtml(idtName(f.frager))}: <b>${wahlText(f.wahl)}</b> · ${f.punkte.length ? f.punkte.map(x => `${escapeHtml(idtName(x.uid))} +${x.plus}`).join(' · ') : 'keine Punkte'}</div>` : ''}
       ${rest.length ? `<div class="hint-line" style="margin:16px 0 6px;">Kommt noch (hier aussortieren, bevor es jemand sieht):</div>${rest.map(idtGmFall).join('')}` : ''}`;
   }
@@ -1100,7 +1126,7 @@ function updateGamemasterIdt(){
   .fall .answer{margin-bottom:6px;} .fall:not(.jetzt){padding:8px 0;border-top:1px solid rgba(128,128,128,.35);font-size:.86rem;} .fall:not(.jetzt) .answer{padding:7px 10px;}
   .kopf,.zeile,.money,.fehlt{display:flex;align-items:center;gap:10px;} .kopf{justify-content:space-between;margin-bottom:6px;font-weight:600;} .zeile{flex-wrap:wrap;margin-top:8px;font-size:.85rem;}
   .fehlt{align-items:flex-start;margin-bottom:8px;} .fehlt > b{min-width:110px;padding-top:9px;font-size:.85rem;} .fehlt > div{flex:1;display:grid;gap:5px;}
-  .feld{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid rgba(128,128,128,.5);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-size:.88rem;}
+  .feld{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid rgba(128,128,128,.6);background:light-dark(#fff,rgba(0,0,0,.35));color:light-dark(#1b1b1b,#fff);font:inherit;font-size:.88rem;} .feld::placeholder{color:light-dark(#5a5a5a,#a9b0c8);opacity:1;}
   .money{font-size:.88rem;margin-bottom:5px;} .money span{flex:1;} .money strong{color:#FFD23F;} .money.aus span{opacity:.6;}
 </style></head><body>
   ${gmHeaderHtml('Gamemaster', `Identitäter · ${phasen[s.phase]}${ende || s.phase === 'intro' ? '' : ` · Runde ${s.runde + 1}/${s.runden}${idtArt() === 'finale' ? ' (Finale)' : ''}`}`)}

@@ -10527,7 +10527,8 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 
 /* ── Setup: Figuren schnitzen ── */
 .idt-zeiten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .idt-zeiten .team-card { min-width: 0; }
-#idt-setup-screen .idt-werkstatt, #idt-setup-screen #idt-figuren { max-width: none; width: 100%; } .idt-zeiten .label { letter-spacing: .08em; }
+#idt-setup-screen .idt-werkstatt, #idt-setup-screen .idt-werkstatt > div { max-width: none; width: 100%; } .idt-zeiten .label { letter-spacing: .08em; }
+.idt-datei { display: flex; gap: 8px; justify-content: center; margin: 14px 0 10px; } .idt-werkstatt .idt-hinweis { margin: 0; }
 .idt-hinweis { margin: -4px 0 14px; text-align: center; font-size: .85rem; color: var(--muted); }
 .idt-anzahl { margin: 10px 0; text-align: center; font-weight: 700; color: var(--fg); }
 .idt-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 10px; }
@@ -10537,6 +10538,7 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 .idt-werkbank { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 14px; align-items: start; text-align: left; }
 .idt-vorschau { position: sticky; top: 8px; display: grid; gap: 7px; justify-items: stretch; padding: 10px; border-radius: 6px; background: #7C8478; color: #14110D; text-align: center; }
 .idt-vorschau .idf { height: 310px; }
+.idt-vorschau .btn { background: #1C1713; color: #F3EBD6; border-color: #1C1713; box-shadow: none; }
 .idt-felder { display: grid; gap: 9px; }
 .idt-feld > span { display: block; margin-bottom: 3px; font-size: .8rem; font-weight: 700; color: var(--muted); }
 .idt-feld > div { display: flex; flex-wrap: wrap; gap: 5px; }
