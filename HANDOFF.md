@@ -23,9 +23,10 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   tippen bringt nichts. Reine Auftrittszeit etwa 9 min zu viert, 13 zu sechst, 17 zu acht.
 - **Verworfen:** Einkaufswagen, Zensurbüro, Kellerderby, „Der war's!" (geheime Rollen); Sendeschluss, Der Keller lebt. Als Stil der
   Comic mit dicken Linien und Rasterpunkten, auch nicht abgewandelt wieder vorschlagen.
-- **Offen:** Stilwahl aus vier Proben (PlayStation 1, Papiertheater, Buchmalerei, Kugelschreiber), liegen samt Quelle in
-  `Documents\coding\gameshows\Spiel2-Stile`. PlayStation 1 und Papiertheater sind WebGL und kommen nicht durch den Beamer-Spiegel,
-  sie brauchen eine eigene Bühne wie die Jury.
+- **Stil, alles abgelehnt:** Comic, PlayStation 1, Papiertheater, Buchmalerei, Kugelschreiber („nix davon gefällt mir"), danach in 3D
+  Klemmbausteine und Vinyl-Wackelköpfe („sieht ganz schlimm aus"). Auf eine Liste mit Fall Guys, Wallace & Gromit, GTA-Ladebild, South
+  Park, Sims und Überwachungskamera: „Keiner davon so wirklich, das soll schon weiter 3d sein".
+- **Offen:** Der Look. Fest steht nur: 3D. Keine weiteren Proben ins Blaue, erst eine Vorlage von David abwarten.
 
 ## 2026-12-23 — Jury: Finale als Runde vier, Siegerehrung, Highlights, David als Puppe (NUR Arbeitsbranch)
 
