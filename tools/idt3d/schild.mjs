@@ -27,7 +27,7 @@ export const CSS = `
 #idt3d .i-name.hell{background:#eddcae;color:#1a120b}#idt3d .i-name.hell small{color:#5a2c10}
 #idt3d .i-name.pkt{background:none;text-shadow:0 0 .4em #000,0 0 .15em #000}#idt3d .i-name.pkt b{display:block;font-size:2.1em;line-height:.95;font-family:'IDT Schablone',sans-serif;font-weight:900}#idt3d .i-name.pkt em{display:block;font-style:normal;color:#ffc37d;font-size:1.05em;min-height:1.1em;line-height:1.05}
 #idt3d .i-uhr{color:#17110b;font-family:'IDT Schablone',sans-serif;font-weight:900;text-align:center;transform-origin:0 0;mix-blend-mode:multiply;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;will-change:transform}
-#idt3d .i-uhr b{font-size:calc(var(--e)*13);line-height:.86;font-weight:900}#idt3d .i-uhr small{font-family:'IDT Slab',serif;font-weight:700;font-size:calc(var(--e)*3);line-height:1.05;margin-top:.4em}
+#idt3d .i-uhr b{font-size:calc(var(--e)*13);line-height:.86;font-weight:900}#idt3d .i-uhr small{font-family:'IDT Slab',serif;font-weight:700;font-size:calc(var(--e)*6);line-height:1;margin-top:.12em}
 #idt3d .i-uhr.knapp b{color:#8d1408}
 #idt3d .i-stempel{font-family:'IDT Schablone',sans-serif;font-weight:900;text-transform:uppercase;color:#ff5a42;border:calc(var(--e)*.7) solid currentColor;padding:calc(var(--e)*.6) calc(var(--e)*2) calc(var(--e)*.3);line-height:.95;font-size:calc(var(--e)*7.6);text-align:center;background:rgba(9,6,4,.72);translate:-50% -50%;transition:none;white-space:nowrap;max-width:46vw}
 #idt3d .i-stempel small{display:block;font-family:'IDT Slab',serif;font-size:.40em;text-transform:none;letter-spacing:0;line-height:1.1}

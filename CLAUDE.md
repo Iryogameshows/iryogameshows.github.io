@@ -211,7 +211,7 @@ js/
   jury-musik.js Hintergrundmusik der Jury: fünf Stücke im Wechsel, darunter die Waschmaschine; geprüft mit tools/shots/juryzeit.js
   idt.js        Identitäter: Zeuge, Echter, Fälscher (Ablauf, Rollenverteilung, CSS-Bühne; 3D siehe mainscreen/idt.js); geprüft mit tools/shots/idt.js
   idt-fragen.js Fragevorschläge und Pflichtwörter dazu
-  idt-figur.js  Aussehen der Spieler als Holzfigur (Schema, SVG, Editor, Import); echte Personen stehen nie im Repo
+  idt-figur.js  Aussehen der Spieler als Häkelfigur (Schema, SVG, Editor, Import); echte Personen stehen nie im Repo
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)
@@ -240,7 +240,7 @@ tools/
   jury3d/       3D-Bühne der Jury: szene.mjs (Puppen, Keller), intro.mjs (Film zum Start, Sprechtext in introtext.mjs), finale.mjs (Rundenschild, Finale, Siegerehrung, Highlights; Text in finaletext.mjs), moderator.mjs (David als Puppe, kommt nur mit Aufnahme), spiel.mjs (Regie je
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
-  idt3d/        3D-Bühne von Identitäter: Figuren, Raum, Enthüllung, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
+  idt3d/        3D-Bühne von Identitäter: haekel.mjs (Aussehen), puppe.mjs (Bewegung), enthuellung.mjs, raum.mjs, regie.mjs, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
   klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js und vendor/musik/ (braucht ffmpeg)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen

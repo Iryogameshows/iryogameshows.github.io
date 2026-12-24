@@ -12,6 +12,28 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — „Identitäter" gebaut: Zeuge, Echter, Fälscher, mit gehäkelter 3D-Bühne (NUR Arbeitsbranch)
+
+**David:** zur Idee „Das hört sich gut an, aber bitte anderen Namen", dann „Identitäter fänd ich gut"; „HÖCHSTES Qualitätslevel"; zu den
+Häkelfiguren „Das is besser". Live erst nach seinem OK.
+
+- **Spiel:** Jeder ist je Runde einmal Zeuge, einmal er selbst, einmal Fälscher eines anderen. Runde 2 mit Pflichtwort, im Finale können
+  beide falsch sein, Punkte doppelt. 3 bis 10 Leute, alle mit Handy. `js/idt.js`, `js/idt-fragen.js` (129 Fragen, 70 Wörter),
+  `js/idt-figur.js`, Handy `screen-idt`, Kanal `buzzer/idt` (kopf ohne Geheimnisse, auftrag je Account, answers).
+- **Bühne:** `tools/idt3d/` → `vendor/idt3d.js`, Beamer `mainscreen/idt.js`, Rückfall ist die CSS-Bühne. Aussehen steht nur in
+  `haekel.mjs`, Bewegung in `puppe.mjs`. Die Art der Enthüllung würfelt der Host und schreibt sie erst mit der Auflösung (`loesung.art`),
+  weil Handy und Beamer sonst verschieden lange brauchen.
+- **Verworfen:** geschnitzte Holzfiguren nach Fotos („sehr schlecht"), Stoffhandpuppen („1zu1 wie die jury").
+- **Echte Personen:** Figuren samt Account-Namen in `Documents\coding\gameshows\Identitaeter\figuren.json`, nie im Repo. Auf dem Host in
+  der Einrichtung importieren, sonst bekommt jeder eine Zufallsfigur.
+- **Geprüft:** `idt.js` regeln 10, spiel 54 OK (dazu handys und layout grün im Lauf davor), `idthandy.js ablauf` 76, `idt3d.js` ohne Befund,
+  `ablauf.js` 56, `rueckfall.js` 15, `juryfinale.js` 21, `check.js --types` ohne Meldung. 10 Spieler bei 1920x1080: 7 bis 10 ms je Bild
+  auf RTX 3060. Längstes Bild im Host-Lauf 58 ms (4 Spieler).
+- **Offen:** Davids OK, echte Handys und Beamer, Lautstärke der Töne (nie gehört), schwächere Grafikkarten, Siegerehrung mit 10 Leuten eng.
+  Zu dritt weiß jeder, wer fälscht, nur nicht welche Antwort. Wer beim Nachbarn sofort „Pokerface" sieht, kann den Fälscher erraten.
+- **Fallstrick:** Der Verrats-Wächter im Test prüfte nach dem ersten F5 nichts mehr und war trotzdem grün. Gegenprobe mit eingebautem
+  Fehler machen. `pages.yml` hängt an `mainscreen/idt.js` keine Versionsnummer, nach Änderungen kann der Beamer die alte Datei zeigen.
+
 ## 2026-12-24 — Spiel 2: „Bitte lächeln!" und „Aufzug" verworfen, Vorschlag „Trink oder zurück" (noch kein Code)
 
 **David:** zu Kurzschluss: „geht in ne gute Richtung. Mach weiter mit den 5 Agents in die Richtung". Vorher raus: „Das ist nicht, wonach es
