@@ -21,12 +21,12 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   Hemd mit V-Ausschnitt hatte Knöpfe auf der Haut, behoben. `vendor/idt3d.js` neu gebaut.
 - **Warum so:** vorhandene Sorten trafen die Fotos nicht (`kurz` ist ein Topfschnitt, `stoppeln` deckt das halbe Gesicht). Drei Agenten in
   getrennten Kopien, danach mit `git merge-file` ohne Konflikt zusammengeführt.
-- **Echte Personen:** alle sechs Figuren in `Documents\coding\gameshows\Identitaeter\figuren-alle-sechs.json`, nie im Repo. `figuren.json`
-  (vier) bleibt, bis David die zwei neuen abgenommen hat.
+- **Echte Personen:** alle sechs Figuren in `Documents\coding\gameshows\Identitaeter\figuren.json`, nie im Repo. David zu allen
+  sechs: „Passt so". Einlesen geprüft: 6 Figuren, alle Account-Namen finden ihre Figur ohne Abweichung.
 - **Geprüft:** `idt.js` regeln 10, spiel 54 OK; `idthandy.js designs` 36 OK; `idt3d.js` figuren, masken, verrat, phasen in Ordnung;
   `check.js` und `--types` in Ordnung. Alte Werte: SVG in 1.600 Kombinationen gleich (Agent). `takt` lief vor der letzten Bartänderung:
   spar 3,4 bis 5,8 ms, mittel 6,9 bis 7,7 ms je Bild.
-- **Offen:** Davids OK zu den zwei Figuren. `seite` hat 1,5-mal so viele Dreiecke wie `scheitel`; viele solche Figuren auf einmal sind
+- **Offen:** `seite` hat 1,5-mal so viele Dreiecke wie `scheitel`; viele solche Figuren auf einmal sind
   nicht gemessen. Beim Kopf `schmal` steht die vorderste Strähne schräg von der Seite etwas ab.
 - **Fallstrick:** In der groben Fassung (Gruppenbilder) überstrahlt der Wollglanz eingefärbte Maschen, der Bart war dort fast weg. Neue
   Merkmale immer in beiden Fassungen ansehen, nicht nur in der Nahaufnahme.
