@@ -12,6 +12,28 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — Jury: Davids 23 Ansagen eingebaut, Puppe an allen Übergängen, Highlight-Schau läuft von selbst (NUR Arbeitsbranch)
+
+**David:** „ich brauch auch synchros für runden Übergänge"; in der Aufnahme: Highlights während der Siegerehrung, beste und schlechteste
+Person, dazu „Sachen, die ich einfach babbeln kann". Schnarch-Gag beim längsten Satz: „raus".
+
+- **Ablauf (`js/jury.js`):** Ansagen `stand1` bis `stand5`, `aufloesung`, `aufloesung2`, `ende`, `hl_start`, `hl_<art>`. Nach dem Pokal läuft
+  die Schau allein bis zum Endstand, je Karte max(6 s, Aufnahme + 0,9 s), Host kann vorspringen (700 ms Klicksperre). Neue Karten
+  `schluss` (wenigste) und `spitze` (meiste Punkte). `hlStart` steht von Anfang an im Zustand, sonst begänne die Ehrung neu.
+- **Bühne (`tools/jury3d`):** Puppe rechts vorn mit Gesten nach den Satzanfängen der Aufnahme, Jury reagiert. Wer spricht, hängt an der
+  Uhr (`anUhr`), sonst liefe der Mund auf 144-Hz-Bildschirmen voraus. Fehlt eine Aufnahme, kommt die Puppe nicht.
+- **Ton:** `vendor/stimme/*.mp3?v=1`, −17,3 LUFS wie das Intro, Sprache ab 0,50 s, nicht entrauscht (Pausen −60 dB). Übersteuerte Kuppen
+  sind nachgerechnet. Schluss von `hl_pfui` aus einer dritten Aufnahme. Ersatzfassungen ohne Kraftausdruck (`ende-ohne-gag`,
+  `hl_roman-ohne`), Rohaufnahmen und Skripte bei David in `Jury-Ansagen\Geschnitten`, `\Roh`, `\bearbeitung`.
+- **Geprüft:** `juryfinale.js` (Teile abend, ansagen, schau, echtzeit) 65 OK, `ablauf.js` 56, `rueckfall.js` 15, `juryzeit.js` 12, `jury3d.js` sechs Zustände
+  ohne Fehler, `check.js --types` sauber. Echtzeitfilm mit den echten Aufnahmen angesehen, Texte per Spracherkennung wiedererkannt.
+- **Musik unter Davids Stimme (25.12., „da fehlt die Muisk“):** Im Vorschaufilm fehlte sie ganz, das Aufnahmeskript nahm nur Web Audio auf, die Musik ist
+  `<audio>`. Im Spiel lief sie, lag beim Sprechen aber 20 dB unter ihm: `ziel()` in `js/jury-musik.js` jetzt .7 statt .4, also 14 bis 16 dB. Pokalszene
+  bleibt bei .12 (Applaus, Bigband). `Vorschau-mit-Musik.mp4` ist mit den am Spiel gemessenen Pegeln gemischt (`bearbeitung/film-musik-mischen.cjs`).
+- **Bauen:** Im Ordner nm fehlt das npm-Paket esbuild, `baue.mjs` läuft dort nicht; `bearbeitung/bau.sh` ruft die exe mit denselben Schaltern.
+- **Kraftausdrücke:** in `ende` (samt Vorname) und `hl_roman`. Das Repo ist öffentlich, David dazu am 25.12.: „Ja, so lassen“.
+- **Offen:** Live-Gang erst nach Davids OK. Klang nur gemessen, nicht gehört. Nach F5 mitten in einer Ansage bleibt die Puppe bis zur nächsten weg.
+
 ## 2026-12-24 — Jury: Sprechtexte für Übergänge, Teleprompter für alle 14 Aufnahmen (noch kein Code)
 
 **David:** „gib mir alles was ich synchron muss bitte so mit teleprompter video", „ich brauch auch synchros für runden Übergänge".

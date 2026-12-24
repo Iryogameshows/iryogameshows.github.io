@@ -9,7 +9,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), { chro
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(__dirname, 'out'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const [W, H] = arg('size', '1280x720').split('x').map(Number), STUFE = arg('stufe', 'spar');
 // Zustand: Szenenzeiten in Sekunden. Beim Urteil wird vorher derselbe Stand ohne Noten gestellt.
-const ZEITEN = { jury: [2.3, 6.8], 'jury-thema': [2.6], 'jury-schreiben': [2.5], 'jury-text': [1.4, 3.2, 5, 9], 'jury-jubel': [2, 11.4], 'jury-sturz': [1.5, 3.6, 11.6], 'jury-stimmen': [2], 'jury-stand': [2], 'jury-entlarvung': [.7, 2.4], 'jury-finale': [2.6, 5, 9.9, 12.4, 21.9, 26.6], 'jury-finale-satz': [2], 'jury-ehrung': [2.2, 5.6, 8, 9.6, 12], 'jury-pfui': [3], 'jury-nase': [3.1], 'jury-herz': [3], 'jury-ende': [1.6] };
+const ZEITEN = { jury: [2.3, 6.8], 'jury-thema': [2.6], 'jury-schreiben': [2.5], 'jury-text': [1.4, 3.2, 5, 9], 'jury-jubel': [2, 11.4], 'jury-sturz': [1.5, 3.6, 11.6], 'jury-stimmen': [2], 'jury-stand': [2], 'jury-entlarvung': [.7, 2.4], 'jury-schluss': [3.6, 7.6], 'jury-spitze': [2, 5.6], 'jury-finale': [2.6, 5, 9.9, 12.4, 21.9, 26.6], 'jury-finale-satz': [2], 'jury-ehrung': [2.2, 5.6, 8, 9.6, 12], 'jury-pfui': [3], 'jury-nase': [3.1], 'jury-herz': [3], 'jury-ende': [1.6] };
 const NUR = arg('nur', Object.keys(ZEITEN).join(',')).split(','), TYP = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const stub = fs.readFileSync(path.join(__dirname, '../gemeinsam/fbstub.js'), 'utf8');

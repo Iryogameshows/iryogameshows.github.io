@@ -42,7 +42,7 @@ const JURY_MUSIK = (() => {
   function ziel(){
     const s = juryState;
     if (!an || !SFX.enabled || !screenActive('jury-screen') || s.phase === 'intro') return 0;
-    if (juryStimmeLaeuft || (s.ansage && s.phase === 'thema' && s.ansage.text)) return .4;                             // David spricht
+    if (juryStimmeLaeuft || (s.ansage && s.phase === 'thema' && s.ansage.text)) return s.phase === 'ehrung' ? .12 : .7;   // David spricht: rund 15 dB unter ihm, bei .4 war sie nicht mehr zu hoeren
     if (s.phase === 'done') return .35;                          // der Siegerton geht vor
     if (s.phase === 'ehrung') return .12;                        // Applaus und Bigband gehoeren dem Podium
     if (s.phase === 'text' || s.phase === 'entlarvung') return .6;   // hier wird vorgelesen und geurteilt

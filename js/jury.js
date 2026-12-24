@@ -242,6 +242,7 @@ function juryNeueBesetzung(){
 
 function juryQuit(){
   juryStopTimer();
+  juryTonAus();
   juryKanalZu();
   juryState.active = false;
   showScreen('menu-screen');
@@ -257,7 +258,7 @@ function juryPhase(phase){
   const s = juryState, vorher = s.phase;
   juryStimmeAus();
   s.phase = phase;
-  s.ansage = phase === 'thema' ? juryAnsage(vorher) : phase === 'ehrung' ? juryAnsageBauen('ehrung', 0, '', '') : null;
+  s.ansage = phase === 'thema' ? juryAnsage(vorher) : phase === 'ehrung' ? juryAnsageBauen('ehrung', 0, '', '') : juryAnsageTafel();
   juryKanalAbgleich();
   juryRender();
   if (phase === 'finale') juryStimmeAn('finale'); else if (s.ansage) juryStimmeAn(s.ansage.key);
@@ -266,25 +267,73 @@ function juryPhase(phase){
 /* ── Ansagen zwischen den Runden ───────────────────────────────────────────
    Vor jedem Thema faellt ein Schild mit der Rundennummer, dazu spricht David. Die Datei
    liegt in vendor/stimme/ und wird in JURY_STIMMEN eingetragen, sie beginnt mit Sekunde 0.
-   Leer = Untertitel. Das Finale erklaert eine eigene Szene (tools/jury3d/finaletext.mjs). */
+   Leer = Untertitel. Das Finale erklaert eine eigene Szene (tools/jury3d/finaletext.mjs).
+   Vor einer Tafel (Stand, Entlarvung, Highlight, Endstand) heisst leer: gar keine Ansage,
+   dort steht schon genug zu lesen. */
 /** @type {Record<string,string>} */
-const JURY_STIMMEN = { runde1:'', runde2:'', runde3:'', letzter:'', finale:'', ehrung:'', mikro:'vendor/stimme/mikro.mp3' };
+const JURY_STIMMEN = {
+  runde1:'vendor/stimme/runde1.mp3?v=1',
+  runde2:'vendor/stimme/runde2.mp3?v=1',
+  runde3:'vendor/stimme/runde3.mp3?v=1',
+  letzter:'vendor/stimme/letzter.mp3?v=1',
+  finale:'vendor/stimme/finale.mp3?v=1',
+  ehrung:'vendor/stimme/ehrung.mp3?v=1',
+  ende:'vendor/stimme/ende.mp3?v=1',
+  stand1:'vendor/stimme/stand1.mp3?v=1',
+  stand2:'vendor/stimme/stand2.mp3?v=1',
+  stand3:'vendor/stimme/stand3.mp3?v=1',
+  stand4:'vendor/stimme/stand4.mp3?v=1',
+  stand5:'vendor/stimme/stand5.mp3?v=1',
+  aufloesung:'vendor/stimme/aufloesung.mp3?v=1',
+  aufloesung2:'vendor/stimme/aufloesung2.mp3?v=1',
+  hl_start:'vendor/stimme/hl_start.mp3?v=1',
+  hl_pfui:'vendor/stimme/hl_pfui.mp3?v=1',
+  hl_schluss:'vendor/stimme/hl_schluss.mp3?v=1',
+  hl_holz:'vendor/stimme/hl_holz.mp3?v=1',
+  hl_roman:'vendor/stimme/hl_roman.mp3?v=1',
+  hl_nase:'vendor/stimme/hl_nase.mp3?v=1',
+  hl_jury:'vendor/stimme/hl_jury.mp3?v=1',
+  hl_herz:'vendor/stimme/hl_herz.mp3?v=1',
+  hl_spitze:'vendor/stimme/hl_spitze.mp3?v=1',
+  mikro:'vendor/stimme/mikro.mp3',
+};
 /** @type {Record<string,string>} */
 const JURY_ANSAGEN = {
-  runde1: 'Runde eins. Ihr wisst noch gar nichts. Schreibt einfach los.',
-  runde2: 'Runde zwei. Dieselben Puppen, dieselben Regeln. Nur ihr seid hoffentlich schlauer.',
-  runde3: 'Runde drei. Eure letzte Chance, die drei zu durchschauen.',
-  letzter: 'Der letzte Satz. Jetzt zählt alles doppelt.',
-  ehrung: 'Die Siegerehrung. Bitte nicht weinen.',
+  runde1: 'Runde eins. Ihr wisst noch gar nichts. Also schreibt einfach los.',
+  runde2: 'Und Runde zwei. Dieselben Puppen, dieselben Regeln, aber hoffentlich seid ihr jetzt schlauer.',
+  runde3: 'Runde drei, und damit eure letzte Chance, die drei zu durchschauen.',
+  stand1: 'Das war Runde eins. Irgendjemand führt, aber wer ist eigentlich egal. Der Rest hat Ausreden.',
+  stand2: 'Runde zwei ist geschafft. Langsam solltet ihr was merken.',
+  stand3: 'Drei Runden sind vorbei. Ab jetzt hilft eigentlich kein Raten mehr.',
+  aufloesung: 'Jetzt wird ausgepackt. Was wollten die drei wirklich von euch hören?',
+  stand4: 'Das war der Satz zum Antasten. Merkt euch gut, was ankam.',
+  letzter: 'Der finale Satz. Jetzt zählt alles doppelt.',
+  stand5: 'Handys weg. Das war euer letzter Satz.',
+  aufloesung2: 'Noch einmal die Wahrheit. Was hat die Jury eigentlich heimlich geändert?',
+  ehrung: 'Und die Siegerehrung. Bitte nicht weinen.',
+  ende: 'Das war: Die Jury spinnt. Beschwerden bitte an Oma Gerda.',
 };
 /** @type {Record<string,AudioBuffer>} */
 const juryStimmen = {};
-/** Welche Ansage passt? Die gesprochenen gelten fuer den Normalfall: eine Jury, drei Runden. */
+/** Welche Ansage passt zur Phase? Die gezaehlten Runden gelten nur fuer den Normalfall: eine Jury,
+ *  drei Runden. Das Finale hat immer zwei Saetze, Entlarvung und Ende stimmen fuer jeden Abend. */
 function juryAnsageStimme(){
-  const s = juryState;
+  const s = juryState, normal = s.juryAnzahl === 1 && s.runden === 3;
+  if (s.phase === 'stand') return s.finale ? 'stand' + (4 + s.runde) : normal ? 'stand' + (s.runde + 1) : '';
+  if (s.phase === 'entlarvung') return s.enthuellt ? '' : s.finale ? 'aufloesung2' : 'aufloesung';
+  if (s.phase === 'highlight') return 'hl_' + ((s.highlights[s.hl] || {}).art || '');
+  if (s.phase === 'done') return 'ende';
+  if (s.phase !== 'thema') return '';
   if (s.finale) return s.runde ? 'letzter' : '';
-  return s.juryAnzahl === 1 && s.runden === 3 ? 'runde' + (s.runde + 1) : '';
+  return normal ? 'runde' + (s.runde + 1) : '';
 }
+/** Ansage vor einer Tafel: nur mit Aufnahme, sonst bleibt alles wie ohne Sprecher. */
+function juryAnsageTafel(){
+  const key = juryAnsageStimme();
+  return juryStimmen[key] ? juryAnsageBauen(key, juryState.runde + 1, '', '') : null;
+}
+/** Spricht David in dieser Phase? Dann bleiben laute Klaenge weg, die ihm ins Wort fielen. */
+function juryMitStimme(){ const a = juryState.ansage; return !!(a && juryStimmen[a.key]); }
 /** Wie viele Runden hat der Abend? Das Finale zaehlt als letzte mit. */
 function juryRundenGesamt(){ const s = juryState; return s.juryAnzahl > 1 ? s.runden : s.runden + (s.mitFinale ? 1 : 0); }
 /** @param {string} vorher Phase davor */
@@ -317,16 +366,27 @@ function juryStimmhuelle(key){
 function juryKlangdatei(key){ return juryStimmen[key] || null; }
 /** @type {{q:AudioBufferSourceNode, g:GainNode, ctx:AudioContext}|null} */
 let juryStimmeLaeuft = null;
+/** Zaehlt jeden Start und jeden Abbruch: ein verspaeteter Start erkennt daran, dass er ueberholt ist. */
+let juryStimmeNr = 0;
 /** @param {string} key */
 function juryStimmeAn(key){
+  juryStimmeAus();
   const b = juryStimmen[key], ctx = SFX.ctx();
   if (!b || !ctx) return;
+  /* Nach F5 ohne Klick steht die Tonuhr. Was jetzt eingeplant wuerde, kaeme erst mit dem naechsten
+     Klick, womoeglich Minuten spaeter: nur nachholen, wenn sie gleich anlaeuft. */
+  if (ctx.state !== 'running'){
+    const nr = juryStimmeNr, seit = Date.now();
+    ctx.resume().then(() => { if (nr === juryStimmeNr && Date.now() - seit < 1000) juryStimmeAn(key); }).catch(() => {});
+    return;
+  }
   const q = ctx.createBufferSource(), g = ctx.createGain();
   q.buffer = b; q.connect(g); g.connect(ctx.destination); q.start(ctx.currentTime + .03);
   const l = juryStimmeLaeuft = { q, g, ctx };
   q.onended = () => { if (juryStimmeLaeuft === l) juryStimmeLaeuft = null; };
 }
 function juryStimmeAus(){
+  juryStimmeNr++;
   const l = juryStimmeLaeuft;
   if (!l) return;
   juryStimmeLaeuft = null;
@@ -479,7 +539,7 @@ function juryStandZeigen(){
   juryUndoStack.save();
   juryAuszaehlen();
   juryPhase('stand');
-  SFX.correct();
+  if (juryMitStimme()) SFX.tick(); else SFX.correct();   // Klingel und Klatschen laegen auf seinen ersten Worten
 }
 function juryNaechsteRunde(){
   const s = juryState;
@@ -514,9 +574,10 @@ function juryEntlarven(i){
   v.richtig.forEach(x => { const z = s.spur[x.uid] = s.spur[x.uid] || { ok:0, nein:0 }; z.ok++; });
   v.falsch.forEach(x => { const z = s.spur[x.uid] = s.spur[x.uid] || { ok:0, nein:0 }; z.nein++; });
   s.enthuellt++;
+  juryStimmeAus(); s.ansage = null;   // die Ansage gilt nur, solange noch alle drei sitzen
   juryRender();
   SFX.tick();
-  setTimeout(() => { if (v.richtig.length) SFX.correct(); else SFX.point(); }, 900);
+  setTimeout(() => { if (juryState !== s || s.phase !== 'entlarvung') return; if (v.richtig.length) SFX.correct(); else SFX.point(); }, 900);
 }
 function juryNaechsteJury(){
   const s = juryState;
@@ -551,9 +612,9 @@ function juryFinaleAuf(){
 }
 
 /* ── Siegerehrung und Highlights ───────────────────────────────────────────
-   Die Ehrung laeuft von selbst (Zeiten hier, damit Ton, 3D- und CSS-Buehne denselben Takt
-   haben), die Highlights blaettert der Host. Ab hier gibt es kein Undo mehr: das Ergebnis
-   ist beim Turnier gemeldet. */
+   Ehrung und Highlights laufen von selbst bis zum Endstand, David redet dazu (Zeiten hier,
+   damit Ton, 3D- und CSS-Buehne denselben Takt haben). Der Host kann vorspringen. Ab hier
+   gibt es kein Undo mehr: das Ergebnis ist beim Turnier gemeldet. */
 /** Die drei besten Plaetze, bei Gleichstand mehrere Namen auf einem. */
 function juryPodium(){
   const l = [...juryState.players].sort((/** @type {JurySpieler} */ a, /** @type {JurySpieler} */ b) => b.score - a.score);
@@ -578,9 +639,12 @@ function juryEhrungAuf(){
   s.bericht = tournamentReportTeamless('Die Jury spinnt', s.players, (/** @type {any} */ p) => p.score, fieldVal('jury-tour-mode'));
   juryUndoStack.reset();
   juryPhase('ehrung');
-  juryTonTimer.forEach(clearTimeout);
+  /* Der Bigband-Akkord haelt 7,5 s auf der Lautstaerke der Stimme (gemessen, -21 zu -23 dB), nach 5 s redet
+     David aber schon wieder. Dann nimmt der Sieger den Beifall, der ist nach 5 s aus. */
+  const gross = !juryStimmen.hl_start && !juryStimmen['hl_' + (s.highlights[0] || {}).art];
+  juryTonTimerAus();
   juryTonTimer = juryEhrungZeiten(juryPodium().length).map((t, i) => window.setTimeout(() => {
-    if (juryState === s && s.phase === 'ehrung') { if (i) SFX.correct(); else SFX.fanfare(true); }
+    if (juryState === s && s.phase === 'ehrung') { if (i) SFX.correct(); else SFX.fanfare(gross); }
   }, t * 1000 + 350));
 }
 /** Was von dem Abend bleibt, das Beste zum Schluss. Kein Satz kommt zweimal. */
@@ -595,32 +659,69 @@ function juryHighlightsSuchen(){
   const mal = (/** @type {number} */ n, /** @type {string} */ e, /** @type {string} */ m) => `${n} ${n === 1 ? e : m}`;
   // Reihenfolge der Suche = Wichtigkeit, Reihenfolge der Liste = Auftritt.
   const herz = bester(x => x.stimmen * 100 + x.jury, 100), jury = bester(x => x.jury * 10 + x.stimmen, 40), pfui = bester(x => (x.jury <= 1 ? 1000 - x.jury * 400 + x.text.length : 0), 1), roman = bester(x => x.text.length, 70);
+  // Schlusslicht und Spitze: Gleiche teilen sich die Karte, ab vier Namen liest sie keiner mehr.
+  const punkte = s.players.map((/** @type {JurySpieler} */ p) => p.score), hoch = Math.max(...punkte), tief = Math.min(...punkte);
+  const rang = (/** @type {string} */ art, /** @type {string} */ titel, /** @type {number} */ n, /** @type {string} */ zusatz) => {
+    const wer = s.players.filter((/** @type {JurySpieler} */ p) => p.score === n).map((/** @type {JurySpieler} */ p) => p.label);
+    return wer.length <= 3 && { art, titel, text:`${wer.join(' & ')}, ${wer.length > 1 ? 'je ' : ''}${mal(n, 'Punkt', 'Punkte')}.`, name:'', thema:'', zusatz };
+  };
   const nase = [...spur].sort((x, y) => y.ok - x.ok || x.nein - y.nein)[0], holz = [...spur].sort((x, y) => y.nein - x.nein || x.ok - y.ok)[0];
   return [
     satz('pfui', 'Das tat weh', pfui, pfui ? pfui.jury + ' von 9 Punkten' : ''),
+    punkte.length > 2 && tief < hoch && rang('schluss', 'Schlusslicht des Abends', tief, 'Dabei sein ist alles'),
     holz && holz.nein > 1 && { art:'holz', titel:'Auf dem Holzweg', text:`${holz.name} hat ${holz.nein}-mal voll daneben getippt.`, name:'', thema:'', zusatz:'Mutig war es' },
     satz('roman', 'Der Roman des Abends', roman, roman ? roman.text.length + ' Zeichen' : ''),
     nase && nase.ok > 0 && { art:'nase', titel:'Die Spürnase', text:`${nase.name} hat ${mal(nase.ok, 'Puppe', 'Puppen')} durchschaut.`, name:'', thema:'', zusatz:'Die Jury ist empört' },
     satz('jury', 'Liebling der Jury', jury, jury ? jury.jury + ' von 9 Punkten' : ''),
     satz('herz', 'Lustigster Satz des Abends', herz, herz ? mal(herz.stimmen, 'Stimme', 'Stimmen') : ''),
-  ].filter(Boolean);
+    rang('spitze', 'Die meisten Punkte', hoch, 'Gut gemacht'),
+  ].filter(Boolean);   // Zusatz hoechstens 22 Zeichen, sonst wird er auf dem 3D-Schild winzig
 }
-/** Naechste Karte. Die Nummer kommt aus dem Knopf: ein zweiter Druck meint dieselbe.
- *  @param {number} i */
-function juryHighlight(i){
+/* Die Uhr der Schau. Sie haengt an der Stelle (Ehrung oder Karte n), nicht am Klick: juryRender
+   stoesst sie an, deshalb geht es auch nach F5 mit der Karte weiter, die gerade stand. */
+const JURY_POKAL = 5.2;        // s vom Sieger bis zum Ende der Pokalszene (p_ehrung in tools/jury3d/finale.mjs)
+const JURY_KARTE = 6;          // s, die eine Karte mindestens steht
+const JURY_KLICKSPERRE = 700;  // ms nach einem Wechsel: so lange zaehlt kein Knopfdruck
+/** start: wann und wie lange David die Schau ansagt, in Sekunden ab Beginn der Ehrung.
+ *  @type {{s:any, stelle:string, seit:number, timer:number[], start:{ab:number,dauer:number}|null}} */
+const jurySchau = { s:null, stelle:'', seit:0, timer:[], start:null };
+function jurySchauAus(){ jurySchau.timer.forEach(clearTimeout); jurySchau.timer = []; jurySchau.stelle = ''; jurySchau.start = null; }
+function jurySchauUhr(){
+  const s = juryState, stelle = s.phase === 'ehrung' ? 'ehrung' : s.phase === 'highlight' ? 'karte' + s.hl : '';
+  if (!stelle || !s.active || !screenActive('jury-screen')) { jurySchauAus(); return; }
+  if (jurySchau.s === s && jurySchau.stelle === stelle) return;   // laeuft schon
+  jurySchauAus();
+  Object.assign(jurySchau, { s, stelle, seit: Date.now() });
+  const nach = (/** @type {number} */ sek, /** @type {() => void} */ f) => { jurySchau.timer.push(window.setTimeout(() => { if (juryState === s && jurySchau.stelle === stelle) f(); }, sek * 1000)); };
+  if (stelle !== 'ehrung') { nach(Math.max(JURY_KARTE, s.ansage ? s.ansage.dauer + .6 : 0), () => juryHighlight(s.hl + 1)); return; }   // dauer hat schon 0,3 s Luft
+  const ab = juryEhrungZeiten(juryPodium().length)[0] + JURY_POKAL, da = juryStimmen.hl_start;
+  if (da) { jurySchau.start = { ab, dauer: da.duration + .3 }; nach(ab, () => juryStimmeAn('hl_start')); }
+  nach(ab + (da ? da.duration + .3 : 0), () => juryHighlight(0));
+}
+/** Naechste Karte. Die Nummer kommt aus dem Knopf: ein zweiter Druck meint dieselbe. Der Knopf
+ *  bekommt aber gleich die naechste Nummer, und die Schau schaltet auch selbst - ein Druck kurz
+ *  nach dem Wechsel meinte noch die alte Karte und zaehlt nicht.
+ *  @param {number} i @param {boolean} [klick] vom Knopf */
+function juryHighlight(i, klick){
   const s = juryState;
-  if (i >= s.highlights.length) { juryFinish(); return; }
   if (!(s.phase === 'ehrung' && i === 0) && !(s.phase === 'highlight' && i === s.hl + 1)) return;
+  if (klick && Date.now() - jurySchau.seit < JURY_KLICKSPERRE) return;
+  if (i >= s.highlights.length) { juryFinish(); return; }
   s.hl = i;
   juryPhase('highlight');
-  if (!jury3dLaeuft()) SFX.point();
+  if (!jury3dLaeuft()) { if (juryMitStimme()) SFX.tick(); else SFX.point(); }
 }
 function juryFinish(){
   const s = juryState;
   if (s.phase !== 'highlight' && s.phase !== 'ehrung') return;
   s.active = false;
+  jurySchau.seit = Date.now();
   juryPhase('done');
-  SFX.fanfare(false);
+  setTimeout(updateGamemaster, JURY_KLICKSPERRE + 50);   // gibt die Knoepfe frei, siehe juryGmControlsHtml
+  juryTonTimerAus();
+  // Erst das letzte Wort, dann der Beifall.
+  if (s.ansage && juryMitStimme()) juryTonTimer = [window.setTimeout(() => { if (juryState === s && s.phase === 'done') SFX.fanfare(false); }, s.ansage.dauer * 1000)];
+  else SFX.fanfare(false);
 }
 
 /* ── Schreibzeit ───────────────────────────────────────────────────────────
@@ -692,13 +793,23 @@ function juryZeitUm(){
    styles.css: 0,5 s + 1,25 s je Puppe, Summe bei 4,4 s). */
 /** @type {number[]} */
 let juryTonTimer = [];
+function juryTonTimerAus(){ juryTonTimer.forEach(clearTimeout); juryTonTimer = []; }
+/** Alles, was von selbst weiterliefe: Stimme, Schau, geplante Klaenge. */
+function juryTonAus(){ juryStimmeAus(); jurySchauAus(); juryTonTimerAus(); }
+/* Der Jury-Bildschirm kann auf vielen Wegen verschwinden (Beenden, Menue, Turnierstand, andere
+   Show), und nach dem Endstand ist juryState.active schon aus. Deshalb haengt das Abschalten am
+   Bildschirm selbst. Kommt er zurueck, laeuft die Schau bei ihrer Karte weiter. */
+(() => {
+  const el = document.getElementById('jury-screen');
+  if (el) new MutationObserver(() => { if (screenActive('jury-screen')) jurySchauUhr(); else juryTonAus(); }).observe(el, { attributes:true, attributeFilter:['class'] });
+})();
 /** Spielt der Beamer gerade die 3D-Buehne? */
 function jury3dLaeuft(){ try { return !!(boardWin && !boardWin.closed && /** @type {any} */ (boardWin).jury3dAn); } catch { return false; } }
 /** Vom Beamerfenster geholt (mainscreen/jury.js): sein eigener AudioContext bliebe stumm. */
 function juryTonquelle(){ return SFX.ctx(); }
 /** @param {number[]} noten */
 function juryUrteilTon(noten){
-  juryTonTimer.forEach(clearTimeout);
+  juryTonTimerAus();
   if (jury3dLaeuft()) return;   // die 3D-Buehne bringt ihren eigenen Ton mit
   const da = () => juryState.phase === 'text' && juryState.urteil;
   juryTonTimer = noten.map((n, i) => window.setTimeout(() => { if (da()) (n === 0 ? SFX.wrong() : n === 1 ? SFX.tick() : SFX.point()); }, 750 + i * 1250));
@@ -880,7 +991,9 @@ function juryStandFuer3d(){
     thema: juryThema(), text: t ? t.text : '', autor: p ? p.label : '', noten: t && s.urteil ? t.noten : null,
     // Die ALTEN Regeln sind entlarvt, die duerfen auf die Leinwand. Die neuen nie.
     finale: s.finale, faktor: juryFaktor(), alt: s.finale ? s.jury.map((/** @type {any} */ j) => juryRegel(j.alt).kurz) : null,
-    ansage: s.ansage, stimme: s.phase === 'finale' && !!juryStimmen.finale,
+    // hlStart: Davids Satz vor der ersten Karte, {ab, dauer} in Sekunden ab Beginn der Ehrung. Steht von
+    // Anfang an da, denn jede Aenderung hier liesse die Ehrung von vorn beginnen.
+    ansage: s.ansage, hlStart: jurySchau.start, stimme: s.phase === 'finale' && !!juryStimmen.finale,
     podium: s.phase === 'ehrung' ? juryPodium() : null, zeiten: s.phase === 'ehrung' ? juryEhrungZeiten(juryPodium().length) : null,
     hl: s.phase === 'highlight' ? s.highlights[s.hl] : null });
 }
@@ -888,6 +1001,7 @@ function juryRender(){
   const s = juryState;
   const t = s.phase === 'text' && s.urteil ? s.texte[s.textIdx] : null;
   const sum = t ? jurySumme(t.noten) : -1;
+  jurySchauUhr();
   juryRenderPunkte(t);
   setText('jury-runde', s.phase === 'done' ? 'Spielende'
     : s.phase === 'ehrung' || s.phase === 'highlight' ? '' : s.finale ? `Finale · Satz ${s.runde + 1} von ${juryRunden()}`
@@ -1103,11 +1217,13 @@ function juryGmControlsHtml(pfx){
   if (s.phase === 'entlarvung') b += s.enthuellt < s.jury.length
     ? gold(`juryEntlarven(${s.enthuellt})`, escapeHtml(JURY_FIGUREN[s.jury[s.enthuellt].figur].name) + ' entlarven')
     : `<button class="gm-btn gm-gold" onclick="${pfx}juryNaechsteJury()">${s.finale || (s.juryNr + 1 >= s.juryAnzahl && !s.mitFinale) ? 'Zur Siegerehrung' : s.juryNr + 1 < s.juryAnzahl ? 'Nächste Jury →' : 'Zum Finale'}</button>`;
-  if (s.phase === 'ehrung') b += gold('juryHighlight(0)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
-  if (s.phase === 'highlight') b += gold(`juryHighlight(${s.hl + 1})`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
-  if (s.phase === 'done') return tournamentEndButtonHtml(pfx)
+  if (s.phase === 'ehrung') b += gold('juryHighlight(0,true)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
+  if (s.phase === 'highlight') b += gold(`juryHighlight(${s.hl + 1},true)`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
+  // Der Endstand kommt auch von selbst: wer da gerade „Endstand" druecken wollte, landete sonst im Menue.
+  const zu = (/** @type {string} */ html) => Date.now() - jurySchau.seit < JURY_KLICKSPERRE ? html.replace(/<button /g, '<button disabled ') : html;
+  if (s.phase === 'done') return zu(tournamentEndButtonHtml(pfx)
     + `<button class="gm-btn gm-gold" onclick="${pfx}gmShowScreen('jury-setup-screen')">Nochmal</button>
-       <button class="gm-btn gm-gray" onclick="${pfx}gmShowScreen('menu-screen')">Zum Menü</button>`;
+       <button class="gm-btn gm-gray" onclick="${pfx}gmShowScreen('menu-screen')">Zum Menü</button>`);
   if (juryUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}juryUndo()">↩ Undo</button>`;
   if (s.phase !== 'intro') b += `<button class="gm-btn gm-gray" onclick="${pfx}juryMusikUmschalten()">🎵 Musik ${JURY_MUSIK.an ? 'aus' : 'an'}</button>`;
   return b;
@@ -1119,7 +1235,8 @@ function updateGamemasterJury(){
   // Die Regeln stehen hier IMMER - auf der Leinwand erst bei der Entlarvung.
   let body = `<div class="question">${escapeHtml(juryThema())}</div>
     <div class="answer-list">${s.jury.map((/** @type {Juror} */ j) => `<div class="answer"><span class="text">${escapeHtml(JURY_FIGUREN[j.figur].name)}</span><span class="pts">${escapeHtml(juryRegel(j.regel).kurz)}</span></div>`).join('')}</div>`;
-  if (s.phase === 'ehrung' || s.phase === 'highlight') body = `<div class="hint-line">Highlights: ${s.highlights.map((/** @type {any} */ h, /** @type {number} */ i) => (s.phase === 'highlight' && i === s.hl ? '<b>' + escapeHtml(h.titel) + '</b>' : escapeHtml(h.titel))).join(' · ')}</div>`;
+  if (s.phase === 'ehrung' || s.phase === 'highlight') body = `<div class="hint-line">Highlights: ${s.highlights.map((/** @type {any} */ h, /** @type {number} */ i) => (s.phase === 'highlight' && i === s.hl ? '<b>' + escapeHtml(h.titel) + '</b>' : escapeHtml(h.titel))).join(' · ')}</div>
+    <div class="hint-line">▶ Läuft von selbst bis zum Endstand, jede Karte mindestens ${JURY_KARTE} Sekunden. Der Knopf springt vor.</div>`;
   if (s.phase === 'schreiben'){
     const f = juryFortschritt();
     body += `<div class="hint-line" style="margin-top:10px;">Abgegeben: <b>${f.done}/${f.total}</b> · Beim Einsammeln zählt auch, was noch nicht abgeschickt ist.</div>

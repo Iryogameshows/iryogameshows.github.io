@@ -8,7 +8,7 @@
 import { Buehne } from './szene.mjs'; import { plane } from './ton.mjs'; import { einbauen } from './intro.mjs'; import { einbauenFinale } from './finale.mjs'; import { einbauenModerator } from './moderator.mjs';
 const TOTALE = { p: [.55, 1.6, 15.8], z: [.12, 1.85, 0], f: 20.5, blende: 2.4 };
 const NAH = [{ p: [-2.0, 1.25, 10.8], z: [-2.3, 1.09, 0], scharf: [-2.7, 1.2, .8], f: 15.2, zu: .018, blende: 1.7 }, { p: [.7, 1.1, 10.2], z: [.18, 1.32, 0], scharf: [.06, 1.2, .6], f: 17.8, zu: .024, blende: 1.7 }, { p: [1.6, 1.2, 11.2], z: [2.12, 1.24, 0], scharf: [2.66, 1.3, .6], f: 16.1, zu: .015, blende: 1.7 }];
-const RUHE = { y: 0, x: 0, z: 0, neig: 0, dreh: 0, nick: 0, roll: 0, maul: .02, braue: 0, braueH: 0, quetsch: 0, lx: -.6, ly: .06, lz: .46, rx: .6, ry: .06, rz: .46 };
+const RUHE = { y: 0, x: 0, z: 0, neig: 0, beug: 0, dreh: 0, nick: 0, roll: 0, maul: .02, braue: 0, braueH: 0, quetsch: 0, lx: -.6, ly: .06, lz: .46, rx: .6, ry: .06, rz: .46 };
 const ZAHL = ['Null.', 'Eins.', 'Zwei.', 'Drei.', 'Vier.', 'Fünf.', 'Sechs!', 'Sieben!', 'Acht!!', 'Neun!!!'];
 /** Je Figur und Note: Spruch und was die Stimme dazu macht (SILBEN in ton.mjs). */
 const SAGT = {
@@ -34,7 +34,7 @@ export class Spiel {
   fahrt(t, d, k) { this.b.kam.push({ t: this.t0 + t, d, ...k }); }
   /** Neue Szene ab jetzt: alter Plan und alter Ton weg, Kamera startet, wo sie steht. */
   beginne() {
-    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; if (this.req) this.req.raeume(); if (this.fest) this.fest.raeume(); this.modRaeumen(); if (this.untertitel) this.untertitel(''); b.halt = null; b.himmel.z = 1; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.dateien = []; this.istTotale = v.p.z > 15;
+    const b = this.b, i = b.kam.reduce((n, k, j) => k.t <= b.t ? j : n, 0), v = b.blick(b.t, i), a = q => [q.x, q.y, q.z]; b.plan = []; if (this.req) this.req.raeume(); if (this.fest) this.fest.raeume(); this.modRaeumen(); if (this.untertitel) this.untertitel(''); this.anUhr = false; b.kegel.z = 0; b.weit.z = 0; b.halt = null; b.himmel.z = 1; b.flug = null; b.tomate.visible = false; this.t0 = b.t; this.ton = []; this.dateien = []; this.istTotale = v.p.z > 15;
     b.kam = [{ t: b.t, p: a(v.p), z: a(v.z), scharf: a(v.s), f: v.f, blende: v.b }]; b.strom.z = b.himmel.z = 1; b.konf.teile = b.konf.teile.slice(-380); b.tropfen.teile = b.tropfen.teile.slice(-60); b.blasen.forEach((x, i) => { x.ab = Math.min(x.ab, b.t); x.h = [1.72, 2.06, 2.28][i]; });
     if (this.klang) { const { aus, ctx } = this.klang; try { aus.gain.cancelScheduledValues(ctx.currentTime); aus.gain.setTargetAtTime(0, ctx.currentTime, .05); setTimeout(() => aus.disconnect(), 400); } catch { /* Fenster des Hosts neu geladen */ } this.klang = null; }
     b.puppen.forEach(p => { p.p.dreh.k = 150; p.p.dreh.d = 15; p.p.y.k = 150; p.p.y.d = 13; });
@@ -78,7 +78,7 @@ export class Spiel {
   p_thema(s, a) { this.b.auf.z = 1; /* Intro in den ersten Sekunden uebersprungen: Vorhang war noch zu */ this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); const z = s.ansage && !(a && a.phase === 'thema') ? this.rundenschild(s.ansage) : .1; if (z > 1) this.tafelHoch(); const q = this.tafel(z, s.thema, ''); if (z > 1) this.T(z - .1, () => { this.b.tf.y.x = 4.4; }); this.schreck(q + .3); this.altKarten(s); this.los(q + 2.6); }
   totale() { if (this.istTotale) this.fahrt(0, .8, TOTALE); else this.schnitt(0, TOTALE); }
   p_schreiben(s, a) { this.ruhe({ y: s.runde ? -.62 : 0 }); this.kellenWeg(); this.summeWeg(); this.totale(); if (a.phase !== 'thema') this.tafel(.1, s.thema, ''); [0, 1, 2].forEach(i => this.L(.05 + i * .09, 'plopp', i, { ab: true })); this.altKarten(s, a.phase !== 'thema'); this.gast = this.b.t + 24; this.los(1.4); }
-  p_stimmen() { this.liste(); } p_stand() { this.liste(); }
+  p_stimmen() { this.liste(); } p_stand(s) { if (!this.standRede(s)) this.liste(); }
   liste() { this.ruhe({ y: -.35 }); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); this.L(0, 'seil', [-.4, 3.3, .5]); this.T(.8, () => this.fleckenWeg()); this.los(1.4); }
 
   p_text(s) {
@@ -113,11 +113,11 @@ export class Spiel {
     this.sagt(q + .35, sprecher, mal > 1 ? 'Doppelt: ' + n * mal + (n > 5 ? '!' : '.') : ZAHL[n], n >= 8 ? 'drei2' : P.key === 'oma' ? 'na' : P.key === 'koenig' ? 'ohoh' : n > 4 ? 'fuenf' : 'tja', 1.3, .8); this.T(q + .35, () => P.z({ maul: .7 })); this.T(q + .6, () => P.z({ maul: .05 })); this.los(q + 2.9);
   }
   p_entlarvung(s) {
-    const b = this.b, i = s.weg - 1; this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); if (i < 0) { b.puppen.forEach((p, k) => this.T(.3 + k * .15, () => p.z({ maul: .5, braueH: 1.3, dreh: [.6, 0, -.6][k] }).stoss({ y: 2 }))); this.L(.3, 'stimme', 2, { wer: b.puppen[2].key, wort: 'ohoh', g: .8 }); this.reihe(b.puppen[0], [.8, { maul: .02 }]); this.reihe(b.puppen[1], [.8, { maul: .02 }]); this.reihe(b.puppen[2], [.9, { maul: .02 }]); return this.los(2); }
+    const b = this.b, i = s.weg - 1; this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); if (i < 0 && this.vorEntlarvung(s)) return; if (i < 0) { b.puppen.forEach((p, k) => this.T(.3 + k * .15, () => p.z({ maul: .5, braueH: 1.3, dreh: [.6, 0, -.6][k] }).stoss({ y: 2 }))); this.L(.3, 'stimme', 2, { wer: b.puppen[2].key, wort: 'ohoh', g: .8 }); this.reihe(b.puppen[0], [.8, { maul: .02 }]); this.reihe(b.puppen[1], [.8, { maul: .02 }]); this.reihe(b.puppen[2], [.9, { maul: .02 }]); return this.los(2); }
     const p = b.puppen[i]; p.z({ y: 0 }); for (let k = 0; k < 8; k++) this.T(.1 + k * .1, () => p.z({ x: k % 2 ? .05 : -.05, lx: -.92, ly: k % 2 ? 1.1 : .8, rx: .92, ry: k % 2 ? .8 : 1.1, maul: .8, braueH: 1.5 })); this.L(.1, 'stimme', i, { wer: p.key, wort: p.key === 'oma' ? 'zack' : p.key === 'koenig' ? 'huch' : 'schreck', g: 1 }); this.L(.15, 'beben', i, { d: .7 }); this.T(.95, () => p.z({ y: .3 })); this.T(1.12, () => { p.p.y.k = 260; p.z({ y: -2.7, ly: 1.4, ry: 1.4 }); this.rums(p.x0, 1.5); b.wackel.v += 2; }); this.L(1.12, 'plopp', i, { ab: true }); this.L(1.2, 'kram', i); this.L(1.35, 'matsch', i);
     b.puppen.forEach((q, k) => { if (k !== i && this.da(k)) this.reihe(q, [.2, { dreh: q.x0 < p.x0 ? .7 : -.7, braueH: 1 }], [1.3, { nick: .25, maul: .5 }], [1.7, { maul: .02, nick: .1 }], [2.4, { dreh: 0, nick: 0, y: -.3 }]); }); this.los(2.8);
   }
-  p_done() { const b = this.b; this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); this.T(.2, () => { b.knall(-2.7, -.35, -.3, 130, -1.5); b.knall(2.6, -.35, -.3, 130, 1.5); }); this.L(.2, 'knall', 1); for (let k = 0; k < 14; k++) this.T(.2 + k * .22, () => b.puppen.forEach((p, i) => { const h = (k + i) % 2; p.z({ y: h ? .1 : -.1, lx: h ? -.78 : -1.05, ly: 1.05, rx: h ? 1.05 : .78, ry: 1.05, maul: h ? .8 : .2 }); })); this.T(3.4, () => this.ruhe()); this.los(3.6); }
+  p_done(s) { if (this.abschied(s)) return; const b = this.b; this.ruhe(); this.kellenWeg(); this.summeWeg(); this.totale(); this.tafelHoch(); this.T(.2, () => { b.knall(-2.7, -.35, -.3, 130, -1.5); b.knall(2.6, -.35, -.3, 130, 1.5); }); this.L(.2, 'knall', 1); for (let k = 0; k < 14; k++) this.T(.2 + k * .22, () => b.puppen.forEach((p, i) => { const h = (k + i) % 2; p.z({ y: h ? .1 : -.1, lx: h ? -.78 : -1.05, ly: 1.05, rx: h ? 1.05 : .78, ry: 1.05, maul: h ? .8 : .2 }); })); this.T(3.4, () => this.ruhe()); this.los(3.6); }
 
   /** Zwischen den Szenen: niemand sitzt still. Ab und zu geht draussen der Dackel vorbei. */
   leben() {
@@ -127,8 +127,8 @@ export class Spiel {
   }
   /** Ein Bild. dt in Sekunden, darf ruckeln. */
   bild(dt) { this.leben(); const b = this.b; let n = Math.min(14, Math.max(1, Math.round(dt * 120)));
-    /* Das Intro haengt an der Uhr, nicht an der Bildrate: sonst liefe die Stimme einem langsamen Rechner davon. */ if (this.uhr0 && this.s && this.s.phase === 'intro') { const fehlt = (performance.now() - this.uhr0) / 1000 - (b.t - this.t0); n = Math.min(240, Math.max(0, Math.round(fehlt * 120))); } while (n--) b.schritt(1 / 120); b.bild(); }
+    /* Das Intro haengt an der Uhr, nicht an der Bildrate: sonst liefe die Stimme einem langsamen Rechner davon. Ebenso die langen Ansagen (anUhr). */ if (this.uhr0 && this.s && (this.s.phase === 'intro' || this.anUhr)) { const fehlt = (performance.now() - this.uhr0) / 1000 - (b.t - this.t0); n = Math.min(240, Math.max(0, Math.round(fehlt * 120))); } while (n--) b.schritt(1 / 120); b.bild(); }
 }
 const HALTEN = { rx: 1.02, ry: .5, rz: .3 }, VORSTELLUNG = 'Jede Puppe hat eine geheime Regel.';
-einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenFinale(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenModerator(Spiel);
+einbauen(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenFinale(Spiel, { TOTALE, NAH, RUHE, HALTEN }); einbauenModerator(Spiel, { TOTALE, RUHE });
 window.JuryBuehne = Spiel;

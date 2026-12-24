@@ -272,7 +272,7 @@ const AUFBAU = {
   // Feste Besetzung (Kroko/Oma/Koenig), damit --vergleich nichts wuerfelt.
   // new Function: shots.js schickt nur den Quelltext der Funktion in die Seite,
   // der Zustand z muss deshalb darin stehen und nicht im Umfeld.
-  ...Object.fromEntries(['jury', 'jury-thema', 'jury-schreiben', 'jury-text', 'jury-jubel', 'jury-sturz', 'jury-stimmen', 'jury-stand', 'jury-entlarvung', 'jury-finale', 'jury-finale-satz', 'jury-ehrung', 'jury-pfui', 'jury-nase', 'jury-herz', 'jury-ende', 'gm-jury'].map(z => [z, new Function('(' + (function (z) {
+  ...Object.fromEntries(['jury', 'jury-thema', 'jury-schreiben', 'jury-text', 'jury-jubel', 'jury-sturz', 'jury-stimmen', 'jury-stand', 'jury-entlarvung', 'jury-finale', 'jury-finale-satz', 'jury-ehrung', 'jury-pfui', 'jury-schluss', 'jury-nase', 'jury-herz', 'jury-spitze', 'jury-ende', 'gm-jury'].map(z => [z, new Function('(' + (function (z) {
     allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Maximilian'].map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C' }));
     Object.assign(roster('jury'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
     startJury();
@@ -311,8 +311,10 @@ const AUFBAU = {
     if (z === 'jury-finale') return;
     juryZeigeThema(); if (z === 'jury-finale-satz') { juryOeffnen(); return; }
     if (!runde()) return; juryNaechsteRunde(); juryZeigeThema(); if (!runde()) return; juryNaechsteRunde();
-    [0, 1, 2].forEach(i => juryEntlarven(i)); juryNaechsteJury(); if (z === 'jury-ehrung') return;
-    for (let i = 0; i < juryState.highlights.length; i++) { juryHighlight(i); if (z === 'jury-' + juryState.highlights[i].art) return; }
+    // Die Schau liefe von selbst weiter, waehrend das Bild gemacht wird: ihre Uhr anhalten
+    const halt = () => jurySchau.timer.forEach(clearTimeout);
+    [0, 1, 2].forEach(i => juryEntlarven(i)); juryNaechsteJury(); if (z === 'jury-ehrung') { halt(); return; }
+    for (let i = 0; i < juryState.highlights.length; i++) { juryHighlight(i); if (z === 'jury-' + juryState.highlights[i].art) { halt(); return; } }
     juryHighlight(juryState.highlights.length);
   }).toString() + ')(' + JSON.stringify(z) + ')')])),
   // Identitaeter: jede Phase mit zehn Spielern und langen Texten, -drei mit der kleinsten Runde.
