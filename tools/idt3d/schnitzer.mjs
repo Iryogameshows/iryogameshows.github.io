@@ -13,9 +13,9 @@ export class Schnitzer {
   }
   /** Alle Netze einer Figur in einer Stufe ('fein','grob','maske'). vorn = dringend. */
   hole(fig, stufe, vorn = false) {
-    const k = stufe + '|' + schluessel(fig); let e = this.lager.get(k); if (e) { if (vorn) { const n = this.offen.filter(a => a.k === k); if (n.length) { this.offen = [...n, ...this.offen.filter(a => a.k !== k)]; } } return e; }
-    e = { geos: null, benutzt: 0 }; this.lager.set(k, e); e.da = Promise.all(AUFTRAEGE[stufe].map(was => new Promise((ok, nein) => { const a = { k, fig, was, s: WEITE[stufe], fertig: (n, f) => f ? nein(new Error('Schnitzer ' + was + ': ' + f)) : ok(n ? geometrie(n) : null) }; if (vorn) this.offen.unshift(a); else this.offen.push(a); }))).then(g => { e.geos = g; return g; }); this.weiter(); return e;
+    const s = stufe === 'grob' ? this.grob || WEITE.grob : WEITE[stufe], k = stufe + s + '|' + schluessel(fig); let e = this.lager.get(k); if (e) { if (vorn) { const n = this.offen.filter(a => a.k === k); if (n.length) { this.offen = [...n, ...this.offen.filter(a => a.k !== k)]; } } return e; }
+    e = { geos: null, benutzt: 0 }; this.lager.set(k, e); e.da = Promise.all(AUFTRAEGE[stufe].map(was => new Promise((ok, nein) => { const a = { k, fig, was, s, fertig: (n, f) => f ? nein(new Error('Schnitzer ' + was + ': ' + f)) : ok(n ? geometrie(n) : null) }; if (vorn) this.offen.unshift(a); else this.offen.push(a); }))).then(g => { e.geos = g; return g; }); this.weiter(); return e;
   }
   /** Netze wegwerfen, die niemand mehr braucht (andere Runde, andere Spieler). */
-  raeume(figs) { const h = new Set(figs.map(schluessel)); for (const [k, e] of this.lager) if (!h.has(k.slice(k.indexOf('|') + 1))) { this.lager.delete(k); this.offen = this.offen.filter(a => a.k !== k); e.da.then(g => g.forEach(x => x && x.dispose())).catch(() => {}); } }
+  raeume(figs) { const h = new Set(figs.map(schluessel)); for (const [k, e] of this.lager) if (!h.has(k.slice(k.indexOf('|') + 1)) || (k.startsWith('grob') && !k.startsWith('grob' + (this.grob || WEITE.grob) + '|'))) { this.lager.delete(k); this.offen = this.offen.filter(a => a.k !== k); e.da.then(g => g.forEach(x => x && x.dispose())).catch(() => {}); } }
 }

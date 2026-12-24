@@ -11,7 +11,7 @@ export const CSS = `
 #idt3d .i-schab{font-family:'IDT Schablone','Big Shoulders Stencil Display','Arial Narrow',sans-serif;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:.92}
 #idt3d .i-schatten{text-shadow:0 0 .5em rgba(0,0,0,.95),0 .04em .12em #000,0 0 1.4em rgba(0,0,0,.8)}
 #idt3d .i-tinte{color:#17110b;transform-origin:0 0;will-change:transform;mix-blend-mode:multiply;transition:opacity .3s}
-#idt3d .i-l::before{content:'';position:absolute;inset:0 0 auto;height:27%;background:linear-gradient(rgba(4,3,2,.86),rgba(4,3,2,.62) 45%,transparent)}
+#idt3d .i-l.oben::before{content:'';position:absolute;inset:0 0 auto;height:27%;background:linear-gradient(rgba(4,3,2,.86),rgba(4,3,2,.62) 45%,transparent)}
 #idt3d .i-kopf{left:0;right:0;top:calc(var(--e)*2.6);padding:0 calc(var(--e)*9);text-align:center}
 #idt3d .i-wer{display:block;font-size:calc(var(--e)*3.3);color:#ffc37d;margin-bottom:calc(var(--e)*.5)}
 #idt3d .i-frage{display:block;font-size:calc(var(--e)*4.9);text-wrap:balance}

@@ -15,18 +15,19 @@ export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
 /* Rauschwürfel: einmal gerechnet, mit Verkleinerungsstufen. Dadurch flimmert die Maserung in der Ferne nicht.
    r = grobes Rauschen, g = dasselbe mit anderem Zufall, b = Wolken (vier Lagen), a = feines Rauschen */
-function wuerfel() {
+function* wuerfel() {
   const n = 64, d = new Uint8Array(n * n * n * 4), rnd = s => { let a = s; const t = new Float32Array(33 ** 3); for (let i = 0; i < t.length; i++) { a = Math.imul(a ^ (a >>> 15), 2246822519) + 0x9e3779b9 | 0; a = Math.imul(a ^ (a >>> 13), 3266489917); t[i] = ((a ^ (a >>> 16)) >>> 0) / 4294967295; } return t; };
   const lage = (g, s) => { const t = rnd(s), o = new Float32Array(n * n * n), q = n / g, w = new Float32Array(q); for (let i = 0; i < q; i++) { const x = i / q; w[i] = x * x * (3 - 2 * x); } for (let k = 0, m = 0; k < n; k++) { const c = Math.floor(k / q), c1 = (c + 1) % g, wc = w[k % q]; for (let j = 0; j < n; j++) { const b = Math.floor(j / q), b1 = (b + 1) % g, wb = w[j % q]; for (let i = 0; i < n; i++, m++) { const a = Math.floor(i / q), a1 = (a + 1) % g, wa = w[i % q], T = (x, y, z) => t[x + g * (y + g * z)], L = (y, z) => T(a, y, z) + (T(a1, y, z) - T(a, y, z)) * wa, u = L(b, c) + (L(b1, c) - L(b, c)) * wb, v = L(b, c1) + (L(b1, c1) - L(b, c1)) * wb; o[m] = u + (v - u) * wc; } } } return o; };
-  const A = lage(16, 11), B = lage(16, 57), F = [lage(8, 3), lage(16, 5), lage(32, 9)], C = lage(32, 77);
+  const A = lage(16, 11); yield; const B = lage(16, 57); yield; const F = [lage(8, 3)]; yield; F.push(lage(16, 5)); yield; F.push(lage(32, 9)); yield; const C = lage(32, 77); yield;
   for (let i = 0; i < n * n * n; i++) { d[i * 4] = A[i] * 255; d[i * 4 + 1] = B[i] * 255; d[i * 4 + 2] = Math.max(0, Math.min(1, .5 + ((F[0][i] - .5) * .55 + (F[1][i] - .5) * .32 + (F[2][i] - .5) * .2) * 1.25)) * 255; d[i * 4 + 3] = C[i] * 255; }
   const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-let W3 = null; export const rauschen = () => (W3 ||= wuerfel());
+let W3 = null; /** in Häppchen, damit das Hauptfenster bedienbar bleibt */ export function* rauschenBauen() { if (!W3) W3 = yield* wuerfel(); return W3; }
+export const rauschen = () => { if (!W3) { const g = wuerfel(); let q; do q = g.next(); while (!q.done); W3 = q.value; } return W3; };
 /** GLSL dazu: ns = Rauschen 0..1 je Einheit, fb = Wolken */
 export const RAUSCH = 'precision highp sampler3D; uniform sampler3D uN3; float ns(vec3 p){return texture(uN3,p/16.).r;} float n2(vec3 p){return texture(uN3,p/16.).g;} float nf(vec3 p){return texture(uN3,p/32.).a;} float fb(vec3 p){return texture(uN3,p/8.).b;}\n';
 
-export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 14, neb: 18, dof: 40, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
+export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 14, neb: 18, dof: 30, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
 
 export class Bild {
   constructor(canvas) {
@@ -71,7 +72,7 @@ export class Bild {
     const { r, k, G, w } = this; r.info.reset(); this.zahl++; if (schnitt) this.frisch = true;
     k.updateProjectionMatrix(); k.updateMatrixWorld(); const vp = new THREE.Matrix4().copy(k.projectionMatrix).multiply(k.matrixWorldInverse); G.zur.value.copy(vp).invert(); G.vor.value.copy(this.vpAlt || vp); this.vpAlt = vp; G.auge.value.copy(k.position); G.nf.value.set(k.near, k.far); G.tf.value = Math.tan(k.fov * Math.PI / 360) / k.zoom; G.sa.value = this.S.ruhe ? this.zahl % 64 : 0;
     if (this.S.ruhe) { const h = (i, b) => { let f = 1, e = 0; for (i++; i > 0; i = Math.floor(i / b)) { f /= b; e += f * (i % b); } return e - .5; }, i = this.zahl % 8; k.projectionMatrix.elements[8] += h(i, 2) * 2 / this.W; k.projectionMatrix.elements[9] += h(i, 3) * 2 / this.H; }
-    r.setRenderTarget(this.A); r.render(this.sz, k); this.dreiecke = r.info.render.triangles; this.aufrufe = r.info.render.calls;
+    /* Nebenlicht: Schatten nur jedes zweite Bild, das sieht niemand */ this.lampen.forEach((l, i) => { if (i) { l.shadow.autoUpdate = false; if (this.zahl % 2 === 0 || schnitt || !l.shadow.map) l.shadow.needsUpdate = true; } }); r.setRenderTarget(this.A); r.render(this.sz, k); this.dreiecke = r.info.render.triangles; this.aufrufe = r.info.render.calls;
     this.zug(this.pAO, this.AO); const U = this.pN.uniforms; this.nebelL.forEach((l, i) => { U['sM' + i].value = l.shadow.matrix; U['sT' + i].value = l.shadow.map ? l.shadow.map.depthTexture : null; U['lP' + i].value.setFromMatrixPosition(l.matrixWorld); U['lD' + i].value.setFromMatrixPosition(l.target.matrixWorld).sub(U['lP' + i].value).normalize(); U['lC' + i].value.copy(l.color).multiplyScalar(l.intensity * l.userData.nebel); U['lK' + i].value.set(Math.cos(l.angle), Math.cos(l.angle * (1 - l.penumbra))); }); U.st.value = .030 * w.nebel; U.zt.value = t; this.zug(this.pN, this.N);
     this.pB.uniforms.fo.value = w.fokus; this.pB.uniforms.bl.value = w.blende; this.zug(this.pB, this.B); this.zug(this.pC, this.C); let q = this.C;
     if (this.S.ruhe) { this.HI.reverse(); this.pH.uniforms.V0.value = this.HI[1].texture; this.pH.uniforms.neu.value = this.frisch ? 1 : 0; this.zug(this.pH, this.HI[0]); q = this.HI[0]; } this.frisch = false;
