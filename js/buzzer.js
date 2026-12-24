@@ -87,9 +87,9 @@ function lockBuzzerJoins(buzzer){
    passiert das nie. Am 2026-10-13 stand tpspin so seit dem 10.10. offen
    ("Sony hat gedreht", Team Rot kam in keiner Show mehr in die Lobby).
    Deshalb schliessen das erste Verbinden einer Lobby und jeder Spielstart
-   alle mit (seit 2026-12 auch buzzer/jury/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
+   alle mit (seit 2026-12 auch buzzer/jury/kopf und buzzer/idt/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
 const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false,
-  'jury/kopf/active': false, 'strahl/active': false };
+  'jury/kopf/active': false, 'idt/kopf/active': false, 'strahl/active': false };
 
 /* Was das erste Verbinden einer Lobby schreibt: Sperre los, offene Runden zu,
    und lobbyReset neu. An lobbyReset erkennt das Handy, dass eine neue Show
@@ -779,6 +779,9 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   // Die Jury spinnt
   'juryIntroWeiter','juryHighlight','juryMusikUmschalten','juryZeigeThema','juryAnderesThema','juryOeffnen','juryStartTimer','juryEinsammeln','juryTextWeg','juryHostText',
   'juryUrteil','juryNaechsterText','juryStimmenAuf','juryStandZeigen','juryNaechsteRunde','juryEntlarven','juryNaechsteJury','juryUndo','juryQuit',
+  // Identitaeter
+  'idtRegelZeigen','idtAnderesWort','idtFragenAuf','idtFragenZu','idtAntwortenZu','idtTippenAuf','idtAufloesen','idtNaechsterFall','idtFallWeg',
+  'idtZensieren','idtFrageTauschen','idtHostText','idtHostWahl','idtPause','idtStartTimer','idtNaechsteRunde','idtHighlight','idtUndo','idtQuit',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',
   /* Bis 2026-10-10 fehlten diese, obwohl ihre Knoepfe im GM-Fenster stehen:

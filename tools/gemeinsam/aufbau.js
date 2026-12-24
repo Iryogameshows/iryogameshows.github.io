@@ -315,6 +315,57 @@ const AUFBAU = {
     for (let i = 0; i < juryState.highlights.length; i++) { juryHighlight(i); if (z === 'jury-' + juryState.highlights[i].art) return; }
     juryHighlight(juryState.highlights.length);
   }).toString() + ')(' + JSON.stringify(z) + ')')])),
+  // Identitaeter: jede Phase mit zehn Spielern und langen Texten, -drei mit der kleinsten Runde.
+  // Feste Folge statt Zufall, damit --vergleich nichts wuerfelt. new Function wie bei der Jury.
+  ...Object.fromEntries(['idt', 'idt-drei', 'idt-regel', 'idt-wort', 'idt-finale', 'idt-fragen', 'idt-antworten', 'idt-frage', 'idt-fall', 'idt-fall-lang', 'idt-fall-drei', 'idt-aufloesung', 'idt-reingefallen', 'idt-beide', 'idt-stand', 'idt-ehrung', 'idt-pfusch', 'idt-kenner', 'idt-faelschung', 'idt-ende', 'gm-idt', 'gm-idt-schreiben', 'setup-idt'].map(z => [z, new Function('(' + (function (z) {
+    let n = 7; const mr = Math.random; Math.random = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+    const drei = z.endsWith('-drei'), namen = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Maximilian', 'Kai', 'Lena'].slice(0, drei ? 3 : 10);
+    allPlayers = namen.map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C', team: i % 2 }));
+    Object.assign(roster('idt'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
+    // Beim ersten Verbinden kommt die leere Liste der Ersatz-Datenbank nach: die Leute danach noch einmal setzen.
+    if (z === 'setup-idt') { const l = allPlayers; showScreen('idt-setup-screen'); Math.random = mr; setTimeout(() => { allPlayers = l; renderRosterLobby('idt'); if (idtFigurOffen !== 'p2') idtFigurWahl('p2'); }, 120); return; }
+    fieldSet('idt-rounds', z === 'idt-finale' || z === 'idt-beide' ? 2 : 3);
+    startIdt();
+    const weg = () => document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay').forEach(e => e.remove());
+    weg(); idtLos(); weg();
+    const s = idtState, lang = z === 'idt-fall-lang';
+    s.woerter = ['Zahnzusatzversicherung'];
+    const satz = ['Meinen Kindern erzähle ich, das war so geplant, und dann gehe ich ganz langsam rückwärts aus dem Raum, bis mich keiner mehr sieht. Klappt jedes Mal. Fast immer.', 'Nö.', 'Den Bademantel. Immer den Bademantel.', 'Kaffee, dann reden wir weiter.', 'Ich würde sagen, der Drucker war es, und der Drucker hat kein Alibi.', 'Frag meine Mutter, die lügt besser.', 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen'];
+    const frage = ['Du hast eine Leiche im Kofferraum. Wen rufst du an, und wie fängst du das Gespräch an? Bitte ehrlich und ohne Ausreden, ja?', 'Was isst du im Stehen am Kühlschrank, wenn keiner zusieht?', 'Womit nervst du alle?'];
+    const texte = () => s.faelle.forEach((f, i) => { f.frage = frage[lang ? 0 : (i + 1) % 3]; f.texte = lang ? [satz[0], satz[0].split('').reverse().join('').slice(0, 157) + ' ab'] : [satz[(i + 4) % 7], satz[(i + 2) % 7]]; });
+    /** Einen Fall bis zur Aufloesung bringen. w: 'echt' | 'falsch' | 'beide' */
+    const fall = w => {
+      idtTippenAuf(); const f = s.faelle[s.nr], echt = f.echt < 0 ? 2 : f.echt;
+      s.hostEin[f.frager] = { wahl: w === 'beide' ? 2 : w === 'echt' ? echt : f.echt === 0 ? 1 : 0 };
+      idtMuss().forEach((p, i) => { if (p.uid !== f.frager) s.eingaben[p.key] = { runde: s.round, fertig: true, wahl: i % 3 === (w === 'echt' ? 2 : 1) ? echt : f.echt === 0 ? 1 : 0 }; });
+      idtAufloesen();
+    };
+    const fertig = () => { Math.random = mr; if (/^(idt-(aufloesung|reingefallen|beide|ehrung)|gm-idt)$/.test(z)) { s.start -= 60000; idtRender(); } };
+    if (z === 'idt' || z === 'idt-drei') return fertig();
+    idtRegelZeigen(); if (z === 'idt-regel') return fertig();
+    const schreiben = nr => { idtMuss().forEach((p, i) => { if (i % 3) s.hostEin[p.uid] = { text: 'Was machst du, wenn keiner guckt?', texte: Object.fromEntries(idtAufgaben(s.faelle).map(a => [a.id, 'x'])) }; }); s.zeitEnde = Date.now() + nr * 1000; idtFortschrittZeigen(); updateGamemaster(); };
+    for (let r = 0; r < s.runden; r++) {
+      const art = idtArt();
+      if (art === 'wort' && z === 'idt-wort') return fertig();
+      if (art === 'finale' && z === 'idt-finale') return fertig();
+      idtFragenAuf(); if (z === 'idt-fragen') { schreiben(42); return fertig(); }
+      idtFragenZu(); if ((z === 'idt-antworten' && art === 'wort') || z === 'gm-idt-schreiben') { schreiben(98); return fertig(); }
+      idtAntwortenZu(); texte(); idtRender();
+      if (z === 'idt-frage') return fertig();
+      if (z.startsWith('idt-fall')) { idtTippenAuf(); if (lang) idtHostWahl(1); return fertig(); }
+      for (let i = 0; i < s.faelle.length; i++) {
+        if (art === 'finale' && z === 'idt-beide' && s.faelle[i].echt >= 0) { fall('echt'); idtNaechsterFall(s.nr); continue; }
+        fall(z === 'idt-aufloesung' || z === 'idt-beide' ? 'echt' : z === 'idt-reingefallen' ? 'falsch' : (i + r) % 2 ? 'echt' : 'falsch');
+        if (['idt-aufloesung', 'idt-reingefallen', 'gm-idt', 'idt-beide'].includes(z) && (z !== 'idt-beide' || art === 'finale')) return fertig();
+        idtNaechsterFall(s.nr);
+      }
+      if (s.phase === 'stand') { if (z === 'idt-stand') return fertig(); idtNaechsteRunde(); }
+    }
+    if (z === 'idt-ehrung') return fertig();
+    for (let i = 0; i < s.highlights.length; i++) { idtHighlight(i); if (z === 'idt-' + s.highlights[i].art) return fertig(); }
+    idtHighlight(s.highlights.length); fertig();
+  }).toString() + ')(' + JSON.stringify(z) + ')')])),
+  'edit-idt': () => { showScreen('idt-edit-screen'); },
   tp: () => {
     const mr = Math.random; Math.random = () => 0; startTp(); Math.random = mr;
     document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());

@@ -531,6 +531,14 @@ function logoIconMarkup(icon) {
         <rect x="60" y="30" width="4.5" height="30" fill="url(#goldGrad)"/>
         <circle cx="62" cy="20" r="13" fill="url(#goldGrad)"/>
         <ellipse cx="62" cy="20" rx="5" ry="7" fill="none" stroke="#0b0e2c" stroke-width="3"/>`;
+    case 'idt': // Maske, halb abgenommen: links das Gesicht, rechts darunter der Fingerabdruck (Identitaeter)
+      return `<g fill="none" stroke="url(#goldGrad)" stroke-width="3.6" stroke-linecap="round">
+          <path d="M44,8 C62,8 74,22 74,42 C74,54 71,65 66,73"/><path d="M45,17 C57,18 65,28 65,42 C65,54 62,66 57,75"/>
+          <path d="M46,26 C52,28 56,34 56,42 C56,55 53,67 48,77"/><path d="M46.5,36 C47.5,40 47.5,50 45,62"/>
+        </g>
+        <path d="M6,14 Q22,4 40,7 L36,20 L41,33 L35,46 L40,59 L34,74 Q18,66 10,46 Q5,30 6,14 Z" fill="url(#goldGrad)"/>
+        <path d="M14,31 Q22,24 31,31 Q22,38 14,31 Z" fill="#0b0e2c"/><path d="M12,24 Q21,17 31,23" fill="none" stroke="#0b0e2c" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18,52 Q26,56 33,50" fill="none" stroke="#0b0e2c" stroke-width="3" stroke-linecap="round"/>`;
     case 'trophy': // Rangliste - Stern über absteigenden Balken, Gesamtwertung (Turnier)
       return `<path d="M40,5 L43.2,13.6 L52.4,14 L45.2,19.7 L47.6,28.5 L40,23.5 L32.4,28.5 L34.8,19.7 L27.6,14 L36.8,13.6 Z" fill="url(#goldGrad)"/>
         <rect x="14" y="40" width="52" height="10" rx="2.5" fill="url(#goldGrad)"/>
@@ -888,6 +896,8 @@ function showScreen(id) {
   if (id === 'pih-setup-screen') { pihLoadSettings(); renderPihRulePick(); renderRosterInputs('pih'); ensureRosterConnected('pih'); }
   if (id === 'jury-edit-screen') renderJuryEditor();
   if (id === 'jury-setup-screen') { juryLoadSettings(); renderRosterInputs('jury'); ensureRosterConnected('jury'); }
+  if (id === 'idt-edit-screen') renderIdtEditor();
+  if (id === 'idt-setup-screen') { idtLoadSettings(); ensureRosterConnected('idt'); }
   if (id === 'tp-edit-screen') { tpLoadSettings(); renderTpEditor(); }
   if (id === 'tp-setup-screen') { tpLoadSettings(); tpToggleTeam3(); renderTpCatPreview(); ensureTpLobbyConnected(); }
   /* Zeigt das Zuschauerfenster gerade einen Screen, der fuers Publikum
@@ -934,12 +944,13 @@ function showScreen(id) {
   else if (id.startsWith('ddf')) renderLogo('DER DÜMMSTE', 'FLIEGT', 22, 'ddf');
   else if (id.startsWith('pih')) renderLogo('DER PREIS', 'IST HEISS', 22, 'pih');
   else if (id.startsWith('jury-')) renderLogo('DIE JURY', 'SPINNT', 34, 'jury');
+  else if (id.startsWith('idt-')) renderLogo('IDENTITÄTER', null, null, 'idt');
   else if (id.startsWith('tp-')) renderLogo('TRIVIAL', 'PURSUIT', 22, 'tp');
   else renderLogo('FAMILY', 'FEUD');
   // WWDS-, DDF- und Turnier-Logo etwas größer und ein Stück tiefer.
   const logoBox = /** @type {HTMLElement|null} */ (document.querySelector('.logo'));
   const logoSvg = /** @type {SVGSVGElement|null} */ (document.querySelector('#main-logo svg'));
-  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','tournament-screen'].includes(id);
+  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','tournament-screen'].includes(id);
   if (logoBox) logoBox.style.marginTop = bigLogo ? '44px' : '';
   if (logoSvg) logoSvg.style.width = bigLogo ? 'min(600px, 92vw)' : '';
   // Beim Screenwechsel ganz nach oben und den Hoch-Button neu bewerten.

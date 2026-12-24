@@ -149,6 +149,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <div class="menu-card-title">Die Jury spinnt</div>
       <div class="menu-card-sub">Drei Puppen, geheime Regeln, alle am Handy</div>
     </div>
+    <div class="menu-card" onclick="showScreen('idt-setup-screen')">
+      <div class="menu-card-icon" data-game="idt"></div>
+      <div class="menu-card-title">Identitäter</div>
+      <div class="menu-card-sub">Zwei sind Kai, einer lügt</div>
+    </div>
     <div class="menu-card" onclick="showScreen('tournament-screen')">
       <div class="menu-card-icon" data-game="trophy"></div>
       <div class="menu-card-title">Turnier</div>
@@ -762,6 +767,79 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div class="jury-buehne" id="jury-buehne"></div>
 </div>
 
+<!-- IDENTITAETER - SETUP -->
+<div id="idt-setup-screen" class="screen">
+  <div class="wwds-sub">Zwei behaupten, dieselbe Person zu sein. Einer antwortet als er selbst, der andere macht ihn nach. Der Zeuge muss den Echten finden.</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Runden</div>
+        <input type="number" id="idt-rounds" min="1" max="4" value="3">
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="idt-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="setup-row idt-zeiten">
+      <div class="team-card">
+        <div class="label">Fragen (Sek.)</div>
+        <input type="number" id="idt-t-fragen" min="0" max="600" value="60">
+      </div>
+      <div class="team-card">
+        <div class="label">Antworten (Sek.)</div>
+        <input type="number" id="idt-t-antworten" min="0" max="900" value="120">
+      </div>
+      <div class="team-card">
+        <div class="label">Tippen (Sek.)</div>
+        <input type="number" id="idt-t-tippen" min="0" max="300" value="30">
+      </div>
+    </div>
+    <div class="idt-hinweis">Die letzte Runde ist das Finale. Zeit 0 schaltet die Uhr aus.</div>
+    <div class="setup-lobby" id="idt-setup-lobby"></div>
+    <div class="idt-anzahl" id="idt-anzahl"></div>
+    <div class="setup-guests idt-werkstatt">
+      <div class="label">Figuren schnitzen (optional)</div>
+      <div id="idt-figuren"></div>
+    </div>
+  </div>
+  <div class="intro-slot" id="idt-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="startIdt()">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="showScreen('idt-edit-screen')">Fragen und Wörter</button>
+    <button class="btn btn-secondary" onclick="showIdtTutorial()">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- IDENTITAETER - EDIT -->
+<div id="idt-edit-screen" class="screen wide-editor">
+  <div class="page-title"><em>Identitäter</em> Fragen und Pflichtwörter</div>
+  <div class="editor-layout">
+    <div class="editor-card">
+      <div id="idt-editor"></div>
+    </div>
+    <div class="editor-side">
+      <button class="btn btn-accent" onclick="idtAddZeile('fragen')">+ Frage</button>
+      <button class="btn btn-accent" onclick="idtAddZeile('woerter')">+ Pflichtwort</button>
+      <button class="btn btn-secondary" onclick="exportIdt()">Exportieren</button>
+      <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importIdt(event)" style="display:none;"></label>
+      <button class="btn btn-secondary" onclick="idtVorgabe()">Mitgelieferte laden</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('idt-setup-screen')">← Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- IDENTITAETER - GAME -->
+<div id="idt-screen" class="screen">
+  <div class="idt-kopf"><span id="idt-runde"></span><span id="idt-timer"></span></div>
+  <div class="idt-buehne" id="idt-buehne"></div>
+</div>
+
 <!-- EIGENES INTRO - EDITOR -->
 <div id="intro-edit-screen" class="screen wide-editor">
   <div class="page-title" id="intro-edit-title"><em>Eigenes Intro</em> bearbeiten</div>
@@ -964,6 +1042,9 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/jury-regeln.js"></script>
 <script src="js/jury.js"></script>
 <script src="js/jury-musik.js"></script>
+<script src="js/idt-fragen.js"></script>
+<script src="js/idt-figur.js"></script>
+<script src="js/idt.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>

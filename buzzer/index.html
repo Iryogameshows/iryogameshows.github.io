@@ -274,6 +274,173 @@
   .jury-prot div{display:flex;gap:12px;margin-top:4px;font-weight:800;font-variant-numeric:tabular-nums;}
   .jury-prot .n0{color:var(--st-bad);} .jury-prot .n3{color:var(--st-ok);} .jury-prot :is(.n1,.n2){color:rgba(var(--fg-rgb),.65);}
 
+  /* IDENTITAETER: Gegenueberstellung bei der Polizei. Geschrieben wird auf
+     Karteikarten: weiss = du selbst, rot = du faelschst jemanden. Getippt wird
+     auf die Nummernschilder 1 und 2. Karten und Schilder sind Gegenstaende mit
+     festen Farben (in jeder Richtung lesbar), alles darum herum folgt der
+     Richtung.
+     Der Screen klebt am SICHTBAREN Ausschnitt (visualViewport, idtMass), nicht
+     am Fenster: iOS und Android schieben die Tastatur ueber die Seite, ein
+     Knopf am unteren Rand laege sonst darunter. Oben Uhr, unten Knopf, nur die
+     Mitte scrollt. .eng = Tastatur offen oder sehr flach, .quer = Querformat. */
+  #screen-idt{
+    --zeile:30px;
+    position:fixed; left:0; right:0; top:var(--idt-t,0px); height:var(--idt-h,100dvh); width:auto;
+    gap:0; padding:0 16px; align-items:center; justify-content:flex-start; text-align:left;
+  }
+  #screen-idt,#screen-idt [data-rolle="echt"]{--blatt:#F5F7F3; --tinte:#1B2230; --tinte-rgb:27,34,48; --rolle:#2B5A8A; --linie:rgba(43,90,138,.32);}
+  #screen-idt [data-rolle="falsch"]{--blatt:#F2B5A7; --tinte:#2C0F0B; --tinte-rgb:44,15,11; --rolle:#8E1F1A; --linie:rgba(142,31,26,.34);}
+  #screen-idt > *{width:100%;max-width:460px;}
+  body:has(#conn.show) #screen-idt{padding-top:2.6rem;}
+  .idt-oben{flex:none;display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 100px 8px 0;}
+  #idt-uhr{font-size:1.7rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  #idt-uhr:empty{display:none;}
+  #idt-uhr.knapp{color:var(--st-bad);}
+  #idt-schritt{font-size:.95rem;font-weight:700;line-height:1.2;color:rgba(var(--fg-rgb),.8);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .idt-mitte{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:4px;}
+  .idt-fuss{flex:none;display:flex;flex-direction:column;gap:8px;padding:10px 4px 16px;}
+  .idt-fuss:not(:has(> :not([hidden]))){display:none;}
+  #screen-idt [hidden]{display:none !important;}
+  #screen-idt .btn{max-width:none;min-height:50px;overflow-wrap:anywhere;touch-action:manipulation;}
+  /* Knoepfe erben keine Schrift. :where, damit eine Richtung mit eigener Knopfschrift gewinnt. */
+  :where(#screen-idt) .btn{font-family:var(--font-body);}
+  /* Der gesperrte Knopf sagt, was noch fehlt - er muss also lesbar bleiben. */
+  #screen-idt .btn:disabled{background:var(--bg);border:2px dashed rgba(var(--fg-rgb),.4);box-shadow:none;color:rgba(var(--fg-rgb),.85);text-shadow:none;cursor:default;transform:none;}
+  #screen-idt :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;}
+  .nur-vorlesen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+
+  /* Karteikarte mit Reitern */
+  #idt-schreiben{display:flex;flex-direction:column;flex:1 0 auto;}
+  #idt-reiter{display:flex;gap:6px;padding:0 8px;}
+  .idt-reiter{flex:1 1 0;min-width:0;min-height:44px;padding:8px 10px 6px;border:none;border-radius:9px 9px 0 0;background:linear-gradient(rgba(var(--fg-rgb),.14),rgba(var(--fg-rgb),.14)),var(--bg);color:var(--fg);
+    font:700 1rem/1.1 var(--font-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:inset 0 4px 0 var(--rolle);cursor:pointer;touch-action:manipulation;}
+  .idt-reiter[aria-current]{background:var(--blatt);color:var(--tinte);}
+  .idt-blatt{flex:none;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:6px;background:var(--blatt);color:var(--tinte);
+    box-shadow:0 0 0 1px rgba(var(--tinte-rgb),.4),0 8px 18px rgba(0,0,0,.28);}
+  .idt-blatt.vor{animation:idtVor .3s var(--ease-out);}
+  .idt-blatt.zurueck{animation:idtZurueck .3s var(--ease-out);}
+  @keyframes idtVor{from{transform:translateX(34px) rotate(1.6deg);opacity:.2;}}
+  @keyframes idtZurueck{from{transform:translateX(-34px) rotate(-1.6deg);opacity:.2;}}
+  .idt-rolle{display:flex;align-items:center;gap:14px;padding-bottom:12px;border-bottom:2px solid var(--rolle);}
+  .idt-titel{font-family:var(--font-display);font-size:calc(1.55rem*var(--idt-gr,1));font-weight:800;line-height:1.12;overflow-wrap:anywhere;}
+  .idt-titel.lang{font-size:calc(1.22rem*var(--idt-gr,1));}
+  .klein .idt-blatt .idt-sub{display:none;} .klein .idt-rolle{padding-bottom:10px;} .klein .idt-bild{zoom:.8;}
+  .idt-sub{margin-top:4px;font-size:.95rem;line-height:1.35;overflow-wrap:anywhere;}
+  .idt-frage.leer{display:none;}
+  .idt-frage b{display:block;font-size:.92rem;font-weight:600;color:var(--rolle);}
+  .idt-frage p{font-size:1.2rem;font-weight:700;line-height:1.28;overflow-wrap:anywhere;}
+  #idt-text{display:block;width:100%;height:calc(var(--zeile)*var(--idt-zeilen,4));padding:0 6px;resize:none;border:none;border-radius:3px;outline:none;-webkit-appearance:none;appearance:none;
+    color:var(--tinte);caret-color:var(--rolle);font:600 1.12rem/var(--zeile) var(--font-body);
+    background:repeating-linear-gradient(transparent 0 calc(var(--zeile) - 2px),var(--linie) calc(var(--zeile) - 2px) var(--zeile)) local,rgba(255,255,255,.55);}
+  #screen-idt #idt-text:focus{outline:none;box-shadow:0 0 0 3px var(--rolle);}
+  #idt-text::placeholder{color:rgba(var(--tinte-rgb),.72);opacity:1;}
+  #idt-text:disabled{opacity:1;-webkit-text-fill-color:var(--tinte);}
+  .idt-unter{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;font-size:.88rem;line-height:1.3;}
+  #idt-wort{padding:4px 9px;border-radius:4px;border:2px dashed var(--rolle);overflow-wrap:anywhere;min-width:0;}
+  #idt-wort.drin{border-style:solid;background:var(--rolle);color:var(--blatt);}
+  #idt-rest{margin-left:auto;padding-top:6px;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .idt-vor-h{margin:16px 0 8px;font-size:.95rem;font-weight:700;}
+  .idt-vor{display:block;width:100%;min-height:48px;margin-bottom:8px;padding:10px 13px;border-radius:6px;border:2px solid rgba(var(--fg-rgb),.28);background:linear-gradient(rgba(var(--fg-rgb),.07),rgba(var(--fg-rgb),.07)),var(--bg);color:var(--fg);
+    font:600 1rem/1.3 var(--font-body);text-align:left;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation;}
+  .idt-vor[aria-pressed="true"]{border-color:var(--accent-text);box-shadow:inset 5px 0 0 var(--accent-text);}
+
+  /* Foto vor der Messlatte. Beim Faelschen steckt das eigene Gesicht hinter
+     dem fremden: eine Maske am Stiel. */
+  .idt-bild{flex:none;position:relative;width:76px;height:76px;border-radius:3px;overflow:hidden;background:repeating-linear-gradient(#DDE2E6 0 11px,#9AA5AF 11px 12.5px);box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(27,34,48,.45);}
+  .idt-bild span{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;left:14px;top:14px;width:48px;height:48px;font-size:1.75rem;line-height:1;}
+  .idt-bild.maske span:first-child{left:3px;top:8px;width:42px;height:42px;font-size:1.5rem;}
+  .idt-bild.maske span:last-child{left:25px;top:14px;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);overflow:visible;transform-origin:50% 150%;transform:rotate(7deg);}
+  .idt-bild.maske span:last-child::after{content:"";position:absolute;left:50%;top:100%;width:5px;height:30px;margin-left:-2.5px;background:#6B4A2B;}
+  .idt-blatt.vor .idt-bild.maske span:last-child,.idt-blatt.zurueck .idt-bild.maske span:last-child{animation:idtMaske .5s .12s var(--ease-pop) backwards;}
+  @keyframes idtMaske{from{transform:rotate(75deg);}}
+
+  /* Tippen: zwei Leute halten ihr Nummernschild hoch */
+  #idt-tafel{display:flex;flex-direction:column;flex:1 0 auto;gap:12px;}
+  .idt-fall{display:flex;flex-direction:column;gap:10px;}
+  .idt-fall .idt-rolle{padding:0;border:none;}
+  .idt-fall .idt-frage b{color:rgba(var(--fg-rgb),.8);}
+  .idt-pflicht{font-size:.95rem;line-height:1.3;overflow-wrap:anywhere;}
+  .idt-plaetze{display:flex;flex-direction:column;gap:12px;flex:1 0 auto;}
+  .idt-platz,.idt-beide{display:grid;grid-template-columns:72px 1fr;align-items:stretch;padding:0;border:none;border-radius:6px;overflow:hidden;
+    background:#F5F7F3;color:#1B2230;font:600 1.12rem/1.34 var(--font-body);text-align:left;cursor:pointer;touch-action:manipulation;
+    box-shadow:0 0 0 1px rgba(27,34,48,.4),0 6px 14px rgba(0,0,0,.28);transition:transform .12s var(--ease-out);}
+  .idt-platz{flex:1 0 auto;min-height:104px;max-height:250px;}
+  .idt-platz:active:not(:disabled),.idt-beide:active:not(:disabled){transform:scale(.985);}
+  /* Links steht der Verdaechtige vor der Messlatte: zweimal dasselbe Gesicht, nur die Nummer ist anders. */
+  .idt-wer{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-top:8px;background:repeating-linear-gradient(#DDE2E6 0 13px,#9AA5AF 13px 14.5px);}
+  .idt-wer > i{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;font-size:1.6rem;font-style:normal;line-height:1;}
+  .nr{display:flex;align-items:center;justify-content:center;gap:7px;align-self:stretch;min-height:44px;background:#14171D;color:#fff;font-family:var(--font-display);font-size:calc(2.1rem*var(--idt-gr,1));font-weight:800;line-height:1;}
+  [data-wahl] .txt{align-self:center;padding:10px 12px;overflow-wrap:anywhere;min-width:0;}
+  .idt-platz.lang{font-size:1rem;}
+  .idt-platz mark{background:none;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;}
+  .idt-haken{display:none;width:20px;height:11px;border-left:4px solid currentColor;border-bottom:4px solid currentColor;transform:rotate(-45deg);}
+  [aria-pressed="true"] .idt-haken{display:block;}
+  #screen-idt [data-wahl][aria-pressed="true"]{outline:4px solid var(--accent-text);outline-offset:2px;}
+  [data-wahl][aria-pressed="true"] .nr{background:var(--accent-text);color:var(--bg);}
+  .idt-beide{width:100%;margin-bottom:6px;font-size:1.05rem;font-weight:700;line-height:1.2;}
+  .idt-beide .txt{padding-block:6px;} .idt-beide .nr{font-family:system-ui,sans-serif;font-size:2rem;}
+  .idt-beide small{display:block;margin-top:1px;font-size:.88rem;font-weight:500;}
+
+  /* Kleine Geraete: beide Antworten sollen nebeneinander zu vergleichen sein, ohne viel zu scrollen */
+  .klein .idt-fall{gap:7px;} .klein .idt-fall .idt-frage p{font-size:1.02rem;line-height:1.24;} .klein .idt-plaetze{gap:9px;}
+  .klein .idt-platz{grid-template-columns:58px 1fr;min-height:92px;} .klein .idt-platz.lang{font-size:.95rem;line-height:1.26;} .klein .idt-platz .txt{padding:7px 10px;}
+  .klein .idt-wer{padding-top:5px;gap:4px;} .klein .idt-wer > i{width:36px;height:36px;font-size:1.3rem;} .klein .nr{font-size:calc(1.7rem*var(--idt-gr,1));gap:4px;} .klein .idt-haken{width:15px;height:8px;border-width:0 0 3px 3px;}
+  .klein .idt-beide{grid-template-columns:58px 1fr;margin-bottom:2px;}
+
+  /* Warten, Pokerface, abgegeben, Ergebnis */
+  .idt-ruhe{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px 0 24px;text-align:center;}
+  .idt-ruhe svg{width:min(74vw,290px);height:auto;color:var(--fg);}
+  .idt-ruhe .idt-titel{font-size:calc(2.1rem*var(--idt-gr,1));}
+  .idt-spruch{min-height:2.7em;max-width:20em;font-size:1.15rem;font-weight:600;line-height:1.35;}
+  .idt-spruch.neu{animation:statusIn .35s var(--ease-out);}
+  .idt-klein{font-size:.95rem;line-height:1.4;color:rgba(var(--fg-rgb),.8);max-width:24em;}
+  .idt-urteil{width:100%;max-width:340px;padding:30px 20px 24px;border-radius:6px;background:#F5F7F3;color:#1B2230;box-shadow:0 0 0 1px rgba(27,34,48,.4),0 8px 18px rgba(0,0,0,.28);}
+  .idt-stempel{display:inline-block;max-width:100%;padding:7px 16px;border:4px solid currentColor;border-radius:5px;rotate:-5deg;color:#1B2230;font-family:var(--font-display);font-size:calc(1.6rem*var(--idt-gr,1));font-weight:800;line-height:1.1;overflow-wrap:anywhere;animation:idtStempel .34s var(--ease-out);}
+  .idt-stempel.gut{color:#14643A;} .idt-stempel.schlecht{color:#A3231C;}
+  @keyframes idtStempel{from{transform:scale(1.7);opacity:0;}}
+  .idt-plus{margin-top:22px;font-size:1.25rem;font-weight:700;} .idt-plus b{font-size:2.6rem;font-weight:800;line-height:1;margin-right:2px;font-variant-numeric:tabular-nums;}
+  .idt-urteil p{margin-top:10px;font-size:1.02rem;line-height:1.4;overflow-wrap:anywhere;}
+
+  /* Schriften mit breitem Schnitt etwas kleiner, sonst bricht jedes Wort */
+  :root[data-theme="B"] #screen-idt{--idt-gr:.62;} :root[data-theme="B"] #screen-idt .idt-titel{line-height:1.4;}
+  :root:is([data-theme="A"],[data-theme="C"],[data-theme="M"],[data-theme="Q"]) #screen-idt{--idt-gr:.86;}
+  /* Konditorei: auf dem dunklen Ende des Verlaufs kam die Knopfschrift auf 3,8 */
+  :root[data-theme="KO"] #screen-idt .btn:not(:disabled){background:var(--gold);}
+
+  /* Tastatur offen: nur noch Frage, Feld und Knopf. Wer man ist, steht dann in
+     der Kopfzeile, die Farbe der Karte bleibt. */
+  .idt-blatt:has(.idt-frage.leer) #idt-text{height:calc(var(--zeile)*max(2,var(--idt-zeilen,4) - 1));}
+  #screen-idt.eng{--zeile:26px;}
+  body:has(#screen-idt.active:is(.eng,.quer)) #topbar{display:none !important;}
+  .winzig .idt-frage p{font-size:.95rem;line-height:1.22;} .winzig .idt-frage b{display:none;}
+  .winzig .idt-blatt{gap:5px;padding:7px 9px;} .winzig .idt-oben{padding-top:4px;} .winzig .idt-fuss{padding-block:4px 6px;}
+  .eng .idt-oben{min-height:0;padding:7px 0 4px;}
+  .eng #idt-uhr{font-size:1.25rem;}
+  .eng #idt-schreiben :is(.idt-rolle,#idt-reiter,#idt-vorschlaege){display:none;}
+  .eng .idt-blatt{flex:1 0 auto;gap:7px;padding:9px 11px;}
+  .eng .idt-frage p{font-size:1.02rem;}
+  .eng .idt-blatt #idt-text{font-size:1.05rem;flex:1 1 calc(var(--zeile)*2);height:auto;min-height:calc(var(--zeile)*2);max-height:calc(var(--zeile)*6);}
+  .eng .idt-unter{font-size:.8rem;} .eng #idt-wort{padding:1px 7px;} .eng #idt-wort span{display:none;} .eng #idt-rest{padding-top:3px;}
+  .eng .idt-fuss{padding:6px 4px 8px;}
+  #screen-idt.eng .btn{min-height:44px;padding-block:9px;}
+  .flach .idt-ruhe{padding:0;gap:8px;} .flach .idt-ruhe svg{width:min(40vw,150px);}
+
+  /* Querformat: Kopf und Knopf teilen sich eine Zeile, darunter zwei Spalten */
+  #screen-idt.quer.active{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);column-gap:16px;align-items:stretch;justify-content:stretch;}
+  #screen-idt.quer > *{max-width:none;}
+  .quer .idt-oben{min-height:0;padding:8px 0 6px 4px;}
+  .quer .idt-fuss{grid-area:1/2;flex-direction:row;padding:8px 4px 6px;}
+  .quer .idt-fuss .idt-beide{flex:1 1 0;grid-template-columns:44px 1fr;margin:0;} .quer .idt-beide .nr{flex-direction:column;gap:2px;} .quer .idt-beide small{display:none;} #screen-idt.quer .btn{flex:1.4 1 0;min-height:44px;padding-block:8px;}
+  .quer .idt-mitte{grid-area:2/1/3/3;padding-bottom:10px;}
+  .quer .idt-blatt{display:grid;grid-template:auto 1fr auto/minmax(0,5fr) minmax(0,6fr);column-gap:16px;max-height:none;}
+  .quer .idt-rolle{grid-area:1/1;} .quer .idt-frage{grid-area:2/1/4/2;}
+  .quer .idt-blatt #idt-text{grid-area:1/2/3/3;height:auto;min-height:calc(var(--zeile)*2);} .quer .idt-unter{grid-area:3/2;}
+  .quer .idt-plaetze{flex-direction:row;} .quer .idt-platz{flex:1 1 0;min-width:0;max-height:none;}
+  .quer .idt-ruhe{flex-direction:row;flex-wrap:wrap;column-gap:24px;} .quer .idt-ruhe > div{max-width:60%;} #screen-idt.quer .idt-ruhe svg{width:min(34vw,220px);}
+  .quer #idt-schritt{max-width:36vw;}
+  .quer.eng .idt-blatt{grid-template-rows:auto;padding-block:5px;} .quer.eng .idt-unter{display:none;} .quer.eng .idt-fuss{padding-block:4px 2px;} .quer.eng .idt-mitte{padding-block:3px 0;}
+  .quer.eng .idt-frage{grid-area:1/1;} .quer.eng .idt-frage p{font-size:.85rem;line-height:1.2;} .quer.eng .idt-blatt #idt-text{grid-area:1/2;}
+
   /* Verbindungsbanner: liegt fest oben und schiebt nichts, damit der Buzzer
      nicht springt, wenn das WLAN kurz wegbricht. */
   #conn{
@@ -582,6 +749,7 @@
     }
     .lobby-badge{animation:none !important;}
     #buzz.armed::after{animation:none !important;opacity:.6;}
+    .idt-bild.maske span{animation:none !important;}   /* sonst fehlt die Maske, solange die Verzoegerung laeuft */
   }
 </style></head><body>
 
@@ -725,6 +893,30 @@
     <div class="lobby-sub" id="jury-hint" style="max-width:none;"></div>
     <div id="jury-finale"></div>
     <div id="jury-protokoll"></div>
+  </div>
+
+  <!-- IDENTITAETER. Das Textfeld steht fest im Markup und wird nie neu gebaut:
+       beim Kartenwechsel bliebe sonst die Tastatur nicht offen. -->
+  <div id="screen-idt" class="screen">
+    <div class="idt-oben"><div id="idt-uhr" role="timer" aria-label="Restzeit"></div><div id="idt-schritt"></div></div>
+    <div class="idt-mitte" id="idt-mitte">
+      <div id="idt-schreiben" hidden>
+        <div id="idt-reiter" role="group" aria-label="Deine Karten"></div>
+        <div class="idt-blatt" id="idt-blatt">
+          <div class="idt-rolle" id="idt-rolle"></div>
+          <div class="idt-frage" id="idt-frage"></div>
+          <textarea id="idt-text" rows="2" autocomplete="off" autocapitalize="sentences"></textarea>
+          <div class="idt-unter"><div id="idt-wort"></div><div id="idt-rest"></div></div>
+        </div>
+        <div id="idt-vorschlaege"></div>
+      </div>
+      <div id="idt-tafel" hidden></div>
+    </div>
+    <div class="idt-fuss" id="idt-fuss">
+      <button class="idt-beide" id="idt-beide" data-wahl="2" aria-pressed="false" hidden><span class="nr" aria-hidden="true">×<i class="idt-haken"></i></span><span class="txt">Beide falsch<small id="idt-beide-sub"></small></span></button>
+      <button class="btn" id="idt-knopf" hidden></button>
+    </div>
+    <div class="nur-vorlesen" id="idt-ansage" aria-live="polite"></div>
   </div>
 
   <!-- BLOCKED -->
@@ -904,7 +1096,7 @@
   function logout(){
     if (!confirm('Wirklich abmelden?')) return;
     try { if (presenceRef) { presenceRef.onDisconnect().cancel(); presenceRef.remove(); } } catch {}
-    try { localStorage.removeItem('buzzAccount'); } catch {}
+    try { localStorage.removeItem('buzzAccount'); sessionStorage.removeItem('idtEntwurf'); } catch {}
     location.reload();
   }
 
@@ -1190,6 +1382,7 @@
     if (estActive && !mayEstimate()) { showEstWatch(); return; }
     if (estActive && !estSubmitted) { showEstimate(); return; }
     if (juryDran()) { showJury(); return; }
+    if (idtDran()) { showIdt(); return; }
     // Rad drehen: nur das Team am Zug. Die anderen warten in der Lobby -
     // ein Knopf, der nichts tut, ist schlimmer als kein Knopf.
     if (myTeamSpins()) { showTpSpin(); return; }
@@ -1204,6 +1397,7 @@
     // sondern die Pause (David, 2026-10-13). Vorher stand hier der Buzzer mit
     // "Warte auf die Frage…" - in DDF und PIH ein Knopf, den es dort gar nicht
     // gibt. everActive: siehe oben bei der Deklaration.
+    if (everActive && idtNachklang()) { showIdt(); return; }
     if (everActive) { showWait(); return; }
     showLobby();
   }
@@ -1633,6 +1827,440 @@
   document.getElementById('jury-send').addEventListener('click', jurySenden);
   document.getElementById('jury-text').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); jurySenden(); } });
 
+  // ── IDENTITÄTER ──
+  /* buzzer/idt/kopf sagt, welche Phase laeuft und wer mitspielt. Was DIESES
+     Handy tun soll, steht nur unter auftrag/<konto> - fremde Auftraege wuerden
+     die Loesung verraten, deshalb hoert die Seite nie auf buzzer/idt als Ganzes.
+     Die Eingabe geht nach answers/<konto>.
+
+     Kopf und Auftrag kommen in beliebiger Reihenfolge an. Gezeigt wird ein
+     Auftrag nur, wenn seine round die des Kopfs ist; solange sie nicht passen,
+     steht der Wartebildschirm da. Damit sind spaete, doppelte und fremde
+     Nachrichten harmlos.
+
+     idtS ist der eigene Stand dieser round. Er liegt zusaetzlich im
+     sessionStorage: ein Neuladen vor den 700 ms Drossel oder ohne Verbindung
+     kostete sonst die letzten Zeichen bzw. den ganzen Text. */
+  const idtLeer = () => ({ art:'', text:'', texte:{}, wahl:null, karte:0, fertig:false, raus:true });
+  const idtNr = v => Number(v) || 0;
+  const idtStr = v => (typeof v === 'string' || typeof v === 'number') ? String(v) : '';
+  let idtK = null, idtA = null, idtS = idtLeer(), idtRunde = 0, idtKonto = '', idtAuftragRef = null, idtAntwortRef = null;
+  let idtGebaut = '', idtSicht = '', idtTakt = null, idtZeitRaus = 0, idtFehler = '', idtEigen = '', idtWende = '', idtSpruchNr = -1, idtZehn = 0;
+  function idtMit(){ return !!(acc && idtK && juryListe(idtK.wer).includes(acc.key)); }
+  function idtDran(){ return idtMit() && !!idtK.active; }
+  /* Zeigt der Host schon den naechsten Fall, ist der Kopf zu. Das Ergebnis bleibt
+     dann noch 10 s stehen, sonst liest es niemand zu Ende - aber nur dort, wo
+     sonst die Pause stuende, damit es keine andere Show verdeckt. */
+  let idtNachBis = 0;
+  function idtNachklang(){ const a = Date.now() < idtNachBis && idtMit() && idtAuftrag(); return !!(a && a.ergebnis); }
+  /* Schreiben endet mit der Uhr: danach sammelt der Host ein. Tippen nicht - der
+     Zeuge hat beim Host noch eine Gnadenfrist. Dort schliesst erst kopf.zu, das
+     der Host mit der Aufloesung setzen kann. */
+  function idtZu(){ return !!idtK && (idtK.zu === true || (idtS.art !== 'tippen' && idtRest() === 0)); }
+
+  ref.child('idt/kopf').on('value', s => {
+    const k = s.val(), lief = idtDran();
+    idtK = (k && typeof k === 'object') ? k : null;
+    if (idtDran()) idtNachBis = 0;
+    else if (lief) { idtNachBis = Date.now() + 10000; setTimeout(refreshRoot, 10050); }
+    if (idtK && idtK.active) markActive();
+    idtHoeren();
+    refreshRoot();
+  });
+  /** Auf den eigenen Auftrag hoeren, solange ich mitspiele, und je round neu anfangen. */
+  function idtHoeren(){
+    const key = idtMit() ? acc.key : '';
+    if (key !== idtKonto){
+      [idtAuftragRef, idtAntwortRef].forEach(r => { if (r) r.off(); });
+      clearTimeout(idtTakt); idtTakt = null;
+      idtAuftragRef = idtAntwortRef = null; idtA = null; idtRunde = 0; idtKonto = key; idtS = idtLeer(); idtGebaut = '';
+      if (key){
+        idtAuftragRef = ref.child('idt/auftrag/' + key);
+        idtAuftragRef.on('value', s => { if (idtKonto !== key) return; idtA = s.val(); refreshRoot(); });
+      }
+    }
+    const r = key ? idtNr(idtK.round) : 0;
+    if (r && r !== idtRunde) idtRundeNeu(r);
+  }
+  function idtRundeNeu(r){
+    clearTimeout(idtTakt); idtTakt = null;
+    idtRunde = r; idtS = idtLaden(r) || idtLeer(); idtGebaut = ''; idtFehler = ''; idtEigen = ''; idtWende = ''; idtZehn = 0;
+    if (idtAntwortRef) idtAntwortRef.off();
+    idtAntwortRef = ref.child('idt/answers/' + acc.key);
+    let erste = true;
+    idtAntwortRef.on('value', s => {
+      if (idtRunde !== r) return;
+      const e = s.val(), gilt = !!e && typeof e === 'object' && idtNr(e.runde) === r, zu = gilt && e.fertig === true;
+      // Der eigene Stand ist neuer als das Echo - uebernommen wird nur, was hier fehlt.
+      if (gilt && ((zu && !idtS.fertig) || !idtHatWas())){
+        if (typeof e.text === 'string') idtS.text = e.text;
+        if (e.texte && typeof e.texte === 'object') Object.entries(e.texte).forEach(([id, t]) => { if (typeof t === 'string') idtS.texte[id] = t; });
+        if ([0, 1, 2].includes(e.wahl)) idtS.wahl = e.wahl;
+        idtS.fertig = zu; idtS.raus = true;
+        idtSichern(); idtGebaut = ''; refreshRoot();
+      }
+      if (erste){ erste = false; if (!idtS.raus && !zu) idtSchreiben(); }
+    });
+  }
+  function idtHatWas(){ return !!idtS.text.trim() || Object.values(idtS.texte).some(t => t.trim()) || idtS.wahl !== null; }
+  function idtSichern(){ try { sessionStorage.setItem('idtEntwurf', JSON.stringify({ r: idtRunde, k: idtKonto, s: idtS })); } catch {} }
+  function idtLaden(r){
+    try {
+      const d = JSON.parse(sessionStorage.getItem('idtEntwurf'));
+      if (!d || d.r !== r || d.k !== acc.key || !d.s) return null;
+      const s = idtLeer();
+      s.art = idtStr(d.s.art); s.text = idtStr(d.s.text); s.karte = idtNr(d.s.karte); s.fertig = d.s.fertig === true; s.raus = d.s.raus !== false;
+      Object.entries(d.s.texte || {}).forEach(([id, t]) => { s.texte[id] = idtStr(t); });
+      if ([0, 1, 2].includes(d.s.wahl)) s.wahl = d.s.wahl;
+      return s;
+    } catch { return null; }
+  }
+
+  /** Der Auftrag dieser round, geprueft und mit Rueckfallwerten - oder null. */
+  function idtAuftrag(){
+    const a = idtA;
+    if (!a || typeof a !== 'object' || !idtK || !idtNr(a.round) || idtNr(a.round) !== idtNr(idtK.round)) return null;
+    const mensch = p => { const o = (p && typeof p === 'object') ? p : {}; return { name: idtStr(o.name).trim().slice(0, 40) || 'Jemand', avatar: idtStr(o.avatar).slice(0, 12) || '👤', color: safeColor(o.color) }; };
+    const max = (v, sonst) => Math.min(400, Math.max(10, Math.floor(idtNr(v)) || sonst));
+    if (a.art === 'fragen') return { art: a.art, max: max(a.max, 120), ziel: mensch(a.ziel), vorschlaege: juryListe(a.vorschlaege).map(idtStr).filter(t => t.trim()).slice(0, 3) };
+    if (a.art === 'antworten'){
+      const da = {}, aufgaben = juryListe(a.aufgaben).filter(t => {
+        const id = t && typeof t === 'object' ? idtStr(t.id) : '';
+        if (!id || /[.#$/[\]]/.test(id) || da[id]) return false;
+        return (da[id] = true);
+      }).slice(0, 3).map(t => ({ id: idtStr(t.id), falsch: t.rolle === 'falsch', ziel: mensch(t.ziel), frager: mensch(t.frager), frage: idtStr(t.frage), wort: idtStr(t.wort).trim() }));
+      return aufgaben.length ? { art: a.art, max: max(a.max, 160), aufgaben } : null;
+    }
+    if (a.art === 'tippen'){
+      if (!['zeuge', 'zuschauer', 'echt', 'faelscher'].includes(a.rolle)) return null;
+      const w = a.antworten || {}, e = a.ergebnis;
+      return { art: a.art, tippt: a.rolle === 'zeuge' || a.rolle === 'zuschauer', zeuge: a.rolle === 'zeuge', ziel: mensch(a.ziel), frager: mensch(a.frager), frage: idtStr(a.frage),
+        antworten: [0, 1].map(i => idtStr(w[i]) || '…'), beide: a.beide === true, wort: idtStr(a.wort).trim(),
+        ergebnis: (e && typeof e === 'object') ? { richtig: e.richtig === true, plus: idtNr(e.plus), text: idtStr(e.text) } : null };
+    }
+    return null;
+  }
+
+  // ── Zeit ──
+  /** Restsekunden, -1 ohne Uhr. Serverzeit wie bei der Jury (juryVersatz). */
+  function idtRest(){
+    const z = idtDran() && idtK.zeit;
+    if (!z || !(Number(z.start) > 0) || !(Number(z.dauer) > 0)) return -1;
+    return Math.max(0, Math.min(Number(z.dauer), Math.ceil((Number(z.start) + z.dauer * 1000 - Date.now() - juryVersatz) / 1000)));
+  }
+  function idtUhr(){
+    const rest = idtRest(), el = document.getElementById('idt-uhr'), offen = idtSicht !== 'ergebnis';
+    const t = rest < 0 || !offen ? '' : rest ? Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0') : 'Zeit um';
+    if (el.textContent !== t){
+      el.textContent = t; el.classList.toggle('knapp', rest >= 0 && rest <= 10);
+      if (rest === 0 && screenActive('screen-idt')) idtStand();
+    }
+    // Bei null geht der Entwurf sofort raus, der Host sammelt kurz danach ein.
+    if (rest === 0 && idtZeitRaus !== idtK.zeit.start){
+      idtZeitRaus = idtK.zeit.start;
+      if (!idtS.fertig && idtHatWas()) idtSchreiben();
+    }
+    if (rest > 0 && rest <= 10 && idtZehn !== idtRunde && (idtSicht === 'schreiben' || idtSicht === 'tippen')){ idtZehn = idtRunde; idtSagen('Noch ' + rest + ' Sekunden'); }
+    if (idtSicht === 'poker') idtSpruch();
+  }
+  setInterval(idtUhr, 250);
+
+  // ── Schreiben an den Host ──
+  function idtGeaendert(){
+    idtS.raus = false; idtFehler = '';
+    idtSichern();
+    // Drossel statt Verzoegerung: wer ohne Pause tippt, schickt trotzdem alle 700 ms.
+    if (!idtTakt) idtTakt = setTimeout(() => { idtTakt = null; if (!idtS.fertig && idtDran()) idtSchreiben(); }, 700);
+  }
+  function idtSchreiben(){
+    clearTimeout(idtTakt); idtTakt = null;
+    const r = idtRunde, fertig = idtS.fertig, sauber = t => t.replace(/\s*[\r\n]+\s*/g, ' ');
+    if (!r || !idtKonto || !idtS.art) return Promise.resolve();
+    const e = { runde: r, fertig };
+    if (idtS.art === 'fragen') e.text = sauber(idtS.text);
+    else if (idtS.art === 'antworten') e.texte = Object.fromEntries(Object.entries(idtS.texte).map(([id, t]) => [id, sauber(t)]));
+    else if (idtS.wahl !== null) e.wahl = idtS.wahl;
+    const stand = JSON.stringify(e);
+    idtSchreiben.zuletzt = stand;
+    return ref.child('idt/answers/' + idtKonto).set(e).then(() => {
+      if (idtRunde !== r || idtSchreiben.zuletzt !== stand) return;
+      if (idtTakt) return;   // inzwischen weitergetippt, der naechste Schub kommt
+      idtS.raus = true; idtSichern();
+      if (screenActive('screen-idt')) idtStand();
+    }).catch(() => {
+      if (idtRunde !== r || !fertig) return;
+      idtS.fertig = false; idtFehler = 'Kam nicht an. Drück noch einmal.';
+      idtSichern(); refreshRoot();
+    });
+  }
+  // Bildschirm aus oder App gewechselt: den Rest sofort schicken, der Takt schlaeft gleich ein.
+  function idtSofort(){ if (idtTakt && idtDran() && !idtS.fertig) idtSchreiben(); }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') idtSofort(); });
+  window.addEventListener('pagehide', idtSofort);
+
+  // ── Anzeige ──
+  /** Sichtbarer Ausschnitt: ohne die Tastatur, die iOS und Android darueberlegen. */
+  function idtMass(){
+    const el = document.getElementById('screen-idt'), v = window.visualViewport;
+    if (!el.classList.contains('active')) return;
+    const h = Math.round(v ? v.height : innerHeight), b = Math.round(v ? v.width : innerWidth);
+    el.style.setProperty('--idt-h', h + 'px');
+    el.style.setProperty('--idt-t', Math.round(v ? v.offsetTop : 0) + 'px');
+    const quer = b > h && b >= 480 && h < 500;
+    el.classList.toggle('quer', quer);
+    // eng nur beim Schreiben: ohne Tastatur gehoeren die Reiter auch auf ein flaches Fenster
+    const eng = h < (quer ? 240 : 430) && document.activeElement === document.getElementById('idt-text'), vorher = el.classList.contains('eng');
+    el.classList.toggle('eng', eng); el.classList.toggle('winzig', eng && h < 300);
+    el.classList.toggle('flach', h < 430); el.classList.toggle('klein', h < 600);
+    if (eng !== vorher){ document.getElementById('idt-mitte').scrollTop = 0; idtStand(); }
+    // Hoehe des Felds in ganzen Zeilen, damit die Linien aufgehen
+    el.style.setProperty('--idt-zeilen', String(Math.min(6, Math.max(2, Math.round((h - 420) / 60)))));
+  }
+  if (window.visualViewport) ['resize', 'scroll'].forEach(n => window.visualViewport.addEventListener(n, idtMass));
+  window.addEventListener('resize', idtMass);
+  ['focus', 'blur'].forEach(n => document.getElementById('idt-text').addEventListener(n, idtMass));
+  window.addEventListener('orientationchange', () => setTimeout(() => { idtMass(); idtPassen(); }, 300));
+
+  /* Breite Schriften und lange Namen: Ueberschrift verkleinern, bis kein Wort mehr zerbricht. */
+  function idtPassen(){
+    document.querySelectorAll('#screen-idt .idt-titel').forEach(e => {
+      e.style.fontSize = '';
+      if (!e.clientWidth) return;
+      e.style.overflowWrap = 'normal';
+      let px = parseFloat(getComputedStyle(e).fontSize);
+      while (e.scrollWidth > e.clientWidth + 1 && px > 16) e.style.fontSize = (px -= 1) + 'px';
+      e.style.overflowWrap = '';
+    });
+  }
+  // Die Schrift einer Richtung kommt erst nach dem ersten Zeichnen an.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', idtPassen);
+
+  const idtBild = p => `<div class="idt-bild" aria-hidden="true"><span style="background:${p.color}">${juryEsc(p.avatar)}</span></div>`;
+  const idtMaske = p => `<div class="idt-bild maske" aria-hidden="true"><span style="background:${safeColor(acc.color)}">${juryEsc(acc.avatar)}</span><span style="background:${p.color}">${juryEsc(p.avatar)}</span></div>`;
+  const idtKopfzeile = (bild, titel, sub) => `${bild}<div><h2 class="idt-titel${titel.length > 24 ? ' lang' : ''}">${juryEsc(titel)}</h2>${sub ? `<div class="idt-sub">${juryEsc(sub)}</div>` : ''}</div>`;
+  // Die Messlatten-Wand; wer davorsteht, kommt als zweites Stueck dazu.
+  const idtWand = wer => `<svg viewBox="0 0 290 190" aria-hidden="true"><g stroke="currentColor" stroke-width="2" opacity=".42"><path d="M34 22H290M34 64H290M34 106H290M34 148H290"/></g><g stroke="currentColor" stroke-width="1" opacity=".25"><path d="M34 43H290M34 85H290M34 127H290M34 169H290"/></g><g fill="currentColor" opacity=".8" font-size="14" font-weight="700" font-family="system-ui,sans-serif"><text x="0" y="27">190</text><text x="0" y="69">180</text><text x="0" y="111">170</text><text x="0" y="153">160</text></g>${wer}</svg>`;
+  const IDT_LEER = idtWand('');
+  const IDT_FIGUR = idtWand('<g><path d="M86 190c2-38 26-52 76-52s74 14 76 52z" fill="#3A4656"/><rect x="148" y="116" width="28" height="34" rx="10" fill="#D9A988"/><ellipse cx="162" cy="82" rx="38" ry="46" fill="#E8BD9D"/><path d="M123 76c-2-34 18-46 40-46s41 13 38 46c-6-14-14-20-38-20s-34 6-40 20z" fill="#6B4630"/><path d="M137 77h16M171 77h16" stroke="#2A211C" stroke-width="4" stroke-linecap="round"/><circle cx="145" cy="86" r="4" fill="#2A211C"/><circle cx="179" cy="86" r="4" fill="#2A211C"/><path d="M147 110h30" stroke="#7A3B2C" stroke-width="4" stroke-linecap="round"/><rect x="112" y="156" width="100" height="34" fill="#14171D"/><path d="M122 168h80M122 179h52" stroke="#fff" stroke-width="4" opacity=".85"/></g>');
+  const IDT_MAPPE = '<svg viewBox="0 0 290 180" aria-hidden="true"><path d="M35 24h84l14 18h122v126H35z" fill="#B98A4E"/><path d="M52 34h186v110H52z" fill="#F5F7F3"/><path d="M66 52h120M66 66h150M66 80h96" stroke="#8793A0" stroke-width="3"/><path d="M27 62h236l-10 106H37z" fill="#D7A868"/><g transform="rotate(-6 145 116)" fill="none" stroke="#8E1F1A" stroke-width="4"><rect x="68" y="95" width="154" height="42" rx="4"/><text x="145" y="124" text-anchor="middle" font-family="system-ui,sans-serif" font-size="23" font-weight="800" fill="#8E1F1A" stroke="none">ABGEGEBEN</text></g></svg>';
+  /* Fuer alle dieselben Sprueche zur selben Zeit (Serveruhr): laege auf zwei
+     Handys nebeneinander Verschiedenes, wuerde verglichen. */
+  const IDT_SPRUECHE = ['Jetzt bloß nicht grinsen.', 'Atmen. Blinzeln. Weiteratmen.', 'Wer zuerst kichert, fliegt auf.', 'Guck, als ginge dich das nichts an.', 'Ein Gesicht wie auf dem Passfoto.', 'Nicht nicken. Auch nicht ein bisschen.', 'Trink einen Schluck. Unauffällig.', 'Schau zur Leinwand, nicht zum Nachbarn.'];
+  function idtSpruch(){
+    const el = document.getElementById('idt-spruch'), nr = Math.floor((Date.now() + juryVersatz) / 7000) % IDT_SPRUECHE.length;
+    if (!el || (nr === idtSpruchNr && el.textContent)) return;
+    const wechsel = !!el.textContent;
+    idtSpruchNr = nr; el.textContent = IDT_SPRUECHE[nr];
+    if (wechsel) replay(el, 'neu');
+  }
+  function idtSagen(t){ const el = document.getElementById('idt-ansage'); if (el.textContent !== t) el.textContent = t; }
+  const idtRuhe = (bild, titel, rest) => `<div class="idt-ruhe">${bild}<div><h2 class="idt-titel">${juryEsc(titel)}</h2>${rest}</div></div>`;
+  const idtWahlText = () => idtS.wahl === 2 ? 'Beide falsch' : 'Platz ' + (idtS.wahl + 1);
+
+  function idtWelche(a){
+    if (!a) return 'warten';
+    if (a.art !== 'tippen') return idtS.fertig ? 'abgegeben' : 'schreiben';
+    if (a.ergebnis) return 'ergebnis';
+    /* Wer getippt hat, sieht denselben Bildschirm wie Echter und Faelscher -
+       sonst waere ein Pokerface neben einem Ziel sofort als Faelscher erkannt. */
+    return a.tippt && !idtS.fertig ? 'tippen' : 'poker';
+  }
+  function showIdt(){
+    if (!screenActive('screen-idt')){ showScreen('screen-idt'); idtGebaut = ''; }
+    idtHoeren(); idtMass();
+    const a = idtAuftrag(), sicht = idtWelche(a);
+    if (a){
+      idtS.art = a.art;
+      if (a.art === 'antworten') idtS.karte = Math.min(Math.max(0, idtS.karte), a.aufgaben.length - 1);
+    }
+    /* Neu gebaut wird nur, wenn sich wirklich etwas aendert: refreshRoot kommt
+       bei jeder Presence-Meldung, und ein Neubau wuerfe Auswahl und Cursor weg. */
+    const sig = JSON.stringify([idtRunde, sicht, idtS.karte, sicht === 'poker' ? 0 : a]);
+    if (sig !== idtGebaut){
+      const anders = idtSicht !== sicht || !idtGebaut;
+      idtGebaut = sig; idtSicht = sicht;
+      const schreibt = sicht === 'schreiben', tafel = document.getElementById('idt-tafel');
+      if (!schreibt) document.getElementById('idt-text').blur();
+      document.getElementById('idt-schreiben').hidden = !schreibt;
+      tafel.hidden = schreibt;
+      tafel.innerHTML = schreibt ? '' : idtTafel(a, sicht);
+      if (schreibt) idtKarte(a);
+      if (anders || schreibt) document.getElementById('idt-mitte').scrollTop = 0;
+      const h = document.querySelector('#screen-idt :is(#idt-schreiben,#idt-tafel):not([hidden]) .idt-titel');
+      idtSagen(h ? h.textContent : '');
+      idtPassen();
+    }
+    idtStand(a);
+    idtUhr();
+  }
+  function idtTafel(a, sicht){
+    if (sicht === 'warten') return idtRuhe(IDT_LEER, 'Gleich geht\'s weiter', '<p class="idt-klein" style="margin-top:8px">Lass das Handy offen. Der nächste Schritt kommt von selbst.</p>');
+    if (sicht === 'abgegeben') return idtRuhe(IDT_MAPPE, a.art === 'fragen' ? 'Deine Frage ist raus' : a.aufgaben.length > 1 ? 'Alles abgegeben' : 'Antwort abgegeben', '<p class="idt-klein" id="idt-klein" style="margin-top:8px"></p>');
+    if (sicht === 'poker') return idtRuhe(IDT_FIGUR, 'Pokerface', '<p class="idt-spruch" id="idt-spruch" style="margin:10px auto 6px"></p><p class="idt-klein" id="idt-klein"></p>');
+    if (sicht === 'ergebnis'){
+      const e = a.ergebnis, hat = idtS.wahl !== null, gut = a.tippt ? e.richtig : e.plus > 0;   // der Host kann fuer jemanden tippen, dann fehlt hier die Wahl
+      const wort = !a.tippt ? (e.plus > 0 ? 'Punkte für dich' : 'Leer ausgegangen') : e.richtig ? (a.zeuge ? 'Erkannt' : 'Richtig') : a.zeuge ? (hat ? 'Reingefallen' : 'Daneben') : (hat ? 'Daneben' : 'Kein Tipp');
+      // Der Satz vom Host faengt oft mit demselben Wort an, das schon im Stempel steht.
+      const satz = e.text.startsWith(wort + '. ') ? e.text.slice(wort.length + 2) : e.text;
+      return `<div class="idt-ruhe"><div class="idt-urteil"><h2 class="idt-titel idt-stempel ${gut ? 'gut' : 'schlecht'}">${wort}</h2><div class="idt-plus">${e.plus > 0 ? `<b>+${e.plus}</b> ${e.plus === 1 ? 'Punkt' : 'Punkte'}` : 'Keine Punkte'}</div>${satz ? `<p>${juryEsc(satz)}</p>` : ''}</div></div>`;
+    }
+    const platz = i => {
+      const t = a.antworten[i];
+      return `<button class="idt-platz${t.length > 90 ? ' lang' : ''}" data-wahl="${i}" aria-pressed="false" aria-label="Platz ${i + 1}: ${juryEsc(t)}"><span class="idt-wer" aria-hidden="true"><i style="background:${a.ziel.color}">${juryEsc(a.ziel.avatar)}</i><span class="nr">${i + 1}<b class="idt-haken"></b></span></span><span class="txt">${idtMarkiert(t, a.wort)}</span></button>`;
+    };
+    return `<div class="idt-fall"><div class="idt-rolle">${idtKopfzeile('', a.zeuge ? 'Du entscheidest' : 'Tipp mit', 'Wer ist wirklich ' + a.ziel.name + '?')}</div>`
+      + `<div class="idt-frage"><b>${a.zeuge ? 'Deine Frage:' : juryEsc(a.frager.name) + ' fragt:'}</b><p>${juryEsc(a.frage)}</p></div>`
+      + (a.wort ? `<div class="idt-pflicht">Pflichtwort für beide: <b>${juryEsc(a.wort)}</b></div>` : '') + '</div>'
+      + `<div class="idt-plaetze" role="group" aria-label="Antworten">${platz(0)}${platz(1)}</div>`;
+  }
+  /** Pflichtwort im Text unterstreichen. Erst teilen, dann escapen - andersherum
+      faende die Suche Bruchstuecke von &amp; und Tags. */
+  function idtMarkiert(t, wort){
+    const i = wort ? t.toLowerCase().indexOf(wort.toLowerCase()) : -1;
+    return i < 0 || t.toLowerCase().length !== t.length ? juryEsc(t) : juryEsc(t.slice(0, i)) + '<mark>' + juryEsc(t.slice(i, i + wort.length)) + '</mark>' + juryEsc(t.slice(i + wort.length));
+  }
+  function idtKarte(a){
+    const feld = document.getElementById('idt-text'), blatt = document.getElementById('idt-blatt'), vor = document.getElementById('idt-vorschlaege'), reiter = document.getElementById('idt-reiter');
+    const t = a.art === 'antworten' ? a.aufgaben[idtS.karte] : null;
+    document.getElementById('idt-schreiben').dataset.rolle = t && t.falsch ? 'falsch' : 'echt';
+    if (t){
+      document.getElementById('idt-rolle').innerHTML = t.falsch
+        ? idtKopfzeile(idtMaske(t.ziel), 'Fälsche ' + t.ziel.name, 'Schreib so, wie ' + t.ziel.name + ' schreiben würde.')
+        : idtKopfzeile(idtBild({ avatar: acc.avatar, color: safeColor(acc.color) }), 'Antworte als du selbst', 'Schreib wie immer. Jemand macht dich gerade nach.');
+      document.getElementById('idt-frage').innerHTML = `<b>${juryEsc(t.frager.name)} fragt ${t.falsch ? juryEsc(t.ziel.name) : 'dich'}:</b><p>${juryEsc(t.frage)}</p>`;
+    } else {
+      document.getElementById('idt-rolle').innerHTML = idtKopfzeile(idtBild(a.ziel), 'Deine Frage an ' + a.ziel.name, 'An der Antwort musst du ' + a.ziel.name + ' gleich erkennen.');
+      document.getElementById('idt-frage').innerHTML = '';
+    }
+    document.getElementById('idt-frage').classList.toggle('leer', !t);
+    reiter.hidden = !t || a.aufgaben.length < 2;
+    reiter.innerHTML = reiter.hidden ? '' : a.aufgaben.map((x, i) => `<button class="idt-reiter" data-karte="${i}" data-rolle="${x.falsch ? 'falsch' : 'echt'}"></button>`).join('');
+    vor.innerHTML = t || !a.vorschlaege.length ? '' : '<div class="idt-vor-h">Oder nimm eine davon und ändere sie:</div>'
+      + a.vorschlaege.map(v => `<button class="idt-vor" data-vor="${juryEsc(v.slice(0, a.max))}">${juryEsc(v)}</button>`).join('') + '<button class="idt-vor" id="idt-eigen" hidden>Meinen eigenen Text zurückholen</button>';
+    feld.maxLength = a.max;
+    feld.placeholder = !t ? 'Deine Frage' : t.falsch ? 'Was würde ' + t.ziel.name + ' schreiben?' : 'Deine Antwort';
+    feld.setAttribute('aria-label', !t ? 'Deine Frage an ' + a.ziel.name : t.falsch ? 'Antwort als ' + t.ziel.name : 'Deine eigene Antwort');
+    const soll = idtText(a);
+    if (feld.value !== soll) feld.value = soll;   // schreibt der Host den Auftrag neu, bleibt der Cursor stehen
+    blatt.classList.remove('vor', 'zurueck');
+    if (idtWende){ replay(blatt, idtWende); idtWende = ''; }
+  }
+  function idtText(a){ return a.art === 'fragen' ? idtS.text : (idtS.texte[a.aufgaben[idtS.karte].id] || ''); }
+  // Gross/klein, ss/ß und Bindestriche sind egal, Beugungen (Gurkenwassers) zaehlen mit.
+  const idtGlatt = s => s.normalize('NFC').toLowerCase().replace(/ß/g, 'ss').replace(/[\s\u00AD\u2010-\u2015-]+/g, '');
+  function idtHatWort(text, wort){ return !wort || idtGlatt(text).includes(idtGlatt(wort)); }
+  function idtFertigeKarte(t){ const x = idtS.texte[t.id] || ''; return !!x.trim() && idtHatWort(x, t.wort); }
+
+  /** Knopf, Reiter, Zaehler, Pflichtwort - ohne das Feld anzufassen. */
+  function idtStand(a){
+    a = a || idtAuftrag();
+    const el = id => document.getElementById(id), btn = el('idt-knopf'), beide = el('idt-beide'), zu = idtZu(), um = idtRest() === 0, feld = el('idt-text');
+    const knopf = (text, an) => { btn.hidden = !text; btn.disabled = !an; if (btn.textContent !== text) btn.textContent = text; };
+    const schritt = t => { if (el('idt-schritt').textContent !== t) el('idt-schritt').textContent = t; };
+    beide.hidden = !(idtSicht === 'tippen' && a && a.beide);
+    if (idtSicht === 'schreiben' && a){
+      const text = idtText(a), da = !!text.trim();
+      feld.disabled = zu;
+      el('idt-rest').textContent = 'noch ' + (a.max - text.length) + ' Zeichen';
+      if (a.art === 'fragen'){
+        el('idt-wort').hidden = true;
+        feld.enterKeyHint = 'done';
+        document.querySelectorAll('#idt-vorschlaege [data-vor]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.vor === text)); b.disabled = zu; });
+        if (el('idt-eigen')) el('idt-eigen').hidden = !idtEigen || zu || idtEigen === text;
+        schritt('');
+        knopf(zu ? (da ? 'Zeit um, dein Text zählt' : 'Zeit um') : idtFehler && da ? 'Noch einmal: Frage stellen' : da ? 'Frage stellen' : 'Schreib oder wähl eine Frage', da && !zu);
+      } else {
+        const n = a.aufgaben.length, t = a.aufgaben[idtS.karte], drin = idtHatWort(text, t.wort), offen = a.aufgaben.some((x, i) => i !== idtS.karte && !idtFertigeKarte(x));
+        el('idt-wort').hidden = !t.wort;
+        el('idt-wort').classList.toggle('drin', drin);
+        el('idt-wort').innerHTML = `<span>Pflichtwort </span><b>${juryEsc(t.wort)}</b> ${drin ? 'ist drin' : 'fehlt noch'}`;
+        document.querySelectorAll('#idt-reiter [data-karte]').forEach((b, i) => {
+          const x = a.aufgaben[i], ok = idtFertigeKarte(x), hier = i === idtS.karte;
+          if (hier) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+          b.textContent = (ok ? '✓ ' : '') + (x.falsch ? 'Als ' + x.ziel.name : 'Du selbst');
+          b.setAttribute('aria-label', `Antwort ${i + 1} von ${n}: ${x.falsch ? 'als ' + x.ziel.name : 'als du selbst'}${ok ? ', geschrieben' : ''}`);
+        });
+        const wer = t.falsch ? 'Als ' + t.ziel.name : 'Als du selbst';
+        schritt((el('screen-idt').classList.contains('eng') ? wer + (n > 1 ? ', ' : '') : '') + (n > 1 ? (el('screen-idt').classList.contains('eng') ? '' : 'Antwort ') + (idtS.karte + 1) + ' von ' + n : ''));
+        feld.enterKeyHint = offen ? 'next' : 'done';
+        knopf(zu ? (da ? 'Zeit um, dein Text zählt' : 'Zeit um') : !da ? 'Schreib erst etwas' : !drin ? '„' + t.wort + '“ fehlt noch' : offen ? 'Weiter' : (idtFehler ? 'Noch einmal: ' : '') + (n === 1 ? 'Antwort abgeben' : n === 2 ? 'Beide abgeben' : 'Alle ' + n + ' abgeben'), da && drin && !zu);
+      }
+    } else if (idtSicht === 'tippen' && a){
+      if (!a.beide && idtS.wahl === 2) idtS.wahl = null;
+      document.querySelectorAll('#screen-idt [data-wahl]').forEach(b => { b.setAttribute('aria-pressed', String(idtS.wahl === Number(b.dataset.wahl))); b.disabled = zu; });
+      el('idt-beide-sub').textContent = 'Keine Antwort ist von ' + a.ziel.name;
+      schritt('');
+      knopf(zu ? 'Zu spät, die Masken fallen' : idtS.wahl === null ? (um ? 'Schnell, entscheide dich!' : a.beide ? 'Wähl eine der drei Möglichkeiten' : 'Tippe auf Platz 1 oder 2') : (idtFehler ? 'Noch einmal: ' : 'Ja, ') + (idtS.wahl === 2 ? 'beide sind falsch' : 'Platz ' + (idtS.wahl + 1) + ' ist ' + a.ziel.name), idtS.wahl !== null && !zu);
+    } else {
+      knopf('', false); schritt('');
+      const k = el('idt-klein');
+      const t = idtS.fertig && !idtS.raus && !online ? 'Keine Verbindung. Geht von selbst raus, sobald du wieder drin bist.'
+        : idtSicht === 'abgegeben' ? 'Die anderen schreiben noch. Schau auf die Leinwand.'
+        : a && a.tippt ? 'Dein Tipp steht: ' + idtWahlText() + '.' : 'Gleich fallen die Masken.';
+      if (k && k.textContent !== t) k.textContent = t;
+    }
+  }
+
+  // ── Bedienung ──
+  function idtFertig(){
+    idtS.fertig = true; idtS.raus = false; idtFehler = '';
+    idtSichern(); idtSchreiben();
+    if (navigator.vibrate) navigator.vibrate(60);
+    refreshRoot();
+  }
+  function idtBlaettern(i, a){
+    if (i === idtS.karte || !a.aufgaben[i]) return;
+    idtWende = i > idtS.karte ? 'vor' : 'zurueck';
+    idtS.karte = i; idtSichern(); showIdt();
+  }
+  function idtDruck(){
+    const a = idtAuftrag(), btn = document.getElementById('idt-knopf');
+    if (!idtDran() || !a || idtS.fertig || btn.disabled || btn.hidden || idtZu()) return;
+    if (idtSicht === 'schreiben' && a.art === 'antworten'){
+      // Nach der letzten Karte vorn weitersuchen: vielleicht wurde eine uebersprungen.
+      const n = a.aufgaben.length, i = [...Array(n - 1).keys()].map(k => (idtS.karte + 1 + k) % n).find(k => !idtFertigeKarte(a.aufgaben[k]));
+      if (i !== undefined){ idtBlaettern(i, a); return; }
+    }
+    idtFertig();
+  }
+  document.getElementById('screen-idt').addEventListener('click', e => {
+    const b = e.target.closest('button'), a = idtAuftrag();
+    if (!b || b.disabled || !a || !idtDran() || idtS.fertig || idtZu()) return;
+    const feld = document.getElementById('idt-text');
+    if (b.id === 'idt-knopf') idtDruck();
+    else if (b.dataset.karte !== undefined && a.art === 'antworten') idtBlaettern(Number(b.dataset.karte), a);
+    else if ((b.dataset.vor !== undefined || b.id === 'idt-eigen') && a.art === 'fragen'){
+      // Eigenen Text nicht verschlucken, wenn der Finger auf einen Vorschlag rutscht.
+      if (feld.value.trim() && !a.vorschlaege.includes(feld.value)) idtEigen = feld.value;
+      idtS.text = feld.value = b.id === 'idt-eigen' ? idtEigen : b.dataset.vor;
+      idtGeaendert(); idtStand(a);
+    }
+    else if (b.dataset.wahl !== undefined && a.art === 'tippen' && a.tippt){
+      idtS.wahl = Number(b.dataset.wahl);
+      if (navigator.vibrate) navigator.vibrate(20);
+      idtGeaendert(); idtStand(a);
+      if (idtRest() === 0) idtSchreiben();   // Gnadenfrist: keine 700 ms verschenken
+    }
+  });
+  // Der Knopf nimmt dem Feld nicht den Fokus: sonst klappt die Tastatur bei „Weiter" zu und wieder auf.
+  document.getElementById('idt-knopf').addEventListener('mousedown', e => e.preventDefault());
+  document.getElementById('idt-text').addEventListener('input', e => {
+    const a = idtAuftrag();
+    if (!a || !idtDran() || idtS.fertig || a.art === 'tippen') return;
+    if (a.art === 'fragen') idtS.text = e.target.value; else idtS.texte[a.aufgaben[idtS.karte].id] = e.target.value;
+    idtGeaendert(); idtStand(a);
+  });
+  /* Eingabetaste: weiter zur naechsten Karte, aber nie abgeben - danach ist nichts
+     mehr zu aendern. Sie schliesst dann nur die Tastatur. Android meldet sie oft
+     nicht als keydown, sondern nur als beforeinput. */
+  function idtEingabe(e){
+    e.preventDefault();
+    const btn = document.getElementById('idt-knopf');
+    if (!btn.disabled && btn.textContent === 'Weiter') idtDruck(); else if (!btn.disabled) e.target.blur();
+  }
+  document.getElementById('idt-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) idtEingabe(e); });
+  document.getElementById('idt-text').addEventListener('beforeinput', e => { if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') idtEingabe(e); });
+
   // ── ABSTIMMUNG (Der Dümmste fliegt) ──
   // Der Host öffnet sie über buzzer/ddfvote. Jede Runde hat eine eigene
   // Nummer, damit die Sperre pro Abstimmung zurückgesetzt wird - auch bei
@@ -1802,7 +2430,7 @@
     if (!online){
       if (inGrace) { el.classList.remove('show'); return; }
       el.textContent = connectedOnce
-        ? '⚠ Verbindung verloren — Buzzer gesperrt'
+        ? (idtDran() ? '⚠ Verbindung verloren — dein Text bleibt da' : '⚠ Verbindung verloren — Buzzer gesperrt')
         : '⚠ Keine Verbindung — Internet prüfen';
       el.classList.remove('back'); el.classList.add('show');
     } else if (everOffline){

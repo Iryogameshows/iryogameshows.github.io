@@ -10334,3 +10334,230 @@ html.jury3d #jury-screen:not(:has(:is(.p-jury, .p-thema, .p-schreiben))) .jury-k
 @media (prefers-reduced-motion: reduce) {
   .jury-buehne, .jury-buehne *, .jury-buehne *::before, .jury-buehne *::after { animation: none !important; transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   IDENTITAETER - der Raum fuer die Gegenueberstellung (js/idt.js)
+
+   Oben Kalkputz, unten Oelfarbe, dazwischen die Messlatte: der Raum ist in jeder
+   Design-Richtung derselbe, wie die Figuren aus Holz. Was man lesen muss, traegt das
+   Material der Richtung (--tafel, Schrift --tafel-fg), wie das Blatt bei der Jury.
+
+   Alles misst sich an der Buehne (container-type:size, cqh/cqw).
+
+   Aufloesung: die Zeiten stehen auch in IDT_TAFEL (js/idt.js) und am 3D-Beamer.
+   1,6 s Wahl des Zeugen, 3,0 s Masken fallen, 4,2 s Namen, 5,2 s Punkte. Jede Animation
+   laeuft VON einem Anfang ZUM normalen Zustand (Fuellung backwards), --ab zieht ab, was
+   schon vergangen ist: neu gezeichnet geht es weiter statt von vorn, und mit reduzierter
+   Bewegung steht sofort das fertige Bild. */
+body:has(#idt-screen.active) { height: 100vh; }
+body:has(#idt-screen#idt-screen.active) .logo { margin: 8px 0 4px; }
+body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(38px, 8.4vh, 92px); max-height: none; }
+#idt-screen#idt-screen.active { flex: 1 1 0; min-height: 0; width: 100%; max-width: min(100%, 182vh); padding: 0 12px 10px; margin: 0 auto; position: relative; }
+.idt-kopf { position: absolute; z-index: 5; inset: 0 12px auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 1.6vh 2vh; pointer-events: none; font-weight: 800; font-size: clamp(14px, 2.3vh, 26px); color: #F3EBD6; }
+.idt-kopf span { padding: .22em .7em; background: rgba(24,20,16,.78); border-radius: 3px; font-variant-numeric: tabular-nums; }
+.idt-kopf span:empty { display: none; }
+#idt-timer { font-size: 2.1em; line-height: 1.05; }
+#idt-timer.knapp { background: #A32A1E; color: #fff; }
+
+.idt-buehne {
+  --tafel: var(--tile-open, #F0E6CC); --tafel-fg: var(--tile-open-fg, #221A12); --creme: #F3EBD6; --tinte: #1C1713;
+  position: relative; width: 100%; flex: 1 1 0; min-height: 340px; container-type: size; overflow: hidden; isolation: isolate; border-radius: 4px; color: var(--creme);
+}
+.idt-wand { position: absolute; inset: 0 0 13cqh; z-index: -3;
+  background: radial-gradient(60% 90% at 50% 8%, rgba(255,240,205,.34), transparent 70%), linear-gradient(transparent 62%, rgba(20,16,12,.3)), linear-gradient(#8B8A78 0 61.6%, #2F3A35 61.6% 62.4%, #55685F 62.4%); }
+/* Messlatte: ein Strich je 5 cm, die Zehner beschriftet */
+.idt-latte { position: absolute; inset: 6cqh 0 7cqh; padding: 3cqh 0 4cqh; display: flex; flex-direction: column; justify-content: space-between;
+  /* Hinter der Schrift enden die Striche: quer durch den Text gelesen, liest niemand */
+  --frei: 23cqh; -webkit-mask: linear-gradient(#000 0 0) 0 0 / 11cqw 100% no-repeat, linear-gradient(#000 0 0) 100% 0 / 9cqw 100% no-repeat, linear-gradient(transparent var(--frei), #000 var(--frei)); mask: linear-gradient(#000 0 0) 0 0 / 11cqw 100% no-repeat, linear-gradient(#000 0 0) 100% 0 / 9cqw 100% no-repeat, linear-gradient(transparent var(--frei), #000 var(--frei)); }
+.p-fall .idt-latte { --frei: 16cqh; } .f-frage .idt-latte { --frei: 28cqh; }
+.idt-latte i { display: flex; justify-content: space-between; align-items: center; height: 0; padding: 0 1.2cqw; border-top: 2px solid rgba(28,23,19,.42); font-style: normal; position: relative; }
+.idt-latte i::after { content: ''; position: absolute; left: 0; right: 0; top: 5.2cqh; border-top: 1px solid rgba(28,23,19,.2); }
+.idt-latte b { font-size: clamp(12px, 2.5cqh, 24px); font-weight: 800; color: rgba(28,23,19,.72); background: #8B8A78; padding: 0 .4em; }
+.idt-latte i:nth-child(n+5) b { background: #55685F; color: rgba(243,235,214,.72); }
+.idt-boden { position: absolute; inset: auto 0 0; height: 13cqh; z-index: -2; background: linear-gradient(rgba(0,0,0,.42), transparent 45%), #4A3B2D; border-top: 1.1cqh solid #2B2620; }
+.idt-inhalt { position: absolute; inset: 0; }
+/* Licht zieht sich zu: nur waehrend der Spannung vor der Aufloesung */
+.idt-dunkel { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(56% 74% at 50% 52%, transparent 30%, rgba(12,9,7,.9) 88%); }
+.f-aufloesung .idt-dunkel { animation: idtDunkel 3.4s var(--ab) linear; }
+@keyframes idtDunkel { 0% { opacity: 0; } 34% { opacity: .92; } 84% { opacity: 1; } 100% { opacity: 0; } }
+.idf { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ── Titel ── */
+.idt-titel { position: absolute; top: 3.4cqh; left: 15cqw; right: 15cqw; text-align: center; z-index: 2; color: var(--tinte); }
+.idt-titel span { display: inline-block; padding: .16em .8em; background: var(--tinte); color: var(--creme); font-size: clamp(13px, 2.8cqh, 28px); font-weight: 700; }
+.idt-titel h2 { font-family: var(--font-display); font-weight: 400; font-size: calc(11cqh * var(--zt, 1)); line-height: 1.04; margin: .12em 0 .06em; text-wrap: balance; overflow-wrap: anywhere; }
+.idt-titel p { font-size: clamp(14px, 3.5cqh, 36px); font-weight: 700; line-height: 1.22; text-wrap: balance; }
+.idt-titel p:empty { display: none; }
+.idt-titel mark { background: var(--tafel); color: var(--tafel-fg); padding: .02em .4em; }
+
+/* ── Alle an der Wand ── */
+.idt-reihe { position: absolute; left: 5cqw; right: 5cqw; bottom: 2.6cqh; display: flex; justify-content: center; align-items: flex-end; gap: calc((10 - var(--n)) * .5cqw); }
+.idt-steht { flex: 0 1 min(22cqh, 17cqw); min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.idt-steht .idf { height: auto; aspect-ratio: 140 / 372; }
+.idt-steht b { margin-top: .5cqh; max-width: 100%; padding: .12em .5em; background: var(--tinte); color: var(--creme); font-size: clamp(12px, 2.7cqh, 28px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idt-steht.lang b { font-size: clamp(12px, 2.15cqh, 24px); padding-inline: .25em; }
+.p-intro .idt-steht { animation: idtKommt .5s calc(.25s + var(--i) * .16s) var(--ease-out) backwards; }
+@keyframes idtKommt { from { translate: 0 6cqh; opacity: 0; } }
+.idt-steht.wartet .idf { filter: brightness(.5) saturate(.7); transition: filter .4s; }
+.idt-steht.wartet.da .idf { filter: none; }
+.idt-steht.wartet.da b { background: #2F6B46; color: #fff; } .idt-steht.wartet.da b::before { content: '✔ '; }
+.idt-steht.weg { opacity: .3; }
+.idt-zaehler { position: absolute; top: 30cqh; left: 50%; translate: -50% 0; padding: .1em .8em; background: rgba(20,16,12,.78); font-size: clamp(14px, 3.2cqh, 32px); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+/* ── Ein Fall ── */
+.idt-frage { position: absolute; z-index: 2; top: 2.4cqh; left: 18.6cqw; right: 12.6cqw; height: 19cqh; display: flex; align-items: center; gap: 1.6cqw; }
+.idt-frage > div:last-child { flex: 1; min-width: 0; color: var(--tinte); }
+.idt-frage span { display: inline-block; padding: .12em .7em; background: var(--tinte); color: var(--creme); font-size: clamp(13px, 2.8cqh, 28px); font-weight: 700; }
+.idt-frage q { display: block; margin-top: .22em; font-size: 5.6cqh; font-weight: 800; line-height: 1.1; quotes: '„' '“'; text-wrap: balance; overflow-wrap: anywhere; }
+.idt-frage.l q { font-size: 4.7cqh; } .idt-frage.xl q { font-size: 4.1cqh; }
+.idt-zeuge { flex: none; width: 13.5cqh; height: 17cqh; background: #6F7A6E; border: .7cqh solid var(--tinte); overflow: hidden; }
+.idt-zeuge .idf { height: auto; margin-top: .6cqh; }
+.f-frage .idt-frage { top: 5cqh; height: 27cqh; } .f-frage .idt-frage q { font-size: 7cqh; } .f-frage .idt-frage.m q { font-size: 5.9cqh; } .f-frage .idt-frage.l q { font-size: 5.6cqh; } .f-frage .idt-frage.xl q { font-size: 4.9cqh; }
+.f-frage .idt-zeuge { width: 19cqh; height: 24cqh; }
+.f-frage .idt-frage { animation: idtSenkt .55s var(--ease-out); }
+@keyframes idtSenkt { from { translate: 0 -8cqh; opacity: 0; } }
+
+.idt-paar { position: absolute; inset: 21cqh 2.4cqw 10cqh; display: grid; grid-template-columns: 1fr 1fr; gap: 2.4cqw; }
+.idt-platz { position: relative; }
+.idt-figur { position: absolute; left: 50%; top: 0; height: 66cqh; aspect-ratio: 140 / 372; translate: -50% 0; }
+.idt-tafel { position: absolute; left: 0; right: 0; top: 28.5cqh; height: 31cqh; display: grid; place-items: center; padding: 1.4cqh 1.6cqw; background: var(--tafel); color: var(--tafel-fg); border-radius: 3px; box-shadow: 0 1.2cqh 2.6cqh rgba(0,0,0,.42); text-align: center; }
+.idt-tafel::before { content: ''; position: absolute; inset: 0; border: .7cqh solid rgba(0,0,0,.16); border-radius: inherit; pointer-events: none; }
+.idt-text { font-weight: 800; line-height: 1.14; text-wrap: balance; overflow-wrap: anywhere; font-size: 7.4cqh; max-width: 100%; }
+.idt-text.m { font-size: 6.1cqh; } .idt-text.l { font-size: 5.1cqh; } .idt-text.xl { font-size: 4.5cqh; }
+.idt-hand { position: absolute; top: -2.7cqh; width: 7.6cqh; } .idt-hand.l { left: calc(50% - 17.5cqh); } .idt-hand.r { right: calc(50% - 17.5cqh); }
+.idt-hand svg { display: block; width: 100%; }
+.idt-nummer { position: absolute; z-index: 2; top: 13cqh; width: 11cqh; height: 11cqh; display: grid; place-content: center; border-radius: 50%; background: var(--creme); color: var(--tinte); box-shadow: inset 0 0 0 .7cqh var(--creme), inset 0 0 0 1.2cqh var(--tinte), 0 .5cqh 1cqh rgba(0,0,0,.35); font-family: var(--font-display); font-size: 7cqh; line-height: 1; }
+.p1 .idt-nummer { left: 3cqw; } .p2 .idt-nummer { right: 3cqw; }
+.f-frage .idt-tafel { display: none; }
+.f-frage .idt-paar { inset: 34cqh 18cqw 4cqh; } .f-frage .idt-figur { height: 56cqh; filter: brightness(.5) saturate(.75); }
+.f-antworten .idt-tafel { animation: idtHoch .5s .1s var(--ease-out) backwards; } .f-antworten .p2 .idt-tafel { animation-delay: .45s; }
+@keyframes idtHoch { from { translate: 0 34cqh; opacity: 0; } }
+.idt-fuss { position: absolute; inset: auto 2.4cqw 1.4cqh; min-height: 8.4cqh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .3em 1.4em; font-size: clamp(14px, 3.4cqh, 34px); font-weight: 700; line-height: 1.2; }
+.idt-ruf { font-size: 1.3em; font-weight: 800; }
+.idt-warn { padding: .1em .7em; background: #A32A1E; color: #fff; }
+#idt-getippt { padding: .1em .7em; background: rgba(20,16,12,.7); font-variant-numeric: tabular-nums; }
+
+/* ── Aufloesung ── */
+.idt-platz.falsch .idt-figur .idf-maske { opacity: 0; animation: idtMaske 1.25s calc(3s + var(--ab)) cubic-bezier(.5,0,.8,.6) backwards; transform-box: fill-box; transform-origin: 20% 90%; }
+@keyframes idtMaske { 0% { opacity: 1; transform: none; } 14% { transform: translate(-3%, -7%) rotate(-7deg); } 30% { opacity: 1; transform: translate(6%, -3%) rotate(11deg); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(74%, 190%) rotate(118deg); } }
+.idt-platz.falsch .idf-echt { animation: idtZeigen .01s calc(3s + var(--ab)) backwards; }
+.idt-platz.falsch .idf-perueck { opacity: 0; animation: idtWeg .01s calc(3.4s + var(--ab)) backwards; }
+@keyframes idtZeigen { from { opacity: 0; } } @keyframes idtWeg { from { opacity: 1; } }
+.idt-stempel { position: absolute; right: -.6cqw; top: -5cqh; z-index: 3; padding: .02em .5em .04em; rotate: -5deg; font-size: 6.4cqh; font-weight: 900; line-height: 1.2; text-transform: uppercase; letter-spacing: .03em; background: #A32A1E; color: #fff; box-shadow: 0 .6cqh 1.2cqh rgba(0,0,0,.35); animation: idtStempel .3s calc(3.5s + var(--ab)) cubic-bezier(.5,0,.9,.4) backwards; }
+.p2 .idt-stempel { right: auto; left: -.6cqw; rotate: 4deg; }
+.echt .idt-stempel { background: #2F6B46; }
+@keyframes idtStempel { from { scale: 2.6; opacity: 0; } }
+.idt-platz.falsch .idt-tafel::after { content: ''; position: absolute; inset: 0; background: rgba(28,20,14,.3); animation: idtZeigen .4s calc(3.5s + var(--ab)) backwards; }
+.idt-platz.gewaehlt .idt-nummer { z-index: 5; background: #E3B23C; box-shadow: inset 0 0 0 .7cqh #E3B23C, inset 0 0 0 1.2cqh var(--tinte), 0 0 0 1cqh rgba(227,178,60,.45); scale: 1.22; animation: idtGewaehlt .45s calc(1.6s + var(--ab)) var(--ease-pop) backwards; }
+@keyframes idtGewaehlt { from { scale: 1; background: var(--creme); box-shadow: inset 0 0 0 .7cqh var(--creme), inset 0 0 0 1.2cqh var(--tinte), 0 .5cqh 1cqh rgba(0,0,0,.35); } }
+.idt-wahrheit { position: absolute; left: 50%; top: 61cqh; translate: -50% 0; z-index: 3; max-width: 96%; padding: .1em .7em .14em; background: var(--tinte); color: var(--creme); font-size: 4.6cqh; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: idtName .35s calc(4.2s + var(--ab)) var(--ease-pop) backwards; }
+.idt-wahrheit small { font-size: .62em; font-weight: 700; margin-left: .8em; color: #E9C877; }
+.echt .idt-wahrheit { background: #2F6B46; }
+@keyframes idtName { from { scale: .5; opacity: 0; } }
+.f-aufloesung .idt-hand { animation: none; }
+.idt-wahl { font-size: 1.3em; font-weight: 800; padding: .08em .7em; background: rgba(20,16,12,.7); animation: idtName .35s calc(1.6s + var(--ab)) var(--ease-pop) backwards; position: relative; z-index: 5; }
+.idt-wahl small { font-size: .66em; margin-left: .8em; }
+.idt-punkte { display: flex; flex-wrap: wrap; gap: .3em .5em; justify-content: center; }
+.idt-punkte b { padding: .1em .6em; background: var(--creme); color: var(--tinte); font-weight: 800; animation: idtName .35s calc(5.2s + var(--ab)) var(--ease-pop) backwards; }
+.idt-punkte .null { background: rgba(20,16,12,.7); color: var(--creme); }
+
+/* ── Regel ── */
+.idt-paar.klein { inset: 41cqh 20cqw 3cqh; } .idt-paar.klein .idt-figur { height: 54cqh; } .idt-paar.klein .idt-nummer { top: 6cqh; }
+.idt-wort { position: absolute; left: 50%; top: 57cqh; translate: -50% -50%; rotate: -2.5deg; max-width: 92cqw; padding: .1em .5em .14em; background: var(--tafel); color: var(--tafel-fg); font-family: var(--font-display); font-size: min(19cqh, 84cqw / var(--z) / var(--zb, .47)); line-height: 1.1; white-space: nowrap; box-shadow: 0 1.6cqh 3cqh rgba(0,0,0,.4); animation: idtStempel .4s .6s cubic-bezier(.5,0,.9,.4) backwards; }
+.idt-mal { position: absolute; left: 50%; top: 64cqh; translate: -50% -50%; rotate: -6deg; padding: 0 .3em; background: #A32A1E; color: #fff; font-family: var(--font-display); font-size: 17cqh; line-height: 1.12; animation: idtStempel .4s .8s cubic-bezier(.5,0,.9,.4) backwards; }
+
+/* --zb: wie breit ein Buchstabe der Titelschrift ist, --z: wie viele das Wort hat */
+:root:is([data-theme="I"], [data-theme="SM"], [data-theme="TH"]) .idt-buehne { --zb: .51; }
+:root:is([data-theme="H"], [data-theme="J"], [data-theme="L"], [data-theme="M"], [data-theme="N"], [data-theme="P"], [data-theme="S"], [data-theme="Y"], [data-theme="MU"], [data-theme="WS"], [data-theme="HB"], [data-theme="GH"]) .idt-buehne { --zb: .6; }
+:root:is([data-theme="C"], [data-theme="E"], [data-theme="K"], [data-theme="U"], [data-theme="V"], [data-theme="JM"], [data-theme="KO"]) .idt-buehne { --zb: .68; --zt: .92; }
+:root:is([data-theme="A"], [data-theme="Q"], [data-theme="W"], [data-theme="Z"], [data-theme="EL"]) .idt-buehne { --zb: .8; --zt: .76; }
+:root:is([data-theme="B"]) .idt-buehne { --zb: 1.03; --zt: .55; }
+/* ── Zwischenstand und Endstand ── */
+.idt-liste { position: absolute; inset: 27cqh 21cqw 4cqh; display: grid; grid-template-rows: repeat(var(--z), minmax(0, 13.4cqh)); gap: 1cqh 1.8cqw; align-content: start; }
+.idt-liste.zwei { inset: 27cqh 4cqw 4cqh; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.idt-liste > div { display: grid; grid-template-columns: 1.9em auto minmax(0, 1fr) auto minmax(1.7em, auto); align-items: center; gap: .55em; padding: 0 .8em 0 .5em; background: rgba(24,20,16,.84); color: var(--creme); font-size: clamp(15px, 4.4cqh, 46px); font-weight: 700; overflow: hidden; animation: idtZeile .4s calc(.2s + var(--i) * .09s) var(--ease-out) backwards; }
+@keyframes idtZeile { from { opacity: 0; translate: -3cqw 0; } }
+.idt-liste i { font-style: normal; text-align: right; opacity: .82; }
+.idt-liste .bild { align-self: end; width: 1.9em; height: 2.3em; overflow: hidden; } .idt-liste .bild .idf { height: auto; }
+.idt-liste b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idt-liste em { font-style: normal; color: #E9C877; font-size: .8em; } .idt-liste strong { font-weight: 900; font-size: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.idt-liste .vorn { background: var(--tafel); color: var(--tafel-fg); } .idt-liste .vorn em { color: inherit; }
+.p-done .idt-titel h2 { font-size: calc(9.4cqh * var(--zt, 1)); } .p-done .idt-titel p { font-size: clamp(13px, 2.8cqh, 28px); }
+
+/* ── Siegerehrung: drei Kloetze, jeder Platz zu seiner Sekunde (IDT_EHRUNG) ── */
+.idt-podium { position: absolute; inset: 22cqh 6cqw 0; display: grid; grid-template-columns: 1fr 1.14fr 1fr; align-items: end; gap: .8cqw; }
+.idt-podium > div { min-width: 0; }
+.idt-podium .s1 { order: 2; --h: 33cqh; --f: 43cqh; } .idt-podium .s2 { order: 1; --h: 25cqh; --f: 38cqh; } .idt-podium .s3 { order: 3; --h: 18.5cqh; --f: 38cqh; }
+.idt-podium .s1:only-child { grid-column: 2; }
+.idt-podium .leute { display: flex; justify-content: center; align-items: flex-end; height: var(--f); margin-bottom: -2.4cqh; position: relative; z-index: 1; animation: idtKommt .5s calc(var(--t) + .15s + var(--ab)) var(--ease-out) backwards; }
+.idt-podium .idf { height: auto; flex: 0 1 calc(var(--f) * .376); min-width: 0; aspect-ratio: 140 / 372; margin: 0 -.5cqw; }
+.idt-klotz { height: var(--h); padding: 3.4cqh .8cqw 0; text-align: center; color: #1E130A; border-top: 2.6cqh solid #C9A271;
+  background: repeating-linear-gradient(90deg, rgba(40,24,12,.17) 0 1px, transparent 1px 1.3cqw), linear-gradient(90deg, #B48A5A 64%, #9A734A 64%); }
+.idt-klotz > * { animation: idtZeigen .3s calc(var(--t) + var(--ab)) backwards; }
+.idt-klotz b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: clamp(14px, 3.9cqh, 42px); font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; } .s1 .idt-klotz b { font-size: clamp(16px, 5cqh, 54px); }
+.idt-klotz span { display: block; font-size: clamp(13px, 2.9cqh, 30px); font-weight: 700; }
+.idt-klotz em { display: none; font-style: normal; } .s1 .idt-klotz em, .s2 .idt-klotz em { display: block; font-family: var(--font-display); font-size: 9cqh; line-height: 1; opacity: .55; } .s2 .idt-klotz em { font-size: 6cqh; }
+
+/* ── Highlights ── */
+.idt-karte { position: absolute; inset: 9cqh 7cqw 7cqh; display: grid; grid-template-columns: 27cqw minmax(0, 1fr); align-items: center; gap: 2cqw; }
+.idt-bild { align-self: end; height: 82cqh; display: grid; justify-content: center; animation: idtKommt .5s .1s var(--ease-out) backwards; } .idt-bild .idf { width: auto; aspect-ratio: 140 / 372; }
+.idt-zettel { padding: 4cqh 3cqw; background: var(--tafel); color: var(--tafel-fg); box-shadow: 0 1.6cqh 3.4cqh rgba(0,0,0,.42); rotate: -.8deg; animation: idtZettel .5s .35s var(--ease-out) backwards; }
+@keyframes idtZettel { from { translate: 12cqw 0; rotate: 5deg; opacity: 0; } }
+.idt-zettel span { display: block; font-family: var(--font-display); font-size: 6.4cqh; line-height: 1.08; }
+.idt-zettel q { display: block; margin-top: 1.4cqh; font-size: clamp(14px, 3.1cqh, 32px); font-weight: 600; quotes: '„' '“'; line-height: 1.25; }
+.idt-zettel p { margin: 1.8cqh 0; font-size: 7.4cqh; font-weight: 800; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; } .idt-zettel p.l { font-size: 6cqh; } .idt-zettel p.xl { font-size: 5cqh; }
+.idt-zettel b { display: inline-block; font-size: clamp(15px, 4cqh, 42px); font-weight: 800; } .idt-zettel b::before { content: '— '; }
+.idt-zettel small { display: block; margin-top: .4em; font-size: clamp(13px, 3.1cqh, 32px); font-weight: 600; }
+
+/* Richtungen, deren --tile-open durchsichtig oder zu blass ist: hier haengt die Tafel frei im Raum. */
+:root[data-theme="D"] .idt-buehne { --tafel: #FF5B1F; --tafel-fg: #0E0E0E; }
+:root[data-theme="J"] .idt-buehne { --tafel: #E9E9DF; --tafel-fg: #22332F; }
+:root[data-theme="T"] .idt-buehne { --tafel: linear-gradient(180deg, #37383B, #26272A); }
+:root[data-theme="K"] .idt-buehne { --tafel: #FF6FB4; --tafel-fg: #22040F; }
+:root[data-theme="L"] .idt-buehne { --tafel: #EFE8D6; --tafel-fg: #1A1712; }
+:root[data-theme="M"] .idt-buehne { --tafel: linear-gradient(100deg, #FFB3D4, #C3B5FF 50%, #A3C3FF); --tafel-fg: #17122B; }
+:root[data-theme="O"] .idt-buehne { --tafel: #7CFFA0; --tafel-fg: #05140B; }
+/* Press Start 2P laeuft doppelt so breit wie jede andere Schrift. */
+/* Breite Lesefamilien: lange Fragen und Antworten eine Stufe kleiner */
+:root:is([data-theme="I"], [data-theme="HB"]) .f-antworten .idt-frage.xl q, :root:is([data-theme="I"], [data-theme="HB"]) .f-aufloesung .idt-frage.xl q { font-size: 3.5cqh; }
+:root:is([data-theme="I"], [data-theme="HB"]) .idt-buehne:not(.f-frage) .idt-frage.m q { font-size: 4.9cqh; }
+:root[data-theme="O"] .idt-text.xl { font-size: 3.8cqh; }
+:root[data-theme="B"] .idt-zettel span { font-size: 3.6cqh; line-height: 1.4; }
+:root[data-theme="B"] :is(.idt-nummer) { font-size: 4.6cqh; } :root[data-theme="B"] .idt-mal { font-size: 9cqh; line-height: 1.5; }
+
+/* ── Setup: Figuren schnitzen ── */
+.idt-zeiten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .idt-zeiten .team-card { min-width: 0; }
+#idt-setup-screen .idt-werkstatt, #idt-setup-screen #idt-figuren { max-width: none; width: 100%; } .idt-zeiten .label { letter-spacing: .08em; }
+.idt-hinweis { margin: -4px 0 14px; text-align: center; font-size: .85rem; color: var(--muted); }
+.idt-anzahl { margin: 10px 0; text-align: center; font-weight: 700; color: var(--fg); }
+.idt-galerie { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.idt-galerie button { padding: 6px 4px 7px; border: 2px solid transparent; border-radius: 6px; background: #7C8478; color: #14110D; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; overflow: hidden; }
+.idt-galerie button:hover, .idt-galerie button:focus-visible { background: #8E978A; } .idt-galerie button.an { border-color: var(--gold); background: #A3AC9E; }
+.idt-galerie .idf { height: 92px; overflow: hidden; } .idt-galerie span { display: block; margin: 0 -4px -7px; padding: 3px 4px 4px; background: #1C1713; color: #F3EBD6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idt-werkbank { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 14px; align-items: start; text-align: left; }
+.idt-vorschau { position: sticky; top: 8px; display: grid; gap: 7px; justify-items: stretch; padding: 10px; border-radius: 6px; background: #7C8478; color: #14110D; text-align: center; }
+.idt-vorschau .idf { height: 310px; }
+.idt-felder { display: grid; gap: 9px; }
+.idt-feld > span { display: block; margin-bottom: 3px; font-size: .8rem; font-weight: 700; color: var(--muted); }
+.idt-feld > div { display: flex; flex-wrap: wrap; gap: 5px; }
+.idt-feld button { min-height: 34px; padding: 5px 11px; border-radius: 5px; border: 1.5px solid rgba(var(--fg-rgb),.26); background: transparent; color: var(--fg); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; }
+.idt-feld button:hover { border-color: rgba(var(--fg-rgb),.6); } .idt-feld button.an { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.idt-feld .farbe { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.35); } .idt-feld .farbe.an { outline: 3px solid var(--gold); outline-offset: 2px; }
+.idt-feld .frei { position: relative; width: auto; padding: 0 12px 0 34px; border-radius: 17px; border-color: rgba(var(--fg-rgb),.26); display: flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; } .idt-feld .frei input { position: absolute; left: 5px; top: 4px; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+@media (max-width: 560px) { .idt-zeiten { grid-template-columns: 1fr; } .idt-werkbank { grid-template-columns: 1fr; } .idt-vorschau { position: static; } .idt-vorschau .idf { height: 200px; } }
+
+/* ── Anleitung und Editor ── */
+.idt-tut-reihe { display: flex; gap: 18px; justify-content: center; align-items: center; margin-bottom: 14px; }
+.idt-tut-figur { width: clamp(120px, 24vh, 220px); padding: 8px 8px 0; background: #7C8478; overflow: hidden; } .idt-tut-figur .idf { height: auto; }
+.idt-tut-reihe i { font-style: normal; display: grid; place-content: center; width: 54px; height: 54px; border-radius: 50%; background: #F3EBD6; color: #1C1713; font-size: 1.9rem; font-weight: 900; } .idt-tut-reihe i.pfeil { background: none; color: inherit; font-size: 2.6rem; }
+.idt-tut-punkte { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px 20px; align-items: baseline; font-size: 1.35rem; text-align: left; } .idt-tut-punkte b { font-size: 2.1rem; font-weight: 900; text-align: right; color: var(--accent-text); }
+.idt-zeilen.woerter { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 12px; }
+.idt-zeile { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.idt-zeile > span { width: 34px; text-align: right; font-size: .8rem; font-weight: 700; color: var(--accent-text); }
+.idt-zeile input { flex: 1; min-width: 0; margin: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(var(--fg-rgb),.14); background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: .9rem; }
+.idt-zeile .btn { padding: 7px 10px; font-size: .75rem; }
+.idt-trenner { height: 1px; margin: 22px 0 16px; background: rgba(var(--fg-rgb),.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .idt-buehne, .idt-buehne *, .idt-buehne *::before, .idt-buehne *::after { animation: none !important; transition: none !important; }
+}
