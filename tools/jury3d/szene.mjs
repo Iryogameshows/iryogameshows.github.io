@@ -564,4 +564,4 @@ export class Buehne {
     if (this.mehr) this.mehr.stelle(t); this.licht(t, teil); this.zeichne(teil);
   }
 }
-export { Puppe, THREE, V, PI, hash, misch, klemm, rausch, Feder, leinwand, tex, mesh, faden, stoffe, pappe, tapser, verform, MARKER };
+export { Puppe, THREE, V, PI, hash, misch, klemm, rausch, Feder, leinwand, tex, mesh, faden, stoffe, pappe, tapser, verform, fell, MARKER };
