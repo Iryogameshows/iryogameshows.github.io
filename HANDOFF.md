@@ -12,6 +12,25 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — Identitäter: Frisur „zur Seite", Kieferbart, Poloshirt; zwei weitere Freunde als Figuren (NUR Arbeitsbranch)
+
+**David:** „warte 2 leute kommen noch", dann zwei Fotos; „arbeite ab jetzt immer mit 3 Agents".
+
+- **Gemacht:** drei neue Werte, jeweils am Listenende, in `js/idt-figur.js` (Editor, Zufallsfigur, SVG) und `tools/idt3d/` (schema, haekel,
+  enthuellung): haar `seite`, bart `kranz`, kleidung `polo`. Dazu: Kette sitzt ohne V-Ausschnitt weiter, vorher hing sie frei auf dem Shirt.
+  Hemd mit V-Ausschnitt hatte Knöpfe auf der Haut, behoben. `vendor/idt3d.js` neu gebaut.
+- **Warum so:** vorhandene Sorten trafen die Fotos nicht (`kurz` ist ein Topfschnitt, `stoppeln` deckt das halbe Gesicht). Drei Agenten in
+  getrennten Kopien, danach mit `git merge-file` ohne Konflikt zusammengeführt.
+- **Echte Personen:** alle sechs Figuren in `Documents\coding\gameshows\Identitaeter\figuren-alle-sechs.json`, nie im Repo. `figuren.json`
+  (vier) bleibt, bis David die zwei neuen abgenommen hat.
+- **Geprüft:** `idt.js` regeln 10, spiel 54 OK; `idthandy.js designs` 36 OK; `idt3d.js` figuren, masken, verrat, phasen in Ordnung;
+  `check.js` und `--types` in Ordnung. Alte Werte: SVG in 1.600 Kombinationen gleich (Agent). `takt` lief vor der letzten Bartänderung:
+  spar 3,4 bis 5,8 ms, mittel 6,9 bis 7,7 ms je Bild.
+- **Offen:** Davids OK zu den zwei Figuren. `seite` hat 1,5-mal so viele Dreiecke wie `scheitel`; viele solche Figuren auf einmal sind
+  nicht gemessen. Beim Kopf `schmal` steht die vorderste Strähne schräg von der Seite etwas ab.
+- **Fallstrick:** In der groben Fassung (Gruppenbilder) überstrahlt der Wollglanz eingefärbte Maschen, der Bart war dort fast weg. Neue
+  Merkmale immer in beiden Fassungen ansehen, nicht nur in der Nahaufnahme.
+
 ## 2026-12-24 — „Identitäter" gebaut: Zeuge, Echter, Fälscher, mit gehäkelter 3D-Bühne (NUR Arbeitsbranch)
 
 **David:** zur Idee „Das hört sich gut an, aber bitte anderen Namen", dann „Identitäter fänd ich gut"; „HÖCHSTES Qualitätslevel"; zu den
