@@ -12,6 +12,22 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-24 — Spiel 2: Richtung „Kurzschluss", Vorschlag „Bitte lächeln!" (noch kein Code, wartet auf David)
+
+**David:** zu Kurzschluss: „geht in ne gute Richtung. Mach weiter mit den 5 Agents in die Richtung". Vorher raus: „Das ist nicht, wonach es
+aussieht", Fäden ziehen, schlechtestes Theaterstück („Isses nicht").
+
+- **Vorschlag:** Die Freunde stehen als Figuren fürs Hochzeitsfoto. Jeder wählt geheim: lächeln oder einen von drei Knöpfen (Torte, Suppe,
+  Gans), auf denen nicht steht, wen es trifft. Wer drückt, hat sichtbar eine Hand hinterm Rücken, nur das eigene Handy sagt „Das warst du".
+  Opfer klagen an. Nach sechs Takten blitzt es, Foto ins Album, Plätze wechseln, ein Knopf je Spieler zielt neu.
+- **Warum so:** Reiner Kurzschluss ist gerechnet ein Zufallsspiel (zu acht 11 % gezielte Drücker). Die Aufschrift verrät das Was, das Handy
+  die eigene Panne, die Hand den Kreis der Täter. Fünf Agenten schlugen unabhängig genau diese Verbindung vor.
+- **Gerechnet (nicht gespielt):** gezielt je Akt 32/57/67/73 %, rund drei von vier Anklagen treffen (geraten 29 bis 41 %). Mindestens
+  sechs Figuren, fehlende spielt der Laptop. Lächeln 1 Punkt, zu acht 1,2; Treffer 2 (Laptopfigur 1), Opfer -1, selbst getroffen -2,
+  richtige Anklage 2, falsche -1, überführt -1. Damit liegt kein starres Vorgehen über dem 1,3-Fachen des fairen Anteils.
+- **Ablage:** `Documents\coding\gameshows\Spiel2-Ideen` (alle Ideen beider Runden, Rechnungen).
+- **Offen:** Davids Ja. Danach zuerst ein grauer Spieltest mit Handys, erst dann der Look.
+
 ## 2026-12-24 — Spiel 2: „Das ist nicht, wonach es aussieht" verworfen, neue Idee gesucht (noch kein Code)
 
 **David:** „nummer 1 passt sehr gut"; zum ersten Stilbild: „Absoluter kompletter Vollabbruch mit dem stil".
