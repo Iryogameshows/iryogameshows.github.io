@@ -89,9 +89,115 @@ async function handy(s, f) {
   check(`Handy: ${l.length + (nur ? 0 : 2)} Zustaende in 320, 390, 430 Punkten und quer`, !schlecht, schlecht || undefined);
   await c.close();
 }
+
+/* ── Packen mit echten Beruehrungen (CDP), nicht mit Mausereignissen ── */
+async function ziehen(s, f) {
+  const { c, p, los, antwort } = await handyseite(s, f), cdp = await c.newCDPSession(p);
+  const tf = (type, l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], i) => ({ x, y, id: i, radiusX: 9, radiusY: 9, force: 1 })) });
+  const zug = async (a, b, schritte = 8) => { await tf('touchStart', [a]); for (let i = 1; i <= schritte; i++) { await tf('touchMove', [[a[0] + (b[0] - a[0]) * i / schritte, a[1] + (b[1] - a[1]) * i / schritte]]); await warte(12); } await tf('touchEnd', []); await warte(60); };
+  const tipp = async a => { await tf('touchStart', [a]); await warte(30); await tf('touchEnd', []); await warte(60); };
+  const ort = sel => p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+  const im = (x, y) => p.evaluate(([x, y]) => { const r = document.getElementById('kof-canvas').getBoundingClientRect(); return [r.left + (x + 8) / 117 * r.width, r.top + (y + 9) / 82 * r.height]; }, [x, y]);
+  const st = () => p.evaluate(() => ({ d: kofS.dinge.map(d => [d.id, Math.round(d.x), Math.round(d.y), d.dreh, d.ebene]), wahl: kofWahl, geist: !!document.getElementById('kof-geist'), scroll: [scrollX, scrollY], zoom: kofZoom.m, text: getSelection().toString(), meld: (document.getElementById('kof-meldung') || {}).textContent, tipp: kofS.tipp, fertig: kofS.fertig, sicht: kofSicht }));
+  await los('packen'); await bis(() => p.evaluate(FERTIG), 15000); await bis(() => p.evaluate(() => kofSicht === 'packen'));
+  await zug(await ort('[data-ding="foehn"]'), await im(30, 30)); let x = await st();
+  check('Ziehen aus der Wanne legt das Ding unter den Finger', x.d.length === 1 && x.d[0][0] === 'foehn' && Math.abs(x.d[0][1] - 30) < 3 && Math.abs(x.d[0][2] - 30) < 3 && !x.geist, x.d);
+  check('Seite scrollt nicht, markiert nichts', !x.scroll[0] && !x.scroll[1] && !x.text, x.scroll);
+  await tipp(await ort('[data-ding="wecker"]')); x = await st(); check('Antippen in der Wanne sucht selbst einen Platz', x.d.length === 2 && x.wahl === 'wecker', x.d);
+  const w = x.d[1]; await zug(await im(w[1], w[2]), await im(85, 45)); x = await st(); check('Im Koffer verschieben', x.d.length === 2 && Math.abs(x.d.find(d => d[0] === 'wecker')[1] - 85) < 4, x.d);
+  await zug(await im(85, 45), await im(140, 45)); x = await st(); check('Rand haelt: Ding klemmt oder faellt hinaus, nie halb', x.d.every(d => d[1] <= 100), x.d);
+  await tipp(await ort('[data-ding="gummistiefel"]')); await tipp(await ort('[data-tun="rechts"]')); x = await st(); check('Knopf dreht um 45 Grad', x.d.find(d => d[0] === 'gummistiefel')[3] % 45 === 0 && x.wahl === 'gummistiefel', x.d);
+  const g = x.d.find(d => d[0] === 'gummistiefel'); { const a = await im(g[1], g[2]); await tf('touchStart', [a]); await tf('touchEnd', []); await warte(90); await tf('touchStart', [a]); await tf('touchEnd', []); await warte(80); } const y = await st(); check('Doppeltipp dreht', y.d.find(d => d[0] === y.wahl)[3] === (x.d.find(d => d[0] === y.wahl)[3] + 45) % 360, y.d);
+  await tipp(await ort('[data-tun="ebene"]')); x = await st(); check('Ebene: Reihenfolge aendert sich, Nummern bleiben lueckenlos', x.d.map(d => d[4]).sort().join() === x.d.map((_, i) => i + 1).join() && JSON.stringify(x.d.map(d => d[0])) !== JSON.stringify(y.d.map(d => d[0])), x.d);
+  // Durchleuchten halten und mit dem zweiten Finger nichts verlieren
+  const bild = () => p.evaluate(() => { const c = document.getElementById('kof-canvas'), d = c.getContext('2d').getImageData(c.width / 2, c.height / 2, 1, 1).data; return [...d].slice(0, 3).join(); });
+  const echt = await bild(); await tf('touchStart', [await ort('#kof-strahl')]); await warte(120); const strahl = await bild(), an = await p.evaluate(() => kofRoentgenAn); await tf('touchEnd', []); await warte(120); const danach = [await bild(), await p.evaluate(() => kofRoentgenAn)]; check('Durchleuchten nur, solange der Finger drauf ist', an && strahl !== echt && danach[0].split(',').every((z, i) => Math.abs(z - echt.split(',')[i]) < 12) && !danach[1], [echt, strahl, an, danach]);
+  // Verbotenes: eins geht, das zweite nicht
+  const v = x.d.length; await tipp(await ort('[data-ding="dackel"]')); await tipp(await ort('[data-ding="igel"]')); x = await st(); check('Nur ein Schmuggelstueck', x.d.length === v + 1 && /Nur ein/.test(x.meld), x.meld);
+  while ((await st()).d.length < 5) await tipp(await ort((await p.evaluate(() => { const b = [...document.querySelectorAll('.kof-wanne button:not(.drin)')].find(b => !b.querySelector('i')); return '[data-ding="' + b.dataset.ding + '"]'; }))));
+  await tipp(await ort('.kof-wanne button:not(.drin)')); x = await st(); check('Voll ist voll', x.d.length === 5 && /Voll/.test(x.meld), x.meld);
+  await p.screenshot({ path: path.join(OUT, 'kof-ziehen.png') });
+  await bis(async () => ((await antwort()) || {}).dinge?.length === 5); await p.reload({ waitUntil: 'load' }); await bis(() => p.evaluate(() => kofSicht === 'packen' && kofS.dinge.length === 5)); const z = await st(); check('Neuladen verliert nichts', JSON.stringify(z.d) === JSON.stringify(x.d), z.d);
+  await tipp(await ort('#kof-knopf')); await bis(() => p.evaluate(() => kofSicht === 'zettel')); await p.fill('#kof-text', 'Nur Wäsche'); await tipp(await ort('#kof-knopf')); let e = await bis(async () => { const a = await antwort(); return a && a.fertig && a; }); check('Abgabe mit Zollerklaerung', e && e.dinge.length === 5 && e.erklaerung === 'Nur Wäsche' && Object.keys(e.dinge[0]).join() === 'id,x,y,dreh,ebene', e && e.erklaerung);
+  await tipp(await ort('[data-tun="oeffnen"]')); await bis(async () => (await antwort()).fertig === false); check('Wieder aufmachen nimmt die Abgabe zurueck', (await st()).sicht === 'packen');
+  // Roentgen
+  await los('roentgen'); await bis(() => p.evaluate(() => kofSicht === 'roentgen')); await warte(200); await tipp(await im(60, 28)); x = await st(); check('Tipp setzt den Abdruck', x.tipp && Math.abs(x.tipp.x - 60) < 1.5 && Math.abs(x.tipp.y - 28) < 1.5 && !x.fertig, x.tipp);
+  await zug(await im(60, 28), await im(20, 50)); x = await st(); check('Abdruck laesst sich schieben', Math.abs(x.tipp.x - 20) < 2, x.tipp); await tipp(await ort('[data-tun="alarm"]')); e = await bis(async () => { const a = await antwort(); return a && a.fertig && a; }); check('Alarm schickt die Stelle', e && Math.abs(e.tipp.x - 20) < 2, e && e.tipp);
+  { const a = await im(40, 30), b = await im(60, 30); await tf('touchStart', [a]); await tf('touchStart', [a, b]); for (let i = 1; i <= 6; i++) { await tf('touchMove', [[a[0] - i * 9, a[1]], [b[0] + i * 9, b[1]]]); await warte(14); } await tf('touchEnd', []); await warte(80); } x = await st(); check('Zwei Finger vergroessern und lassen den Abdruck, wo er war', x.zoom > 1.6 && Math.abs(x.tipp.x - 20) < 2, [x.zoom, x.tipp]);
+  await p.screenshot({ path: path.join(OUT, 'kof-lupe.png') }); await tipp(await ort('[data-tun="lupe"]')); check('Lupe wieder aus', (await st()).zoom === 1); await tipp(await ort('[data-tun="durch"]')); e = await bis(async () => { const a = await antwort(); return a && a.tipp && a.tipp.durch && a; }); check('Umentscheiden: durchwinken', e && e.fertig === true);
+  // Bildrate beim Ziehen
+  await los('packen'); await bis(() => p.evaluate(() => kofSicht === 'packen')); await p.evaluate(() => { kofS.dinge = kofAuftrag().angebot.filter(x => !x.wert).slice(0, 4).reduce((l, x, i) => l.concat({ ...kofPlatz(x.id, l), ebene: i + 1 }), []); kofStand(); kofZeichnen(); }); await warte(150);
+  const t = await p.evaluate(() => { const c = document.getElementById('kof-canvas'), o = { klein: true, modus: 'echt' }, mal = m => { const t = performance.now(); for (let i = 0; i < 40; i++) { kofS.dinge[0].x += .1; KofRoentgen.zeichne(c, kofS.dinge, { ...o, ...m }); } c.getContext('2d').getImageData(0, 0, 1, 1); return +((performance.now() - t) / 40).toFixed(2); }; return { echt: mal({}), roentgen: mal({ modus: 'roentgen' }), ohneGrafikkarte: mal({ modus: 'roentgen', ohneGl: true }) }; }); check('Ein Bild unter 16 ms (dieser Rechner)', t.echt < 16 && t.roentgen < 16, t);
+  await c.close();
+}
+
+/* ── Regeln ── */
+async function regeln(s, f) {
+  const c = await s.ctx({}), h = await B.host(c, s.base, '', f, 'Host');
+  const r = await h.evaluate(() => {
+    const D = kofDinge(), ids = Object.keys(D), aus = { zahl: ids.length }, fehler = [], P = (n, w, x) => { if (fehler.length < 12) fehler.push([n, w, x]); };
+    // Dinge: jede Vorschrift spielbar, Umrisse in Ordnung, alles passt in den Koffer, die Mitte trifft sich selbst
+    aus.regeln = KOF_VORSCHRIFTEN.map(v => [v.id, ids.filter(i => kofVerboten(v, i)).length, kofSpielbar(v)]);
+    ids.forEach(id => { for (let d = 0; d < 360; d += 45) { const l = kofKlemme({ id, x: 0, y: 64, dreh: d, ebene: 1 }), u = kofUmriss(l), g = [0, 1].map(k => [Math.min(...u.map(p => p[k])), Math.max(...u.map(p => p[k]))]); if (g[0][0] < -.02 || g[0][1] > 100.02) P(id, 'ragt seitlich heraus', g); if (g[1][1] - g[1][0] <= 64 && (g[1][0] < -.02 || g[1][1] > 64.02)) P(id, 'ragt oben oder unten heraus', g); const n = kofKlemme(l); if (Math.abs(n.x - l.x) + Math.abs(n.y - l.y) > .05) P(id, 'Klemmen wandert', [l, n]); }
+      const l = { id, x: 50, y: 32, dreh: 0, ebene: 1 }, u = kofUmriss(l); if (!u.every(([x, y]) => kofTrifft(l, x, y))) P(id, 'Rand trifft nicht'); if (kofTrifft(l, 50 + D[id].b, 32)) P(id, 'trifft daneben'); });
+    // Angebote
+    const reg = KOF_VORSCHRIFTEN.filter(kofSpielbar); let paare = 0;
+    for (let k = 0; k < 3000; k++) { const v = reg[k % reg.length], a = kofAngebot(v, 3, 6), b = kofAngebot(v, 0, 8), u = kofAngebot(v, 3, 2, b.slice(0, 4)), g = kofAngebot(null, 0, 12), n = l => l.filter(i => kofVerboten(v, i)).length;
+      if (a.length !== 9 || new Set(a).size !== 9 || n(a) !== 3) P(v.id, 'Angebot 1', a); if (b.length !== 8 || n(b)) P(v.id, 'Angebot 2', b); if (u.length !== 5 || u.some(i => b.slice(0, 4).includes(i)) || n(u) < 1) P(v.id, 'Angebot unterschieben', u); if (g.length !== 12 || new Set(g).size !== 12) P('', 'Angebot Finale', g); if (a.some(i => kofVerboten(v, i) && kofDoppel(i).some(j => a.includes(j) && !kofVerboten(v, j)))) paare++;
+      const l = kofAutoPacken(a, 5, [], v); if (l.length !== 5 || n(l.map(x => x.id)) > 1) P(v.id, 'packt sich falsch', l); }
+    aus.doppelgaenger = Math.round(paare / 30);
+    // Ring: jeder genau einmal, nie selbst, beim zweiten Mal moeglichst jemand anderes
+    const wieder = {}; for (let n = 3; n <= 10; n++) { wieder[n] = 0; for (let k = 0; k < 400; k++) { const l = Array.from({ length: n }, (_, i) => 'u' + i), a = kofRing(l, {}), p = Object.fromEntries(l.map(u => [u + ' ' + a[u], 1])), b = kofRing(l, p); [a, b].forEach(q => { if (new Set(Object.values(q)).size !== n || l.some(u => q[u] === u || !q[u])) P(n, 'Ring', q); }); wieder[n] += l.filter(u => a[u] === b[u]).length / 400; } } aus.wieder = wieder;
+    // Punkte Fall fuer Fall. Dackel gross 140, liegt links; Handtuch rechts
+    const dinge = [{ id: 'dackel', x: 34, y: 20, dreh: 0, ebene: 1 }, { id: 'handtuch', x: 80, y: 45, dreh: 0, ebene: 2 }], auf = { x: 34, y: 20 }, da = { x: 80, y: 45 }, w = { durch: true };
+    const fall = (tipps, verb, unter, werTipp) => { const k = { wem: 'O', dinge, unter: unter || null, tipps, werTipp: werTipp || null }; k.erg = kofRechne(k, verb); return kofPunkte(k).map(x => x.uid + x.plus).sort().join(' ') + ' | ' + k.erg.getaeuscht + '/' + k.erg.zaehlt.length; };
+    aus.punkte = [['Beispiel Uli: 4 von 5 getaeuscht', fall({ N: da, B: da, T: w, J: w, F: auf }, [0]), 'B-15 F50 J0 N-15 O112 T0 | 4/5'], ['Beispiel Jana: sauber, 3 Alarme', fall({ A: da, B: da, C: auf, D: w, E: w }, []), 'A-15 B-15 C-15 D25 E25 O84 | 3/5'],
+      ['alle finden es', fall({ A: auf, B: auf }, [0]), 'A50 B50 O0 | 0/2'], ['niemand tippt', fall({}, [0]), 'O0 | 0/0'], ['wer nicht tippt, zaehlt nicht', fall({ A: auf }, [0]), 'A50 O0 | 0/1'],
+      ['untergeschoben, nicht erwischt', fall({ A: da, B: w, C: da, D: auf, U: auf }, [0], 'U', 'A'), 'A-15 B0 C-15 D50 O105 U105 | 3/4'], ['untergeschoben, erwischt', fall({ A: da, B: w, C: da, D: auf, U: auf }, [0], 'U', 'U'), 'A-15 B0 C-15 D50 O210 U0 | 3/4'], ['harmlos untergeschoben', fall({ A: da, B: w, U: w }, [], 'U', null), 'A-15 B25 O70 U70 | 1/2'],
+      ['Beute geteilt', JSON.stringify(kofBeute({ A: 0, B: 0, C: 1, D: 2 }, [3, 2, 0])), '{"A":225,"B":225,"C":300,"D":0}']].filter(x => x[1] !== x[2]);
+    aus.arten = ['kurz', 'normal', 'lang'].map(l => [3, 5, 6, 7, 8, 10].map(n => kofArten(n, l).join('')).join(' '));
+    aus.minuten = [3, 4, 6, 8, 10].map(n => [n].concat(['kurz', 'normal', 'lang'].map(l => kofMinuten(n, kofArten(n, l), true, kofState.zeiten))));
+    // Texte
+    aus.texte = [KOF_ERKLAERUNGEN.length, new Set(KOF_ERKLAERUNGEN).size, Math.max(...KOF_ERKLAERUNGEN.map(t => t.length)), KOF_VORSCHRIFTEN.every(v => kofUmbruch(v.text, 18).length < 3 && kofUmbruch(v.text, 18).every(z => z.length <= 18) && v.unter.length <= 36)];
+    return { ...aus, fehler };
+  });
+  check('30 Dinge, alle zehn Vorschriften spielbar', r.zahl === 30 && r.regeln.length === 10 && r.regeln.every(x => x[2]), r.regeln.map(x => x[0] + ' ' + x[1]).join(', '));
+  check('Umrisse, Klemmen, Treffer, 12.000 Angebote, 6.400 Ringe', !r.fehler.length, r.fehler.length ? r.fehler : undefined);
+  check('Doppelgaenger im Angebot, in Prozent', r.doppelgaenger >= 60, r.doppelgaenger); check('Zweimal derselbe Unterschieber, je Abend', Object.entries(r.wieder).every(([n, x]) => Number(n) < 5 || x < .2), r.wieder);
+  check('Punkte in allen neun Lagen (samt Beispielen aus dem Konzept)', !r.punkte.length, r.punkte.length ? r.punkte : undefined); check('Rundenfolge', r.arten.join(' / ') === '122 122 12 12 2 2 / 1122 1122 122 122 12 12 / 11222 11222 1122 1122 122 122', r.arten);
+  console.log('     Minuten (Spieler: kurz, normal, lang): ' + r.minuten.map(m => m[0] + ': ' + m.slice(1).join('/')).join('  ')); check('Normale Laenge 20 bis 40 Minuten', r.minuten.every(m => m[2] >= 20 && m[2] <= 40)); check('Texte: 40 Erklaerungen, passen auf Tafel und Anhaenger', r.texte[0] === 40 && r.texte[1] === 40 && r.texte[2] <= 60 && r.texte[3], r.texte);
+  /* Ganze Abende gegen die echten Punktregeln: kofRechne, kofPunkte, kofBeute und die echten Dinge. Nur das Verhalten der Leute
+     ist angenommen (Erkennen 30/50/68 % nach Groesse, 40 % sehen etwas Harmloses als verdaechtig). 1,00 = fairer Anteil Siege. */
+  const e = await h.evaluate(() => {
+    const Z = Math.random, D = kofDinge(), reg = KOF_VORSCHRIFTEN.filter(kofSpielbar), SEH = { klein: .3, mittel: .5, gross: .68 }, nimm = l => l[Math.floor(Z() * l.length)], mensch = () => ({ s: .2 + Z() * .5, gr: null, a: .5 + Z() * .45, b: Z() * .35, kn: (Z() - .5) * .24, f: nimm(['zufall', 'ich', 'schlau']), g: Z() < .45 ? 'eigener' : nimm(['voll', 'zufall']) });
+    const mitte = l => ({ x: l.x, y: l.y }), ort = i => ({ x: 14 + i * 24, y: 32 });
+    const koffer = (ps, e, u, v, sum) => { const pk = u >= 0 ? ps[u] : ps[e], boese = Object.keys(D).filter(i => kofVerboten(v, i)), brav = Object.keys(D).filter(i => !kofVerboten(v, i)), cl = Z() < pk.s, gr = pk.gr && boese.some(i => D[i].groesse === pk.gr) ? boese.filter(i => D[i].groesse === pk.gr) : boese, id = nimm(gr);
+      // Ein Punkt je Ding reicht: getroffen wird der Mittelpunkt des Umrisses selbst (Rand), Lage spielt hier keine Rolle
+      const l = [cl ? nimm(brav) : id, nimm(brav), nimm(brav), nimm(brav)].map((id, i) => ({ id, ...ort(i), dreh: 0, ebene: i })), punkt = i => { const q = kofUmriss(l[i])[0]; return { x: q[0], y: q[1] }; }, tipps = {}; let trifft = false;
+      ps.forEach((p, i) => { if (i === e || i === u) return; const echt = !cl && Z() < Math.max(0, Math.min(1, SEH[D[id].groesse] + p.kn - pk.kn)), harm = !echt && Z() < .4; tipps[i] = (echt || harm ? Z() < p.a : Z() < p.b) ? { ...punkt(echt ? 0 : 2), echt } : { durch: true }; });
+      // Treffer nach Absicht, nicht nach Zufallslage: dafuer das Ergebnis der Lage gegenpruefen
+      const k = { wem: String(e), dinge: l.map((x, i) => i ? { ...x, x: x.x } : x), unter: u >= 0 ? String(u) : null, tipps, werTipp: null }; Object.values(tipps).forEach(t => { if (!t.durch && !t.echt) { t.x = -99; t.y = -99; } }); k.erg = kofRechne(k, cl ? [] : [0]); if (u >= 0 && Z() < 1 / (ps.length - 1) + .12) k.werTipp = String(u); kofPunkte(k).forEach(x => { sum[x.uid] += x.plus; }); };
+    const finale = (ps, sum) => { let K = ps.map(p => { const a = kofAngebot(null, 0, 12); return a.slice(0, 6); }); const n = ps.length; let frei = shuffled(reg);
+      for (let r = 0; r < 3; r++) { const opt = frei.slice(0, 3), st = [0, 0, 0]; ps.forEach((p, i) => { let w = 0, b = -1e9; opt.forEach((o, j) => { const z = k => k.filter(d => kofVerboten(o, d)).length, wert = p.f === 'zufall' ? Z() : (p.f === 'ich' ? 0 : K.reduce((s, k, q) => q === i ? s : s + z(k) * .7, 0) / (n - 1)) - z(K[i]) + Z() * .3; if (wert > b) { b = wert; w = j; } }); st[w]++; }); const m = Math.max(...st), o = nimm(opt.filter((_, j) => st[j] === m)); frei = shuffled(frei.filter(x => x !== o)); K = K.map(k => k.filter(d => !kofVerboten(o, d))); }
+      const griffe = {}, voll = Math.max(...K.map(k => k.length)); ps.forEach((p, i) => { griffe[i] = p.g === 'eigener' ? i : p.g === 'voll' ? nimm(K.map((k, j) => k.length === voll ? j : -1).filter(j => j >= 0)) : Math.floor(Z() * n); }); const summe = K.flat().length || 1, an = frei.map(v => ({ v, a: K.flat().filter(d => kofVerboten(v, d)).length / summe })), gut = an.filter(x => x.a >= .12 && x.a <= .45), v = (gut.length ? nimm(gut) : an.sort((a, b) => Math.abs(a.a - .27) - Math.abs(b.a - .27))[0]).v; const rest = K.map(k => k.filter(d => !kofVerboten(v, d)).length); Object.entries(kofBeute(griffe, rest)).forEach(([u, x]) => { sum[u] += x; });
+      return [K.flat().length / n, rest.reduce((a, b) => a + b, 0) / n, ps.filter((_, i) => Object.values(griffe).filter(g => g === griffe[i]).length > 1).length / n]; };
+    const F = { sauber: { s: 1 }, schmuggelt: { s: 0 }, 'nur gross': { s: 0, gr: 'gross' }, 'winkt durch': { a: 0, b: 0 }, 'tippt immer': { a: 1, b: 1 }, 'traut dem Auge': { a: 1, b: 0 } }, aus = {};
+    for (const n of [4, 6, 8]) { const arten = kofArten(n, 'normal'), z = aus[n] = { strategie: {} }, N = 700; let vor = 0, letzter = 0, m = 0, vs = 0, dinge = [0, 0, 0];
+      const abend = ps => { const sum = ps.map(() => 0); arten.forEach(a => { const v = nimm(reg), l = ps.map((_, i) => i), ring = kofRing(l.map(String), {}), von = {}; Object.entries(ring).forEach(([u, w]) => { von[w] = Number(u); }); l.forEach(e => koffer(ps, e, a === 2 ? von[e] : -1, v, sum)); }); return sum; };
+      for (const [k, fest] of Object.entries(F)) { let x = 0; for (let i = 0; i < N; i++) { const s = abend([{ ...mensch(), ...fest }, ...Array.from({ length: n - 1 }, mensch)]), b = Math.max(...s); if (s[0] === b) x += 1 / s.filter(y => y === b).length; } z.strategie[k] = +(x / N * n).toFixed(2); }
+      for (let i = 0; i < N; i++) { const ps = Array.from({ length: n }, mensch), s = abend(ps), v = s.indexOf(Math.max(...s)), l = s.indexOf(Math.min(...s)), sort = [...s].sort((a, b) => b - a); m += sort.reduce((a, b) => a + b, 0) / n; vs += sort[0] - sort[1]; finale(ps, s).forEach((x, j) => { dinge[j] += x / N; }); const g = s.indexOf(Math.max(...s)); if (g === v) vor++; if (g === l) letzter++; }
+      Object.assign(z, { vorFinale: Math.round(m / N), vorsprung: Math.round(vs / N), fuehrender: Math.round(100 * vor / N), letzter: Math.round(100 * letzter / N), dingeNachDrei: +dinge[0].toFixed(1), dingeAmEnde: +dinge[1].toFixed(1), streit: Math.round(100 * dinge[2]) }); }
+    return aus;
+  });
+  Object.entries(e).forEach(([n, z]) => console.log(`     ${n} Spieler: ` + Object.entries(z.strategie).map(([k, v]) => k + ' ' + v).join(', ') + ` | vor dem Finale ${z.vorFinale}, Vorsprung ${z.vorsprung}; Fuehrender gewinnt ${z.fuehrender} %, Letzter ${z.letzter} %; Dinge ${z.dingeNachDrei} → ${z.dingeAmEnde} von 6, Streit ${z.streit} %`));
+  check('Keine dumme Dauerstrategie gewinnt mehr als das 1,35-Fache', Object.values(e).every(z => ['sauber', 'schmuggelt', 'nur gross', 'winkt durch', 'tippt immer'].every(k => z.strategie[k] < 1.35))); check('Das Finale entscheidet mit, der Fuehrende bleibt vorn dran (30 bis 75 %)', Object.values(e).every(z => z.fuehrender >= 30 && z.fuehrender <= 75), Object.values(e).map(z => z.fuehrender));
+  await c.close();
+}
 //TEILE
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const s = await B.start(), f = [], t0 = Date.now();
+  if (soll('regeln')) await regeln(s, f);
+  if (soll('ziehen')) await ziehen(s, f);
   if (soll('handy')) await handy(s, f);
   check('keine Fehler in der Konsole', !f.length, f.slice(0, 5)); await s.ende();
   console.log(`\n${ok} in Ordnung, ${fehl} Fehler, ${Math.round((Date.now() - t0) / 1000)} s`); process.exit(fehl ? 1 : 0);

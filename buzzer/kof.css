@@ -87,7 +87,7 @@ body:has(#conn.show) #screen-kof{padding-top:34px;}
 .kof-wahl button:active:not(:disabled),.kof-wahl [aria-pressed="true"]{translate:0 5px; box-shadow:0 1px 0 var(--u),inset 0 3px 8px rgba(0,0,0,.35);}
 .kof-wahl [aria-pressed="true"]{outline:4px solid var(--gelb); outline-offset:0;}
 .kof-wahl button:disabled{background:#33383B !important; color:#C5C6BF !important; box-shadow:inset 0 0 0 2px #565C60;}
-@media (max-width:374px){.kof-tasten{gap:5px;} .kof-tasten .kof-strahl{gap:4px; font-size:.86rem;} .kof-tasten .kof-strahl svg{width:20px;}}
+@media (max-width:374px){.kof-wahl b{font-size:1.14rem;} .kof-tasten{gap:5px;} .kof-tasten .kof-strahl{gap:4px; font-size:.86rem;} .kof-tasten .kof-strahl svg{width:20px;}}
 .kof-klein{flex:none; padding:5px 14px 12px; text-align:center; text-wrap:balance; font-size:.92rem; line-height:1.3;}
 
 /* ── Urteil: Stempel auf Papier ── */
@@ -128,7 +128,7 @@ body:has(#conn.show) #screen-kof{padding-top:34px;}
   #screen-kof.active:has(.kof-flaeche,.kof-gross-bild){display:grid; grid-template-columns:auto minmax(0,1fr); grid-auto-rows:auto; align-content:start;}
   #screen-kof .kof-schild{grid-column:1/-1;}
   #screen-kof :is(.kof-flaeche,.kof-gross-bild){--mh:calc(var(--kof-h,100dvh) - 48px); grid-column:1; grid-row:2/span 6; height:var(--mh); max-height:none; width:min(56vw,calc(var(--mh)*1.4268));}
-  .kof-ausgabe{min-height:max-content; padding-top:6px; gap:5px;} .kof-ausgabe canvas{height:36px; object-fit:cover;}
+  .kof-wanne{margin-inline:4px; padding:5px; gap:2px;} .kof-ausgabe{height:max-content; padding-top:6px; gap:5px;} .kof-ausgabe canvas{height:36px; object-fit:cover;}
   #screen-kof:has(.kof-flaeche,.kof-gross-bild) > :not(.kof-schild,.kof-flaeche,.kof-gross-bild){grid-column:2;} .kof-wanne{height:37vh;} .kof-wahl{height:44vh;} .kof-wahl b{font-size:1.05rem;} .kof-verbote{height:54vh;} #screen-kof .kof-mitte.klein{display:none;}
   .kof-tasten .kof-strahl span{display:none;} .kof-tasten .kof-strahl svg{display:block;}
 }
