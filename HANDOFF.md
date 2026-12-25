@@ -26,6 +26,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
   Identitäter kann jetzt `haar: 'langlocken'` und `brille: 'pilot'`; beide werden nie gewürfelt, sonst bekäme jeder Account eine andere Figur.
 - **Warum so:** Die Figur bleibt vor dem Weichzeichner scharf wie bei echten Videodiensten. Kram davor schneidet sie mit weicher Kante aus, ein scharfer Umriss verriete das Ding.
   Quizshows haben den Schalter nicht: dort liest der Host die Antworten vor.
+- **Testlauf als Video:** `kambuehne.js --teil probefilm --stimme --kurz --figuren <Datei>` nimmt Film, eine Runde und Ehrung mit Davids Stimme auf (170 s in unter 2 Minuten). Dabei gefunden: die Rückblende lag unter dem dunklen Verlauf, behoben.
 - **Ruf am Ende des Kamera-Films** („Du Asylant!“, 992 s in der Aufnahme): erst weggelassen, dann auf Davids Wunsch eingebaut („meine Freunde und ich haben sehr schwarzen Humor“), dumpf und 6 dB leiser.
   Kraftausdrücke stehen in `idt-film`, `idt-hl_ring`, `kam-film`, `kam-hl_dieb`; vor dem Push fragen, das Repo ist öffentlich. Falle: `bau4.py` schaltet alles außerhalb des Schnittplans stumm, ein neues Stück braucht `quelle()`.
 - **Geprüft:** alle 69 Ansagen per Texterkennung (Übereinstimmung im Mittel 0,93). `mitspielen.js` vier Abende bis zur Siegerehrung ohne Hand am Laptop, nichts Geheimes im Steuerfenster. `kambuehne.js` alle Teile, höchstens 3,6 ms je Bild; `kofbuehne.js` szenen;
