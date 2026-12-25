@@ -212,6 +212,12 @@ js/
   idt.js        Identitäter: Zeuge, Echter, Fälscher (Ablauf, Rollenverteilung, CSS-Bühne; 3D siehe mainscreen/idt.js); geprüft mit tools/shots/idt.js
   idt-fragen.js Fragevorschläge und Pflichtwörter dazu
   idt-figur.js  Aussehen der Spieler als Häkelfigur (Schema, SVG, Editor, Import); echte Personen stehen nie im Repo
+  idt-ring.js   Finale von Identitäter: Der Ringtausch; idt-stimme.js Ansagen, Intro-Film und Highlight-Schau dazu
+  kof.js        Nicht mein Koffer! (Ablauf, Wertung, gezeichnete Bühne); kof-daten.js Vorschriften und Texte, kof-form.js Umrisse und Treffer,
+                kof-roentgen.js Zusammensetzer für Röntgen und Echtbild (auch am Handy), kof-stimme.js Durchsagen; geprüft mit tools/shots/kof.js
+  kam.js        Kamera an! (Ablauf, Finale); kam-daten.js Dinge und Punkte, kam-regeln.js der Gong als reine Rechnung, kam-anzeige.js Bühne,
+                kam-stimme.js Ansagen; geprüft mit tools/shots/kam.js
+  spielwelt.js  eigenes Aussehen jeder Show VOR dem Start (Einrichtung, Beamer-Lobby, Handy); geprüft mit tools/shots/spielwelt.js
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote
   roster.js     Teilnehmer-Auswahl (DDF, Preis ist heiß)
@@ -223,6 +229,7 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
   jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
   idt.js        3D-Bühne von „Identitäter", vom Beamer selbst gespielt; lädt vendor/idt3d.js, Rückfall ist die CSS-Bühne aus js/idt.js
+  kof.js        Bühne von „Nicht mein Koffer!“ (kof-buehne.js Szenen): setzt vorgerechnete Bilder aus vendor/koffer zusammen, Röntgen per WebGL
   orte.js       zehn Designs als echte Räume (T Bahnhof, JM, SM, EL, KO, MU, TH, WS, HB, GH): liest je Bildschirm
                 den Inhalt (`SZENEN`) und gibt ihn an vendor/orte.js (gebaut mit tools/orte/baue.mjs, nie von Hand ändern)
   welt.js       echtes Material und Licht fuer alle Richtungen (WebGL2): liest aus dem DOM,
@@ -241,6 +248,8 @@ tools/
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
   idt3d/        3D-Bühne von Identitäter: haekel.mjs (Aussehen), puppe.mjs (Bewegung), enthuellung.mjs, raum.mjs, regie.mjs, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
+  koffer/       Dinge und Halle für Nicht mein Koffer!, gerechnet nach vendor/koffer/
+  kulissen/     Hintergründe der Spielwelten, gerechnet nach vendor/welten/
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
   klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js und vendor/musik/ (braucht ffmpeg)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen

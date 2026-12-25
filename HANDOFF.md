@@ -12,24 +12,27 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-25 — In Arbeit: Spielwelten, Identitäter-Finale „Der Ringtausch“, David als Moderator, Spiel 3 (noch nichts zusammengeführt)
+## 2026-12-25 — Spielwelten, Ringtausch mit David als Moderator, „Nicht mein Koffer!“, „Kamera an!“ (NUR Arbeitsbranch)
 
-**David:** „extra Themes für die Spiele, sowohl aufm Hostscreen, als auch auf den Handys bevor das Spiel losgeht“; „auch für Identitäter … Finalrunde mit besonderem
-Twist“, „baust du mich bitte irgendwie als Moderator ein, und bereitest Szenen vor die ich einspreche“; danach neues Spiel und neuer 3D-Stil, „evtl weg von Puppen“.
+**David:** „extra Themes für die Spiele, sowohl aufm Hostscreen, als auch auf den Handys bevor das Spiel losgeht“; Identitäter-„Finalrunde mit besonderem Twist“ und
+er „irgendwie als Moderator“; „ein neues Spiel … evtl weg von Puppen“; „mach noch ein 4. wo man irgendwie in einem Zoom/Teamscall sitzt“; zum Röntgenbild „der style gefällt mir“;
+„reduziere dann bitte auch deine Agents“ (seitdem höchstens einer gleichzeitig).
 
-- **Aufteilung:** vier Bau-Agents auf eigenen Zweigen (`arbeit/ring`, `arbeit/buehne`, `arbeit/welt`, `arbeit/kulisse`), Arbeitskopien und Absprache (`ABSPRACHE.md`)
-  im Scratchpad unter `wt/`. Drei weitere schreiben Spielideen nach `spiel3/`.
-- **Ringtausch:** Alle antworten auf dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu, wer in wem steckt. Aufgelöst wird als Kette: Eine Maske fällt,
-  darunter steckt der Nächste, bis der Ring sich schließt. Die alte Art `finale` (beide können lügen) wird Runde 3 und heißt `doppelt`.
-- **Gedeutet, nicht gefragt:** „Themes“ als Aussehen vor dem Start (Einrichtung, Beamer, Handy-Lobby), nicht als Titelmusik.
-- **Spiel 3:** Aus sechs ausgearbeiteten Ideen gewählt: „Nicht mein Koffer!“ (Schmuggeln, alle suchen im Röntgenbild). David zu den ersten Bildern: „der style gefällt mir“;
-  zur Idee selbst hat er nichts gesagt. Die Alternative „Nur Selbstabholer“ ist damit angehalten. Ideen und Rechnungen: `Documents\coding\gameshows\Spiel3-Ideen`.
-- **Fallstrick:** `vendor/welten/` steht in `.git/info/exclude` (von einem Agent gesetzt, gilt für alle Arbeitskopien). Vor dem Commit der Bilder die Zeile entfernen.
-- **Spiel 4 „Kamera an!“:** Davids Idee, ein Spiel im Videocall. Kacheln sind das Spielbrett, man schiebt Peinliches zum Nachbarn, bis der Chef die Kameras sehen will.
-  Entwürfe in `Documents\coding\gameshows\Spiel4-Ideen`, Baupläne für Spiel 3 und 4 im Scratchpad (`bau3/PLAN.md`, `bau4/PLAN.md`), Zweige `arbeit/kof-*`, `arbeit/kam-*`.
-- **Teleprompter fertig (25.12.):** `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen` unter `Documents\coding\gameshows`, je `Teleprompter.mp4`, `Sprechtexte.md` und
-  `zeiten.json` (Beginn je Aufnahme und Zeile, zum Schneiden). Bei Identitäter laufen Intro-Film (70 s) und Ringtausch (41 s) im Bild mit.
-- **Offen:** alles. Live erst nach Davids OK.
+- **Spielwelten:** `js/spielwelt.js`, neun Welten für Einrichtung, Beamer-Lobby und Handy, Bilder `vendor/welten/` (Pfadverfolger in `tools/kulissen`). Während des Spiels gilt
+  weiter die Design-Richtung. Kanal `buzzer/welt`. Schalter auf der Design-Seite. Gedeutet als Aussehen, nicht als Titelmusik.
+- **Identitäter:** Rundenarten normal, wort, doppelt, wort, dann Der Ringtausch: alle beantworten dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu. Eigener Ausweis in 50 %
+  der Abende (zu dritt 60 %), Punkte 3 je Karte (zu viert 4, zu dritt 6). Intro-Film 70 s, David als Häkelfigur, kommt nur mit Aufnahme. `IDT_STIMMEN` noch leer.
+- **Nicht mein Koffer!** (`kof`): 30 Dinge als Dichte- und Farbbilder, im Spiel nur zusammengesetzt (Bilder malnehmen = Dichten addieren). Höchstens ein Verbotenes je Koffer.
+- **Kamera an!** (`kam`): Regeln, Handy und gezeichnete Bühne fertig. Bilder (`arbeit/kam-bilder`) und Beamer-Bühne fehlen; danach `vendor/kamera/kamera.js` in `index.html` und
+  `buzzer/index.html` vor `kam-daten.js` einbinden.
+- **Warum so:** Echtzeit-3D für 30 Dinge wäre am Handy zu schwer; vorgerechnete Bilder sehen besser aus und kosten 2 bis 6 ms je Bild. Verworfene Ideen: `Documents\coding\gameshows\Spiel3-Ideen`, `Spiel4-Ideen`.
+- **Geprüft im gemeinsamen Stand:** `ablauf.js` 56, `rueckfall.js` 15, `juryfinale.js abend` 21, `idt.js` regeln 13, ansagen 23, spiel 129, `idt3d.js` ring, verrat, takt und ein ganzer Abend mit Film
+  ohne Befund, `kof.js` regeln 11, ziehen 26, spiel3 28, spiel6 28, handy, drumherum 7, `kam.js regeln` 32, `spielwelt.js` 55 Host-, 54 Handy-, 36 Beamerbilder und 25 Wechselpunkte. `check.js --types` sauber.
+  Vorher auf den Einzelzweigen: `kam.js spiel` 251, `idthandy.js` 176.
+- **Offen:** Davids Aufnahmen (Teleprompter in `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen`), Bilder und Bühne für Kamera an!, Spielwelten für die zwei neuen Spiele, echte Handys und Beamer,
+  Schwierigkeit der Röntgenbilder mit Menschen, `shots.js` über alle Richtungen, `geraete.js`. Live erst nach Davids OK.
+- **Fallstricke:** Klassische Skripte überschreiben gleichnamige Funktionen still (`idtBogen` gab es zweimal). Beim Zusammenführen ging in `aufbau.js` ein ganzer Block verloren, gefunden nur durch den Abgleich jeder
+  hinzugefügten Zeile. Feste Wartezeiten in Prüfungen reißen, sobald nebenbei gerechnet wird. `KOF_FILM_DAUER` (62 s) nach der Aufnahme anpassen. Handydateien `kam*` tragen ein festes `?v=1`.
 
 ## 2026-12-25 — Live: Jury-Finale mit Davids Ansagen und Identitäter
 
