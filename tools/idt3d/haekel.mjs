@@ -82,9 +82,11 @@ export function wollmuetze() {
   g.userData.faerbe = o => { S.haut.color.set(o.haut); S.bund.color.set(mal(o.haut, .80)); const ha = o.haar === 'glatze' ? mal(o.haut, .92) : mal(o.haarfarbe, .78); S.haar.color.set(['kappe', 'muetze'].includes(o.extra) ? mal(o.farbe, .75) : ha); S.bommel.color.set(['kappe', 'muetze'].includes(o.extra) ? o.farbe : o.haar === 'glatze' ? mal(o.haut, .8) : mal(o.haarfarbe, .95)); S.faden.color.set(mal(o.haarfarbe, .72)); S.stich.color.set('#3a2320'); S.brille.color.set(o.brillenfarbe || (o.brille === 'rund' ? '#B08A4A' : '#17181B')); M.faden.visible = ['lang', 'zopf'].includes(o.haar); M.brille.visible = o.brille !== 'keine'; };
   return g;
 }
-/** Wolle und Garn für Requisiten außerhalb der Figuren: rx mal ry Kacheln zu zwölf Maschen */
-export function strick(farbe, rx, ry, tief = 4, o = {}) { const [b, h] = maschen(), B = b.clone(), H = h.clone(); for (const t of [B, H]) { t.repeat.set(rx, ry); t.needsUpdate = true; } return new THREE.MeshPhysicalMaterial({ color: farbe, map: B, bumpMap: H, bumpScale: tief, roughness: .96, sheen: 1, sheenRoughness: .55, sheenColor: '#554', ...o }); }
-export function zwirn(farbe, laenge = 26, o = {}) { const t = drehung().clone(); t.repeat.set(laenge, 1); t.needsUpdate = true; return new THREE.MeshPhysicalMaterial({ color: farbe, roughness: .9, bumpMap: t, bumpScale: 5, sheen: 1, sheenRoughness: .5, sheenColor: '#443', ...o }); }
+/** Wolle und Garn für Requisiten außerhalb der Figuren: rx mal ry Kacheln zu zwölf Maschen. Beidseitig wie wollmuetze() und
+    fadenStoff(), dann ist es dasselbe Shaderprogramm: jedes weitere kostet beim Laden 0,2 s. Aus demselben Grund sind die
+    glatten Teile in requisiten.mjs, film.mjs und david.mjs schlichtes MeshStandardMaterial. */
+export function strick(farbe, rx, ry, tief = 4, o = {}) { const [b, h] = maschen(), B = b.clone(), H = h.clone(); for (const t of [B, H]) { t.repeat.set(rx, ry); t.needsUpdate = true; } return new THREE.MeshPhysicalMaterial({ color: farbe, map: B, bumpMap: H, bumpScale: tief, roughness: .96, sheen: 1, sheenRoughness: .55, sheenColor: '#554', side: THREE.DoubleSide, ...o }); }
+export function zwirn(farbe, laenge = 26, o = {}) { const t = drehung().clone(); t.repeat.set(laenge, 1); t.needsUpdate = true; return new THREE.MeshPhysicalMaterial({ color: farbe, roughness: .9, bumpMap: t, bumpScale: 5, sheen: 1, sheenRoughness: .5, sheenColor: '#443', side: THREE.DoubleSide, ...o }); }
 export const maschenbilder = () => maschen();
 export function* bilderBauen() { maschen(); yield; drehung(); wangenbild(); yield; }
 

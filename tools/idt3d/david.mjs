@@ -39,7 +39,7 @@ export const DAVID = { haut: '#E2B08E', haarfarbe: '#4C3928', bartfarbe: '#54412
 
 /** Mikrofon: Griff dunkel umhäkelt, Korb aus Silbergarn, Goldring, Kabel. Ursprung = Hand, +y zum Mund. */
 export function mikrofon() {
-  const g = new THREE.Group(), an = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, dunkel = strick('#4a4d57', 2, 2.2, 4), silber = strick('#B9BDC6', 3.2, 2.0, 7, { metalness: .25, roughness: .7 }), gold = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: .85, roughness: .3 });
+  const g = new THREE.Group(), an = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; }, dunkel = strick('#4a4d57', 2, 2.2, 4), silber = strick('#B9BDC6', 3.2, 2.0, 7, { metalness: .25, roughness: .7 }), gold = new THREE.MeshStandardMaterial({ color: GOLD, metalness: .85, roughness: .3 });
   an(new THREE.CylinderGeometry(.062, .046, .46, 26, 6), dunkel, 0, .06, 0); an(new THREE.SphereGeometry(.05, 20, 14), dunkel, 0, -.17, 0); an(new THREE.TorusGeometry(.070, .018, 12, 34).rotateX(PI / 2), gold, 0, .30, 0); an(verform(new THREE.SphereGeometry(.125, 40, 30), v => { v.y *= 1.12; }), silber, 0, .42, 0); an(new THREE.TorusGeometry(.126, .013, 10, 44).rotateX(PI / 2), gold, 0, .42, 0); an(new THREE.BoxGeometry(.022, .05, .012), new THREE.MeshStandardMaterial({ color: '#7E1D16', roughness: .4 }), 0, .16, .060);
   g.userData.kabel = [0, -.21, 0]; return g;
 }

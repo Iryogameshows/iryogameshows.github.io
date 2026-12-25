@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { V, RAUSCH, rauschen } from './bild.mjs';
 export { THREE };
-export const lein = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+export const lein = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d', { willReadFrequently: true }), w, h); return c; };
 export const bildtex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 let sa = 5; export const zu = () => (sa = sa * 16807 % 2147483647) / 2147483647, um = (a, b) => a + (b - a) * zu(), wuerfle = n => { sa = n; };
 
