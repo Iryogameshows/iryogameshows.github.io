@@ -49,6 +49,9 @@
     if (wrap) wrap.remove(); if (buehne) { try { buehne.aufraeumen(); } catch (e) { /* Kontext schon weg */ } } buehne = null; W.idt3dBuehne = null;
   }
   function tonquelle() { try { var o = /** @type {any} */ (window.opener); return !o ? null : o.idtTonquelle ? o.idtTonquelle() : o.juryTonquelle ? o.juryTonquelle() : null; } catch (e) { return null; } }
+  /** Moderator: Huellkurve und Klang einer Aufnahme aus dem Hauptfenster. Ohne Aufnahme null, dann kommt er nicht.
+   *  @param {string} was @param {string} key */
+  function vomHost(was, key) { try { var o = /** @type {any} */ (window.opener); return o && o[was] ? o[was](key) : null; } catch (e) { return null; } }
   function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, 1920 / w); return [Math.round(w * f), Math.round(h * f)]; }
   function groesse() { if (!buehne) return; var m = mass(); buehne.stufe(stufe, m[0], m[1]); zeiten = []; ab = performance.now() + 1500; }
   /** @param {string} datei @param {() => void} dann @param {() => void} [sonst] */
@@ -69,7 +72,8 @@
     wrap = document.createElement('div'); wrap.id = 'idt3d'; wrap.setAttribute('data-nur-beamer', ''); wrap.setAttribute('aria-hidden', 'true');
     var canvas = document.createElement('canvas'); wrap.appendChild(canvas);
     canvas.addEventListener('webglcontextlost', function () { if (!tot) aufgeben('Grafikkontext verloren'); });
-    var m = mass(), b = new W.IdtBuehne(canvas, wrap, m[0], m[1], { ton: tonquelle, klang: function () { return W.KLANG || null; } });
+    var m = mass(), b = new W.IdtBuehne(canvas, wrap, m[0], m[1], { ton: tonquelle, klang: function () { return W.KLANG || null; },
+      huelle: function (/** @type {string} */ k) { return vomHost('idtStimmhuelle', k); }, datei: function (/** @type {string} */ k) { return vomHost('idtKlangdatei', k); } });
     return b.bereit(stufe).then(function () { if (tot) { b.aufraeumen(); return; } buehne = b; W.idt3dBuehne = b; W.idt3dStatus = 'da'; stand = ''; groesse(); /* Fenster inzwischen gross gezogen? Jetzt umstellen, nicht beim Auftakt */ schau(); });
   }
 

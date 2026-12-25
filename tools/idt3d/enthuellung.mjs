@@ -13,7 +13,7 @@ export const ARTEN = ['ribbeln', 'abziehen', 'klemmt', 'niesen', 'licht'];
 const OFFEN = 7, NIRGENDS = new THREE.Group(), Q = new THREE.Quaternion(), E = new THREE.Euler(); NIRGENDS.visible = false;
 
 /** Ein gespannter oder durchhängender Garnfaden zwischen zwei Punkten */
-class Garn {
+export class Garn {
   constructor(sz, stoff, seg = 40, rad = 6) { const N = this.N = seg, R = this.R = rad, g = this.g = new THREE.BufferGeometry(), idx = [], uv = new Float32Array((N + 1) * (R + 1) * 2); this.p = new Float32Array((N + 1) * (R + 1) * 3); this.n = new Float32Array(this.p.length); for (let i = 0; i <= N; i++) for (let k = 0; k <= R; k++) { const q = i * (R + 1) + k; uv[q * 2] = i / N; uv[q * 2 + 1] = k / R; if (i < N && k < R) idx.push(q, q + 1, q + R + 1, q + 1, q + R + 2, q + R + 1); } g.setIndex(idx); g.setAttribute('position', new THREE.BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); this.m = new THREE.Mesh(g, stoff); this.m.frustumCulled = false; this.m.castShadow = this.m.receiveShadow = true; this.m.visible = false; sz.add(this.m); }
   /** hang = Durchhang, kraus = Wellen vom Aufribbeln, dick = Fadenstärke */
   spanne(a, b, hang, kraus, dick, t) {

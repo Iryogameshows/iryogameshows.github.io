@@ -27,7 +27,7 @@ export const rauschen = () => { if (!W3) { const g = wuerfel(); let q; do q = g.
 /** GLSL dazu: ns = Rauschen 0..1 je Einheit, fb = Wolken */
 export const RAUSCH = 'precision highp sampler3D; uniform sampler3D uN3; float ns(vec3 p){return texture(uN3,p/16.).r;} float n2(vec3 p){return texture(uN3,p/16.).g;} float nf(vec3 p){return texture(uN3,p/32.).a;} float fb(vec3 p){return texture(uN3,p/8.).b;}\n';
 
-export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 14, neb: 18, dof: 30, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
+export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 11, neb: 14, dof: 22, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
 
 export class Bild {
   constructor(canvas) {
