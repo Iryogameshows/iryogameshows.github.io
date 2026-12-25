@@ -2,8 +2,8 @@
    Untertitel am Beamer (solange es keine Aufnahme gibt), Sprechvorlage, Teleprompter. Ohne three.js, damit
    auch Node-Skripte die Datei laden können.
 
-   Gerechnet mit 16 Zeichen je Sekunde und 0,6 s Pause zwischen den Zeilen. In den Ansagen der Jury spricht
-   David je nach Satz 12 bis 20 (gemessen an vendor/stimme/). Mit 13 wäre der Film 82 s lang.
+   Gerechnet mit 16 bis 17 Zeichen je Sekunde und 0,5 bis 0,7 s Pause zwischen den Zeilen. In den Ansagen der Jury spricht
+   David je nach Satz 12 bis 20 (gemessen an vendor/stimme/). Mit 13 wäre der Film 84 s lang.
 
    film.mjs und ring.mjs sind auf diese Zeiten getaktet. Wer eine Zeile verschiebt, muss dort nachsehen. */
 export const FILM_DAUER = 70;
@@ -20,8 +20,8 @@ export const FILM_TEXT = [
   [42.1, 47.8, 'Schafft er’s nicht, kassiert der Fälscher. Und ihr solltet mal über eure Freundschaft reden.', 'reingefallen'],
   [48.4, 54.6, 'Alle anderen tippen heimlich mit. Und wer verdächtig ist, macht ein Pokerface. Nein, ein besseres.', 'pokerface'],
   [55.2, 57.7, 'Am Ende fällt die Maske. Also die Wolle.', 'maske'],
-  [58.3, 63.8, 'Drei Runden. Dann das Finale, und da ist keiner mehr sicher. Nicht mal vor sich selbst.', 'ausweise'],
-  [64.4, 67.3, 'Handys raus. Ausweise könnt ihr stecken lassen.', 'titel'],
+  [58.2, 64.8, 'Ein paar Runden lang geht das gut. Dann kommt das Finale, und da ist keiner mehr sicher. Nicht mal vor sich selbst.', 'ausweise'],
+  [65.3, 68.1, 'Handys raus. Ausweise könnt ihr stecken lassen.', 'titel'],
 ];
 /** Ansage `ring`. Ist die Aufnahme kürzer oder länger, werden die Zeiten auf ihre Länge gestreckt. */
 export const RING_DAUER = 41;
