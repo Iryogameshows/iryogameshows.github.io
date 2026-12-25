@@ -25,7 +25,7 @@ export const CSS = `
 #idt3d .i-name{white-space:nowrap;font-size:calc(var(--e)*3);translate:-50% 0;padding:calc(var(--e)*.3) calc(var(--e)*1.1) calc(var(--e)*.35);background:rgba(10,8,6,.82);color:#f3e6c8;text-align:center;transition:opacity .35s,background .35s,color .35s}
 #idt3d .i-name small{display:block;font-size:.80em;line-height:1.1;color:#e8c48d;font-weight:700}
 #idt3d .i-name.hell{background:#eddcae;color:#1a120b}#idt3d .i-name.hell small{color:#5a2c10}
-#idt3d .i-name.pkt{background:none;text-shadow:0 0 .4em #000,0 0 .15em #000}#idt3d .i-name.pkt b{display:block;font-size:2.1em;line-height:.95;font-family:'IDT Schablone',sans-serif;font-weight:900}#idt3d .i-name.pkt em{display:block;font-style:normal;color:#ffc37d;font-size:1.05em;min-height:1.1em;line-height:1.05}
+#idt3d .i-name.gross{font-size:calc(var(--e)*5);padding:calc(var(--e)*.4) calc(var(--e)*1.8) calc(var(--e)*.55)}#idt3d .i-name.pkt{background:none;text-shadow:0 0 .4em #000,0 0 .15em #000}#idt3d .i-name.pkt b{display:block;font-size:2.1em;line-height:.95;font-family:'IDT Schablone',sans-serif;font-weight:900}#idt3d .i-name.pkt em{display:block;font-style:normal;color:#ffc37d;font-size:1.05em;min-height:1.1em;line-height:1.05}
 #idt3d .i-uhr{color:#17110b;font-family:'IDT Schablone',sans-serif;font-weight:900;text-align:center;transform-origin:0 0;mix-blend-mode:multiply;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;will-change:transform}
 #idt3d .i-uhr b{font-size:calc(var(--e)*13);line-height:.86;font-weight:900}#idt3d .i-uhr small{font-family:'IDT Slab',serif;font-weight:700;font-size:calc(var(--e)*6);line-height:1;margin-top:.12em}
 #idt3d .i-uhr.knapp b{color:#8d1408}
@@ -40,7 +40,24 @@ export const CSS = `
 #idt3d .i-zeit{right:calc(var(--e)*4);top:calc(var(--e)*2.6);left:auto;font-family:'IDT Schablone',sans-serif;font-weight:900;font-size:calc(var(--e)*15);line-height:.84;text-align:right}
 #idt3d .i-zeit small{display:block;font-family:'IDT Slab',serif;font-size:calc(var(--e)*3.2);line-height:1.2;color:#f3e6c8}
 #idt3d .i-zeit.knapp{color:#ff6a4e}
+#idt3d .i-stempel.rot{color:#a02414;background:none;mix-blend-mode:multiply}
+#idt3d .i-ut{left:0;right:0;top:auto;bottom:calc(var(--e)*3.2);text-align:center;padding:0 9vw;transition:opacity .18s}
+#idt3d .i-ut{text-wrap:balance;line-height:1}
+#idt3d .i-ut span{padding:calc(var(--e)*.55) calc(var(--e)*1.6) calc(var(--e)*.75);background:rgba(10,8,6,.84);font-size:calc(var(--e)*4.7);line-height:1.42;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#idt3d .i-ut.tafel span{background:#eddcae;color:#1a120b;font-size:calc(var(--e)*5.2)}
+#idt3d .i-fehler{color:#a01c0e;border-bottom:.07em solid transparent}#idt3d .i-fehler.voll{border-bottom-color:#a01c0e}
+#idt3d .i-karte{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#idt3d .i-karte b{color:#8d1408;line-height:1.15;white-space:nowrap}
+#idt3d .i-karte span{display:block;width:100%;line-height:1.09;overflow-wrap:anywhere;text-wrap:pretty}
+#idt3d .i-kopf.kork{top:calc(var(--e)*2);padding:0 calc(var(--e)*30) 0 calc(var(--e)*8);text-align:left;display:flex;flex-direction:column-reverse}
+#idt3d .i-kopf.kork .i-frage{font-family:'IDT Schablone',sans-serif;font-weight:900;text-transform:uppercase;font-size:calc(var(--e)*8.6);line-height:.95;color:#f3e6c8}
+#idt3d .i-kopf.kork .i-wer{font-size:calc(var(--e)*3.8);line-height:1.12;margin:calc(var(--e)*.4) 0 0}
+#idt3d .i-ringn{left:50%!important;top:auto!important;bottom:calc(var(--e)*10);translate:-50% 0;rotate:-2.5deg;color:#ffd694;padding:calc(var(--e)*.6) calc(var(--e)*3) calc(var(--e)*.4);max-width:92vw}
+#idt3d .i-ringn small{font-size:max(.30em,calc(var(--e)*3.6));color:#f3e6c8;margin-bottom:.1em}
+#idt3d .i-ringt{bottom:calc(var(--e)*2.4);font-size:calc(var(--e)*4.8)}
+#idt3d .i-unten .i-merkz{font-size:calc(var(--e)*4.2)}
 #idt3d .i-blatt{box-sizing:border-box;padding:5% 6%}
+#idt3d .i-blatt u{text-decoration:none;opacity:0}
 #idt3d .i-blatt h3{font:inherit;margin:0}
 @media (prefers-reduced-motion:reduce){#idt3d .i-t,#idt3d .i-stempel.an{transition:none;animation:none}}
 `;

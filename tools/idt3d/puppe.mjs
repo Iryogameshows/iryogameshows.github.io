@@ -27,7 +27,7 @@ let LEER = null; const leer = () => { if (!LEER) { LEER = new THREE.BufferGeomet
 /** Gerippe mit seinen Netzen, gemeinsam für Kopf und Leib */
 class Teil {
   constructor(sz, art, namen, sorten) { this.sz = sz; this.wurzel = new THREE.Group(); this.wurzel.visible = false; sz.add(this.wurzel); this.kn = namen.map(() => new THREE.Bone()); this.inv = namen.map(() => new THREE.Matrix4()); this.skelett = new THREE.Skeleton(this.kn, this.inv); const s = werkstoffe(art); this.stoffe = s.W; this.tiefe = s.tiefe; this.U = s.U; this.netze = {}; for (const n of sorten) { const m = this.netze[n] = new THREE.SkinnedMesh(leer(), s.W[n]); m.frustumCulled = false; m.castShadow = !['wange', 'fell', 'haarf', 'schirm'].includes(n); m.receiveShadow = true; m.visible = false; m.customDepthMaterial = s.tiefe; m.renderOrder = n === 'wange' ? 1 : 0; this.wurzel.add(m); m.bind(this.skelett, new THREE.Matrix4()); } }
-  zieheAn(geos) { this.geos = geos; for (const n in this.netze) { const g = geos && geos[n]; this.netze[n].geometry = g || leer(); this.netze[n].visible = !!g; } if (geos && geos.bild) { this.U.uMuster.value = geos.bild; this.U.uKachel.value.forEach((v, i) => { const k = geos.kacheln[i]; if (k) v.set(...k); else v.set(0, 0, 0, 0); }); } }
+  zieheAn(geos) { this.geos = geos; for (const n in this.netze) { const g = geos && geos[n], m = this.netze[n]; m.geometry = g || leer(); m.visible = !!g; if (n === 'garn' || n === 'glatt') m.castShadow = !(geos && geos.grob); /* von weitem sieht niemand den Schatten eines Knopfauges, jeder Schattenwurf kostet aber einen Aufruf */ } if (geos && geos.bild) { this.U.uMuster.value = geos.bild; this.U.uKachel.value.forEach((v, i) => { const k = geos.kacheln[i]; if (k) v.set(...k); else v.set(0, 0, 0, 0); }); } }
   weg() { this.sz.remove(this.wurzel); for (const n in this.stoffe) this.stoffe[n].dispose(); this.tiefe.dispose(); this.skelett.dispose(); }
 }
 const HAARE = ['haar', 'haarw', 'haarf', 'schirm'];
@@ -70,7 +70,7 @@ export class Puppe {
   /** der Überzieher ist herunter: Haare springen auf */
   frei(stoss = 5) { this.sitzt2 = false; const k = this.kopf; k.U.uUnter.value = 99; k.haare(true); k.auf.x = k.quillt ? .35 : .7; k.auf.z = 1; k.auf.v = stoss; }
   /** Fremde Kleidung nur unterhalb von y, darüber die eigene */
-  welle(y) { this.leib.U.uWelle.value.set(y, 1); if (this.leib2) this.leib2.U.uWelle.value.set(y, -1); }
+  welle(y) { this.leib.U.uWelle.value.set(y, 1); if (this.leib2) this.leib2.U.uWelle.value.set(y, -1); /* ganz abgestreift: gar nicht mehr zeichnen, der Shader würfe sonst jeden Punkt einzeln weg */ if (this.leib2 && this.leib2.geos && this.leib.geos) for (const n in this.leib.netze) this.leib.netze[n].visible = y > -.05 && !!this.leib.geos[n]; }
   zeig(an) { this.sichtbar = an; const a = an && this.da; this.leib.wurzel.visible = this.kopf.wurzel.visible = a; if (this.leib2) this.leib2.wurzel.visible = a && !!this.leib2.geos; if (this.kopf2 && this.sitzt2) this.kopf2.wurzel.visible = a; }
   z(o) { for (const n in o) if (this.f[n]) this.f[n].z = o[n]; return this; }
   setz(o) { for (const n in o) if (this.f[n]) this.f[n].setz(o[n]); return this; }

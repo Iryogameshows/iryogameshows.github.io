@@ -27,7 +27,7 @@ export const rauschen = () => { if (!W3) { const g = wuerfel(); let q; do q = g.
 /** GLSL dazu: ns = Rauschen 0..1 je Einheit, fb = Wolken */
 export const RAUSCH = 'precision highp sampler3D; uniform sampler3D uN3; float ns(vec3 p){return texture(uN3,p/16.).r;} float n2(vec3 p){return texture(uN3,p/16.).g;} float nf(vec3 p){return texture(uN3,p/32.).a;} float fb(vec3 p){return texture(uN3,p/8.).b;}\n';
 
-export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 14, neb: 18, dof: 30, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
+export const STUFEN = { hoch: { f: 1, msaa: 4, ao: 11, neb: 14, dof: 22, karte: 2048, ruhe: true }, mittel: { f: .8, msaa: 4, ao: 10, neb: 12, dof: 24, karte: 2048, ruhe: true }, spar: { f: .62, msaa: 2, ao: 6, neb: 8, dof: 12, karte: 1024, ruhe: false } };
 
 export class Bild {
   constructor(canvas) {
@@ -40,8 +40,12 @@ export class Bild {
   strahler(f, st, von, nach, winkel, { weich = .5, nebel = 1, karte = 1, radius = 3, nah = .3, fern = 16, zerfall = 1.7 } = {}) {
     const l = new THREE.SpotLight(f, st, 0, winkel, weich, zerfall); l.position.set(...von); l.target.position.set(...nach); l.castShadow = true; l.shadow.bias = -.0005; l.shadow.normalBias = .014; l.shadow.radius = radius; l.shadow.camera.near = nah; l.shadow.camera.far = fern; l.userData = { st, nebel, karte }; this.sz.add(l, l.target); this.lampen.push(l); return l;
   }
+  /** Größe der Zeichenfläche. Jede Änderung wartet, bis die Grafikkarte alles Angefangene fertig hat (gemessen 1,8 s
+      nach dem Umgebungslicht), deshalb gleich zu Beginn und nur, wenn sich wirklich etwas ändert. */
+  leinwand(W, H) { const c = this.r.domElement; if (c.width !== W || c.height !== H) this.r.setSize(W, H, false); }
+  vorab(stufe, w, h) { const S = STUFEN[stufe]; this.leinwand(Math.max(320, Math.round(w * S.f)), Math.max(180, Math.round(h * S.f))); }
   guete(stufe, w, h) {
-    const S = STUFEN[stufe]; this.stufe = stufe; this.S = S; const W = Math.max(320, Math.round(w * S.f)), H = Math.max(180, Math.round(h * S.f)); if (this.W === W && this.H === H && this.alteStufe === stufe) return false; /* sonst würden alle Durchgänge neu übersetzt */ this.alteStufe = stufe; this.r.setSize(W, H, false); this.k.aspect = W / H; this.k.updateProjectionMatrix(); this.W = W; this.H = H;
+    const S = STUFEN[stufe]; this.stufe = stufe; this.S = S; const W = Math.max(320, Math.round(w * S.f)), H = Math.max(180, Math.round(h * S.f)); if (this.W === W && this.H === H && this.alteStufe === stufe) return false; /* sonst würden alle Durchgänge neu übersetzt */ this.alteStufe = stufe; this.leinwand(W, H); this.k.aspect = W / H; this.k.updateProjectionMatrix(); this.W = W; this.H = H;
     this.lampen.forEach(l => { const n = S.karte * l.userData.karte; if (l.shadow.mapSize.x !== n) { l.shadow.mapSize.set(n, n); if (l.shadow.map) { l.shadow.map.dispose(); l.shadow.map = null; } } }); this.nach(); return true;
   }
   nach() {

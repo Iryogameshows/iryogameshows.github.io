@@ -82,6 +82,12 @@ export function wollmuetze() {
   g.userData.faerbe = o => { S.haut.color.set(o.haut); S.bund.color.set(mal(o.haut, .80)); const ha = o.haar === 'glatze' ? mal(o.haut, .92) : mal(o.haarfarbe, .78); S.haar.color.set(['kappe', 'muetze'].includes(o.extra) ? mal(o.farbe, .75) : ha); S.bommel.color.set(['kappe', 'muetze'].includes(o.extra) ? o.farbe : o.haar === 'glatze' ? mal(o.haut, .8) : mal(o.haarfarbe, .95)); S.faden.color.set(mal(o.haarfarbe, .72)); S.stich.color.set('#3a2320'); S.brille.color.set(o.brillenfarbe || (o.brille === 'rund' ? '#B08A4A' : '#17181B')); M.faden.visible = ['lang', 'zopf'].includes(o.haar); M.brille.visible = o.brille !== 'keine'; };
   return g;
 }
+/** Wolle und Garn für Requisiten außerhalb der Figuren: rx mal ry Kacheln zu zwölf Maschen. Beidseitig wie wollmuetze() und
+    fadenStoff(), dann ist es dasselbe Shaderprogramm: jedes weitere kostet beim Laden 0,2 s. Aus demselben Grund sind die
+    glatten Teile in requisiten.mjs, film.mjs und david.mjs schlichtes MeshStandardMaterial. */
+export function strick(farbe, rx, ry, tief = 4, o = {}) { const [b, h] = maschen(), B = b.clone(), H = h.clone(); for (const t of [B, H]) { t.repeat.set(rx, ry); t.needsUpdate = true; } return new THREE.MeshPhysicalMaterial({ color: farbe, map: B, bumpMap: H, bumpScale: tief, roughness: .96, sheen: 1, sheenRoughness: .55, sheenColor: '#554', side: THREE.DoubleSide, ...o }); }
+export function zwirn(farbe, laenge = 26, o = {}) { const t = drehung().clone(); t.repeat.set(laenge, 1); t.needsUpdate = true; return new THREE.MeshPhysicalMaterial({ color: farbe, roughness: .9, bumpMap: t, bumpScale: 5, sheen: 1, sheenRoughness: .5, sheenColor: '#443', side: THREE.DoubleSide, ...o }); }
+export const maschenbilder = () => maschen();
 export function* bilderBauen() { maschen(); yield; drehung(); wangenbild(); yield; }
 
 /* ── Netze sammeln ── */
@@ -139,7 +145,7 @@ export function* leibBauen(o, q) {
   if (polo) { /* Zwei weiche Kragenflügel, darunter eine kurze Knopfleiste */ const kr = hexl(mal(shirt, .92), '#fff', .07); [-1, 1].forEach(s => { const P = (u, w) => { const x = misch(misch(.235, .355, w), misch(.035, .200, w), u), y = misch(misch(1.665, 1.60, w), misch(1.345, 1.265, w), u); return V(s * x, y, vorn(x, y) + .034 + .026 * Math.sin(w * PI * .8) + .012 * u); };
       const g = new THREE.PlaneGeometry(1, 1, n(18, 8), n(10, 5)); if (s < 0) g.index.array.reverse(); K.rein(verform(g, v => v.copy(P(v.x + .5, .5 - v.y))), wolle(kr, 1.5, .8), br); const p = []; for (let i = 0; i <= 8; i++) p.push(P(1, i / 8)); for (let i = 1; i <= 14; i++) p.push(P(1 - i / 14, 1)); K.rein(K.faden(p, .017, 44, 7), garn(mal(kr, .85)), br); });
     [-.045, .045].forEach(x => { const p = []; for (let i = 0; i <= 8; i++) { const y = misch(1.04, 1.28, i / 8); p.push(V(x, y, vorn(x, y) + .010)); } K.rein(K.faden(p, .010, 20, 6), garn(mal(kr, .8)), br); }); [1.215, 1.10].forEach(y => K.rein(new THREE.CylinderGeometry(.021, .021, .016, n(16, 8)).rotateX(PI / 2), glatt('#6E6A64', .35, 0, .5), { y, z: vorn(0, y) + .020, ...br })); }
-  yield; return yield* K.fertig();
+  if (o.leibBau) o.leibBau(K, { vorn, rumpfG, vau }); yield; return yield* K.fertig();
 }
 
 /* ── Kopf: Bau in Einheiten mit Radius .62, beim Ablegen vergrößert ── */
@@ -155,7 +161,7 @@ export function* kopfBauen(o, q) {
   const stich = (pkt, d, f, knochen = HK.kopf) => K.rein(K.faden(pkt.map(([x, y]) => V(x, y, z(x, y) + d * .55)), d, 22, 8), garn(f), { ...S, knochen }), bd = { dick: .029, duenn: .014 }[o.brauen] || .024; const brk = s => s < 0 ? HK.braueL : HK.braueR; if (o.brauen === 'buschig') [-1, 1].forEach(s => { for (let j = 0; j < 3; j++) stich([[s * (.065 + j * .012), .212 + j * .021], [s * .19, .245 + j * .024 - (j === 2 ? .006 : 0)], [s * (.325 - j * .02), .212 + j * .022]], .0165, mal(o.brauenfarbe || o.haarfarbe, .8 + (j % 2) * .35), brk(s)); }); else [-1, 1].forEach(s => stich([[s * .11, .235], [s * .2, .265], [s * .3, .235]], bd, o.brauenfarbe || mal(o.haarfarbe, .5), s < 0 ? HK.braueL : HK.braueR));
   /* Alle Münder liegen bereit, zu sehen ist immer nur einer: jeder hängt an einem eigenen Knochen */ const voll = o.lippen === 'voll', schmal = o.lippen === 'schmal', rot = voll ? '#8C4A3C' : schmal ? '#7A4034' : '#7E2B26', ld = schmal ? .0135 : .021; stich(voll ? [[-.13, -.252], [-.045, -.243], [.045, -.243], [.13, -.252]] : [[-.115, -.252], [-.04, -.243], [.04, -.243], [.115, -.252]], voll ? .0235 : ld, rot, HK.m_ernst); stich([[-.13, -.2], [-.07, -.245], [0, -.26], [.07, -.245], [.13, -.2]], ld, rot, HK.m_laecheln); stich([[-.1, -.25], [0, -.25], [.12, -.2]], ld, rot, HK.m_schief); stich([[-.11, -.285], [-.05, -.246], [0, -.238], [.05, -.246], [.11, -.285]], ld, rot, HK.m_traurig); stich([[-.185, -.165], [-.13, -.235], [-.05, -.282], [.05, -.282], [.13, -.235], [.185, -.165]], .022, rot, HK.m_grinsen); [-1, 1].forEach(s => stich([[s * .165, -.150], [s * .185, -.163], [s * .212, -.168]], .015, rot, HK.m_grinsen));
   { const p = [], mi = -.245; for (let i = 0; i < 20; i++) { const a = i / 20 * TAU, x = Math.cos(a) * .058, y = mi + Math.sin(a) * .066; p.push(V(x, y, z(x, y) + .016)); } K.rein(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p, true), n(40, 16), .021, n(8, 4), true), garn(rot), { ...S, knochen: HK.m_staunen }); K.rein(verform(new THREE.CircleGeometry(.056, n(24, 10)), v => { const x = v.x, y = v.y * 1.12 + mi; v.set(x, y, z(x, y) + .010); }), glatt('#1c0a09', 1), { ...S, knochen: HK.m_staunen }); }
-  yield; bart(o, K, z, stich); brillen(o, K, z); yield; K.haar = true; const hut = HUT[o.extra]; if (hut) { yield* hut(o, K, kb, kh); K.hut = andruecken(SAUM[o.extra], kb, kh); } yield* (HAAR[o.haar] || HAAR.mittelscheitel)(o, K, kb, kh, M); return yield* K.fertig();
+  yield; bart(o, K, z, stich); if (o.gesichtBau) o.gesichtBau(o, K, z, stich); else brillen(o, K, z); yield; K.haar = true; const hut = HUT[o.extra]; if (hut) { yield* hut(o, K, kb, kh); K.hut = andruecken(SAUM[o.extra], kb, kh); } yield* (o.haarBau || HAAR[o.haar] || HAAR.mittelscheitel)(o, K, kb, kh, M); return yield* K.fertig();
 }
 /** Bartkranz: Innen- und Außenkante am Kiefer, als Winkel von der Nasenrichtung aus. ph = 0 am Kinn, +-PI/2 am Ohr */
 const kranz = ph => { const a = Math.abs(ph), q = stufe(.25, 1.5, a); return [misch(.70, 1.17, q) + .07 * stufe(1.4, 1.8, a), misch(1.20, 1.37, q) - .05 * stufe(1.4, 1.8, a)]; };
@@ -299,3 +305,5 @@ const HAAR = {
     /* einzelne spitze Strähnen, leicht zerzaust */ const E0 = grob ? 6 : 13; for (let i = 0; i < E0; i++) { const p0 = misch(.80, -.22, i / (E0 - 1)) + um(-.05, .05), f0 = um(-.45, .15), f1 = f0 + um(.50, .80); straehne(D(f0, p0), ende(D(f1, p0 + um(-.18, .20))), { hub: um(.105, .135), aus: um(1.05, 1.35), breit: .055, n: 3, dick: .012, t: 2, hell: um(1.6, 2.0), steil: .5, fuss: .45 }); if (i % 4 === 3) yield; }
   },
 };
+/** Handwerkszeug für Sonderanfertigungen (david.mjs): haarBau, gesichtBau und leibBau hängen an der Figur selbst. */
+export const BAU = { wolle, garn, glatt, mal, hexl, kappe, haarG, um, zufall };

@@ -2,7 +2,7 @@
    auftrag direkt in die Ersatz-Datenbank schreibt (fbshared.js; fuer Netzabriss und Safari relay.js/fbrelay.js) -
    geprueft wird also nur das Handy, die Live-Datenbank wird nie beruehrt.
      GPU=1 node tools/shots/idthandy.js            alles, rund 3 min
-     GPU=1 node tools/shots/idthandy.js ablauf     nur ein Teil: ablauf, masse, pokerface, designs, netz
+     GPU=1 node tools/shots/idthandy.js ablauf     nur ein Teil: ablauf, ring, masse, pokerface, designs, netz
    Bilder: out/idthandy-*.png */
 'use strict';
 const path = require('path'), fs = require('fs'), http = require('http'), B = require('./basis.js'), relay = require('./relay')();
@@ -26,7 +26,16 @@ const A = {
   eine: () => ({ art: 'antworten', max: 160, aufgaben: [auf('f1', 'falsch', 'kai', 'cleo', F.kurz)] }),
   drei: () => ({ art: 'antworten', max: 160, aufgaben: [auf('f1', 'falsch', 'kai', 'cleo', F.kurz), auf('f2', 'echt', 'anna', 'bert', F.lang), auf('f3', 'falsch', 'lang', 'bert', F.lang)] }),
   tippen: (rolle, o = {}) => ({ art: 'tippen', rolle, ziel: M.kai, frager: rolle === 'zeuge' ? M.anna : M.cleo, frage: F.kurz, antworten: [T.kurz, 'Nichts. Ich schlafe wie ein normaler Mensch.'], beide: false, wort: '', ...o }),
+  // Ringtausch. Ich bin Anna (Name 0) und habe die Karte 2 geschrieben.
+  ausweis: (z = 'kai') => ({ art: 'ringausweis', ziel: M[z], selbst: z === 'anna' }),
+  ringtext: (z = 'kai') => ({ art: 'antworten', max: 160, aufgaben: [{ id: 'ring', rolle: z === 'anna' ? 'echt' : 'falsch', ziel: M[z], frager: { name: 'Alle' }, frage: F.lang, wort: '', ring: true }] }),
+  pause: () => ({ art: 'ringpause', ziel: M.kai, selbst: false }),
+  zuordnen: (n = 10) => { const l = RING.slice(0, n); return { art: 'ringzuordnen', frage: F.lang, eigen: [2, 0], namen: l, karten: l.map((_, i) => ({ als: l[(i * 3 + 1) % n] === undefined ? l[i] : l[n % 3 ? (i * 3 + 1) % n : (i + 1) % n], text: [T.lang, 'Nö.', T.kurz, 'Ich war das nicht. Und wenn, dann war es Notwehr, das kann mein Hund bezeugen.'][i % 4] })) }; },
+  kette: (n, fertig) => ({ art: 'ringkette', ergebnis: { von: 4, richtig: Math.min(2, n), plus: [0, 3, 3, 9, 12, 12][n], fertig: !!fertig, schritte: [
+    { als: M.kai, war: M.bert, selbst: false, eigen: false, richtig: true, tipp: '', glaubt: 0, plus: 3 }, { als: M.bert, war: M.lang, selbst: false, eigen: false, richtig: false, tipp: 'Cleo', glaubt: 0, plus: 0 }, { als: M.lang, war: M.anna, selbst: false, eigen: true, richtig: false, tipp: '', glaubt: 2, plus: 6 },
+    { als: M.anna, war: M.kai, selbst: false, eigen: false, richtig: true, tipp: '', glaubt: 0, plus: 3 }, { als: M.cleo, war: M.cleo, selbst: true, eigen: false, richtig: false, tipp: '', glaubt: 0, plus: 0 }].slice(0, n) } }),
 };
+const RING = [M.anna, M.kai, M.bert, M.cleo, M.lang, ...[['Dieter', '🐼'], ['Eva', '🐯'], ['Frank', '🐷'], ['Gina', '🐵'], ['Hugo', '🐔']].map(x => ({ name: x[0], avatar: x[1], color: '#0EA5E9' }))];
 const KONTO = { key: 'anna', ...M.anna }, WER = ['anna', 'kai', 'bert', 'cleo'];
 
 /** Spielleitung ueber eine Schreibfunktion: erst Auftrag, dann Kopf, wie der Host. */
@@ -70,7 +79,7 @@ const MESSEN = () => {
   const eng = s.classList.contains('eng'); if (da(f) && eng) { drin('Feld', f); }
   const fr = document.querySelector('#idt-frage p'); if (da(fr) && eng) drin('Frage', fr);
   const bar = document.getElementById('topbar'), u = document.getElementById('idt-schritt'); if (da(bar) && da(u) && u.textContent && r(u).right > r(bar).left) bef.push('Kopfzeile unter den Knoepfen oben');
-  if (da(bar)) { const q = r(bar); [...s.querySelectorAll('button,.idt-blatt')].forEach(b => { const p = r(b); if (p.right > q.left && p.top < q.bottom && p.bottom > q.top) bef.push('unter der Knopfleiste: ' + (b.id || b.className)); }); }
+  if (da(bar)) { const q = r(bar); [...s.querySelectorAll('button,.idt-blatt')].forEach(b => { const p = r(b), m = b.closest('.idt-mitte'), oben = m ? Math.max(p.top, r(m).top) : p.top; /* weggerollt ist nicht darunter */ if (p.right > q.left && oben < q.bottom && p.bottom > q.top) bef.push('unter der Knopfleiste: ' + (b.id || b.className)); }); }
   return { bef, scrollt: mitte.scrollHeight - mitte.clientHeight };
 };
 
@@ -181,19 +190,50 @@ const MESSEN = () => {
     await h.close(); await c.close();
   }
 
+  if (dran('ring')) {
+    console.log('\n── Ringtausch ──');
+    const { c, p, L, lies } = await kontext({ viewport: { width: 360, height: 640 } }); const ant = () => lies('buzzer/idt/answers/anna'), paare = async () => ((await ant()) || {}).paare || {};
+    const text = () => p.evaluate(() => document.getElementById('screen-idt').innerText), voll = () => p.evaluate(() => [...document.querySelectorAll('#idt-tafel .idt-steckt')].map(e => e.classList.contains('eigen') ? '-' : (e.querySelector('.drin b') || { textContent: '' }).textContent).join()), dran = () => p.evaluate(() => Number((document.querySelector('[aria-current][data-ringkarte]') || { dataset: { ringkarte: -1 } }).dataset.ringkarte));
+    await L.los(A.ausweis(), 0); check('Ausweis: wer man jetzt ist', await bis(async () => await titel(p) === 'Kai') && /Du bist jetzt/.test(await text()) && (await knopf(p)) === ''); await warte(300); await bild(p, 'ring-ausweis');
+    await L.los(A.ausweis('anna'), 0); check('eigener Ausweis', await bis(async () => /dein eigener/.test(await text())));
+    // Wer sich selbst hat, darf am Handy nicht auffallen: gleiche Farbe, gleiches Bild, nur der Text ist anders
+    const aussehen = () => p.evaluate(() => [getComputedStyle(document.getElementById('idt-blatt')).backgroundColor, !!document.querySelector('#idt-rolle .maske'), document.getElementById('idt-schreiben').dataset.rolle].join()), farben = [];
+    for (const z of ['kai', 'anna']) { const r = await L.los(A.ringtext(z), 90); await bis(async () => await titel(p) === 'Du bist jetzt ' + M[z].name); farben.push(await aussehen()); if (z === 'kai') await bild(p, 'ring-schreiben'); await p.fill('#idt-text', 'Text als ' + z); check('Schreiben als ' + z + ': ein Knopf, kein Reiter', await knopf(p) === '+Antwort abgeben' && !(await p.isVisible('#idt-reiter'))); await neu(p); check('F5: Text da', await p.inputValue('#idt-text') === 'Text als ' + z); await drueck(p); check('abgegeben unter ring', await bis(async () => { const a = await ant(); return a.fertig && a.runde === r && a.texte.ring === 'Text als ' + z; }), await ant()); }
+    check('Schreibkarte sieht mit eigenem Ausweis genauso aus', farben[0] === farben[1], farben);
+    await L.los(A.pause(), 0); check('beim Vorlesen: Pokerface, kein Knopf', await bis(async () => await titel(p) === 'Pokerface') && (await knopf(p)) === '' && !/Kai/.test(await text())); await bild(p, 'ring-pause');
+    // Zuordnen mit neun Karten auf 360 px
+    let r = await L.los(A.zuordnen(10), 120); check('zehn Karten, neun Namen, eigene Karte zu', await bis(async () => await titel(p) === 'Wer steckt in wem?') && await p.locator('[data-ringkarte]').count() === 9 && await p.locator('[data-ringname]').count() === 9 && !(await p.isVisible('[data-ringname="0"]')) && /Das hast du geschrieben/.test(await text()) && await knopf(p) === '-Noch 9 offen', [await knopf(p)]);
+    await warte(300); await bild(p, 'ring-zuordnen'); await p.click('[data-ringname="1"]'); check('Name haengt an der ersten Karte, die naechste ist dran', (await voll()).startsWith('Kai,') && await dran() === 1 && await knopf(p) === '-Noch 8 offen', [await voll(), await dran()]);
+    await p.click('[data-ringname="4"]'); check('eigene Karte wird uebersprungen', await dran() === 3, await dran()); check('Entwurf beim Host, nicht fertig', await bis(async () => { const a = await ant(); return a && a.runde === r && a.fertig === false && a.paare.k0 === 1 && a.paare.k1 === 4; }), await ant());
+    await p.click('[data-ringname="1"]'); check('vergebener Name auf leere Karte: wandert um', /^,Maximiliane-Alexandra III,-,Kai,/.test(await voll()), await voll()); await p.click('[data-ringkarte="1"]'); await p.click('[data-ringname="1"]'); check('auf volle Karte: die beiden tauschen', /^,Kai,-,Maximiliane-Alexandra III,/.test(await voll()), await voll());
+    await p.click('[data-ringkarte="1"]'); await p.click('[data-ringname="1"]'); check('noch einmal antippen nimmt ihn weg', /^,,-,Maxi/.test(await voll()), await voll()); await neu(p); check('F5: Zuordnung bleibt', /^,,-,Maxi/.test(await voll()), await voll());
+    await p.evaluate(() => sessionStorage.removeItem('idtEntwurf')); await neu(p); check('F5 ohne eigenen Speicher: Zuordnung kommt aus der Datenbank', await bis(async () => /^,,-,Maxi/.test(await voll())), await voll());
+    for (const j of [1, 2, 3, 5, 6, 7]) { const n = p.locator(`[data-ringname="${j}"]:not(.weg):not([aria-pressed="true"])`); if (await n.count()) await n.click(); } await warte(500); await bild(p, 'ring-zuordnen-halb'); const f = p.locator('[data-ringname]:not(.weg):not([aria-pressed="true"])'); const vor = await f.count(); await f.first().click(); const v = (await voll()).split(',').filter(x => x !== '-');
+    check('bleibt ein Name uebrig, haengt er sich selbst an', vor === 2 && v.every(Boolean) && new Set(v).size === 9 && await knopf(p) === '+Fertig, so abgeben', [vor, v, await knopf(p)]); await warte(400); await bild(p, 'ring-zuordnen-voll');
+    const rollt = await p.evaluate(() => { const m = document.getElementById('idt-mitte'); m.scrollTop = 200; return m.scrollTop; }); await L.setze('buzzer/presence/y', { name: 'Y' }); await warte(200); check('fremde Meldung laesst Auswahl und Rollstand stehen', await p.evaluate(() => document.getElementById('idt-mitte').scrollTop) === rollt && (await voll()).split(',').filter(x => x !== '-').every(Boolean));
+    await drueck(p); check('abgegeben, jeder Name einmal, nie der eigene', await bis(async () => { const a = await ant(), w = Object.values(a.paare || {}); return a.fertig && a.runde === r && w.length === 9 && new Set(w).size === 9 && !w.includes(0) && a.paare.k2 === undefined; }) && await titel(p) === 'Alles zugeordnet', await ant()); await neu(p); check('F5 danach: bleibt abgegeben', await titel(p) === 'Alles zugeordnet');
+    r = await L.los(A.zuordnen(4), 3); await bis(async () => await titel(p) === 'Wer steckt in wem?'); check('neue Runde faengt leer an', await voll() === ',,-,', await voll()); await p.click('[data-ringname="1"]'); check('Zeit um: halbe Zuordnung zaehlt, alles zu', await bis(async () => { const a = await ant(); return a.runde === r && a.fertig === false && a.paare.k0 === 1; }, 5000) && await bis(async () => await knopf(p) === '-Zeit um, deine Namen zählen', 5000) && await p.isDisabled('[data-ringname="2"]'), [await ant(), await knopf(p)]);
+    for (const k of [A.zuordnen(4)].flatMap(a => [{ ...a, namen: a.namen.slice(1) }, { ...a, eigen: [9, 0] }, { ...a, karten: null }])) { await L.los(k, 0); await warte(150); } check('kaputter Auftrag: Wartebild statt Absturz', /Gleich geht/.test(await titel(p)));
+    // Kette: immer nur, was der Host schickt
+    r = await L.los(A.kette(0), 0); check('Kette noch leer: Blick zur Leinwand', await bis(async () => await titel(p) === 'Schau zur Leinwand')); const zeig = async (n, fertig) => { await L.setze('buzzer/idt/auftrag/anna', { round: r, ...A.kette(n, fertig) }); await warte(200); return text(); };
+    let q = await zeig(1); check('Schritt 1: enttarnt', /Enttarnt: 1 von 4/i.test(q) && /In Kai steckte Bert/.test(q) && /\+3/.test(q), q); q = await zeig(2); check('Schritt 2: daneben, mit eigenem Tipp', /Daneben/i.test(q) && /Du dachtest: Cleo/.test(q)); q = await zeig(3); check('Schritt 3: eigene Karte mit Hereingelegten', /Reingelegt/i.test(q) && /2 hielten/.test(q) && /\+6/.test(q), q); await bild(p, 'ring-kette'); q = await zeig(5, true); check('am Ende die Bilanz', /Dein Finale: \+12/i.test(q) && /Cleo war wirklich Cleo/.test(q), q); await bild(p, 'ring-bilanz');
+    await c.close();
+  }
+
   if (dran('masse')) {
     console.log('\n── Geraetegroessen (mit und ohne Tastatur) ──');
     // Breite, Hoehe des sichtbaren Bereichs im Browser, Hoehe der Tastatur
     const GERAETE = [['se1', 320, 568, 260], ['se1-safari', 320, 460, 216], ['android-klein', 360, 616, 270], ['iphone15', 393, 660, 300], ['pixel7', 412, 785, 310], ['promax', 430, 932, 336], ['tablet', 768, 954, 320], ['quer-se1', 568, 320, 190], ['quer-iphone', 734, 343, 200], ['quer-pixel', 863, 360, 210]];
     const { c, p, L } = await kontext({ deviceScaleFactor: 1 }, true);
     const lang = { frage: F.lang, antworten: [T.lang.slice(0, 160), T.lang.slice(0, 158)], beide: true, wort: 'Donaudampfschifffahrtsgesellschaft', ziel: M.lang };
-    const LAGEN = [['fragen', () => A.fragen('lang')], ['antworten', () => A.drei()], ['antworten-wort', () => ({ ...A.zwei('Donaudampfschifffahrtsgesellschaft'), aufgaben: A.zwei('Donaudampfschifffahrtsgesellschaft').aufgaben.map(t => ({ ...t, ziel: M.lang, frage: F.lang })) })], ['tippen-kurz', () => A.tippen('zeuge')], ['tippen-lang', () => A.tippen('zeuge', lang)], ['poker', () => A.tippen('echt')], ['ergebnis', () => A.tippen('zeuge', { ergebnis: { richtig: false, plus: 0, text: 'Reingefallen auf Maximiliane-Alexandra III. Platz 1 war Kai, und der ganze Tisch hat es gewusst.' } })]];
+    const LAGEN = [['fragen', () => A.fragen('lang')], ['antworten', () => A.drei()], ['antworten-wort', () => ({ ...A.zwei('Donaudampfschifffahrtsgesellschaft'), aufgaben: A.zwei('Donaudampfschifffahrtsgesellschaft').aufgaben.map(t => ({ ...t, ziel: M.lang, frage: F.lang })) })], ['tippen-kurz', () => A.tippen('zeuge')], ['tippen-lang', () => A.tippen('zeuge', lang)], ['poker', () => A.tippen('echt')], ['ausweis', () => A.ausweis('lang')], ['ringtext', () => A.ringtext('lang')], ['zuordnen', () => A.zuordnen(10)], ['zuordnen-drei', () => A.zuordnen(3)], ['kette', () => A.kette(3)], ['kette-ende', () => A.kette(5, true)], ['ergebnis', () => A.tippen('zeuge', { ergebnis: { richtig: false, plus: 0, text: 'Reingefallen auf Maximiliane-Alexandra III. Platz 1 war Kai, und der ganze Tisch hat es gewusst.' } })]];
     for (const [g, w, h, taste] of GERAETE) {
       await p.setViewportSize({ width: w, height: h }); let bef = [], rollt = {};
       for (const [n, a] of LAGEN) {
         await p.evaluate(() => __tastatur(0)); await L.los(a(), 90); await bis(() => p.evaluate(r => idtRunde === r && !!idtGebaut, L.r)); if (/tippen/.test(n)) { await bild(p, `masse-${g}-${n}`); await p.click('[data-wahl="0"]', { timeout: 3000 }); } if (n === 'antworten') await p.click('[data-karte="2"]'); await warte(380);
         const m = await p.evaluate(MESSEN); bef.push(...m.bef.map(x => n + ': ' + x)); if (m.scrollt > 2) rollt[n] = m.scrollt; await bild(p, `masse-${g}-${n}`);
-        if (/fragen|antworten/.test(n)) for (const oben of [0, 60]) { await p.evaluate(([t, o]) => { document.getElementById('idt-text').focus(); __tastatur(t, o); }, [taste, oben]); await warte(120); const k = await p.evaluate(MESSEN); bef.push(...k.bef.map(x => n + ' Tastatur ' + oben + ': ' + x)); if (!oben) await bild(p, `masse-${g}-${n}-tastatur`); }
+        if (n === 'zuordnen') { const l = await p.evaluate(() => { const m = document.getElementById('idt-mitte').getBoundingClientRect(), k = document.getElementById('idt-namen').getBoundingClientRect(); return [Math.round(m.height), Math.round(k.height), document.querySelectorAll('[data-ringname]').length]; }); if (l[2] !== 9 || l[0] < 120) bef.push('zuordnen: nur ' + l[0] + ' px fuer die Aussagen, Namen ' + l[1]); }
+        if (/fragen|antworten|ringtext/.test(n)) for (const oben of [0, 60]) { await p.evaluate(([t, o]) => { document.getElementById('idt-text').focus(); __tastatur(t, o); }, [taste, oben]); await warte(120); const k = await p.evaluate(MESSEN); bef.push(...k.bef.map(x => n + ' Tastatur ' + oben + ': ' + x)); if (!oben) await bild(p, `masse-${g}-${n}-tastatur`); }
       }
       check(`${g} ${w}x${h}`, !bef.length, bef); if (Object.keys(rollt).length) console.log('       scrollt in der Mitte (px): ' + JSON.stringify(rollt));
     }
@@ -218,14 +258,14 @@ const MESSEN = () => {
   if (dran('designs')) {
     console.log('\n── Alle Richtungen: Masse und Schriftkontrast ──');
     const { c, p, L } = await kontext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, reducedMotion: 'reduce' }, true), keys = ['', ...await p.evaluate(() => DESIGN_THEMES.map(t => t.key))];
-    const LAGEN = [['fragen', A.fragen()], ['falsch', A.drei()], ['wort', A.zwei('Gurkenwasser')], ['tippen', A.tippen('zeuge', { beide: true, wort: 'Käse' })], ['poker', A.tippen('echt')], ['ergebnis', A.tippen('zeuge', { ergebnis: { richtig: true, plus: 3, text: 'Platz 2 war Kai.' } })]];
+    const LAGEN = [['fragen', A.fragen()], ['falsch', A.drei()], ['wort', A.zwei('Gurkenwasser')], ['tippen', A.tippen('zeuge', { beide: true, wort: 'Käse' })], ['poker', A.tippen('echt')], ['ausweis', A.ausweis()], ['zuordnen', A.zuordnen(7)], ['kette', A.kette(3)], ['ergebnis', A.tippen('zeuge', { ergebnis: { richtig: true, plus: 3, text: 'Platz 2 war Kai.' } })]];
     /* Kontrast an den echten Bildpunkten: Element aufnehmen, Schrift ausblenden, noch einmal aufnehmen; der Grund ist das zweite
        Bild, die Schriftfarbe kommt aus dem Stil samt Deckkraft. Gemessen wird gegen den unguenstigsten von 5 % der Punkte. */
     const KONTRAST = async bild => {
       const i = new Image(); await new Promise(ok => { i.onload = ok; i.src = 'data:image/png;base64,' + bild; }); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0);
       const lum = c => { const [r, gg, b] = c.map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * gg + .0722 * b; }, aus = [];
       document.querySelectorAll('#screen-idt *').forEach(e => {
-        if (e.closest('svg,.nur-vorlesen,.idt-bild,mark') || ![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.id !== 'idt-text') return; const bereich = document.createRange(); bereich.selectNodeContents([...e.childNodes].find(n => n.nodeType === 3 && n.data.trim()) || e); let q = (e.id === 'idt-text' ? e : bereich).getBoundingClientRect(); if (e.matches('.nr')) { const k = e.getBoundingClientRect(), o = Math.max(q.top, k.top), u = Math.min(q.bottom, k.bottom); q = new DOMRect(q.left, o, q.width, u - o); } if (e.matches('.idt-stempel')) q = new DOMRect(q.left + q.width * .2, q.top + q.height * .35, q.width * .6, q.height * .3); if (!q.width || q.top < 0 || q.bottom > innerHeight) return;
+        if (e.closest('svg,.nur-vorlesen,.idt-bild,mark,.idt-steckt .wer,.idt-namen i,.idt-pass i') || ![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim()) && e.id !== 'idt-text') return; const bereich = document.createRange(); bereich.selectNodeContents([...e.childNodes].find(n => n.nodeType === 3 && n.data.trim()) || e); let q = (e.id === 'idt-text' ? e : bereich).getBoundingClientRect(); if (e.matches('.nr')) { const k = e.getBoundingClientRect(), o = Math.max(q.top, k.top), u = Math.min(q.bottom, k.bottom); q = new DOMRect(q.left, o, q.width, u - o); } if (e.matches('.idt-stempel')) q = new DOMRect(q.left + q.width * .2, q.top + q.height * .35, q.width * .6, q.height * .3); if (!q.width || q.top < 0 || q.bottom > innerHeight) return;
         const m = e.closest('.idt-mitte'), mq = m && m.getBoundingClientRect(); if (m && (q.bottom > mq.bottom + 1 || q.top < mq.top - 1)) return;
         const st = getComputedStyle(e), f = (st.color.match(/[\d.]+/g) || []).map(Number), a = f.length > 3 ? f[3] : 1, d = g.getImageData(Math.max(0, q.left + 1), q.top + 1, Math.max(1, Math.min(q.width - 2, innerWidth - q.left - 2)), Math.max(1, q.height - 2)).data, w = [];
         for (let j = 0; j < d.length; j += 28) { const b = [d[j], d[j + 1], d[j + 2]], v = b.map((x, n) => f[n] * a + x * (1 - a)), l1 = lum(v), l2 = lum(b); w.push((Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05)); }
@@ -236,13 +276,13 @@ const MESSEN = () => {
     for (const k of keys) {
       await L.setze('design', k || null); await warte(150); await p.evaluate(() => document.fonts.ready); const bef = []; const zeile = [];
       for (const [n, a] of LAGEN) {
-        await L.los(a, 90); await bis(() => p.evaluate(r => idtRunde === r && !!idtGebaut, L.r)); if (n === 'tippen') await p.click('[data-wahl="1"]'); if (n === 'wort') { await p.click('[data-karte="1"]'); await p.fill('#idt-text', 'Text mit Gurkenwasser'); } await p.evaluate(() => document.fonts.ready); await warte(90);
+        await L.los(a, 90); await bis(() => p.evaluate(r => idtRunde === r && !!idtGebaut, L.r)); if (n === 'tippen') await p.click('[data-wahl="1"]'); if (n === 'zuordnen') { for (const j of [1, 4]) await p.click(`[data-ringname="${j}"]`); } if (n === 'wort') { await p.click('[data-karte="1"]'); await p.fill('#idt-text', 'Text mit Gurkenwasser'); } await p.evaluate(() => document.fonts.ready); await warte(90);
         const m = await p.evaluate(MESSEN); bef.push(...m.bef.map(x => n + ': ' + x)); const voll = await p.screenshot(); zeile.push(voll.toString('base64'));
         const st = await p.addStyleTag({ content: '#screen-idt *{-webkit-text-fill-color:transparent !important;text-shadow:none !important;-webkit-text-stroke:0 !important;caret-color:transparent !important;transition:none !important}#screen-idt ::placeholder{color:transparent !important}' }); const ohne = (await p.screenshot()).toString('base64'); await st.evaluate(e => e.remove()); bef.push(...(await p.evaluate(KONTRAST, ohne)).map(x => n + ' Kontrast ' + x));
       }
       check('Richtung ' + (k || 'Studio-Blau'), !bef.length, bef); reihen.push([k || '–', zeile]);
     }
-    const bogen = await c.newPage(); await bogen.setViewportSize({ width: 1290, height: 700 });
+    const bogen = await c.newPage(); await bogen.setViewportSize({ width: 1920, height: 700 });
     for (let i = 0; i < reihen.length; i += 6) { await bogen.setContent('<body style="margin:0;background:#777;font:700 20px sans-serif">' + reihen.slice(i, i + 6).map(([k, z]) => '<div style="display:flex;gap:4px;margin:4px"><b style="width:30px">' + k + '</b>' + z.map(b => '<img width="205" src="data:image/png;base64,' + b + '">').join('') + '</div>').join('')); await warte(150); await bogen.screenshot({ path: path.join(OUT, `idthandy-designs-${i / 6 + 1}.png`), fullPage: true }); }
     await c.close();
   }
