@@ -123,7 +123,7 @@ function kamInhaltHtml(){
   if (s.phase === 'ehrung') return kamEhrungHtml();
   if (s.phase === 'schau'){
     const h = s.highlights[s.hl], p = h && kamByUid(h.uid);
-    return !h || !p ? '' : `<div class="kam-begehung schau"><div class="kam-gross">${kamZimmerHtml(h.zimmer || p.zimmer, h.dinge || [])}<b class="kam-band">${escapeHtml(p.label)}</b></div><div class="kam-neben"><h2>${escapeHtml(h.titel)}</h2><q>${escapeHtml(h.text)}</q><p>${escapeHtml(h.zusatz)}</p></div></div>`;
+    return !h || !p ? '' : `<div class="kam-begehung schau" style="--kstart:var(--ab)"><div class="kam-gross">${kamZimmerHtml(h.zimmer || p.zimmer, h.dinge || [])}<b class="kam-band">${escapeHtml(p.label)}</b></div><div class="kam-neben"><h2>${escapeHtml(h.titel)}</h2><q>${escapeHtml(h.text)}</q><p>${escapeHtml(h.zusatz)}</p></div></div>`;
   }
   const l = kamStand(), top = l.filter((/** @type {any} */ x) => l.length && x.punkte === l[0].punkte);
   return `<div class="kam-tafel"><h2>${top.length === 1 ? `${escapeHtml(kamName(top[0].uid))} wird befördert` : 'Gleichstand'}</h2>${s.bericht || top.length > 1 ? `<p>${escapeHtml(s.bericht || top.map((/** @type {any} */ x) => kamName(x.uid)).join(' und '))}</p>` : ''}${kamRangHtml(true)}</div>`;
