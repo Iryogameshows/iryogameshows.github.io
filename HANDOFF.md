@@ -22,6 +22,9 @@ Twist“, „baust du mich bitte irgendwie als Moderator ein, und bereitest Szen
 - **Ringtausch:** Alle antworten auf dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu, wer in wem steckt. Aufgelöst wird als Kette: Eine Maske fällt,
   darunter steckt der Nächste, bis der Ring sich schließt. Die alte Art `finale` (beide können lügen) wird Runde 3 und heißt `doppelt`.
 - **Gedeutet, nicht gefragt:** „Themes“ als Aussehen vor dem Start (Einrichtung, Beamer, Handy-Lobby), nicht als Titelmusik.
+- **Spiel 3:** Aus sechs ausgearbeiteten Ideen gewählt: „Nicht mein Koffer!“ (Schmuggeln, alle suchen im Röntgenbild). David zu den ersten Bildern: „der style gefällt mir“;
+  zur Idee selbst hat er nichts gesagt. Die Alternative „Nur Selbstabholer“ ist damit angehalten. Ideen und Rechnungen: `Documents\coding\gameshows\Spiel3-Ideen`.
+- **Fallstrick:** `vendor/welten/` steht in `.git/info/exclude` (von einem Agent gesetzt, gilt für alle Arbeitskopien). Vor dem Commit der Bilder die Zeile entfernen.
 - **Offen:** alles. Live erst nach Davids OK.
 
 ## 2026-12-25 — Live: Jury-Finale mit Davids Ansagen und Identitäter
