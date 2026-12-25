@@ -30,4 +30,4 @@ const KAMERA_DINGE = {
   schaufensterpuppe: {b: 0.22, h: 0.64, fuss: 0.967},
   ziege: {b: 0.594, h: 0.48, fuss: 0.967},
 };
-const KAMERA_AERMEL = {};
+const KAMERA_AERMEL = {b: 512, h: 304, hand: {schieben: [0.8, 0.4], greifen: [0.84, 0.62], zuhalten: [0.85, 0.55]}};
