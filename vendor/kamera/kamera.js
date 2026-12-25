@@ -1,5 +1,5 @@
 /* Gebaut von tools/kamera/baue.cjs - nicht von Hand aendern.
-   KAMERA_ZIMMER: plaetze = Fusspunkte (Anteil des Bilds), 0-3 hinten, 4-7 vorn, je von links; m = Groesse, ebene = Reihenfolge; tasse = Punkt, an dem Dampf aufsteigt; licht = Farbstich des Raums.
+   KAMERA_ZIMMER: plaetze = Fusspunkte (Anteil des Bilds), 0-3 hinten, 4-7 vorn, je von links; m = Groesse, ebene = Reihenfolge; tasse = Punkt, an dem Dampf aufsteigt.
    KAMERA_AERMEL: Arm kommt von links; b, h = Bild in Punkten, hand = Mitte der Hand als Anteil.
    KAMERA_DINGE: b, h = Mass des ganzen Bilds bei m = 1 als Anteil der Bildhoehe, Unterkante = Fusspunkt; fuss = Hoehe der Standlinie im Bild (darunter liegt nur Schatten). */
 const KAMERA_ZIMMER = {
@@ -36,7 +36,7 @@ const KAMERA_DINGE = {
   luftmatratze: {b: 0.617, h: 0.24, fuss: 0.957},
   gartenzwerge: {b: 0.472, h: 0.33, fuss: 0.967},
   schaufensterpuppe: {b: 0.22, h: 0.64, fuss: 0.967},
-  ziege: {b: 0.591, h: 0.48, fuss: 0.967, kauen: ["vendor/kamera/ziege-kau1.webp", "vendor/kamera/ziege-kau2.webp"]},
+  ziege: {b: 0.592, h: 0.48, fuss: 0.967, kauen: ["vendor/kamera/ziege-kau1.webp", "vendor/kamera/ziege-kau2.webp"]},
 };
 const KAMERA_AERMEL = {
   bademantel: {b: 512, h: 304, hand: {schieben: [0.8, 0.4], greifen: [0.84, 0.62], zuhalten: [0.85, 0.55]}},

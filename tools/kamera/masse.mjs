@@ -5,4 +5,4 @@ export const WEIT = { fluegel: 3.6, dixiklo: 4.0, solarium: 3.4, whirlpool: 3.2,
 /* kleine Dinge stehen in Wirklichkeit hoeher: Blick etwas von oben, aber nicht aufs Dach */
 export const AUGE = { diplom: .85, espresso: .95, pokal: .85, torte: 1.0, katzenklo: 1.35, gartenzwerge: .95, bierkaesten: 1.15 };
 /* Belichtung, wo die Grundhelligkeit nicht passt */
-export const HELL = { diplom: 1.6, aquarium: 1.25, torte: 1.45, pokal: 2.3, buecherwand: 2.2, dartscheibe: 2.1, whirlpool: 1.55, gemaelde: 1.7, heu: 1.6, palme: 1.7, schaufensterpuppe: 1.6, gartenzwerge: 1.6 };
+export const HELL = { diplom: 1.6, aquarium: 1.25, torte: 1.45, pokal: 2.3, buecherwand: 1.95, dartscheibe: 1.95, whirlpool: 1.55, gemaelde: 1.7, heu: 1.6, palme: 1.7, schaufensterpuppe: 1.35, gartenzwerge: 1.6 };
