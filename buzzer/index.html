@@ -20,6 +20,12 @@
      Laden die zuletzt gesehene Richtung aus dem localStorage, damit nicht erst
      das Studio-Blau aufblitzt; die gueltige kommt danach aus Firebase. -->
 <script src="../js/theme.js"></script>
+<!-- Nicht mein Koffer!: eigenes Blatt, eigene Schriften (geladen werden sie erst, wenn der Bildschirm steht) -->
+<link rel="stylesheet" href="../vendor/fonts/oswald_inter-ab9425.css">
+<link rel="stylesheet" href="../vendor/fonts/archivo_inter-373af9.css">
+<link rel="stylesheet" href="../vendor/fonts/permanent-marker_patrick-hand-ace58c.css">
+<link rel="stylesheet" href="../vendor/fonts/titan-one_caveat-cd0f39.css">
+<link rel="stylesheet" href="kof.css">
 <style>
   /* ── Design-Tokens ──────────────────────────────────────────────────────
      Dieselben Farben und Kurven wie auf der Hostseite (styles.css). Vorher
@@ -895,6 +901,9 @@
     <div id="jury-protokoll"></div>
   </div>
 
+  <!-- NICHT MEIN KOFFER!: baut buzzer/kof.js selbst auf -->
+  <div id="screen-kof" class="screen"></div>
+
   <!-- IDENTITAETER. Das Textfeld steht fest im Markup und wird nie neu gebaut:
        beim Kartenwechsel bliebe sonst die Tastatur nicht offen. -->
   <div id="screen-idt" class="screen">
@@ -1096,7 +1105,7 @@
   function logout(){
     if (!confirm('Wirklich abmelden?')) return;
     try { if (presenceRef) { presenceRef.onDisconnect().cancel(); presenceRef.remove(); } } catch {}
-    try { localStorage.removeItem('buzzAccount'); sessionStorage.removeItem('idtEntwurf'); } catch {}
+    try { localStorage.removeItem('buzzAccount'); sessionStorage.removeItem('idtEntwurf'); sessionStorage.removeItem('kofEntwurf'); } catch {}
     location.reload();
   }
 
@@ -1383,6 +1392,7 @@
     if (estActive && !estSubmitted) { showEstimate(); return; }
     if (juryDran()) { showJury(); return; }
     if (idtDran()) { showIdt(); return; }
+    if (typeof kofDran === 'function' && kofDran()) { showKof(); return; }   // buzzer/kof.js laedt danach
     // Rad drehen: nur das Team am Zug. Die anderen warten in der Lobby -
     // ein Knopf, der nichts tut, ist schlimmer als kein Knopf.
     if (myTeamSpins()) { showTpSpin(); return; }
@@ -2521,4 +2531,10 @@
       showScreen('screen-login');
     }
   })();
-</script></body></html>
+</script>
+<script src="../vendor/koffer/dinge.js"></script>
+<script src="../vendor/koffer/halle/orte.js"></script>
+<script src="../js/kof-form.js"></script>
+<script src="../js/kof-roentgen.js"></script>
+<script src="kof.js"></script>
+</body></html>

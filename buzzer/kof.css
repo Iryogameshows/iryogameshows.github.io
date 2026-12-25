@@ -1,0 +1,135 @@
+/* NICHT MEIN KOFFER! auf dem Handy (buzzer/kof.js).
+   Zwei Orte: der Zolltisch aus Blech (alles, wo man etwas tut) und die Halle bei Nacht (alles, wo man wartet).
+   Oben immer dasselbe gelbe Flughafenschild. Die Farben haengen bewusst nicht an der Design-Richtung der Show:
+   das Handy ist hier ein Ding aus der Gepaeckhalle, so wie der Beamer die Halle zeigt.
+   Kein Scrollen: alles misst sich an der sichtbaren Hoehe (--kof-h, ohne Safaris Leisten). */
+#screen-kof{
+  --gelb:#F2B632; --tinte:#16181A; --creme:#ECE7D8; --rot:#B3261E; --gruen:#1F6B45; --blech:#3A3D3F;
+  position:fixed; z-index:20; left:0; right:0; top:var(--kof-t,0px); height:var(--kof-h,100dvh); width:auto; max-width:none; gap:0; padding:0 0 env(safe-area-inset-bottom); overflow:hidden;
+  align-items:stretch; justify-content:flex-start; background-color:#1E2123; color:var(--creme); font:600 1rem/1.3 'Archivo',system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; overscroll-behavior:none; animation:none;
+}
+#screen-kof *{touch-action:none;}
+:where(#screen-kof) button{font:inherit; color:inherit; border:none; background:none; padding:0; cursor:pointer; -webkit-appearance:none; appearance:none;}
+#screen-kof button:focus-visible{outline:3px solid #fff; outline-offset:2px;}
+body:has(#screen-kof.active) #topbar{display:none !important;}
+body:has(#conn.show) #screen-kof{padding-top:34px;}
+/* Gebuerstetes Blech: gestrecktes Rauschen, kein Verlauf mit Glanzstreifen */
+#screen-kof.tisch{background-image:linear-gradient(rgba(14,15,16,.1),rgba(14,15,16,.62)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='300'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .31 0 0 0 0 .32 .9 0 0 0 0'/%3E%3C/filter%3E%3Crect width='600' height='300' fill='%2323272A'/%3E%3Crect width='600' height='300' filter='url(%23b)'/%3E%3C/svg%3E");}
+#screen-kof.halle{background:linear-gradient(rgba(10,12,15,.15) 30%,rgba(10,12,15,.72)),url(../vendor/koffer/halle/lobby.webp) 50% 100%/auto 132%;}
+
+/* ── Flughafenschild ── */
+.kof-schild{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding:7px 12px 7px 14px; background:var(--gelb); color:var(--tinte); box-shadow:0 2px 0 #8F6A12,0 6px 14px rgba(0,0,0,.4); z-index:3;}
+.kof-schild > div{min-width:0;}
+.kof-schild span{display:block; font-size:.82rem; line-height:1.2; font-weight:600;}
+.kof-schild h2{font-size:1.32rem; line-height:1.1; font-weight:800; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:balance;}
+.kof-schild time{flex:none; min-width:2.6em; padding:1px 7px 2px; background:var(--tinte); color:var(--gelb); font:700 1.55rem/1.25 'Oswald',sans-serif; text-align:center; font-variant-numeric:tabular-nums;}
+.kof-schild time:empty{display:none;} .kof-schild time.knapp{background:var(--rot); color:#fff;}
+
+/* ── Der Koffer von oben ── */
+/* --mh deckelt die Hoehe; das Blatt rechnet seine Breite daraus, sonst wuerde unten abgeschnitten statt verkleinert */
+.kof-flaeche{--mh:calc(var(--kof-h,100dvh)*.52); flex:none; position:relative; width:100%; overflow:hidden;}
+#kof-blatt{position:relative; width:min(100%,calc(var(--mh)*1.4268)); aspect-ratio:117/82; margin:0 auto; transform-origin:0 0; --gegen:1;}
+#kof-canvas{display:block; width:100%; height:100%;}
+#kof-marken{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none;}
+#kof-marken polygon{fill:none; stroke-linejoin:round; stroke-width:.9;}
+#kof-marken .wahl{stroke:#fff; stroke-dasharray:2.4 1.6; filter:drop-shadow(0 0 .8px #000);}
+#kof-marken .boese{fill:rgba(200,30,22,.3); stroke:var(--rot); stroke-width:.8;} #kof-marken .spaet{animation:kofSpaet .3s 1.4s backwards;}
+@keyframes kofSpaet{from{opacity:0;}}
+:is(.s-roentgen,.s-besitzer,.s-ergebnis,.s-debatte,.w-schredder,.w-letzte) .kof-flaeche{background:#9FC0C9; box-shadow:inset 0 0 0 3px #14171A;}
+.kof-finger{position:absolute; width:0; height:0; pointer-events:none; color:#14181C;}
+.kof-finger svg{position:absolute; width:46px; translate:-50% -50%; scale:var(--gegen); rotate:-14deg; filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff);}
+.kof-finger.eigen{color:#C01E16;} .kof-finger.eigen svg{animation:kofDruck .22s cubic-bezier(.2,1.6,.4,1);} .s-ergebnis .kof-finger.eigen svg{animation:none;}
+@keyframes kofDruck{from{scale:1.7; opacity:.2;}}
+.kof-finger.fremd svg{width:28px; opacity:.85;} .kof-finger b{position:absolute; top:13px; translate:-50% 0; padding:0 5px; background:#F6F3E9; color:var(--tinte); font-size:.75rem; line-height:1.35; font-weight:700; white-space:nowrap;}
+.kof-finger.fremd{animation:kofSpaet .3s .9s backwards;}
+.kof-lupe{position:absolute; right:8px; bottom:8px; width:46px; height:46px; display:grid; place-items:center; background:rgba(20,23,26,.86) !important; color:var(--creme) !important; border-radius:50%;} .kof-lupe svg{width:26px;}
+
+/* ── Tasten am Geraet: Blechtasten mit eingelassenen Zeichen ── */
+.kof-tasten{flex:none; display:flex; gap:7px; padding:8px 10px 0;}
+.kof-tasten button{flex:0 1 48px; min-width:44px; height:46px; display:grid; place-items:center; border-radius:4px; background:linear-gradient(#5C6164,#43484B) !important; box-shadow:0 3px 0 #1A1D1F,inset 0 1px 0 rgba(255,255,255,.22);}
+.kof-tasten svg{width:25px; height:25px;}
+.kof-tasten button:active:not(:disabled),.kof-tasten button.an{translate:0 2px; box-shadow:0 1px 0 #1A1D1F,inset 0 2px 5px rgba(0,0,0,.35);}
+.kof-tasten button:disabled{color:rgba(236,231,216,.38);}
+.kof-tasten .kof-strahl{flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center; gap:7px; background:linear-gradient(#F5C24A,#DDA021) !important; color:var(--tinte); box-shadow:0 3px 0 #7D5A0C,inset 0 1px 0 rgba(255,255,255,.5); font-size:.98rem; font-weight:800;} .kof-tasten .kof-strahl.an{background:#CFE9EE !important; box-shadow:0 1px 0 #1A1D1F,0 0 22px 4px rgba(190,232,240,.6);}
+.kof-meldung{flex:none; min-height:30px; padding:6px 14px 2px; text-align:center; font-size:.93rem; line-height:1.25; color:var(--creme);} .kof-meldung.boese{color:#FFB4A8; font-weight:700;} .kof-meldung.neu{animation:kofRuck .3s;}
+@keyframes kofRuck{25%{translate:-6px 0;} 75%{translate:6px 0;}}
+
+/* ── Die graue Wanne vom Sicherheitscheck ── */
+.kof-wanne{flex:1 1 0; min-height:0; max-height:250px; margin:2px 10px 0; padding:7px; display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); grid-auto-rows:minmax(0,1fr); gap:4px; border-radius:11px; background:linear-gradient(#8D9397,#A1A7AA 30%,#989EA1); box-shadow:inset 0 0 0 3px #B9BEC0,inset 0 0 0 4px #666C70,inset 0 9px 14px 2px rgba(20,24,28,.42),0 4px 9px rgba(0,0,0,.42);}
+.kof-wanne button{position:relative; min-width:0; min-height:0; display:grid; place-items:center; container-type:size;}
+/* Breite und Hoehe aus dem Seitenverhaeltnis: ein gestrecktes Bild misst sonst die ganze Zelle */
+.kof-wanne img{width:min(94cqw,94cqh*var(--v)); aspect-ratio:var(--v); filter:drop-shadow(1px 3px 3px rgba(10,12,14,.55)); transition:opacity .15s; pointer-events:none;}
+.kof-wanne .drin img{opacity:.13; filter:grayscale(1);} .kof-wanne .drin i{opacity:.35;}
+.kof-wanne i{position:absolute; right:0; bottom:0; padding:0 5px; background:var(--rot); color:#fff; font:700 .84rem/1.35 'Archivo',sans-serif; font-style:normal; rotate:-5deg; box-shadow:0 1px 2px rgba(0,0,0,.5);}
+#kof-geist{position:fixed; z-index:40; left:0; top:0; pointer-events:none; filter:drop-shadow(3px 12px 9px rgba(0,0,0,.55)); will-change:transform;}
+
+/* ── Der eine Weg nach vorn: ein Hebel, breit und schwer ── */
+#screen-kof .kof-hebel{flex:none; margin:10px 10px 12px; min-height:54px; padding:8px 14px; border-radius:5px; background:linear-gradient(#2C8A5B,#1F6B45); color:#fff; font-size:1.18rem; font-weight:800; box-shadow:0 4px 0 #0F3B26,inset 0 1px 0 rgba(255,255,255,.28);}
+#screen-kof .kof-hebel:active:not(:disabled){translate:0 3px; box-shadow:0 1px 0 #0F3B26;}
+#screen-kof .kof-hebel:disabled{background:#2B2F32; color:#C5C6BF; box-shadow:inset 0 0 0 2px #50565A;}
+#screen-kof .kof-neben{flex:none; margin:0 10px 12px; min-height:46px; color:var(--creme); font-size:1rem; font-weight:700; text-decoration:underline; text-underline-offset:4px;}
+
+/* ── Papier: Anhaenger und Zettel ── */
+.kof-anhaenger{flex:none; position:relative; margin:22px 18px 6px; padding:14px 18px 14px 46px; background:linear-gradient(97deg,#E3DAC0,#F0EAD7 45%,#E2D9BE); color:var(--tinte); clip-path:polygon(24px 0,100% 0,100% 100%,24px 100%,0 calc(100% - 30px),0 30px);}
+.kof-anhaenger::before{content:''; position:absolute; left:14px; top:50%; width:16px; height:16px; margin-top:-8px; border-radius:50%; background:#1D2022; box-shadow:0 0 0 4px #A98B52;}
+.kof-anhaenger label{display:block; font-size:.92rem; font-weight:700; color:#6A2A20;}
+.kof-anhaenger textarea{display:block; width:100%; margin:2px 0 4px; padding:0; border:none; border-bottom:2px solid rgba(28,42,88,.4); border-radius:0; outline:none; background:none; color:#1C2A58; resize:none; font:700 1.85rem/1.12 'Caveat',cursive; -webkit-user-select:text; user-select:text; touch-action:auto !important;}
+.kof-anhaenger textarea:focus{border-bottom-color:#1C2A58;} .kof-anhaenger textarea::placeholder{color:rgba(28,42,88,.55); opacity:1;}
+.kof-anhaenger small{font-size:.86rem; line-height:1.3; font-weight:500; display:block;} .kof-anhaenger h3{font-size:1.25rem; font-weight:800; line-height:1.15;} .kof-anhaenger p{margin-top:5px; font-size:1.05rem; line-height:1.32; font-weight:500;} .kof-anhaenger.lang p:first-child{margin-top:0;}
+.kof-zeile{flex:none; padding:8px 14px 9px; background:linear-gradient(97deg,#E3DAC0,#F0EAD7 45%,#E2D9BE); color:#1C2A58; font:700 1.32rem/1.1 'Caveat',cursive; overflow-wrap:anywhere;} .kof-zeile b{font:700 .92rem/1.2 'Archivo',sans-serif; color:#6A2A20;}
+
+/* ── Durchwinken oder Alarm: zwei Pilztasten auf Blech ── */
+.kof-wahl{flex:1 1 0; min-height:0; max-height:190px; display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px 12px 8px;}
+.kof-wahl button{min-width:0; min-height:84px; padding:8px 6px; border-radius:7px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:#fff !important; box-shadow:0 6px 0 var(--u),0 10px 14px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.3);}
+.kof-wahl .durch{--u:#0F3B26; background:linear-gradient(#2F9160,#1F6B45) !important;} .kof-wahl .alarm{--u:#5E100B; background:linear-gradient(#D23B31,#A8231B) !important;}
+.kof-wahl b{font-size:1.32rem; line-height:1.1; font-weight:800;} .kof-wahl span{font-size:.9rem; line-height:1.2;}
+.kof-wahl button:active:not(:disabled),.kof-wahl [aria-pressed="true"]{translate:0 5px; box-shadow:0 1px 0 var(--u),inset 0 3px 8px rgba(0,0,0,.35);}
+.kof-wahl [aria-pressed="true"]{outline:4px solid var(--gelb); outline-offset:0;}
+.kof-wahl button:disabled{background:#33383B !important; color:#C5C6BF !important; box-shadow:inset 0 0 0 2px #565C60;}
+@media (max-width:374px){.kof-tasten{gap:5px;} .kof-tasten .kof-strahl{gap:4px; font-size:.86rem;} .kof-tasten .kof-strahl svg{width:20px;}}
+.kof-klein{flex:none; padding:5px 14px 12px; text-align:center; text-wrap:balance; font-size:.92rem; line-height:1.3;}
+
+/* ── Urteil: Stempel auf Papier ── */
+.kof-urteil{flex:none; align-self:stretch; margin:16px 14px; padding:13px 16px 14px; display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 12px; background:linear-gradient(97deg,#E3DAC0,#F0EAD7 45%,#E2D9BE); color:var(--tinte); text-align:left;}
+.kof-urteil strong{font-size:1.4rem; line-height:1.1; font-weight:800;} .kof-urteil > b{font:700 2.2rem/1 'Oswald',sans-serif; font-variant-numeric:tabular-nums;} .kof-urteil p{grid-column:1/-1; font-size:1rem; line-height:1.3; font-weight:500;}
+.kof-urteil.gut :is(strong,b){color:var(--gruen);} .kof-urteil.schlecht :is(strong,b){color:var(--rot);} .s-ergebnis .kof-urteil{animation:kofSpaet .3s 1.4s backwards;}
+
+/* ── Leute, Verbote, Ausgabe ── */
+.kof-leute{flex:1 1 0; min-height:0; padding:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(94px,1fr)); grid-auto-rows:minmax(0,1fr); gap:8px;}
+.kof-leute button{min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px 4px; background:rgba(12,14,16,.5) !important; border-radius:4px;} .kof-leute b{max-width:100%; font-size:1.02rem; line-height:1.2; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.kof-leute .kof-steht{flex:1 1 0; min-height:0; width:auto; max-width:92%;} .kof-leute [aria-pressed="true"]{background:var(--gelb) !important; color:var(--tinte) !important;}
+.kof-verbote{flex:1 1 0; min-height:0; max-height:270px; padding:12px 12px 2px; display:grid; grid-auto-rows:minmax(0,1fr); gap:9px;}
+.kof-verbote button{min-height:0; padding:4px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--gelb) !important; color:var(--tinte) !important; text-align:left; box-shadow:0 3px 0 #8F6A12;} .kof-verbote b{font-size:1.2rem; line-height:1.1; font-weight:800;} .kof-verbote span{flex:none; font-size:.94rem;}
+.kof-verbote [aria-pressed="true"]{background:var(--rot) !important; color:#fff !important; box-shadow:0 0 0 3px #fff;}
+.kof-gross-bild{flex:none; position:relative; width:100%; aspect-ratio:117/82; max-height:calc(var(--kof-h,100dvh)*.44); display:grid; place-items:center; background:#14171A;} .kof-gross-bild canvas{height:100%; width:100%; object-fit:contain; min-height:0;} .kof-gross-bild p{padding:0 30px; text-align:center; font-size:1.15rem;} .kof-gross-bild b{position:absolute; left:10px; bottom:10px; padding:2px 10px; background:var(--gelb); color:var(--tinte); font-weight:800;}
+.kof-ausgabe{flex:1 1 0; min-height:0; padding:10px 10px 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(56px,1fr)); align-content:center; gap:8px;} @media (min-width:300px){.kof-ausgabe{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.kof-ausgabe button{position:relative; min-width:0; border:3px solid #14171A !important; background:#14171A !important;} .kof-ausgabe canvas{display:block; width:100%; height:auto;} .kof-ausgabe b{display:block; font:700 1.1rem/1.3 'Oswald',sans-serif;} .kof-ausgabe [aria-pressed="true"]{border-color:var(--gelb) !important; background:var(--gelb) !important; color:var(--tinte) !important;}
+
+/* ── Warten in der Halle ── */
+.kof-mitte{flex:1 1 0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:14px; padding:18px 18px 34px; text-align:center;} .kof-mitte.klein{padding:10px 18px 14px;}
+.kof-mitte > p{flex:none; max-width:21em; padding:8px 14px; background:rgba(12,14,16,.82); font-size:1.1rem; line-height:1.32;} .kof-gross{font-size:1.3rem !important;}
+.kof-steht{position:relative; flex:0 1 auto; min-height:0; container-type:inline-size; width:min(66vw,250px); max-height:100%;} .kof-mitte .kof-steht{width:min(66vw,250px,(var(--kof-h,100dvh) - 290px)*var(--v));} .kof-mitte.klein .kof-steht{width:min(46vw,180px,(var(--kof-h,100dvh) - 400px)*var(--v));}
+.kof-steht img{display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 8px rgba(0,0,0,.55)); pointer-events:none;}
+.kof-steht b{position:absolute; translate:-50% -50%; display:grid; place-items:center; white-space:nowrap;}
+.kof-punkte b{font:700 1.7rem/1 'Oswald',sans-serif; color:var(--gelb);}
+.kof-blaettern{flex:none; display:flex; align-items:center; justify-content:center; gap:18px; padding:0 0 26px;} .kof-blaettern button{width:62px; height:54px; display:grid; place-items:center; background:var(--gelb) !important; color:var(--tinte) !important; border-radius:4px; box-shadow:0 3px 0 #8F6A12;} .kof-blaettern svg{width:28px;} .kof-blaettern span{min-width:6.5em; text-align:center; padding:5px 8px; background:rgba(12,14,16,.82);}
+
+/* Kleine Handys (iPhone SE mit Leisten: rund 460 hoch) */
+@media (max-height:600px){
+  .kof-schild{min-height:46px; padding-block:4px;} .kof-schild h2{font-size:1.15rem;} .kof-schild span{font-size:.78rem;} .kof-schild time{font-size:1.3rem;}
+  .kof-tasten{padding-top:6px;} .kof-tasten button{height:44px;} .kof-meldung{min-height:24px; padding:3px 10px 0; font-size:.86rem;}
+  #screen-kof .kof-hebel{min-height:46px; margin:7px 10px 8px; padding-block:4px; font-size:1.08rem;} .kof-wanne{padding:5px;}
+  .kof-wahl{padding-top:10px;} .kof-wahl button{min-height:62px;} .kof-klein{padding-bottom:7px; font-size:.86rem;} .kof-zeile{padding-block:5px 6px; font-size:1.18rem;} .kof-anhaenger{margin-top:12px; padding-block:9px;} .kof-anhaenger textarea{font-size:1.5rem;} .kof-urteil{margin:10px;}
+  .kof-flaeche{--mh:calc(var(--kof-h,100dvh)*.45);} :is(.s-packen,.s-unter) .kof-flaeche{--mh:calc(var(--kof-h,100dvh) - 286px);} .kof-mitte.klein{visibility:hidden;} .kof-mitte{padding-bottom:20px;} .kof-mitte .kof-steht{width:min(60vw,220px,(var(--kof-h,100dvh) - 230px)*var(--v));} .kof-verbote{padding-top:8px; gap:6px;} .kof-verbote b{font-size:1.05rem;}
+}
+/* Quer: Koffer links, alles andere rechts daneben */
+@media (orientation:landscape) and (max-height:500px){
+  #screen-kof.active:has(.kof-flaeche,.kof-gross-bild){display:grid; grid-template-columns:auto minmax(0,1fr); grid-auto-rows:auto; align-content:start;}
+  #screen-kof .kof-schild{grid-column:1/-1;}
+  #screen-kof :is(.kof-flaeche,.kof-gross-bild){--mh:calc(var(--kof-h,100dvh) - 48px); grid-column:1; grid-row:2/span 6; height:var(--mh); max-height:none; width:min(56vw,calc(var(--mh)*1.4268));}
+  .kof-ausgabe{min-height:max-content; padding-top:6px; gap:5px;} .kof-ausgabe canvas{height:36px; object-fit:cover;}
+  #screen-kof:has(.kof-flaeche,.kof-gross-bild) > :not(.kof-schild,.kof-flaeche,.kof-gross-bild){grid-column:2;} .kof-wanne{height:37vh;} .kof-wahl{height:44vh;} .kof-wahl b{font-size:1.05rem;} .kof-verbote{height:54vh;} #screen-kof .kof-mitte.klein{display:none;}
+  .kof-tasten .kof-strahl span{display:none;} .kof-tasten .kof-strahl svg{display:block;}
+}
+@media (prefers-reduced-motion:reduce){ #screen-kof *{animation:none !important; transition:none !important;} }

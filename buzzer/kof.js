@@ -156,7 +156,7 @@ const KOF_BILD = {
   links: '<path d="M8 4 3 9l5 5"/><path d="M4 9h9a7 7 0 1 1-6.4 9.8"/>', rechts: '<path d="m16 4 5 5-5 5"/><path d="M20 9h-9a7 7 0 1 0 6.4 9.8"/>',
   vorn: '<rect x="3" y="3" width="12" height="12" fill="currentColor"/><path d="M19 9v12H9" />', hinten: '<rect x="9" y="9" width="12" height="12"/><path d="M15 5V3H3v12h2" /><rect x="3" y="3" width="8" height="8" fill="currentColor" stroke="none" opacity=".35"/>',
   raus: '<path d="M4 13v7h16v-7"/><path d="M12 15V3m-5 5 5-5 5 5"/>', auge: '<circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M12 8.4 8.6 2.6A10.8 10.8 0 0 1 15.4 2.6zM8.9 13.8 2.2 13.8A10.8 10.8 0 0 0 5.6 19.6zM15.1 13.8l6.7 0a10.8 10.8 0 0 1-3.4 5.8z" fill="currentColor" stroke="none"/>',
-  lupe: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/>',
+  zurueck: '<path d="m15 4-8 8 8 8"/>', vor: '<path d="m9 4 8 8-8 8"/>', lupe: '<circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/>',
 };
 const kofIkone = n => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${KOF_BILD[n]}</svg>`;
 const kofOrte = () => window.KOFFER_ORTE || { koffer: [] };
@@ -225,7 +225,7 @@ function kofHtml(a, sicht){
       + kofFlaeche() + `<div class="kof-tasten" role="toolbar" aria-label="Ausgewähltes Ding">
         <button data-tun="links" aria-label="Nach links drehen">${kofIkone('links')}</button><button data-tun="rechts" aria-label="Nach rechts drehen">${kofIkone('rechts')}</button>
         ${unter ? '' : `<button data-tun="ebene" aria-label="Nach vorn oder hinten">${kofIkone('vorn')}</button>`}<button data-tun="raus" aria-label="Wieder herausnehmen">${kofIkone('raus')}</button>
-        <button class="kof-strahl" id="kof-strahl" aria-label="Durchleuchten, gedrückt halten">${kofIkone('auge')}<span>Durchleuchten</span></button></div>
+        <button class="kof-strahl" id="kof-strahl" aria-label="Röntgenbild, gedrückt halten">${kofIkone('auge')}<span>Röntgen</span></button></div>
       <div class="kof-meldung" id="kof-meldung" aria-live="polite"></div>
       <div class="kof-wanne" style="--n:${n > 10 ? 6 : 5}">${a.angebot.map(x => `<button data-ding="${x.id}" aria-label="${kofEsc(kofDinge()[x.id].name)}${x.wert ? ', verboten, bringt bis ' + x.wert : ''}"><img src="${KofRoentgen.adresse(x.id, 'f', true)}" alt="" draggable="false" style="--v:${(kofDinge()[x.id].b / kofDinge()[x.id].h).toFixed(3)}">${x.wert ? `<i>${x.wert}</i>` : ''}</button>`).join('')}</div>
       <button class="kof-hebel" id="kof-knopf"></button>`;
@@ -242,7 +242,7 @@ function kofHtml(a, sicht){
   }
   if (sicht === 'ergebnis'){
     const e = a.ergebnis;
-    return kofSchild('Koffer von ' + a.wem.name, e.verboten.length ? kofDinge()[a.dinge[e.verboten[0]].id].name + ', verboten' : 'Alles erlaubt') + kofFlaeche() + kofUrteil(e);
+    return kofSchild('Koffer von ' + a.wem.name, e.verboten.length ? kofDinge()[a.dinge[e.verboten[0]].id].name + ', verboten' : 'Alles erlaubt') + kofFlaeche() + kofUrteil(e) + `<div class="kof-mitte klein">${kofKoffer(a.wem.koffer, a.wem.name)}</div>`;
   }
   if (sicht === 'wer') return kofSchild(kofDinge()[(a.dinge[a.fremd] || {}).id] ? kofDinge()[a.dinge[a.fremd].id].name + ', nicht von dir' : '', 'Wer war das?') + `<div class="kof-leute">${a.leute.map(p => `<button data-wer="${kofEsc(p.uid)}">${kofKoffer(p.koffer, '')}<b>${kofEsc(p.name)}</b></button>`).join('')}</div>`;
   if (sicht === 'debatte') return kofSchild(`Verbot ${kofNr(a.runde)} von 3`, 'Was fliegt raus?') + kofFlaeche() + `<div class="kof-verbote">${a.verbote.map(x => `<button data-stimme="${kofEsc(x.id)}"><b>${kofEsc(x.text)}</b><span>${x.trifft.length ? `kostet dich ${x.trifft.length}` : 'dir egal'}</span></button>`).join('')}</div><p class="kof-klein" id="kof-klein"></p>`;
@@ -253,16 +253,16 @@ const kofUrteil = e => `<div class="kof-urteil ${e.gut ? 'gut' : 'schlecht'}"><s
 /** Nichts zu tun: ein Stueck Flughafen in der Hand. */
 function kofSchauHtml(a){
   const ich = kofKoffer(a.ich.koffer, acc.name), punkte = `<p class="kof-punkte"><b>${a.ich.punkte}</b> Punkte${a.ich.platz ? `, Platz ${a.ich.platz} von ${a.ich.leute}` : ''}</p>`;
-  if (a.was === 'anhaenger') return kofSchild('Willkommen am Flughafen', 'Such dir einen Koffer aus') + `<div class="kof-mitte">${ich}</div><div class="kof-blaettern"><button data-koffer="-1" aria-label="Voriger Koffer">${kofIkone('links')}</button><span>${a.frei.length ? 'Tauschen' : 'Alle vergeben'}</span><button data-koffer="1" aria-label="Nächster Koffer">${kofIkone('rechts')}</button></div>`;
+  if (a.was === 'anhaenger') return kofSchild('Willkommen am Flughafen', 'Such dir einen Koffer aus') + `<div class="kof-mitte">${ich}</div><div class="kof-blaettern"><button data-koffer="-1" aria-label="Voriger Koffer">${kofIkone('zurueck')}</button><span>${a.frei.length ? 'Tauschen' : 'Alle vergeben'}</span><button data-koffer="1" aria-label="Nächster Koffer">${kofIkone('vor')}</button></div>`;
   if (a.was === 'vorschrift') return kofSchild('Ab sofort verboten', kofVerbot()) + `<div class="kof-mitte">${ich}<p>${kofK.art === 2 ? 'Pack harmlos. Den Rest erledigen deine Freunde.' : 'Einpacken geht trotzdem. Je größer, desto mehr Punkte.'}</p></div>`;
   if (a.art === 'unter') return kofSchild('Verboten: ' + kofVerbot(), 'Drin ist drin') + `<div class="kof-mitte">${kofKoffer(a.wem.koffer, a.wem.name)}<p>${kofEsc(a.wem.name)} weiß von nichts. Pokerface.</p></div><button class="kof-neben" data-tun="oeffnen">Doch etwas anderes</button>`;
   if (a.was === 'rollt') return kofSchild(`Koffer ${kofNr(a.nr)} von ${kofNr(a.von)}`, a.rolle === 'besitzer' ? 'Dein Koffer kommt!' : 'Koffer von ' + a.wem.name) + `<div class="kof-mitte">${kofKoffer(a.wem.koffer, a.wem.name)}<p>„${kofEsc(a.erklaerung)}“</p></div>`;
-  if (a.art === 'wer') return kofSchild('Koffer von ' + a.wem.name, a.ergebnis ? a.ergebnis.titel : 'Wer war das?') + `<div class="kof-mitte">${a.ergebnis ? kofUrteil(a.ergebnis) : kofKoffer(a.wem.koffer, a.wem.name) + `<p>${kofEsc(a.wem.name)} überlegt. ${a.rolle === 'unter' ? 'Schau unschuldig.' : 'Schau verdächtig, das hilft niemandem.'}</p>`}</div>`;
+  if (a.art === 'wer') return kofSchild('Koffer von ' + a.wem.name, a.ergebnis ? 'Die Auflösung' : 'Wer war das?') + (a.ergebnis ? kofUrteil(a.ergebnis) : '') + `<div class="kof-mitte${a.ergebnis ? ' klein' : ''}">${kofKoffer(a.wem.koffer, a.wem.name)}${a.ergebnis ? '' : `<p>${kofEsc(a.wem.name)} überlegt. ${a.rolle === 'unter' ? 'Schau unschuldig.' : 'Schau verdächtig, das hilft niemandem.'}</p>`}</div>`;
   if (a.was === 'stand') return kofSchild('Punktestand', a.ich.platz === 1 ? 'Du liegst vorn' : `Platz ${a.ich.platz}`) + `<div class="kof-mitte">${ich}<p class="kof-punkte"><b>${a.ich.punkte}</b> Punkte${kofNr(a.plus) ? `, ${kofVorzeichen(kofNr(a.plus))} in dieser Runde` : ''}</p></div>`;
   if (a.was === 'erklaerung') return kofSchild('Letzter Aufruf', 'Das Finale') + `<div class="kof-anhaenger lang"><p>Pack <b>sechs Dinge</b>. Jedes, das ankommt, bringt <b>150</b>.</p><p>Dreimal stimmt ihr ab, was verboten wird. Es fliegt aus <b>allen</b> Koffern.</p><p>Redet miteinander. Oder lügt.</p></div><div class="kof-mitte klein">${ich}</div>`;
   if (a.was === 'schredder' || a.was === 'letzte'){
     const n = a.dinge.length - a.raus.length, letzte = a.was === 'letzte';
-    return kofSchild(letzte ? 'Die letzte Vorschrift' : 'Ab sofort verboten', kofStr(a.verbot)) + kofFlaeche() + `<div class="kof-urteil ${a.raus.length ? 'schlecht' : 'gut'}"><strong>${a.raus.length ? `${a.raus.length} ${a.raus.length === 1 ? 'Ding' : 'Dinge'} weg` : 'Nichts verloren'}</strong>${letzte ? `<b>${kofVorzeichen(kofNr(a.plus)) || '0'}</b>` : ''}<p>${letzte ? `${n} ${n === 1 ? 'Ding ist' : 'Dinge sind'} angekommen${a.mit.length ? `, geteilt mit ${kofEsc(a.mit.join(' und '))}` : ''}.` : `${n} ${n === 1 ? 'ist' : 'sind'} noch drin.`}</p></div>`;
+    return kofSchild(letzte ? 'Die letzte Vorschrift' : 'Ab sofort verboten', kofStr(a.verbot)) + kofFlaeche() + `<div class="kof-urteil ${letzte ? (kofNr(a.plus) ? 'gut' : 'schlecht') : a.raus.length ? 'schlecht' : 'gut'}"><strong>${a.raus.length ? `${a.raus.length} ${a.raus.length === 1 ? 'Ding' : 'Dinge'} weg` : 'Nichts verloren'}</strong>${letzte ? `<b>${kofVorzeichen(kofNr(a.plus)) || '0'}</b>` : ''}<p>${letzte ? `${n} ${n === 1 ? 'Ding ist' : 'Dinge sind'} angekommen${a.mit.length ? `, geteilt mit ${kofEsc(a.mit.join(' und '))}` : ''}.` : `${n} ${n === 1 ? 'ist' : 'sind'} noch drin.`}</p></div>`;
   }
   if (a.was === 'griffauf') return kofSchild('Gepäckausgabe', a.eigen ? 'Dein eigener!' : 'Koffer von ' + a.wem.name) + `<div class="kof-mitte">${kofKoffer(a.wem.koffer, a.wem.name)}<p>${a.mit.length ? `${kofEsc(a.mit.join(' und '))} ${a.mit.length > 1 ? 'haben' : 'hat'} auch zugegriffen. Er reißt auf, ihr teilt.` : a.eigen ? 'Wenigstens weißt du, was drin ist.' : 'Den hat sonst keiner gewollt.'}</p></div>`;
   if (a.was === 'ende') return kofSchild('Der Flughafen schließt', a.ich.platz === 1 ? 'Du hast gewonnen!' : `Platz ${a.ich.platz} von ${a.ich.leute}`) + `<div class="kof-mitte">${ich}${punkte}</div>`;
