@@ -70,7 +70,7 @@ export class Puppe {
   /** der Überzieher ist herunter: Haare springen auf */
   frei(stoss = 5) { this.sitzt2 = false; const k = this.kopf; k.U.uUnter.value = 99; k.haare(true); k.auf.x = k.quillt ? .35 : .7; k.auf.z = 1; k.auf.v = stoss; }
   /** Fremde Kleidung nur unterhalb von y, darüber die eigene */
-  welle(y) { this.leib.U.uWelle.value.set(y, 1); if (this.leib2) this.leib2.U.uWelle.value.set(y, -1); }
+  welle(y) { this.leib.U.uWelle.value.set(y, 1); if (this.leib2) this.leib2.U.uWelle.value.set(y, -1); /* ganz abgestreift: gar nicht mehr zeichnen, der Shader würfe sonst jeden Punkt einzeln weg */ if (this.leib2 && this.leib2.geos && this.leib.geos) for (const n in this.leib.netze) this.leib.netze[n].visible = y > -.05 && !!this.leib.geos[n]; }
   zeig(an) { this.sichtbar = an; const a = an && this.da; this.leib.wurzel.visible = this.kopf.wurzel.visible = a; if (this.leib2) this.leib2.wurzel.visible = a && !!this.leib2.geos; if (this.kopf2 && this.sitzt2) this.kopf2.wurzel.visible = a; }
   z(o) { for (const n in o) if (this.f[n]) this.f[n].z = o[n]; return this; }
   setz(o) { for (const n in o) if (this.f[n]) this.f[n].setz(o[n]); return this; }
