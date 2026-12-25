@@ -854,6 +854,8 @@ function kofStandFuerBuehne(){
    Fotografierte Kulissen aus vendor/koffer/halle, alles Veraenderliche liegt als DOM an den
    Stellen, die KOFFER_ORTE nennt. Masse in cqw: die Buehne ist immer 16:9. */
 
+/** Volle Adresse: der Spiegel haengt das Markup ins Fenster unter mainscreen/, dort zeigte ein relativer Pfad ins Leere. */
+const KOF_HALLE = new URL('../vendor/koffer/halle/', (document.currentScript instanceof HTMLScriptElement && document.currentScript.src) || location.href).href;
 const kofOrte = () => /** @type {any} */ (window).KOFFER_ORTE || { bilder: {}, koffer: [] };
 /** @param {number} x Anteil der Breite */ const kofX = x => (x * 100).toFixed(3) + 'cqw';
 /** @param {number} y Anteil der Hoehe */ const kofY = y => (y * 56.25).toFixed(3) + 'cqw';
@@ -895,7 +897,7 @@ function kofKofferHtml(art, o, name, klasse, stil){
   if (!k) return `<div class="kof-koffer ohne ${klasse || ''}" style="left:${kofX(o.x - .05)};top:${kofY(o.y - .16)};width:10cqw;height:9cqw;${stil || ''}"><b>${escapeHtml(name)}</b></div>`;
   const b = k.meter * o.meter * 100, h = b * k.h / k.b, a = k.anhaenger;
   const schrift = a ? Math.min(a.h * h * .62, a.b * b * 1.62 / Math.max(3, name.length)) : 0;
-  return `<div class="kof-koffer ${klasse || ''}" style="left:${(o.x * 100 - k.mitte * b).toFixed(2)}cqw;top:${(o.y * 56.25 - k.fuss * h).toFixed(2)}cqw;width:${b.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;${stil || ''}"><img src="vendor/koffer/halle/${escAttr(k.datei)}" alt="">
+  return `<div class="kof-koffer ${klasse || ''}" style="left:${(o.x * 100 - k.mitte * b).toFixed(2)}cqw;top:${(o.y * 56.25 - k.fuss * h).toFixed(2)}cqw;width:${b.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;${stil || ''}"><img src="${KOF_HALLE}${escAttr(k.datei)}" alt="">
     ${a && name ? `<b style="left:${a.x * 100}%;top:${a.y * 100}%;width:${a.b * 100}%;height:${a.h * 100}%;rotate:${a.dreh}deg;color:${a.farbe};font:${schrift.toFixed(2)}cqw/1 '${a.schrift}',cursive"><span>${escapeHtml(name)}</span></b>` : ''}</div>`;
 }
 /** Alle nebeneinander auf dem Band. @param {(p:KofSpieler) => string} klasse @param {(p:KofSpieler, i:number) => string} [stil] */
@@ -925,7 +927,7 @@ function kofSchirmHtml(inhalt, kopf, fuss){
   const s = (kofOrte().bilder.spiel || {}).schirm || { x: .023, y: .06, b: .625, h: .69 };
   return `<div class="kof-schirm" style="left:${kofX(s.x)};top:${kofY(s.y)};width:${kofX(s.b)};height:${kofY(s.h)}"><div class="kof-leiste"><span>${kopf}</span><span>${fuss}</span></div><div class="kof-bild">${inhalt}</div></div>`;
 }
-/** @param {string} datei */ function kofKulisse(datei){ return `<img class="kof-kulisse" src="vendor/koffer/halle/${datei}.webp" alt="">`; }
+/** @param {string} datei */ function kofKulisse(datei){ return `<img class="kof-kulisse" src="${KOF_HALLE}${datei}.webp" alt="">`; }
 /** @param {number} n */ function kofPlus(n){ return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
 
 function kofKofferSzene(){
@@ -979,7 +981,7 @@ function kofFinaleSzene(){
 }
 function kofListeHtml(){
   const l = kofStand(), done = kofState.phase === 'done';
-  return `<div class="kof-liste${l.length > 5 ? ' zwei' : ''}" style="--z:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map((x, i) => { const p = /** @type {KofSpieler} */ (kofByUid(x.uid)), k = kofOrte().koffer[p.koffer]; return `<div style="--i:${i}"><i>${l.findIndex(y => y.punkte === x.punkte) + 1}</i>${k ? `<img src="vendor/koffer/halle/${escAttr(k.datei)}" alt="">` : '<span></span>'}<b>${escapeHtml(p.label)}</b><em>${!done && x.plus ? kofPlus(x.plus) : ''}</em><strong>${kofPlus(x.punkte).replace('+', '')}</strong></div>`; }).join('')}</div>`;
+  return `<div class="kof-liste${l.length > 5 ? ' zwei' : ''}" style="--z:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map((x, i) => { const p = /** @type {KofSpieler} */ (kofByUid(x.uid)), k = kofOrte().koffer[p.koffer]; return `<div style="--i:${i}"><i>${l.findIndex(y => y.punkte === x.punkte) + 1}</i>${k ? `<img src="${KOF_HALLE}${escAttr(k.datei)}" alt="">` : '<span></span>'}<b>${escapeHtml(p.label)}</b><em>${!done && x.plus ? kofPlus(x.plus) : ''}</em><strong>${kofPlus(x.punkte).replace('+', '')}</strong></div>`; }).join('')}</div>`;
 }
 function kofInhaltHtml(){
   const s = kofState, v = s.vorschrift;

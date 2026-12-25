@@ -1,9 +1,10 @@
-/* Nicht mein Koffer! im Ganzen, nie gegen die echte Datenbank (fbshared.js).   GPU=1 node tools/shots/kof.js [regeln|spiel3|spiel6|spiel8|handy|ziehen|layout]
+/* Nicht mein Koffer! im Ganzen, nie gegen die echte Datenbank (fbshared.js).   GPU=1 node tools/shots/kof.js [regeln|spiel3|spiel6|spiel8|drumherum|ziehen|handy|layout]
    regeln   Umrisse, Treffer, Angebote, Ringe, Punkte Fall fuer Fall, dazu tausende Abende gegen die echten Punktregeln (~25 s)
    spiel3/6/8  ganze Spiele mit 3, 6 und 8 gespielten Handys bis zum Endstand: F5 in jeder Eingabephase, Undo, Anhalten, totes
-            Handy, Verratswaechter samt Gegenprobe (je ~50 s); „spiel" macht alle drei
-   handy    jeder Handyzustand in 320, 390 und 430 Punkten Breite: nichts ragt heraus, nichts ist zu klein (~50 s)
-   ziehen   Packen mit echten Beruehrungen: ziehen, drehen, herausnehmen, durchleuchten, neu laden, tippen, aufziehen (~20 s)
+            Handy, Verratswaechter samt Gegenprobe (je ~70 s); „spiel" macht alle drei
+   drumherum  Start mit zu wenig, Editor, Dateien, Durchsagen, Film, Beenden, Rueckfall im echten Beamerfenster (~15 s)
+   handy    jeder Handyzustand in 320, 390 und 430 Punkten Breite: nichts ragt heraus, nichts ist zu klein (~65 s)
+   ziehen   Packen mit echten Beruehrungen: ziehen, drehen, herausnehmen, durchleuchten, neu laden, tippen, aufziehen; dazu WebKit wie auf dem iPhone (~25 s)
    layout   jeder Schritt im Hauptfenster, 1280x720 und 1920x1080, mit 3 bis 10 Leuten (~60 s)
    Ohne Angabe alles. Bilder: out/kof-*.png. Code 1 bei Fehlern. */
 'use strict';
@@ -321,11 +322,67 @@ async function layout(s, f) {
   for (const [name, teil] of [['kof-layout', bilder.filter(x => / 10$/.test(x[0]))], ['kof-leute', bilder.filter(x => !/ 10$/.test(x[0]))]]) { const b = await c.newPage(); await b.setViewportSize({ width: 1960, height: 300 }); await b.setContent('<body style="margin:0;background:#777;font:14px sans-serif">' + teil.map(([z, d]) => `<div style="display:inline-block;margin:3px"><img src="data:image/jpeg;base64,${d}" style="width:480px;display:block">${z}</div>`).join('')); await warte(250); await b.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true }); await b.close(); }
   check(`Hauptfenster: ${n} Bilder, 3 bis 10 Leute, 1280x720 und 1920x1080`, !schlecht, schlecht || undefined); await c.close();
 }
+
+/* ── Drumherum: Start, Editor, Durchsagen, Beamer, Beenden ── */
+async function drumherum(s, f) {
+  const c = await s.ctx({}), h = await B.host(c, s.base, '', f, 'Host'); await h.mouse.click(5, 5);
+  const a = await h.evaluate(async () => {
+    const r = {}, meld = []; window.alert = t => meld.push(t); window.runIntroThen = () => {}; let auf = 0; const op = window.openBoardPopout; window.openBoardPopout = () => { auf++; };
+    const leute = n => { allPlayers = Array.from({ length: n }, (_, i) => ({ key: 'p' + i, name: 'N' + i, avatar: '🦊', color: '#E8453C', team: i % 2 })); Object.assign(roster('kof'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true }); };
+    leute(2); startKof(); leute(11); startKof(); leute(4); kofData.vorschriften.forEach(v => { v.an = false; }); startKof(); const D = window.KOFFER_DINGE; window.KOFFER_DINGE = null; startKof(); window.KOFFER_DINGE = D;
+    r.meldungen = meld.length === 4 && !auf && !kofState.active; kofData.vorschriften.forEach(v => { v.an = true; });
+    // Editor: eigene Vorschrift aus drei Dingen, Datei hin und zurueck, kaputte Datei aendert nichts
+    renderKofEditor(); kofRegelNeu(); const i = kofData.vorschriften.length - 1; kofSetRegel(i, 'text', 'Alles vom Flohmarkt'); r.leer = !kofSpielbar(kofData.vorschriften[i]); ['wecker', 'toaster', 'gebiss'].forEach(id => kofRegelDing(i, id)); r.eigene = kofSpielbar(kofData.vorschriften[i]) && kofVerboten(kofData.vorschriften[i], 'gebiss') && !kofVerboten(kofData.vorschriften[i], 'dackel');
+    kofRegelDing(0, 'gebiss'); r.erweitert = kofVerboten(kofData.vorschriften[0], 'gebiss') && kofVerboten(kofData.vorschriften[0], 'dackel');
+    const lies = FileReader.prototype.readAsText; let gelesen = Promise.resolve(); FileReader.prototype.readAsText = function (...x) { gelesen = new Promise(ok => this.addEventListener('loadend', () => setTimeout(ok, 0))); lies.apply(this, x); };
+    const lade = async t => { const d = new DataTransfer(), e = document.createElement('input'); e.type = 'file'; d.items.add(new File([t], 'x.json')); e.files = d.files; importKof({ target: e }); await gelesen; }; const vor = JSON.stringify(kofData);
+    await lade('kaputt'); await lade('{"x":1}'); r.kaputt = JSON.stringify(kofData) === vor; await lade(vor); r.rund = JSON.stringify(kofData.vorschriften.map(v => [v.id, v.text, v.dinge || null])) === JSON.stringify(JSON.parse(vor).vorschriften.map(v => [v.id, v.text, v.dinge || null]));
+    await lade(JSON.stringify({ vorschriften: [{ id: '<b>', text: 'x' }, { id: 'eigenx', text: '<img src=x onerror=alert(1)>', dinge: ['foehn', 7] }, null], erklaerungen: ['a'.repeat(99), 5] })); r.sauber = kofData.vorschriften.length === 11 && kofData.erklaerungen.length === 1 && kofData.erklaerungen[0].length === 60 && !document.querySelector('#kof-editor img[src="x"]'); r.gespeichert = JSON.stringify(storeGetJson('kofData')) === JSON.stringify(kofData);
+    kofData = { vorschriften: KOF_VORSCHRIFTEN.map(v => ({ ...v })), erklaerungen: [] }; window.openBoardPopout = op; return r;
+  });
+  check('Start ohne genug Leute, Regeln oder Dinge: Meldung, kein leeres Fenster', a.meldungen); check('Editor: eigene Vorschrift, erweiterte Vorschrift, Datei hin und zurueck, kaputte und boesartige Datei', Object.entries(a).every(([k, v]) => v === true), a);
+  // Durchsagen: ohne Aufnahme null; mit einer erzeugten laeuft sie, verlaengert den Schritt und faellt weg, wenn der Satz nicht stimmt
+  const b = await h.evaluate(async () => {
+    const r = {}, ton = sek => { const c = new OfflineAudioContext(1, 1, 44100), q = c.createBuffer(1, 44100 * sek, 44100), d = q.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.sin(i / 20) * (i % 9000 < 5000 ? .4 : .02); return q; }; SFX.enabled || SFX.toggle(); const an = []; const alt = window.kofStimmeAn; window.kofStimmeAn = k => { an.push(k); alt(k); };
+    const op = window.openBoardPopout; window.openBoardPopout = () => {}; startKof(); kofLos(); const w = () => kofWeiter(kofState.start); w(); r.ohne = kofState.ansage === null && kofState.zeitEnde - kofState.start === 8000; kofUndo(); r.stehtNachUndo = !!kofState.steht && kofState.phase === 'intro';
+    kofStimmen.runde1 = ton(12); kofStimmen.film = ton(2); kofStimmen.letzte = ton(3); w(); r.mit = kofState.ansage && kofState.ansage.key === 'runde1' && Math.abs(kofState.ansage.dauer - 12.3) < .01 && kofState.zeitEnde - kofState.start === 13300 && an.includes('runde1'); r.huelle = (() => { const x = kofStimmhuelle('runde1'); return x.rate === 50 && Math.abs(x.werte.length - 600) < 3 && Math.max(...x.werte) <= 1; })();
+    const d = JSON.parse(document.getElementById('kof-buehne').dataset.spiel); r.daten = d.ansage.key === 'runde1'; kofState.zeiten.packen = 45; r.falscheZahl = kofAnsageKey() === ''; kofState.zeiten.packen = 60;
+    gmQuitShow(); r.beendet = !kofState.active && !kofState.timerInt && kofStimmeLaeuft === null && screenActive('menu-screen') && !resumeCurrentShow(); const schreibt = window.__fbWrites.filter(x => /kof/.test(x[1])).slice(-3).map(x => x[1]).join(); r.zu = /kopf/.test(schreibt);
+    startKof(); kofFilmStart(); r.film = kofState.phase === 'film' && kofState.filmStart === kofState.start && kofState.zeitEnde - kofState.start === 62000 && an.includes('film'); const stand = resumeCopy(kofState, ['timerInt']); kofFortsetzen(stand); r.filmNachF5 = kofState.phase === 'intro' && !kofState.zeitEnde; gmQuitShow(); window.kofStimmeAn = alt; window.openBoardPopout = op; return r;
+  });
+  check('Durchsagen, Film und Beenden', Object.values(b).every(v => v === true), b);
+  // Der Rueckfall im echten Beamerfenster: alle Bilder und Schriften kommen an
+  const w = await B.beamer(c, h, f, 'Beamer'); await h.evaluate('(' + B.AUFBAU['kof-auf'].toString() + ')()'); await h.bringToFront(); const da = await bis(() => w.evaluate(() => { const l = [...document.querySelectorAll('#kof-buehne img')]; return l.length > 3 && l.every(i => i.complete && i.naturalWidth) && document.fonts.check("700 20px 'Archivo'") && l.length; }), 9000);
+  check('Beamer spiegelt die Halle mit allen Bildern', !!da, da || await w.evaluate(() => [...document.querySelectorAll('#kof-buehne img')].filter(i => !i.naturalWidth).map(i => i.src.slice(0, 90)))); await w.screenshot({ path: path.join(OUT, 'kof-beamer.png') });
+  check('Beamer zeigt weder Einrichtung noch Editor', await h.evaluate(() => BOARD_PUBLIC_SCREENS.includes('kof-screen') && !BOARD_PUBLIC_SCREENS.includes('kof-setup-screen') && !BOARD_PUBLIC_SCREENS.includes('kof-edit-screen'))); check('Jeder Knopf im GM-Panel darf vom Gamepad kommen', await h.evaluate(() => { const l = [...new Set([...updateGamemasterKof.toString().concat(kofGmHaupt, kofGmKoffer, kofGmFehlt, kofGmControlsHtml).matchAll(/(?:opener\.|gold\([`']|grau\([`']|\$\{pfx\})(kof\w+)/g)].map(x => x[1]))]; return l.length >= 9 && l.every(x => GM_REMOTE_ALLOWED_FNS.has(x)); }));
+  await c.close();
+}
+
+/* ── Dasselbe Handy in Safaris Maschine (WebKit), hochkant und als kleines iPhone ── */
+async function safari(s, f) {
+  const { webkit } = require('playwright-core'); let br; try { br = await webkit.launch(); } catch { console.log('     WebKit fehlt (npx playwright@1.64.1 install webkit), Safari nicht geprueft'); return; }
+  for (const [name, w, h] of [['iphone', 390, 664], ['se', 320, 454]]) {
+    const c = await br.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p = await c.newPage(); p.on('pageerror', e => f.push('Safari: ' + e.message));
+    await c.route('**/firebase-database-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: DB })); await c.route('**/firebase-app-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.firebase={apps:[],initializeApp(){return {}}};' })); await c.route(/firebasedatabase\.app|firebaseio\.com|gstatic\.com\/(?!firebasejs)/, r => r.abort());
+    await p.goto(s.base + '/buzzer/', { waitUntil: 'load' });
+    // Ohne zweite Seite: das Handy schreibt sich Kopf und Auftrag selbst in seine Ersatz-Datenbank.
+    const los = z => p.evaluate(([q, r]) => { acc = { key: 'anna', name: 'Anna', avatar: '🦊', color: '#22C55E' }; const d = firebase.database(); d.ref('buzzer/kof/auftrag/anna').set({ ...q.a, round: r, ich: { koffer: 7, punkte: 1, platz: 1, leute: 3 } }); d.ref('buzzer/kof/kopf').set({ active: true, round: r, zeit: { start: Date.now(), dauer: 60 }, art: q.art || 1, wer: ['anna'], vorschrift: q.v || null, zu: false }); }, [Z[z], Date.now()]);
+    await warte(700); await los('packen'); await bis(() => p.evaluate(() => kofSicht === 'packen')); await bis(() => p.evaluate(FERTIG), 20000);
+    const m = async z => { await warte(250); const l = await p.evaluate(MESSEN); await p.screenshot({ path: path.join(OUT, `kof-safari-${name}-${z}.png`) }); return l; }, ort = sel => p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, sel);
+    for (const id of ['foehn', 'wecker']) await p.touchscreen.tap(...await ort(`[data-ding="${id}"]`));
+    await p.evaluate(() => { const b = document.querySelector('[data-ding="handtuch"]'), r = b.getBoundingClientRect(), k = document.getElementById('kof-canvas').getBoundingClientRect(), s = document.getElementById('screen-kof'), e = (t, x, y, z) => z.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y })); e('pointerdown', r.left + 20, r.top + 20, b); for (let i = 1; i < 7; i++) e('pointermove', r.left + 20 + (k.left + k.width / 2 - r.left - 20) * i / 6, r.top + 20 + (k.top + k.height / 2 - r.top - 20) * i / 6, s); e('pointerup', k.left + k.width / 2, k.top + k.height / 2, s); });
+    const d = await p.evaluate(() => kofS.dinge.map(x => x.id)), l = await m('packen'); check(`Safari ${name}: tippen und ziehen`, d.join() === 'foehn,wecker,handtuch', d);
+    await los('roentgen'); const bunt = await bis(() => p.evaluate(() => { const c = document.getElementById('kof-canvas'); if (!c || !c.width) return false; const d = c.getContext('2d').getImageData(0, c.height >> 1, c.width, 1).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] - d[i + 2] > 40) n++; return n > 20 && n; }), 6000), r = await m('roentgen'); await los('griff'); const g = await m('griff');
+    check(`Safari ${name}: Roentgenbild in Farbe, nichts ragt heraus`, bunt && !l.length && !r.length && !g.length, [bunt, ...l, ...r, ...g].slice(0, 4)); await c.close();
+  }
+  await br.close();
+}
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const s = await B.start(), f = [], t0 = Date.now();
   if (soll('regeln')) await regeln(s, f);
   for (const n of [3, 6, 8]) if (soll('spiel' + n)) await spiel(s, n, f);
-  if (soll('ziehen')) await ziehen(s, f);
+  if (soll('drumherum')) await drumherum(s, f);
+  if (soll('ziehen')) { await ziehen(s, f); await safari(s, f); }
   if (soll('handy')) await handy(s, f);
   if (soll('layout')) await layout(s, f);
   check('keine Fehler in der Konsole', !f.length, f.slice(0, 5)); await s.ende();
