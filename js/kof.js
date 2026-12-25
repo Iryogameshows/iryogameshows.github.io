@@ -304,7 +304,18 @@ function kofPhase(phase, schritt){
   kofUhrLauf();
   if (s.ansage) kofStimmeAn(s.ansage.key);
 }
-function kofStopUhr(){ const s = kofState; if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; } }
+function kofStopUhr(){ const s = kofState; kofUhrStoss = null; if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; } }
+/* Liegt der Beamer ganz ueber dem Hauptfenster, gilt es als verdeckt, und Chrome weckt seine Intervalle nach fuenf Minuten
+   nur noch einmal je Minute. Dieses Spiel laeuft aber von selbst. Ein Worker wird nicht gedrosselt: er stoesst die Uhr mit an. */
+/** @type {(() => void)|null} */ let kofUhrStoss = null;
+/** @type {Worker|null} */ let kofWecker = null;
+function kofWeckerAn(){
+  if (kofWecker) return;
+  try {
+    kofWecker = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250)'], { type: 'text/javascript' })));
+    kofWecker.onmessage = () => { if (kofUhrStoss) kofUhrStoss(); };
+  } catch { /* ohne Worker bleibt das Intervall */ }
+}
 /** @param {number} rest Sekunden, -1 = keine Uhr */
 function kofUhrZeigen(rest){
   const el = document.getElementById('kof-uhr');
@@ -329,6 +340,8 @@ function kofUhrLauf(){
     // Die Handys schicken bei null ihren letzten Stand: dem noch Zeit lassen.
     if (art) { updateGamemaster(); kofSpaeter(1.6, () => { if (s.timeUp && !s.steht) kofWeiter(start); }); } else kofWeiter(start);
   };
+  kofWeckerAn();
+  kofUhrStoss = lauf;
   s.timerInt = setInterval(lauf, 150);
   lauf();
 }
@@ -1058,7 +1071,7 @@ function renderKofEditor(){
     <div class="hint-line">Der Knopf rechts zeigt, welche Dinge dazugehören. Es braucht mindestens drei, und acht müssen harmlos bleiben.</div>
     <div class="kof-regeln">${l.map((v, i) => { const drin = Object.keys(dinge).filter(id => kofVerboten(v, id)), geht = kofSpielbar(v); return `<div class="kof-regel${v.an ? '' : ' aus'}"><label class="kof-an"><input type="checkbox" ${v.an ? 'checked' : ''} onchange="kofSetRegel(${i}, 'an', this.checked)" aria-label="Mitspielen"></label>
         <input type="text" id="kof-regel-${i}" value="${escAttr(v.text)}" maxlength="34" placeholder="Alles, was ..." oninput="kofSetRegel(${i}, 'text', this.value)">
-        <button class="btn btn-secondary btn-xs${geht ? '' : ' warnt'}" onclick="kofRegelAuf(${escJsArg(v.id)})">${drin.length} Dinge${geht ? '' : ', das geht nicht auf'}</button>
+   btn-xs${geht ? '' : ' warnt'}" onclick="kofRegelAuf(${escJsArg(v.id)})">${drin.length} Dinge${geht ? '' : ', das geht nicht auf'}</button>
         ${/^eigen/.test(v.id) ? `<button tabindex="-1" class="btn btn-danger" onclick="kofRegelWeg(${i})" title="Löschen">🗑</button>` : ''}
         ${kofOffen === v.id ? `<div class="kof-dingwahl">${Object.keys(dinge).map(id => `<button class="${drin.includes(id) ? 'an' : ''}" aria-pressed="${drin.includes(id)}" onclick="kofRegelDing(${i}, ${escJsArg(id)})"><img src="${escAttr(KofRoentgen.adresse(id, 'f', true))}" alt="" loading="lazy"><span>${escapeHtml(dinge[id].name)}</span></button>`).join('')}</div>` : ''}</div>`; }).join('')}</div>
     <div class="idt-trenner"></div><div class="editor-toolbar"><span class="pih-card-head">${e.length} Zollerklärungen</span><button class="btn btn-secondary btn-xs" onclick="kofBulkAuf()">${kofBulk ? '✕ Abbrechen' : '⇊ Mehrere einfügen'}</button></div>
@@ -1293,7 +1306,7 @@ function updateGamemasterKof(){
   .answer .text b{display:block;font-size:.78rem;opacity:.8;} .answer s{opacity:.6;}
   .answer .pts .gm-btn,.zeile .gm-btn,.kopf .gm-btn,.money .gm-btn,.fehlt .gm-btn{padding:8px 12px;min-height:36px;font-size:.78rem;}
   .fall{padding:8px 0;border-top:1px solid rgba(128,128,128,.35);font-size:.86rem;} .fall.jetzt{border:none;font-size:1rem;} .fall .answer{margin-bottom:0;padding:7px 10px;}
-  .dinge{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px;} .dinge span{padding:3px 9px;border-radius:5px;background:rgba(128,128,128,.22);} .dinge .boese{background:#A3231C;color:#fff;font-weight:700;}
+  .dinge{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px;} .dinge span{padding:3px 9px;border-radius:5px;background:rgba(128,128,128,.22);} .dinge .boese{background:#A3231C;color:#fff !important;font-weight:700;}
   .kopf,.zeile,.money,.fehlt{display:flex;align-items:center;gap:10px;} .kopf{justify-content:space-between;margin-bottom:6px;font-weight:600;} .zeile{flex-wrap:wrap;margin-top:8px;font-size:.85rem;}
   .fehlt{margin-bottom:6px;justify-content:space-between;font-size:.88rem;}
   .money{font-size:.88rem;margin-bottom:5px;} .money span{flex:1;} .money strong{color:#FFD23F;} .money.aus span{opacity:.6;} .warnt{color:#FF9A8A;font-weight:700;}
