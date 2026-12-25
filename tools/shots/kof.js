@@ -313,7 +313,7 @@ async function layout(s, f) {
     await h.setViewportSize({ width: w, height: w * 9 / 16 });
     for (const z of l) {
       await h.evaluate(k => { kofTimerWeg(); kofStopUhr(); kofBilder.clear(); window.kofLeute = k; }, leute); await h.evaluate('(' + B.AUFBAU[z].toString() + ')()'); await bis(() => h.evaluate(() => ![...document.querySelectorAll('#kof-buehne img')].some(i => !i.getAttribute('src') || !i.complete)), 6000);
-      await h.addStyleTag({ content: '.kof-buehne *{animation-duration:.01ms!important;animation-delay:0s!important}' }).catch(() => {}); await warte(60); n++;
+      await h.evaluate(() => document.getElementById('kof-buehne').getAnimations({ subtree: true }).forEach(a => a.finish())); await warte(40); n++;
       const m = await h.evaluate(BUEHNE); if (m.length) { schlecht++; console.log(`     ${w} ${leute} Leute ${z}: ` + m.slice(0, 3).join(' | ')); }
       if (leute !== 8) { if (leute === 10 || l !== alle || /^(kof|kof-debatte|kof-letzte)$/.test(z)) bilder.push([z + ' ' + leute, (await h.screenshot({ type: 'jpeg', quality: 80 })).toString('base64')]); }
     }

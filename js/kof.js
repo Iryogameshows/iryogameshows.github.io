@@ -900,7 +900,7 @@ function kofKofferHtml(art, o, name, klasse, stil){
 }
 /** Alle nebeneinander auf dem Band. @param {(p:KofSpieler) => string} klasse @param {(p:KofSpieler, i:number) => string} [stil] */
 function kofReiheHtml(klasse, stil){
-  const o = (kofOrte().bilder.lobby || {}).band || { y: .76, meter: .15, von: .04, bis: .96 }, l = kofState.players, m = l.map((/** @type {KofSpieler} */ p) => (kofOrte().koffer[p.koffer] || { meter: .6 }).meter * o.meter), luft = .008, summe = m.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) + luft * (l.length - 1), f = Math.min(1, (o.bis - o.von) / summe);
+  const o = (kofOrte().bilder.lobby || {}).band || { y: .76, meter: .15, von: .04, bis: .96 }, l = kofState.players, m = l.map((/** @type {KofSpieler} */ p) => (kofOrte().koffer[p.koffer] || { meter: .6 }).meter * o.meter), luft = .008, summe = m.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) + luft * (l.length - 1), f = Math.min(.86, (o.bis - o.von) / summe);   // darueber stiesse der Cellokasten in die Tafel
   const frei = Math.min(.035, Math.max(0, (o.bis - o.von - summe * f) / (l.length + 1)));
   let x = .5 - (summe * f + frei * (l.length - 1)) / 2;
   return l.map((/** @type {KofSpieler} */ p, /** @type {number} */ i) => { const b = m[i] * f, h = kofKofferHtml(p.koffer, { x: x + b / 2, y: o.y, meter: o.meter * f }, p.label, klasse(p), stil ? stil(p, i) : '').replace(/<\/div>$/, `<em>${escapeHtml(p.label)}</em></div>`); x += b + luft * f + frei; return h; }).join('');
@@ -939,7 +939,7 @@ function kofKofferSzene(){
   const durch = l ? l.tipps.filter((/** @type {any} */ t) => t.durch).map((/** @type {any} */ t) => escapeHtml(kofName(t.uid))) : [];
   const punkte = l ? l.punkte.filter((/** @type {any} */ x) => x.plus && (s.schritt === 'auf' || x.uid === k.wem || x.uid === k.unter)).sort((/** @type {any} */ a, /** @type {any} */ b) => b.plus - a.plus) : [];
   /** @type {string} */ let zettel = `<span>Inhalt laut ${name}</span><q>${escapeHtml(k.zensiert ? KOF_ZENSIERT : k.erklaerung)}</q>`;
-  if (s.schritt === 'auf') zettel = `<div class="kof-urteil"><strong class="${ding ? 'boese' : 'brav'}">${ding ? `${escapeHtml(kofDingName(ding.id))}, verboten` : 'Alles erlaubt'}</strong><em>${l && l.von ? `${l.getaeuscht} von ${l.von} getäuscht` : 'Niemand hat getippt'}${ding ? '' : ' · falscher Alarm zählt für ' + name}</em></div><div class="kof-plus">${punkte.map((/** @type {any} */ x) => `<b class="${x.plus < 0 ? 'minus' : ''}">${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
+  if (s.schritt === 'auf') zettel = `<div class="kof-urteil"><strong class="${ding ? 'boese' : 'brav'}">${ding ? `${escapeHtml(kofDingName(ding.id))}, verboten` : 'Alles erlaubt'}</strong><em>${l && l.von ? `${l.getaeuscht} von ${l.von} getäuscht` : 'Niemand hat getippt'}${ding ? '' : ' · falscher Alarm zählt für ' + name}</em></div><div class="kof-plus${punkte.length > 8 ? ' viele' : ''}">${punkte.map((/** @type {any} */ x) => `<b class="${x.plus < 0 ? 'minus' : ''}">${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
   if (s.schritt === 'wer') zettel = `<span>${fremd ? `${escapeHtml(kofDingName(fremd.id))}: nicht von ${name} gepackt` : ''}</span><q class="frage">${name}, wer war das?</q>`;
   if (s.schritt === 'werauf') zettel = `<div class="kof-urteil"><strong class="${k.werTipp === k.unter ? 'brav' : 'boese'}">Es war ${escapeHtml(kofName(k.unter))}</strong><em>${k.werTipp ? `${name} sagt: ${escapeHtml(kofName(k.werTipp))}.` : `${name} schweigt.`} ${k.werTipp === k.unter ? 'Erwischt!' : 'Davongekommen.'}</em></div><div class="kof-plus">${punkte.map((/** @type {any} */ x) => `<b>${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
   const auf = `Koffer ${s.nr + 1} von ${s.koffer.length}: ${name}`;
@@ -950,9 +950,10 @@ function kofKofferSzene(){
 }
 /** Zehn Schirme, je Koffer einer. @param {any[]} l @param {(i:number) => string} unter @param {(i:number) => string} marke @param {boolean} schwarz */
 function kofGitterHtml(l, unter, marke, schwarz){
-  const alle = ((kofOrte().bilder.griff || {}).plaetze || []), pl = l.length > 5 ? alle.slice(5, 10).concat(alle.slice(0, 5)).slice(0, 5).concat(alle.slice(0, l.length - 5)) : alle.slice(0, 5), ab = l.length <= 5 ? Math.floor((5 - l.length) / 2) : 0;
+  // plaetze: 0 bis 4 untere Reihe, 5 bis 9 obere. Ab sechs Koffern moeglichst gleich lange Reihen, mittig.
+  const alle = (kofOrte().bilder.griff || {}).plaetze || [], oben = l.length > 5 ? Math.ceil(l.length / 2) : 0, ab = Math.floor((5 - (oben || l.length)) / 2);
   return l.map((k, i) => {
-    const o = pl[i + ab];
+    const o = alle[i < oben ? 5 + ab + i : ab + i - oben];
     if (!o) return '';
     const p = k.wem ? kofByUid(k.wem) : null, f = /** @type {any} */ (window).KOFFER_DINGE.koffer.klein.feld;
     return `<div class="kof-mini${k.raus && k.raus.length ? ' trifft' : ''}" style="left:${kofX(o.schirm.x)};top:${kofY(o.schirm.y)};width:${kofX(o.schirm.b)};height:${kofY(o.schirm.h)};--i:${i}"><div><img src="${kofBild(k.dinge, 'roentgen', 420)}" alt="">${(k.raus || []).map((/** @type {number} */ j) => kofUmrissHtml(f, k.dinge[j], 'boese')).join('')}</div>${marke(i)}</div>
@@ -974,7 +975,7 @@ function kofFinaleSzene(){
   if (t === 'griff') fuss = '<p class="gross">Alle Koffer sehen gleich aus. Greift zu!<i id="kof-getippt"></i></p>';
   if (t === 'griffauf') fuss = '<p class="gross">Wer hat was?</p>';
   if (t === 'letzte') fuss = '<p>Eine allerletzte Vorschrift:</p>' + schild(f.verbote[0], '', 'gewaehlt');
-  return kofKulisse('griff') + kofGitterHtml(l, i => t === 'griff' ? `<b class="nummer">${i + 1}</b>` : t === 'griffauf' || t === 'letzte' ? kofGreiferHtml(greifer(i), t === 'letzte' ? f.beute : null) : `<b>${zahl(i)}</b>`, () => '', t === 'griff') + `<div class="kof-pult s-${t}">${fuss}</div>`;
+  return kofKulisse('griff') + kofGitterHtml(l, i => t === 'griff' ? '' : t === 'griffauf' || t === 'letzte' ? kofGreiferHtml(greifer(i), t === 'letzte' ? f.beute : null) : `<b>${zahl(i)}</b>`, i => t === 'griff' ? `<b class="nummer">${i + 1}</b>` : '', t === 'griff') + `<div class="kof-pult s-${t}">${fuss}</div>`;
 }
 function kofListeHtml(){
   const l = kofStand(), done = kofState.phase === 'done';
@@ -997,10 +998,12 @@ function kofInhaltHtml(){
   if (s.phase === 'finale') return kofFinaleSzene();
   if (s.phase === 'ehrung'){
     const pod = kofPodium(), z = kofEhrungZeiten(), o = kofOrte().bilder.ehrung || { podest: [], daneben: [] }, rest = s.players.filter((/** @type {KofSpieler} */ p) => !pod.some(x => x.uids.includes(p.uid)));
-    const oben = pod[0] ? pod[0].uids.map(kofName).join(' & ') : '';
+    const oben = pod[0] ? pod[0].uids.map(kofName).join(' & ') : '', schluss = kofStand().pop(), letzter = schluss && rest.find((/** @type {KofSpieler} */ p) => p.uid === schluss.uid);
+    if (letzter) rest.splice(rest.indexOf(letzter), 1);
     return kofKulisse('ehrung') + `<div class="kof-spaet" style="--t:${z[0]}s">${kofTafelHtml('ehrung', oben.length > 16 ? ['Es gewinnen', '', oben] : ['Es gewinnt', { t: oben, gold: true }], true)}</div>`
+      + (letzter && o.runde ? kofKofferHtml(letzter.koffer, { ...o.runde[0], meter: o.runde[0].meter * .8 }, letzter.label, 'daneben') : '')   // der Letzte dreht einsam seine Runden
       + rest.map((/** @type {KofSpieler} */ p, /** @type {number} */ i) => o.daneben[i] ? kofKofferHtml(p.koffer, { ...o.daneben[i], x: Math.max(.05, o.daneben[i].x), meter: o.daneben[i].meter * .8 }, p.label, 'daneben') : '').join('')
-      + pod.map((st, i) => o.podest[i] ? st.uids.map((u, j) => { const p = /** @type {KofSpieler} */ (kofByUid(u)), q = o.podest[i], m = st.uids.length; return kofKofferHtml(p.koffer, { x: q.x + (j - (m - 1) / 2) * .075, y: q.y, meter: q.meter * (m > 1 ? .72 : 1) }, p.label, 'podest', `--t:${z[i]}s`); }).join('') + `<div class="kof-podpunkte" style="left:${kofX(o.podest[i].x)};top:${kofY(o.podest[i].y + .018)};--t:${z[i]}s">${st.punkte}</div>` : '').join('');
+      + pod.map((st, i) => o.podest[i] ? st.uids.map((u, j) => { const p = /** @type {KofSpieler} */ (kofByUid(u)), q = o.podest[i], m = st.uids.length; return kofKofferHtml(p.koffer, { x: q.x + (j - (m - 1) / 2) * .075, y: q.y, meter: q.meter * (m > 1 ? .72 : 1) }, p.label, 'podest', `--t:${z[i]}s`); }).join('') + `<div class="kof-podpunkte" style="left:${kofX(o.podest[i].x)};top:${kofY(.905)};--t:${z[i]}s">${st.punkte}</div>` : '').join('');
   }
   if (s.phase === 'schau'){
     const h = s.highlights[s.hl], p = h && kofByUid(h.uid);
@@ -1050,7 +1053,7 @@ let kofBulk = false, kofOffen = '';
 function renderKofEditor(){
   const l = kofData.vorschriften, e = kofData.erklaerungen, dinge = kofDinge();
   setHtml('kof-editor', `<div class="editor-toolbar"><span class="pih-card-head">${l.filter(v => v.an).length} von ${l.length} Vorschriften an</span></div>
-    <div class="hint-line">Verboten ist alles, was daneben angehakt ist. Es braucht mindestens drei Dinge, und acht müssen harmlos bleiben.</div>
+    <div class="hint-line">Der Knopf rechts zeigt, welche Dinge dazugehören. Es braucht mindestens drei, und acht müssen harmlos bleiben.</div>
     <div class="kof-regeln">${l.map((v, i) => { const drin = Object.keys(dinge).filter(id => kofVerboten(v, id)), geht = kofSpielbar(v); return `<div class="kof-regel${v.an ? '' : ' aus'}"><label class="kof-an"><input type="checkbox" ${v.an ? 'checked' : ''} onchange="kofSetRegel(${i}, 'an', this.checked)" aria-label="Mitspielen"></label>
         <input type="text" id="kof-regel-${i}" value="${escAttr(v.text)}" maxlength="34" placeholder="Alles, was ..." oninput="kofSetRegel(${i}, 'text', this.value)">
         <button class="btn btn-secondary btn-xs${geht ? '' : ' warnt'}" onclick="kofRegelAuf(${escJsArg(v.id)})">${drin.length} Dinge${geht ? '' : ', das geht nicht auf'}</button>

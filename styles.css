@@ -10651,6 +10651,7 @@ body:has(#kof-screen#kof-screen.active) .logo svg { width: auto; height: clamp(3
 .k-auf .kof-urteil { animation: kofDa .3s calc(5.4s + var(--ab)) backwards; }
 .kof-plus { display: flex; flex-wrap: wrap; gap: .5cqw .9cqw; margin-top: .4cqw; }
 .kof-plus b { padding: .02em .5em; background: var(--gruen); color: #fff; font-size: 1.95cqw; font-weight: 700; font-variant-numeric: tabular-nums; } .kof-plus .minus { background: #5B5348; }
+.kof-plus.viele { flex-wrap: nowrap; gap: .5cqw; } .kof-plus.viele b { font-size: 1.36cqw; padding-inline: .35em; white-space: nowrap; }
 .k-auf .kof-plus { animation: kofDa .3s calc(6.6s + var(--ab)) backwards; }
 .kof-rechts { position: absolute; left: 66.6cqw; right: 1.6cqw; top: 13cqw; display: flex; flex-direction: column; align-items: flex-start; gap: .7cqw; font-size: 2cqw; }
 .kof-ruf { padding: .1em .5em; background: var(--gelb); color: var(--tinte); font-size: 2.7cqw; font-weight: 800; line-height: 1.15; }
@@ -10662,12 +10663,12 @@ body:has(#kof-screen#kof-screen.active) .logo svg { width: auto; height: clamp(3
 .kof-mini > div { position: absolute; inset: 0; } .kof-mini img { width: 100%; height: 100%; object-fit: fill; display: block; } .kof-mini img[src=""] { visibility: hidden; }
 .kof-mini .kof-umriss polygon { stroke-width: .3cqw; } .kof-mini .kof-umriss { animation-delay: calc(1.6s + var(--ab)); } .k-letzte .kof-mini .kof-umriss { animation-delay: calc(3s + var(--ab)); }
 .kof-unter { position: absolute; translate: -50% .2cqw; display: grid; justify-items: center; width: 19cqw; z-index: 2; } .kof-unter .viele { font-size: 1.15cqw; }
-.kof-unter b { padding: .04em .5em; background: rgba(12,14,16,.86); font-size: 1.55cqw; font-weight: 700; white-space: nowrap; } .kof-unter .greift { background: var(--gelb); color: var(--tinte); } .kof-unter .nummer { background: var(--gelb); color: var(--tinte); font: 700 2.4cqw/1.15 'Oswald', sans-serif; } .kof-unter .niemand { opacity: .65; }
+.kof-unter b { padding: .04em .5em; background: rgba(12,14,16,.86); font-size: 1.55cqw; font-weight: 700; white-space: nowrap; } .kof-unter .greift { background: var(--gelb); color: var(--tinte); } .kof-mini .nummer { position: absolute; left: 0; top: 0; min-width: 1.5em; text-align: center; background: var(--gelb); color: var(--tinte); font: 700 2.6cqw/1.2 'Oswald', sans-serif; } .kof-unter .niemand { opacity: .65; }
 .k-griffauf .kof-unter { animation: kofDa .4s calc(1s + var(--ab)) backwards; }
 /* Der Streifen unten ist schmal, damit die Namen unter der unteren Kofferreihe frei bleiben. */
 .kof-pult { position: absolute; left: 0; right: 0; bottom: 0; height: 5.7cqw; padding: 0 1.6cqw; display: flex; align-items: center; justify-content: center; gap: 1.3cqw; background: #101316; border-top: .25cqw solid var(--gelb); z-index: 3; } .s-debatte, .s-griff { padding-right: 11cqw; }
 .kof-pult p { flex: none; font-size: 1.85cqw; line-height: 1.2; font-weight: 700; } .kof-pult p.gross { display: flex; align-items: center; gap: 2cqw; font-size: 2.9cqw; font-weight: 800; }
-.kof-schild { padding: .35cqw 1.3cqw .4cqw; background: var(--gelb); color: var(--tinte); display: flex; align-items: baseline; gap: 1cqw; font-size: 2.15cqw; line-height: 1.15; white-space: nowrap; font-stretch: 84%; } .kof-schild b { font-weight: 800; } .kof-schild span { font-size: 1.6cqw; } .s-letzte .kof-schild, .s-schredder .gewaehlt { font-size: 2.9cqw; }
+.kof-schild { padding: .35cqw 1.3cqw .4cqw; background: var(--gelb); color: var(--tinte); display: flex; align-items: baseline; gap: 1cqw; font-size: 2.15cqw; line-height: 1.15; white-space: nowrap; font-stretch: 84%; } .kof-schild b { font-weight: 800; } .kof-schild span { font-size: 1.6cqw; } .s-letzte .kof-schild { font-size: 2.9cqw; }
 #kof-screen:has(.kof-pult) #kof-uhr { top: auto; bottom: calc(50% - min(28.125cqw, 50cqh) + .8vh); font-size: clamp(20px, 4.6vh, 52px); }
 .kof-schild.gewaehlt { background: var(--rot); color: #fff; } .kof-schild.verloren { background: #33383C; color: #B8BDBE; }
 .kof-pult #kof-getippt { display: block; padding: 0; background: none; color: var(--gelb); font-size: 1.6cqw; }
@@ -10686,7 +10687,7 @@ body:has(#kof-screen#kof-screen.active) .logo svg { width: auto; height: clamp(3
 .kof-akte h3 { font-size: 2.2cqw; font-weight: 800; color: var(--rot); line-height: 1.15; } .kof-akte p { margin: 1.2cqw 0; font-size: 3.4cqw; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; hyphens: auto; } .kof-akte p.l { font-size: 2.6cqw; } .kof-akte small { font-size: 1.75cqw; font-weight: 600; line-height: 1.3; display: block; }
 
 /* ── Einrichtung, Editor, Anleitung ── */
-.kof-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .kof-wahl .team-card { min-width: 0; } .kof-wahl .label { letter-spacing: .08em; }
+.kof-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .kof-wahl .team-card { min-width: 0; } .kof-wahl .label { letter-spacing: .08em; } .kof-wahl .team-card { padding-inline: 12px; } .kof-wahl select { padding-inline: 10px 26px; font-size: .92rem; }
 .kof-anzahl { margin: 10px 0; text-align: center; font-weight: 700; color: var(--fg); }
 .kof-zeiten { text-align: center; color: var(--fg); } .kof-zeiten summary { cursor: pointer; padding: 9px; font-weight: 600; font-size: .92rem; } .kof-zeiten > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .kof-zeiten label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; } .kof-zeiten p { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
 .kof-zeiten input { width: 100%; padding: 9px 4px; border-radius: 6px; border: 1px solid rgba(var(--fg-rgb),.22); background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: 1rem; text-align: center; }

@@ -377,12 +377,14 @@ const AUFBAU = {
     Object.assign(roster('kof'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
     if (z === 'setup-kof') { const l = allPlayers; showScreen('kof-setup-screen'); Math.random = mr; setTimeout(() => { allPlayers = l; renderRosterLobby('kof'); }, 120); return; }
     fieldSet('kof-laenge', 'normal'); localStorage.removeItem('kofKoffer');
+    // Unterwegs nicht zeichnen: jeder Schritt rechnete sonst seine Kofferbilder.
+    const zeichnen = kofRender; kofRender = () => {};
     startKof();
     const weg = () => document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay').forEach(e => e.remove());
     weg(); kofLos(); weg();
     const s = kofState, w = () => { kofWeiter(s.start); kofStopUhr(); };
     s.arten = [1, 2]; s.regeln.sort((a, b) => (b.id === 'lebt' ? 2 : b.id === 'krach' ? 1 : 0) - (a.id === 'lebt' ? 2 : a.id === 'krach' ? 1 : 0));
-    const spruch = ['Dienstkleidung, bitte nicht wecken', 'Nichts. Wirklich nichts. Weiterfahren.', 'Geschenk für meine Schwiegermutter, bitte sehr vorsichtig rütteln'];
+    const spruch = ['Dienstkleidung, bitte nicht wecken', 'Nichts. Wirklich nichts. Weiterfahren.', 'Geschenk für meine Schwiegermutter, bitte nicht rütteln'];
     /** Alle Handys geben etwas ab, jedes n-te bleibt offen. */
     const alle = offen => {
       const art = kofEingabeArt(), k = kofJetzt();
@@ -399,7 +401,7 @@ const AUFBAU = {
       });
     };
     const fertig = () => {
-      Math.random = mr; kofStopUhr();
+      Math.random = mr; kofStopUhr(); kofRender = zeichnen;
       if (kofEingabeArt()) alle(z === 'kof-wer' ? 1 : 3);
       if (/^(kof-(auf|sauber|wer|werauf|ehrung|schau|letzte|griffauf|schredder)|kof-schau-letzte|gm-kof)$/.test(z) || z === 'kof') s.start -= 60000;
       kofRender(); if (kofEingabeArt()) kofUhrZeigen(12);

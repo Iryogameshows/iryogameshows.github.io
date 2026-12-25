@@ -22,8 +22,9 @@ const KofRoentgen = (() => {
   /** @param {string} datei */
   function bild(datei){
     if (!bilder[datei]){
-      const img = new Image(), b = bilder[datei] = { img, da: false, los: Promise.resolve(false) };
-      b.los = /** @type {Promise<boolean>} */ (new Promise(ok => { img.onload = () => { b.da = true; ok(true); }; img.onerror = () => { delete bilder[datei]; ok(false); }; }));
+      const img = new Image(), b = { img, da: false, los: /** @type {Promise<boolean>} */ (Promise.resolve(false)) };
+      bilder[datei] = b;
+      b.los = new Promise(ok => { img.onload = () => { b.da = true; ok(true); }; img.onerror = () => { delete bilder[datei]; ok(false); }; });
       img.src = pfad + D().ordner + datei;
     }
     return bilder[datei];
