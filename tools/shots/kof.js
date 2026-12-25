@@ -350,7 +350,7 @@ async function drumherum(s, f) {
     // Verdecktes Fenster: das Intervall schlaeft, der Worker stoesst die Uhr trotzdem an
     w(); kofUndo(); kofAnhalten(); clearInterval(kofState.timerInt); const vorher = kofState.start; kofState.zeitEnde = Date.now() + 300; await new Promise(ok => setTimeout(ok, 1200)); r.wecker = kofState.start !== vorher;
     gmQuitShow(); r.beendet = !kofState.active && !kofState.timerInt && kofStimmeLaeuft === null && screenActive('menu-screen') && !resumeCurrentShow(); const schreibt = window.__fbWrites.filter(x => /kof/.test(x[1])).slice(-3).map(x => x[1]).join(); r.zu = /kopf/.test(schreibt);
-    startKof(); kofFilmStart(); r.film = kofState.phase === 'film' && kofState.filmStart === kofState.start && kofState.zeitEnde - kofState.start === 62000 && an.includes('film'); const stand = resumeCopy(kofState, ['timerInt']); kofFortsetzen(stand); r.filmNachF5 = kofState.phase === 'intro' && !kofState.zeitEnde; gmQuitShow(); window.kofStimmeAn = alt; window.openBoardPopout = op; return r;
+    startKof(); kofFilmStart(); r.film = kofState.phase === 'film' && kofState.filmStart === kofState.start && Math.abs(kofState.zeitEnde - kofState.start - (kofStimmen.film.duration + 3) * 1000) < 2 && an.includes('film'); const stand = resumeCopy(kofState, ['timerInt']); kofFortsetzen(stand); r.filmNachF5 = kofState.phase === 'intro' && !kofState.zeitEnde; gmQuitShow(); window.kofStimmeAn = alt; window.openBoardPopout = op; return r;
   });
   check('Durchsagen, Film und Beenden', Object.values(b).every(v => v === true), b);
   // Der Rueckfall im echten Beamerfenster: alle Bilder und Schriften kommen an
