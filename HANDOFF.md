@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-25 — In Arbeit: Spielwelten, Identitäter-Finale „Der Ringtausch“, David als Moderator, Spiel 3 (noch nichts zusammengeführt)
+
+**David:** „extra Themes für die Spiele, sowohl aufm Hostscreen, als auch auf den Handys bevor das Spiel losgeht“; „auch für Identitäter … Finalrunde mit besonderem
+Twist“, „baust du mich bitte irgendwie als Moderator ein, und bereitest Szenen vor die ich einspreche“; danach neues Spiel und neuer 3D-Stil, „evtl weg von Puppen“.
+
+- **Aufteilung:** vier Bau-Agents auf eigenen Zweigen (`arbeit/ring`, `arbeit/buehne`, `arbeit/welt`, `arbeit/kulisse`), Arbeitskopien und Absprache (`ABSPRACHE.md`)
+  im Scratchpad unter `wt/`. Drei weitere schreiben Spielideen nach `spiel3/`.
+- **Ringtausch:** Alle antworten auf dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu, wer in wem steckt. Aufgelöst wird als Kette: Eine Maske fällt,
+  darunter steckt der Nächste, bis der Ring sich schließt. Die alte Art `finale` (beide können lügen) wird Runde 3 und heißt `doppelt`.
+- **Gedeutet, nicht gefragt:** „Themes“ als Aussehen vor dem Start (Einrichtung, Beamer, Handy-Lobby), nicht als Titelmusik.
+- **Offen:** alles. Live erst nach Davids OK.
+
 ## 2026-12-25 — Live: Jury-Finale mit Davids Ansagen und Identitäter
 
 **David:** auf die Frage nach dem Live-Gang: „Ja“.
