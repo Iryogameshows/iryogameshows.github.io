@@ -105,7 +105,7 @@ const KofRoentgen = (() => {
         /* Farbbild mit Lampe: n = Neigung der Flaeche, mitgedreht */
         lampe: prog(LAGE, `varying vec2 u;uniform sampler2D b,n;uniform float a,hat;uniform vec2 w;void main(){vec4 c=texture2D(b,u);if(c.a<.003){gl_FragColor=vec4(0.);return;}vec3 f=c.rgb/c.a;if(hat>.5){vec2 m=(texture2D(n,u).rg-.5)*2.;m=vec2(w.x*m.x-w.y*m.y,w.y*m.x+w.x*m.y);float z=sqrt(max(0.,1.-dot(m,m)));const vec3 L=vec3(${LAMPE.join(',')});float i=max(0.,dot(vec3(m,z),L));vec3 q=pow(f,vec3(2.2))*(.42+1.02*i*vec3(1.05,1.,.90)+.10*z);q+=.055*pow(max(0.,dot(vec3(m,z),normalize(L+vec3(0.,0.,1.)))),24.);f=pow(clamp(q,0.,1.),vec3(1./2.2));}gl_FragColor=vec4(f*c.a,c.a)*a;}`, [...L, 'b', 'n', 'a', 'hat']),
         misch: prog(RAND, `varying vec2 u;uniform sampler2D x,e;uniform float k,s,t;${HASH}void main(){vec4 a=texture2D(x,u);if(k<=-2.){gl_FragColor=vec4(a.rgb+(h(gl_FragCoord.xy+fract(t)*vec2(131.,71.))-.5)*.016*step(.0001,t),1.);return;}vec4 b=texture2D(e,u);float q=-(u.x-.5)*s+(u.y-.5)*.16-k;
-          float li=exp(-q*q*90.)*.55+exp(-abs(q)*4.)*.22;b.rgb=min(b.rgb*(1.+li),b.aaa);vec4 c=mix(a,b,smoothstep(.0012,-.0012,q));float g=clamp(exp(-q*q/.000009)+exp(-abs(q)/.018)*.55+exp(-abs(q)/.10)*.16,0.,1.);vec3 f=1.-(1.-clamp(c.rgb,0.,1.))*(1.-clamp(exp(-q*q/.000009)+(exp(-abs(q)/.018)*.55+exp(-abs(q)/.10)*.16)*vec3(1.,.93,.78),0.,1.));gl_FragColor=vec4(f,max(c.a,g));}`, ['x', 'e', 'k', 's', 't']) };
+          float li=exp(-q*q*90.)*.55+exp(-abs(q)*4.)*.22;b.rgb=min(b.rgb*(1.+li),b.aaa);vec4 c=mix(a,b,smoothstep(.0012,-.0012,q));float g=clamp(exp(-q*q/.000009)+exp(-abs(q)/.018)*.55+exp(-abs(q)/.10)*.16,0.,1.);vec3 f=1.-(1.-clamp(c.rgb,0.,1.))*(1.-clamp(exp(-q*q/.000009)+(exp(-abs(q)/.018)*.55+exp(-abs(q)/.10)*.16)*vec3(1.,.93,.78),0.,1.));gl_FragColor=vec4(f,1.-(1.-c.a)*(1.-g));}`, ['x', 'e', 'k', 's', 't']) };
       const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-.5, -.5, .5, -.5, -.5, .5, .5, .5]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       c.addEventListener('webglcontextlost', e => { e.preventDefault(); G = false; });
       return true;
@@ -169,7 +169,7 @@ const KofRoentgen = (() => {
   function echtGl(W, H, dinge, feld, klein){
     const s = massstab(W, H, feld), sch = schale(klein), F = sch.feld, l = [...dinge].sort((a, b) => a.ebene - b.ebene);
     ziel('e', W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (textur(sch.f, 0)) { an(G.bild, {}); gl.uniform1i(G.bild.u.b, 0); gl.uniform1f(G.bild.u.a, 1); platz(G.bild, s, W, H, F[0] + F[2] / 2, F[1] + F[3] / 2, F[2], F[3], 0); }
+    if (textur(sch.f, 0)) { an(G.bild, {}); gl.uniform1i(G.bild.u.b, 0); gl.uniform1f(G.bild.u.a, 1); platz(G.bild, s, W, H, F[0] + F[2] / 2, F[1] + F[3] / 2, F[2], F[3], 0, klein ? 1 : 1.3); /* der Tisch reicht ueber das Bild hinaus: seine Buerstenstriche laufen am Rand einfach weiter */ }
     l.forEach((d, i) => {
       const q = D().dinge[d.id], f = q && datei(d.id, 'f', klein), a = d.alpha === undefined ? 1 : d.alpha;
       if (!f || !a || !textur(f, 0)) return;
