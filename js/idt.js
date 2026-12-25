@@ -1173,6 +1173,7 @@ function idtGmControlsHtml(pfx){
   if (s.phase === 'stand') b += idtRingFolgt() ? gold('idtRingAuf(true)', 'Zum Finale →') + grau('idtOhneFinale(true)', 'Ohne Finale zur Siegerehrung') : gold('idtNaechsteRunde()', 'Nächste Runde →');
   if (s.phase === 'ehrung') b += gold('idtHighlight(0,true)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
   if (s.phase === 'highlight') b += gold(`idtHighlight(${s.hl + 1},true)`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
+  b += hostMitKnopf('idt', pfx);
   if (idtUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}idtUndo()">↩ Undo</button>`;
   return b;
 }
@@ -1243,7 +1244,7 @@ function updateGamemasterIdt(){
 </style></head><body>
   ${gmHeaderHtml('Gamemaster', `Identitäter · ${phasen[s.phase]}${ende || s.phase === 'intro' || s.phase === 'film' ? '' : s.phase === 'ring' ? ' · Finale' : ` · Runde ${s.runde + 1}/${s.runden}${idtFaktor() > 1 ? ' (doppelt)' : ''}`}`)}
   <div class="gm-body">
-  <div class="gm-main">${idtGmHaupt()}</div>
+  <div class="gm-main">${hostMit() ? hostMitHaupt('idt') : idtGmHaupt()}</div>
   <div class="gm-side">
   <div class="panel">
     <div class="panel-head"><span>🏆 Wertung</span></div>

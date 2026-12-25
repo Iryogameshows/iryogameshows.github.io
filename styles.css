@@ -10921,6 +10921,8 @@ body:has(#kam-screen#kam-screen.active) :is(.logo, #iryo-hub-logo) { display: no
 /* ── Anleitung, Einrichtung, Editor ── */
 .kam-tut { --kh: 24vh; --kw: calc(24vh * 16 / 9); display: flex; justify-content: center; align-items: center; gap: 1.2vw; margin-bottom: 2.4vh; } .kam-kachel.lose { position: relative; left: auto; top: auto; flex: none; box-shadow: 0 0 0 5px #45473D, 0 0 0 7px #7F7B69; font-family: 'Konfi Schrift', sans-serif; --band: #20302F; --lcd-tinte: #1A2416; } .kam-kachel.lose.zu .kam-bild { filter: blur(1.5vh); } .kam-kachel.lose .kam-arm { z-index: 3; clip-path: inset(0 0 0 6%); } .kam-kachel.lose { overflow: hidden; }
 .kam-band:empty { display: none; }
+/* Schalter „Ich spiele mit" (js/mitspielen.js) */
+.host-mit { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0; text-align: left; line-height: 1.4; font-size: .95rem; cursor: pointer; } .host-mit input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--accent-text, currentColor); } .host-mit b { display: block; font-size: 1.05rem; }
 .kam-figuren { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; margin: 14px 0; } .kam-figuren:empty { display: none; }
 .kam-figur { display: grid; grid-template: "k n" auto "k s" auto / 58px 1fr; gap: 2px 8px; align-items: center; } .kam-figur img { grid-area: k; width: 58px; height: 58px; object-fit: contain; } .kam-figur span { font-weight: 700; } .kam-figur select { grid-area: s; min-width: 0; width: 100%; }
 .kam-hinweis { margin: 10px 0; font-size: .9rem; line-height: 1.45; text-align: center; color: var(--muted); }

@@ -785,7 +785,7 @@ function kamGmControlsHtml(pfx){
     if (s.schritt === 'stand') b += s.runde + 1 < s.runden ? gold(`kamRundeAuf(${t})`, 'Nächste Runde') : s.mitFinale ? gold(`kamFinaleAuf(${t})`, 'Zum Finale') + grau(`kamOhneFinale(${t})`, 'Ohne Finale zur Siegerehrung') : gold(`kamOhneFinale(${t})`, 'Zur Siegerehrung');
     else {
       b += gold(`kamWeiter(${t})`, /** @type {Record<string,string>} */ ({ ansage: 'Los geht’s', zug: 'Gong jetzt', wusch: 'Weiter', sprung: 'Weiter', an: 'Begehung', begehung: s.phase === 'runde' ? 'Punktestand' : s.anlauf < KAM_ANLAEUFE ? 'Nächster Anlauf' : 'Zur Siegerehrung' })[s.schritt] || 'Weiter');
-      if (s.schritt === 'zug' && s.phase === 'runde' && s.gong < s.ende) b += grau(`kamJetztAn(${t})`, 'Kamera an nach diesem Gong');
+      if (!hostMit() && s.schritt === 'zug' && s.phase === 'runde' && s.gong < s.ende) b += grau(`kamJetztAn(${t})`, 'Kamera an nach diesem Gong');
       b += grau('kamHalt()', s.haltRest >= 0 ? '▶ Weiterlaufen lassen' : '⏸ Anhalten');
     }
   }
@@ -834,7 +834,7 @@ function updateGamemasterKam(){
 </style></head><body>
   ${gmHeaderHtml('Gamemaster', `Kamera an! · ${wo}`)}
   <div class="gm-body">
-  <div class="gm-main">${kamGmHaupt()}</div>
+  <div class="gm-main">${hostMit() ? hostMitHaupt('kam') : kamGmHaupt()}</div>
   <div class="gm-side">
   <div class="panel">
     <div class="panel-head"><span>🏆 Wertung</span></div>

@@ -1313,7 +1313,7 @@ function updateGamemasterKof(){
 </style></head><body>
   ${gmHeaderHtml('Gamemaster', `Nicht mein Koffer! · ${phasen[s.phase]}${ende || ['intro', 'film', 'finale'].includes(s.phase) ? '' : ` · Runde ${s.runde + 1}/${s.arten.length}`}${s.steht ? ' · angehalten' : ''}`)}
   <div class="gm-body">
-  <div class="gm-main">${s.hinweis ? `<div class="hint-line warnt">${escapeHtml(s.hinweis)}</div>` : ''}${kofGmHaupt()}</div>
+  <div class="gm-main">${s.hinweis ? `<div class="hint-line warnt">${escapeHtml(s.hinweis)}</div>` : ''}${hostMit() ? hostMitHaupt('kof') : kofGmHaupt()}</div>
   <div class="gm-side">
   <div class="panel">
     <div class="panel-head"><span>🏆 Wertung</span></div>

@@ -1224,6 +1224,7 @@ function juryGmControlsHtml(pfx){
   if (s.phase === 'done') return zu(tournamentEndButtonHtml(pfx)
     + `<button class="gm-btn gm-gold" onclick="${pfx}gmShowScreen('jury-setup-screen')">Nochmal</button>
        <button class="gm-btn gm-gray" onclick="${pfx}gmShowScreen('menu-screen')">Zum Menü</button>`);
+  b += hostMitKnopf('jury', pfx);
   if (juryUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}juryUndo()">↩ Undo</button>`;
   if (s.phase !== 'intro') b += `<button class="gm-btn gm-gray" onclick="${pfx}juryMusikUmschalten()">🎵 Musik ${JURY_MUSIK.an ? 'aus' : 'an'}</button>`;
   return b;
@@ -1265,7 +1266,7 @@ function updateGamemasterJury(){
 </style></head><body>
   ${gmHeaderHtml('Gamemaster', `Die Jury spinnt · ${/** @type {any} */ (phasen)[s.phase]}${['done', 'ehrung', 'highlight'].includes(s.phase) ? '' : ` · ${s.finale ? 'Finale, Satz' : 'Runde'} ${s.runde + 1}/${juryRunden()}`}`)}
   <div class="gm-body">
-  <div class="gm-main">${body}</div>
+  <div class="gm-main">${hostMit() ? hostMitHaupt('jury') : body}</div>
   <div class="gm-side">
   <div class="panel">
     <div class="panel-head"><span>🏆 Wertung</span></div>
