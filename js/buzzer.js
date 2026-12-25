@@ -87,9 +87,9 @@ function lockBuzzerJoins(buzzer){
    passiert das nie. Am 2026-10-13 stand tpspin so seit dem 10.10. offen
    ("Sony hat gedreht", Team Rot kam in keiner Show mehr in die Lobby).
    Deshalb schliessen das erste Verbinden einer Lobby und jeder Spielstart
-   alle mit (seit 2026-12 auch buzzer/jury/kopf, buzzer/idt/kopf und buzzer/kof/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
+   alle mit (seit 2026-12 auch buzzer/jury/kopf, buzzer/idt/kopf, buzzer/kof/kopf und buzzer/kam/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
 const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false,
-  'jury/kopf/active': false, 'idt/kopf/active': false, 'kof/kopf/active': false, 'strahl/active': false };
+  'jury/kopf/active': false, 'idt/kopf/active': false, 'kof/kopf/active': false, 'kam/kopf/active': false, 'strahl/active': false };
 
 /* Was das erste Verbinden einer Lobby schreibt: Sperre los, offene Runden zu,
    und lobbyReset neu. An lobbyReset erkennt das Handy, dass eine neue Show
@@ -786,6 +786,8 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   'kofWeiter','kofAnhalten','kofMehrZeit','kofAndereVorschrift','kofKofferWeg','kofZensieren','kofFuerIhn','kofHostWer','kofPause','kofUndo','kofQuit',
   'idtFilmWeiter','idtRingAuf','idtOhneFinale','idtRingSchreiben','idtRingAndereFrage','idtRingSammeln','idtRingVorlesen','idtRingKarte','idtRingZuordnen','idtRingAufloesen','idtRingSchritt','idtRingEhrung',
   'idtRingZensieren','idtRingHostFuer','idtRingHostTipp',
+  // Kamera an!
+  'kamWeiter','kamHalt','kamJetztAn','kamRundeAuf','kamFinaleAuf','kamOhneFinale','kamPause','kamHighlight','kamUndo','kamQuit',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',
   /* Bis 2026-10-10 fehlten diese, obwohl ihre Knoepfe im GM-Fenster stehen:

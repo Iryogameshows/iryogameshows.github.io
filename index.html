@@ -163,6 +163,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <div class="menu-card-title">Nicht mein Koffer!</div>
       <div class="menu-card-sub">Schmuggeln, röntgen, Freunde verpfeifen</div>
     </div>
+    <div class="menu-card" onclick="showScreen('kam-setup-screen')">
+      <div class="menu-card-icon" data-game="kam"></div>
+      <div class="menu-card-title">Kamera an!</div>
+      <div class="menu-card-sub">Videocall, und bei dir steht eine Ziege</div>
+    </div>
     <div class="menu-card" onclick="showScreen('tournament-screen')">
       <div class="menu-card-icon" data-game="trophy"></div>
       <div class="menu-card-title">Turnier</div>
@@ -946,6 +951,72 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div class="kof-buehne" id="kof-buehne"></div>
 </div>
 
+<!-- KAMERA AN! - SETUP -->
+<div id="kam-setup-screen" class="screen">
+  <div class="wwds-sub">Alle sitzen im Videocall, alle Bilder sind unscharf. Schieb die Ziege durch den Bildrand zum Nachbarn, bevor der Chef „Kamera an!“ ruft.</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Runden</div>
+        <input type="number" id="kam-rounds" min="3" max="6" value="5">
+      </div>
+      <div class="team-card">
+        <div class="label">Zeit je Gong (Sek.)</div>
+        <input type="number" id="kam-t-zug" min="8" max="40" value="12">
+      </div>
+    </div>
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Finale</div>
+        <select id="kam-finale" class="tour-mode-select">
+          <option value="an">Neue Gastgeber: alle</option>
+          <option value="aus">Ohne Finale</option>
+        </select>
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="kam-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="kam-hinweis">Je Runde kommt eine Regel dazu. Fünf Runden und das Finale dauern rund 20 Minuten.</div>
+    <div class="setup-lobby" id="kam-setup-lobby"></div>
+    <div class="kam-hinweis" id="kam-anzahl"></div>
+  </div>
+  <div class="intro-slot" id="kam-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="startKam()">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="showScreen('kam-edit-screen')">Dinge und Punkte</button>
+    <button class="btn btn-secondary" onclick="showKamTutorial()">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- KAMERA AN! - EDIT -->
+<div id="kam-edit-screen" class="screen wide-editor">
+  <div class="page-title"><em>Kamera an!</em> Dinge und Punkte</div>
+  <div class="editor-layout">
+    <div class="editor-card">
+      <div id="kam-editor"></div>
+    </div>
+    <div class="editor-side">
+      <button class="btn btn-secondary" onclick="exportKam()">Exportieren</button>
+      <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importKam(event)" style="display:none;"></label>
+      <button class="btn btn-secondary" onclick="kamVorgabe()">Mitgelieferte laden</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('kam-setup-screen')">← Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- KAMERA AN! - GAME -->
+<div id="kam-screen" class="screen">
+  <div class="kam-leiste" onclick="toggleGMBar()"><b>Konfi</b><span id="kam-runde"></span><span id="kam-gong"></span><span id="kam-timer"></span></div>
+  <div class="kam-buehne" id="kam-buehne"></div>
+</div>
+
 <!-- EIGENES INTRO - EDITOR -->
 <div id="intro-edit-screen" class="screen wide-editor">
   <div class="page-title" id="intro-edit-title"><em>Eigenes Intro</em> bearbeiten</div>
@@ -1160,6 +1231,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/kof.js"></script>
 <script src="js/idt-stimme.js"></script>
 <script src="js/idt-ring.js"></script>
+<script src="js/kam-daten.js"></script>
+<script src="js/kam-regeln.js"></script>
+<script src="js/kam.js"></script>
+<script src="js/kam-anzeige.js"></script>
+<script src="js/kam-stimme.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>

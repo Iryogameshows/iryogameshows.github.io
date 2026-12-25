@@ -148,7 +148,7 @@
   var wartet = false;
   /** @param {boolean} [fertig] Schriften sind da */
   function pruefen(fertig) {
-    if (tot) return; var k = html.getAttribute('data-theme') || '', soll = ORTE[k] && eins('.screen.active') && !html.classList.contains('jury3d') ? k : ''; if (soll === key) return; if (key) ende(); if (!soll) return;
+    if (tot) return; var k = html.getAttribute('data-theme') || '', soll = ORTE[k] && eins('.screen.active') && !html.classList.contains('jury3d') && !eins('#kam-screen.active') ? k : ''; if (soll === key) return; if (key) ende(); if (!soll) return;
     if (window.Orte) { if (!window.Orte[soll]) return; if (fertig === true) return start(soll); if (wartet) return; wartet = true; var bereit = false; Promise.race([schriften().then(function () { bereit = true; }), new Promise(function (ok) { setTimeout(ok, 6000); })]).then(function () { wartet = false; pruefen(true); if (!bereit) schriften().then(function () { /* kamen zu spaet: alles noch einmal malen */ if (key) { ende(); pruefen(); } }); }); return; }
     if (laedt) return; laedt = true; var s = document.createElement('script'); s.src = new URL('../vendor/orte.js', hier).href; s.onerror = function () { aufgeben('Skript nicht geladen'); }; s.onload = function () { pruefen(); }; document.head.appendChild(s);
   }

@@ -453,6 +453,44 @@ const AUFBAU = {
     fertig();
   }).toString() + ')(' + JSON.stringify(z) + ')')])),
   'edit-kof': () => { showScreen('kof-edit-screen'); },
+  /* Kamera an!: jeder Schritt mit acht Leuten, -drei mit dem Praktikanten, -zehn mit dem vollen Raster. Feste Folge statt Zufall. Alle
+     ziehen wie der Praktikant; was von selbst weiterliefe, steht am Ende still, damit ein Bild immer dasselbe zeigt. */
+  ...Object.fromEntries(['kam', 'kam-drei', 'kam-zehn', 'kam-ansage', 'kam-zug', 'kam-warteraum', 'kam-wusch', 'kam-wusch-zehn', 'kam-sprung', 'kam-meinung', 'kam-an', 'kam-an-drei', 'kam-an-zehn', 'kam-gut', 'kam-schlimm', 'kam-unfall', 'kam-stand', 'kam-stand-zehn', 'kam-finale', 'kam-ruf', 'kam-ehrung', 'kam-schau', 'kam-ende', 'gm-kam', 'gm-kam-begehung', 'setup-kam'].map(z => [z, new Function('(' + (function (z) {
+    let n = 11; const mr = Math.random; Math.random = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+    allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Maximiliane-Alexandra', 'Hugo', 'Kai', 'Lena'].slice(0, z.endsWith('-drei') ? 3 : z.endsWith('-zehn') ? 10 : 8).map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: '#E8453C', team: i % 2 }));
+    Object.assign(roster('kam'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
+    if (z === 'setup-kam') { const l = allPlayers; showScreen('kam-setup-screen'); Math.random = mr; setTimeout(() => { allPlayers = l; renderRosterLobby('kam'); }, 120); return; }
+    fieldSet('kam-rounds', z === 'kam-ehrung' || z === 'kam-schau' || z === 'kam-ende' ? 3 : 5); fieldSet('kam-finale', 'an');
+    startKam();
+    const weg = () => document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay').forEach(e => e.remove());
+    weg(); kamLos(); weg();
+    const s = kamState, was = z.replace(/-(drei|zehn)$/, '');
+    /** Still stehen: ab Sekunde, Bewegung angehalten. */
+    const fertig = (ab, haken) => { kamWeckerWeg(); Math.random = mr; s.start -= (ab === undefined ? 50 : ab) * 1000; if (s.bis) s.bis = Date.now() + 9000; if (haken) kamDabei().forEach((p, i) => { if (i % 3 && p.key) s.eingaben[p.key] = { runde: s.round, art: 'nichts' }; }); kamRender(); kamWeckerWeg(); document.getElementById('kam-buehne').classList.add('steht'); };
+    const ziehen = () => kamDabei().forEach(p => { if (p.key) { const nb = kamNebenan(p.uid); s.eingaben[p.key] = { runde: s.round, ...kamPraktikant(s.raeume[p.uid], Object.fromEntries(Object.keys(nb).map(r => [r, s.raeume[nb[r]].map((d, i) => d ? i : -1).filter(i => i >= 0)])), { klauen: kamKlauenOffen(), tuer: kamTuerFrei(p.uid) }, id => kamDingWert(id, s.meinung, s.werte), Math.random) }; } });
+    /** Weiter bis zu einem Schritt. */
+    const bis = (phase, schritt, wenn) => { for (let i = 0; i < 900; i++) { if (s.phase === phase && s.schritt === schritt && (!wenn || wenn())) return; if (s.phase === 'intro') kamRundeAuf(); else if (s.schritt === 'stand') { if (s.runde + 1 < s.runden) kamRundeAuf(); else kamFinaleAuf(); } else { if (s.schritt === 'zug') { ziehen(); if (s.phase === 'finale' && s.gong === 3) s.eingaben[kamDabei().find(p => p.key).key] = { runde: s.round, art: 'ruf' }; } kamSchrittEnde(); } } };
+    if (was === 'kam') return fertig();
+    if (was === 'kam-ansage') { bis('runde', 'ansage'); return fertig(); }
+    if (was === 'kam-zug') { bis('runde', 'zug', () => s.runde === 1 && s.gong === 3); return fertig(50, true); }
+    if (was === 'gm-kam') { bis('runde', 'zug', () => s.runde === 2 && s.gong === 3); ziehen(); return fertig(); }
+    if (was === 'kam-warteraum') { bis('runde', 'zug', () => s.gong === 5); return fertig(1, true); }
+    if (was === 'kam-wusch') { bis('runde', 'wusch', () => s.runde === 1 && s.tuer.length && s.wege.some(w => w.art === 'klauen' && w.ergebnis === 'ok')); return fertig(1.45); }
+    if (was === 'kam-sprung') { bis('runde', 'sprung'); return fertig(.95); }
+    if (was === 'kam-meinung') { bis('runde', 'ansage', () => s.meinung); return fertig(); }
+    if (was === 'kam-an') { bis('runde', 'an', () => s.runde === 2); return fertig(); }
+    if (['kam-gut', 'kam-schlimm', 'kam-unfall', 'gm-kam-begehung'].includes(was)) { bis('runde', 'begehung', () => s.runde === 2 && s.karten.length === 3); return fertig(5.5 + 6 * Math.max(0, ['kam-gut', 'kam-schlimm', 'kam-unfall'].indexOf(was))); }
+    if (was === 'kam-stand') { bis('runde', 'stand', () => s.runde === 1); return fertig(); }
+    if (was === 'kam-finale') { bis('finale', 'ansage'); return fertig(); }
+    if (was === 'kam-ruf') { bis('finale', 'an'); return fertig(); }
+    bis('ehrung', '');
+    if (was === 'kam-ehrung') return fertig();
+    kamHighlight(0);
+    if (was === 'kam-schau') return fertig();
+    for (let i = 1; i <= s.highlights.length; i++) kamHighlight(i);
+    fertig();
+  }).toString() + ')(' + JSON.stringify(z) + ')')])),
+  'edit-kam': () => { showScreen('kam-edit-screen'); },
   tp: () => {
     const mr = Math.random; Math.random = () => 0; startTp(); Math.random = mr;
     document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());

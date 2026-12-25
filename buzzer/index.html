@@ -26,6 +26,10 @@
 <link rel="stylesheet" href="../vendor/fonts/permanent-marker_patrick-hand-ace58c.css">
 <link rel="stylesheet" href="../vendor/fonts/titan-one_caveat-cd0f39.css">
 <link rel="stylesheet" href="kof.css">
+<!-- Kamera an!: Dinge und Rechnung gemeinsam mit der Hostseite, Anzeige in kam.js. Vor dem Hauptskript, das ruft kamHStart(ref). -->
+<script src="../js/kam-daten.js?v=1"></script>
+<script src="kam.js?v=1"></script>
+<link rel="stylesheet" href="kam.css?v=1">
 <style>
   /* ── Design-Tokens ──────────────────────────────────────────────────────
      Dieselben Farben und Kurven wie auf der Hostseite (styles.css). Vorher
@@ -947,6 +951,13 @@
 
   <!-- IDENTITAETER. Das Textfeld steht fest im Markup und wird nie neu gebaut:
        beim Kartenwechsel bliebe sonst die Tastatur nicht offen. -->
+  <!-- KAMERA AN!: das eigene Zimmer zwischen den Nachbarn (kam.js, kam.css) -->
+  <div id="screen-kam" class="screen">
+    <div class="kh-lcd"><span id="kam-wo"></span><span id="kam-uhr" role="timer" aria-label="Sekunden bis zum Gong"></span><span id="kam-wenn"></span><span id="kam-zahl"></span><span id="kam-chef"></span></div>
+    <div id="kam-inhalt"></div>
+    <div id="kam-guck" role="dialog" aria-labelledby="kam-guck-h" hidden></div>
+  </div>
+
   <div id="screen-idt" class="screen">
     <div class="idt-oben"><div id="idt-uhr" role="timer" aria-label="Restzeit"></div><div id="idt-schritt"></div></div>
     <div class="idt-mitte" id="idt-mitte">
@@ -1435,6 +1446,7 @@
     if (juryDran()) { showJury(); return; }
     if (idtDran()) { showIdt(); return; }
     if (typeof kofDran === 'function' && kofDran()) { showKof(); return; }   // buzzer/kof.js laedt danach
+    if (kamDran()) { showKam(); return; }
     // Rad drehen: nur das Team am Zug. Die anderen warten in der Lobby -
     // ein Knopf, der nichts tut, ist schlimmer als kein Knopf.
     if (myTeamSpins()) { showTpSpin(); return; }
@@ -2649,6 +2661,8 @@
       refreshRoot();
     });
   }
+
+  kamHStart(ref);
 
   // ── Auto-Login aus localStorage ──
   (function(){
