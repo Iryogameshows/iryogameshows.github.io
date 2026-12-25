@@ -1,7 +1,7 @@
 /* Laeuft im Browser: rechnet je Ding Dichte-, Farb- und Lichtbild von oben (Parallelprojektion) und gibt rohe Bildpunkte heraus. */
-import { THREE, PI, V } from './form.mjs'; import * as A from './dinge1.mjs'; import * as B from './dinge2.mjs'; import { Buehne } from './buehne.mjs'; import { koffer, tisch, KB, KH, TIEF } from './koffer.mjs'; import { DINGE } from './katalog.mjs';
+import { THREE, PI, V } from './form.mjs'; import * as A from './dinge1.mjs'; import * as B from './dinge2.mjs'; import * as C3 from './dinge3.mjs'; import * as C4 from './dinge4.mjs'; import { Buehne } from './buehne.mjs'; import { koffer, tisch, KB, KH, TIEF } from './koffer.mjs'; import { DINGE } from './katalog.mjs';
 export const EINHEIT = 100 / (KB - .1); /* Koffereinheiten je 10 cm */
-const K = .5, DICHTE = 2.75, BAU = { ...A, ...B }, lager = {}; let b;
+const K = .5, DICHTE = 2.75, BAU = { ...A, ...B, ...C3, ...C4 }, lager = {}; let b;
 const hol = n => lager[n] ||= BAU[n]();
 const X = window.X = { THREE, BAU, hol, K, DICHTE, EINHEIT, DINGE };
 const vs = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', S = (f, un = {}) => new THREE.ShaderMaterial({ uniforms: { a: { value: null }, ...un }, vertexShader: vs, fragmentShader: 'precision highp float;varying vec2 u;uniform sampler2D a;' + f, depthTest: false, depthWrite: false });
