@@ -130,13 +130,15 @@ const T = {
     const { c, p, m } = await paar(s, 390, 844, 'Anna'), b = await beamer(c, p, fehler, 'wechsel');
     const da = async (x, f, t, a) => x.waitForFunction(f, a, { timeout: t || 5000 }).then(() => true, () => false), feld = () => p.evaluate(() => __fbGet('buzzer/welt'));
     const lobby = () => b.evaluate(() => { const e = document.getElementById('welt-lobby'); return !!e && getComputedStyle(e).visibility === 'visible' && Number(getComputedStyle(e).opacity) > .98; });
+    /* Die Blende haengt an der Bildrate des verdeckten Fensters: warten statt fester 1,5 s, die Dauer steht in der Ausgabe. */
+    const bald = async soll => { const t0 = Date.now(); while (Date.now() - t0 < 6000) { if (await lobby() === soll) { console.log('     Blende ' + (Date.now() - t0) + ' ms'); return true; } await b.waitForTimeout(100); } return false; };
     pruefe('Menue: keine Welt, Handy in der alten Lobby', !(await p.evaluate(() => document.documentElement.dataset.welt)) && !(await m.evaluate(() => document.documentElement.dataset.welt)) && await m.evaluate(() => screenActive('screen-lobby')));
     pruefe('Menue: am Beamer das Logo', !(await lobby()) && await b.evaluate(() => document.querySelector('#board-idle').checkVisibility()));
     await p.evaluate(() => applyTheme('K')); await p.evaluate(() => showScreen('jury-setup-screen'));
     pruefe('Einrichtung: Host in der Welt, Richtung K ruht', await p.evaluate(() => document.documentElement.dataset.welt === 'jury' && !document.documentElement.dataset.theme));
     pruefe('Beamer behaelt die Richtung K', await b.evaluate(() => document.documentElement.dataset.theme) === 'K');
     pruefe('Handy folgt ohne Neuladen', await da(m, () => document.documentElement.dataset.welt === 'jury'), await feld());
-    await b.waitForTimeout(1500); pruefe('Beamer zeigt die Lobby mit Anna', await lobby() && (await b.evaluate(() => document.querySelector('.wl-leute').textContent)).includes('Anna'), [await lobby(), await b.evaluate(() => document.querySelector('.wl-leute').textContent)]);
+    pruefe('Beamer zeigt die Lobby mit Anna', await bald(true) && await da(b, () => document.querySelector('.wl-leute').textContent.includes('Anna')) && (await b.evaluate(() => document.querySelector('.wl-leute').textContent)).includes('Anna'), [await lobby(), await b.evaluate(() => document.querySelector('.wl-leute').textContent)]);
     await p.evaluate(() => firebase.database().ref('buzzer/presence/bert').set({ name: 'Bert', account: 'bert', avatar: '🐼', color: '#22C55E', team: 1, ts: Date.now() })); pruefe('Bert erscheint live am Beamer', await da(b, () => document.querySelectorAll('.wl-p').length === 2));
     await p.evaluate(() => firebase.database().ref('buzzer/presence/anna/ts').set(Date.now() + 9e5)); await b.waitForTimeout(400); pruefe('Anna behaelt ihren Platz, wenn ihr Zeitstempel neu ist', await b.evaluate(() => document.querySelector('.wl-p b').textContent) === 'Anna');
     await p.evaluate(() => showScreen('jury-edit-screen')); await b.waitForTimeout(300); pruefe('Editor: Welt bleibt beim Host und am Beamer', await p.evaluate(() => document.documentElement.dataset.welt) === 'jury' && await lobby());
@@ -144,7 +146,7 @@ const T = {
     await p.evaluate(() => { showScreen('menu-screen'); showScreen('idt-setup-screen'); }); pruefe('Wechsel zu Identitaeter: Handy und Beamer folgen', await da(m, () => document.documentElement.dataset.welt === 'idt') && await da(b, () => !!document.querySelector('.wl[data-welt=idt] .wl-av svg.idf')));
     const eben = await m.evaluate(() => [...document.querySelectorAll('#welt-hg div')].filter(e => e.classList.contains('an')).length); await m.waitForTimeout(1300); pruefe('Handy: danach genau eine Kulissenebene', await m.evaluate(() => [...document.querySelectorAll('#welt-hg div')].filter(e => e.classList.contains('an')).length) === 1, eben);
     await p.evaluate(() => showScreen('menu-screen')); pruefe('Zurueck im Menue: alles wieder wie vorher', await p.evaluate(() => !document.documentElement.dataset.welt && document.documentElement.dataset.theme === 'K') && await da(m, () => !document.documentElement.dataset.welt && document.documentElement.dataset.theme === 'K') && (await feld()) == null, await feld());
-    await b.waitForTimeout(900); pruefe('Beamer zeigt wieder das Logo', !(await lobby()));
+    pruefe('Beamer zeigt wieder das Logo', await bald(false));
     // Start: Vorhang deckt, Welt faellt, Handy bleibt bis zur ersten Frage in der Lobby der Show
     await p.evaluate(() => { showScreen('setup-screen'); startGame(); }); await b.waitForTimeout(900);
     pruefe('Start: Host traegt wieder die Richtung, Beamer ohne Lobby', await p.evaluate(() => !document.documentElement.dataset.welt && document.documentElement.dataset.theme === 'K') && !(await lobby()) && await b.evaluate(() => !!document.querySelector('.intro-overlay')));
