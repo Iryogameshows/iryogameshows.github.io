@@ -16,6 +16,7 @@ const ROSTERS = {
   jury: { lobby: 'jury-setup-lobby', inputs: 'jury-player-inputs', screen: 'jury-setup-screen' },
   // Ohne Gaeste: jeder schreibt am eigenen Handy, das Feld dafuer gibt es bewusst nicht.
   idt: { lobby: 'idt-setup-lobby', inputs: 'idt-player-inputs', screen: 'idt-setup-screen' },
+  kof: { lobby: 'kof-setup-lobby', inputs: 'kof-player-inputs', screen: 'kof-setup-screen' },   // auch ohne Gaeste: gepackt wird am Handy
 };
 
 // Zustand pro Spiel, beim ersten Zugriff angelegt.
@@ -99,7 +100,7 @@ function renderRosterLobby(game) {
           ${teamBtns(p)}
         </div>`;
       }).join('')
-    : `<div class="pr-empty">Noch keine Spieler-Accounts angelegt — QR-Code scannen${game === 'idt' ? '' : ' oder Gäste eintragen'}</div>`;
+    : `<div class="pr-empty">Noch keine Spieler-Accounts angelegt — QR-Code scannen${game === 'idt' || game === 'kof' ? '' : ' oder Gäste eintragen'}</div>`;
 
   /* Die Aufstellung als eine Zeile. Untereinander stand bisher nur, WER
      mitspielt - wer in welchem Team ist, musste man sich aus den Knoepfen
@@ -126,6 +127,7 @@ function renderRosterLobby(game) {
       ${r.selected.size ? zufallsTeamsKnopf(game) : ''}
     </div>`;
   if (game === 'idt' && typeof renderIdtFiguren === 'function') renderIdtFiguren();   // die Figuren darunter folgen der Auswahl
+  if (game === 'kof' && typeof kofAnzahlZeigen === 'function') kofAnzahlZeigen();
 }
 
 /* Wer in einer offenen Teilnehmer-Auswahl ein Team bekommt, spielt mit.

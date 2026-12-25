@@ -1,0 +1,70 @@
+/* Formen: alles sind geschlossene, richtig herum gedrehte Koerper (sonst stimmt die Dicke im Roentgen nicht).
+   1 Einheit = 10 cm. x rechts, y im Bild oben, z zur Kamera. */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+export { THREE };
+export const PI = Math.PI, V = (x, y, z = 0) => new THREE.Vector3(x, y, z), hash = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, um = (n, a, b) => a + (b - a) * hash(n), mix = (a, b, t) => a + (b - a) * t, klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), glatt = (a, b, x) => { const t = klemm((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** Umlaufsinn pruefen: Rauminhalt muss positiv sein. */
+export function richte(g) {
+  const p = g.attributes.position, I = g.index; let v = 0; const n = I ? I.count : p.count, k = i => I ? I.getX(i) : i;
+  for (let i = 0; i < n; i += 3) { const a = k(i), b = k(i + 1), c = k(i + 2), ax = p.getX(a), ay = p.getY(a), az = p.getZ(a), bx = p.getX(b), by = p.getY(b), bz = p.getZ(b), cx = p.getX(c), cy = p.getY(c), cz = p.getZ(c); v += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx); }
+  if (v < 0) { if (I) for (let i = 0; i < n; i += 3) { const a = I.getX(i); I.setX(i, I.getX(i + 1)); I.setX(i + 1, a); } else { for (const q of Object.values(g.attributes)) for (let i = 0; i < n; i += 3) for (let j = 0; j < q.itemSize; j++) { const s = q.array[i * q.itemSize + j]; q.array[i * q.itemSize + j] = q.array[(i + 1) * q.itemSize + j]; q.array[(i + 1) * q.itemSize + j] = s; } } g.computeVertexNormals(); }
+  return g;
+}
+const rein = g => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; };
+export const eins = L => { L = L.filter(Boolean).map(rein); const mitI = L.every(g => g.index); return mergeGeometries(mitI ? L : L.map(g => g.index ? g.toNonIndexed() : g)); };
+export const lage = (g, p = [0, 0, 0], r = [0, 0, 0], s = 1) => g.applyMatrix4(new THREE.Matrix4().compose(V(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), Array.isArray(s) ? V(...s) : V(s, s, s)));
+/** Ringe aus gleich vielen Punkten zu einem Koerper; ringe zu = Schlauch in sich geschlossen (hohl). uv = (u je Ring, 0..1 rundum) */
+export function loft(ringe, { zu = false, us, kappen = true } = {}) {
+  const n = ringe[0].length, m = ringe.length, P = [], U = [], I = [], L = zu ? m + 1 : m;
+  for (let i = 0; i < L; i++) for (let j = 0; j <= n; j++) { const q = ringe[i % m][j % n]; P.push(q.x, q.y, q.z); U.push(us ? us[i % m] : i / (m - 1), j / n); }
+  for (let i = 0; i < L - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  if (!zu && kappen) for (const e of [0, m - 1]) { const c = V(0, 0, 0), b = P.length / 3; ringe[e].forEach(q => c.add(q)); c.multiplyScalar(1 / n); for (let j = 0; j <= n; j++) { const q = ringe[e][j % n]; P.push(q.x, q.y, q.z); U.push(us ? us[e] : e ? 1 : 0, j / n); } P.push(c.x, c.y, c.z); U.push(us ? us[e] : e ? 1 : 0, 0); for (let j = 0; j < n; j++) e ? I.push(b + j, b + n + 1, b + j + 1) : I.push(b + j, b + j + 1, b + n + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+  /* Naht: Normalen am Anfang und Ende des Umlaufs mitteln */ const N = g.attributes.normal; for (let i = 0; i < L; i++) { const a = i * (n + 1), b = a + n, v = V(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); }
+  if (zu) for (let j = 0; j <= n; j++) { const a = j, b = m * (n + 1) + j, v = V(N.getX(a) + N.getX(b), N.getY(a) + N.getY(b), N.getZ(a) + N.getZ(b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); }
+  return richte(g);
+}
+/** Schlauch entlang von Punkten. r Zahl oder f(t). versatz im Rahmen (fuer Adern), rund = halbkugelige Enden. */
+export function rohr(pts, r = .05, { n = 0, rad = 12, rund = true, versatz, weich = .5, zu = false, flach } = {}) {
+  const k = new THREE.CatmullRomCurve3(pts.map(p => Array.isArray(p) ? V(...p) : p), zu, 'catmullrom', weich); k.arcLengthDivisions = Math.max(200, pts.length * 12); const len = k.getLength(), R = typeof r === 'function' ? r : () => r; n = n || Math.max(6, Math.min(1600, Math.round(len / Math.max(.03, R(.5) * .7)))); const Q = k.getSpacedPoints(n), T = Q.map((q, i) => Q[Math.min(n, i + 1)].clone().sub(Q[Math.max(0, i - 1)]).normalize());
+  if (zu) { T[0] = T[n] = Q[1].clone().sub(Q[n - 1]).normalize(); }
+  let N = Math.abs(T[0].z) < .9 ? V(0, 0, 1) : V(0, 1, 0); N.sub(T[0].clone().multiplyScalar(N.dot(T[0]))).normalize(); const ringe = [], us = [], q = new THREE.Quaternion();
+  const ring = (c, N, B, a, t) => { const o = versatz ? c.clone().addScaledVector(N, versatz[0]).addScaledVector(B, versatz[1]) : c; return Array.from({ length: rad }, (_, j) => { const w = j / rad * 2 * PI; return o.clone().addScaledVector(N, Math.cos(w) * a * (flach || 1)).addScaledVector(B, Math.sin(w) * a); }); };
+  for (let i = 0; i <= n; i++) { if (i) { q.setFromUnitVectors(T[i - 1], T[i]); N.applyQuaternion(q); N.sub(T[i].clone().multiplyScalar(N.dot(T[i]))).normalize(); } const B = T[i].clone().cross(N), t = i / n, a = R(t);
+    if (zu && i === n) break;
+    if (!i && rund && !zu) for (const w of [80, 55, 28]) { ringe.push(ring(Q[0].clone().addScaledVector(T[0], -a * Math.sin(w * PI / 180)), N, B, a * Math.cos(w * PI / 180), 0)); us.push(0); }
+    ringe.push(ring(Q[i], N, B, a, t)); us.push(t * len);
+    if (i === n && rund && !zu) for (const w of [28, 55, 80]) { ringe.push(ring(Q[n].clone().addScaledVector(T[n], a * Math.sin(w * PI / 180)), N, B, a * Math.cos(w * PI / 180), 1)); us.push(len); } }
+  const g = loft(ringe, { us, zu }); g.userData = { len, Q, T }; return g;
+}
+/** Drehkoerper um die z-Achse aus [r, z]; Anfang und Ende auf der Achse oder geschlossener Umriss (hohl). */
+export function dreh(profil, seg = 48, fein = 0) { let p = profil; if (fein) { const k = new THREE.CatmullRomCurve3(p.map(q => V(q[0], q[1])), false, 'catmullrom', .5); p = k.getPoints(fein).map(q => [Math.max(0, q.x), q.y]); } const g = new THREE.LatheGeometry(p.map(q => new THREE.Vector2(q[0], q[1])), seg); g.rotateX(PI / 2); return richte(g); }
+/** Kantige Drehkoerper: Kanten doppelt, damit sie hart bleiben */
+export const hart = (profil, seg = 48) => eins(profil.slice(0, -1).map((p, i) => { const g = new THREE.LatheGeometry([new THREE.Vector2(...p), new THREE.Vector2(...profil[i + 1])], seg); g.rotateX(PI / 2); return g; }).map(g => g));
+export const kugel = (r, p = [0, 0, 0], s = 1, n = 24) => richte(lage(new THREE.SphereGeometry(r, n, Math.round(n * .7)), p, [0, 0, 0], s));
+export const walze = (r, h, p = [0, 0, 0], rot = [0, 0, 0], r2 = r, seg = 24) => lage(new THREE.CylinderGeometry(r2, r, h, seg).rotateX(PI / 2), p, rot);
+/** Kasten mit runden Kanten */
+export function kasten(w, h, t, r = .05, p = [0, 0, 0], rot = [0, 0, 0], sg = 4) { const g = new THREE.BoxGeometry(1, 1, 1, sg * 2 + 1, sg * 2 + 1, sg * 2 + 1), P = g.attributes.position, N = g.attributes.normal, H = [w / 2, h / 2, t / 2]; r = Math.min(r, ...H); const a = new Float32Array(3); for (let i = 0; i < P.count; i++) { const e = [P.getX(i), P.getY(i), P.getZ(i)], q = [], d = []; for (let j = 0; j < 3; j++) { const k = Math.round((e[j] + .5) * (sg * 2 + 1)), s = k <= sg ? -1 : 1, w = (k <= sg ? sg - k : k - sg - 1) / sg; q[j] = s * (H[j] - r); d[j] = s * Math.tan(w * PI / 4); } const l = Math.hypot(...d) || 1; for (let j = 0; j < 3; j++) a[j] = d[j] / l; if (Math.hypot(...d) < 1e-6) { a[0] = N.getX(i); a[1] = N.getY(i); a[2] = N.getZ(i); } P.setXYZ(i, q[0] + a[0] * r, q[1] + a[1] * r, q[2] + a[2] * r); N.setXYZ(i, a[0], a[1], a[2]); } return lage(richte(g), p, rot); }
+export const zieh = (shape, d, { f = 0, seg = 12 } = {}) => richte(new THREE.ExtrudeGeometry(shape, { depth: d - 2 * f, bevelEnabled: f > 0, bevelThickness: f, bevelSize: f, bevelOffset: -f, bevelSegments: 2, curveSegments: seg }).translate(0, 0, f));
+export function zahnrad(r, z, loecher = 5, d = .03, nabe = .18) { const s = new THREE.Shape(), k = r * .11; for (let i = 0; i < z; i++) for (const [w, q] of [[0, r - k], [.18, r + k * .2], [.3, r + k], [.52, r + k], [.64, r + k * .2], [.82, r - k]]) { const a = (i + w) / z * 2 * PI, x = Math.cos(a) * q, y = Math.sin(a) * q; i || w ? s.lineTo(x, y) : s.moveTo(x, y); } for (let i = 0; i < loecher; i++) { const a = i / loecher * 2 * PI, b = a + 2 * PI / loecher - .3, h = new THREE.Path(), ri = r * .32, ra = r * .74; h.absarc(0, 0, ra, a, b, false); h.absarc(0, 0, ri, b - .12, a + .12, true); s.holes.push(h); } return zieh(s, d, { seg: 10 }); }
+
+/* ---- Abstandsfelder ---- */
+export const smin = (a, b, k) => { const h = klemm(.5 + .5 * (b - a) / k); return b + (a - b) * h - k * h * (1 - h); }, smax = (a, b, k) => -smin(-a, -b, k);
+export const kegel = (a, b, r1, r2, fz = 1) => { const bx = b[0] - a[0], by = b[1] - a[1], bz = b[2] - a[2], l = bx * bx + by * by + bz * bz; return (x, y, z) => { const px = x - a[0], py = y - a[1], pz = z - a[2], t = klemm((px * bx + py * by + pz * bz) / l), dx = px - bx * t, dy = py - by * t, dz = (pz - bz * t) / fz; return (Math.sqrt(dx * dx + dy * dy + dz * dz) - r1 - (r2 - r1) * t) * Math.min(1, fz); }; };
+export const ei = (c, r, rot) => { let m = null; if (rot) m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...rot)).invert().elements; const [a, b, d] = r; return (x, y, z) => { x -= c[0]; y -= c[1]; z -= c[2]; if (m) { const X = m[0] * x + m[4] * y + m[8] * z, Y = m[1] * x + m[5] * y + m[9] * z; z = m[2] * x + m[6] * y + m[10] * z; x = X; y = Y; } const k0 = Math.sqrt((x / a) ** 2 + (y / b) ** 2 + (z / d) ** 2), k1 = Math.sqrt((x / a / a) ** 2 + (y / b / b) ** 2 + (z / d / d) ** 2); return k1 < 1e-9 ? -Math.min(a, b, d) : k0 * (k0 - 1) / k1; }; };
+/** Weiche Vereinigung: [[feld, k], ...] */
+export const weich = L => (x, y, z) => { let d = L[0][0](x, y, z); for (let i = 1; i < L.length; i++) d = smin(d, L[i][0](x, y, z), L[i][1]); return d; };
+/** Abstandsfeld -> Netz (Surface Nets, Bloecke ohne Oberflaeche werden uebersprungen, Punkte nachgezogen). */
+export function netz(f, lo, hi, h = .03, { nach = 2 } = {}) {
+  const n = [0, 1, 2].map(i => Math.ceil((hi[i] - lo[i]) / h) + 1), [nx, ny, nz] = n, W = new Float32Array(nx * ny * nz), id = (i, j, k) => i + nx * (j + ny * k), B = 8, weit = B * h * .87 * 1.25 + h;
+  for (let k = 0; k < nz; k += B) for (let j = 0; j < ny; j += B) for (let i = 0; i < nx; i += B) { const d = f(lo[0] + (i + 3.5) * h, lo[1] + (j + 3.5) * h, lo[2] + (k + 3.5) * h), leer = Math.abs(d) > weit; for (let c = k; c < Math.min(nz, k + B); c++) for (let b = j; b < Math.min(ny, j + B); b++) for (let a = i; a < Math.min(nx, i + B); a++) W[id(a, b, c)] = leer ? d : f(lo[0] + a * h, lo[1] + b * h, lo[2] + c * h); }
+  const E = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [], ecken = []; for (let c = 0; c < 8; c++) ecken.push([c & 1, c >> 1 & 1, c >> 2 & 1]); const kanten = []; for (let a = 0; a < 8; a++) for (const s of [1, 2, 4]) if (!(a & s)) kanten.push([a, a | s]);
+  for (let k = 0; k < nz - 1; k++) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) { let m = 0; const v = []; for (let c = 0; c < 8; c++) { v[c] = W[id(i + ecken[c][0], j + ecken[c][1], k + ecken[c][2])]; if (v[c] < 0) m |= 1 << c; } if (!m || m === 255) continue; let x = 0, y = 0, z = 0, q = 0; for (const [a, b] of kanten) if ((m >> a & 1) !== (m >> b & 1)) { const t = v[a] / (v[a] - v[b]); x += mix(ecken[a][0], ecken[b][0], t); y += mix(ecken[a][1], ecken[b][1], t); z += mix(ecken[a][2], ecken[b][2], t); q++; } E[id(i, j, k)] = P.length / 3; P.push(lo[0] + (i + x / q) * h, lo[1] + (j + y / q) * h, lo[2] + (k + z / q) * h); }
+  for (let k = 1; k < nz - 1; k++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const a = W[id(i, j, k)] < 0; for (const [d, u, w] of [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]]]) { const b = W[id(i + d[0], j + d[1], k + d[2])] < 0; if (a === b) continue; const q = [E[id(i, j, k)], E[id(i - u[0], j - u[1], k - u[2])], E[id(i - u[0] - w[0], j - u[1] - w[1], k - u[2] - w[2])], E[id(i - w[0], j - w[1], k - w[2])]]; if (q.some(e => e < 0)) continue; a ? I.push(q[0], q[1], q[2], q[0], q[2], q[3]) : I.push(q[0], q[2], q[1], q[0], q[3], q[2]); } }
+  const N = new Float32Array(P.length), e = h * .4; for (let i = 0; i < P.length; i += 3) { let gx, gy, gz; for (let s = 0; s <= nach; s++) { const x = P[i], y = P[i + 1], z = P[i + 2]; gx = f(x + e, y, z) - f(x - e, y, z); gy = f(x, y + e, z) - f(x, y - e, z); gz = f(x, y, z + e) - f(x, y, z - e); const l = Math.hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l; if (s < nach) { const d = klemm(f(x, y, z), -h * .5, h * .5) * .8; P[i] -= gx * d; P[i + 1] -= gy * d; P[i + 2] -= gz * d; } } N[i] = gx; N[i + 1] = gy; N[i + 2] = gz; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(I); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); const v = g.attributes.normal.array.slice(); richte(g); g.setAttribute('normal', new THREE.BufferAttribute(v, 3)); return g;
+}
+/** Hoechster Punkt des Felds ueber (x, y) */
+export const oben = (f, x, y, z0 = 2) => { let z = z0; for (let i = 0; i < 160; i++) { const d = f(x, y, z); if (d < .001) break; z -= Math.max(.002, d * .8); if (z < -1) return null; } return z; };
+export const lw = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
