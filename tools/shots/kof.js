@@ -193,12 +193,141 @@ async function regeln(s, f) {
   check('Keine dumme Dauerstrategie gewinnt mehr als das 1,35-Fache', Object.values(e).every(z => ['sauber', 'schmuggelt', 'nur gross', 'winkt durch', 'tippt immer'].every(k => z.strategie[k] < 1.35))); check('Das Finale entscheidet mit, der Fuehrende bleibt vorn dran (30 bis 75 %)', Object.values(e).every(z => z.fuehrender >= 30 && z.fuehrender <= 75), Object.values(e).map(z => z.fuehrender));
   await c.close();
 }
-//TEILE
+
+/* ── Ein ganzes Spiel ── */
+/** Der Verratswaechter: jeder Stand der Leinwand, bevor es alle wissen duerfen. Laeuft in der Hostseite. */
+const WAECHTER = () => {
+  window.verrat = window.verrat || []; window.gesehen = window.gesehen || {}; let punkte = null, fall = '';
+  const pruefe = () => {
+    const d = JSON.parse(document.getElementById('kof-buehne').dataset.spiel || '{}'), roh = JSON.stringify(d), s = kofState, k = s.koffer[s.nr], sag = (w, x) => { if (verrat.length < 20) verrat.push(w + ' ' + JSON.stringify(x || '').slice(0, 160)); }, art = d.phase + '/' + d.schritt;
+    gesehen[art] = (gesehen[art] || 0) + 1;
+    if (['packen', 'unterschieben', 'vorschrift'].includes(d.phase) && /"dinge"|"unter":"(?!A-Z)[a-z]/.test(roh.replace(/"vorschrift":\{[^}]*\}/, ''))) sag('Kofferinhalt schon beim Packen', art);
+    if (d.koffer){
+      const l = d.koffer.loesung, da = d.phase + d.koffer.nr + d.runde;
+      if (fall !== da) { fall = da; punkte = d.spieler.map(p => p.punkte).join(); }
+      if (d.schritt === 'rollt' && d.koffer.dinge.length) sag('Inhalt vor dem Roentgen');
+      if (['rollt', 'roentgen'].includes(d.schritt) && (l || /verboten|"unter":"|fremd|werTipp/.test(JSON.stringify(d.koffer)))) sag('Loesung vor dem Oeffnen', d.koffer);
+      if (d.schritt === 'roentgen' && d.spieler.some(p => p.fertig)) sag('wer getippt hat'); if (d.koffer.tipper !== s.dabei.length - 1) sag('Zahl der Tipper', d.koffer.tipper);
+      if (['auf', 'wer'].includes(d.schritt) && l && l.gefragt){
+        if (l.unter !== null || l.werTipp !== null) sag('Unterschieber vor „Wer war das?"', l.unter); if (d.spieler.map(p => p.punkte).join() !== punkte) sag('Punktestand verraet ihn');
+        if (k.tipps[k.unter] && (!l.tipps.some(t => t.uid === k.unter) || !l.punkte.some(p => p.uid === k.unter))) sag('Luecke in Abdruecken oder Punkten'); gesehen.geheim = (gesehen.geheim || 0) + 1;
+      }
+    }
+    if (d.finale){ if (d.schritt === 'debatte' && (d.finale.gewaehlt || d.finale.verbote.some(v => v.stimmen !== null))) sag('Stimmen waehrend der Abstimmung'); if (d.schritt === 'griff' && (d.finale.griffe || d.finale.koffer.some(x => x.wem !== null))) sag('Besitzer an der Gepaeckausgabe'); }
+    if (document.querySelector('#kof-buehne :is(.boese, .fremd, .kof-finger)') && ['rollt', 'roentgen'].includes(d.schritt)) sag('Buehne verraet');
+  };
+  new MutationObserver(pruefe).observe(document.getElementById('kof-buehne'), { attributes: true, childList: true }); pruefe();
+};
+async function spiel(s, n, f) {
+  const c = await s.ctx({}), j = `Spiel zu ${n}: `; await c.route('**/firebase-database-compat.js', r => r.fulfill({ contentType: 'application/javascript', body: DB }));
+  const h = await B.host(c, s.base, '', f, 'Host ' + n), keys = NAMEN.slice(0, n), echt = n === 3; await h.mouse.click(5, 5);
+  const p = await c.newPage(); p.on('pageerror', e => f.push('Handys: ' + e.message));
+  await p.route('**/handys', r => r.fulfill({ contentType: 'text/html', body: '<script>window.firebase={apps:[],initializeApp(){return {}}}</script><script>' + DB + '</script><script src="/vendor/koffer/dinge.js"></script><script src="/js/kof-form.js"></script>' })); await p.goto(s.base + '/handys'); await warte(500);
+  // Gespielte Handys: lesen nur, was ein Handy lesen darf, und antworten von selbst. Zu dritt sind es echte Handyseiten.
+  await p.evaluate(([keys, farben, echt]) => {
+    const db = firebase.database(), H = window.H = { kopf: null, auf: {}, an: !echt, stumm: new Set(), log: [], fertig: {}, rollen: [] };
+    db.ref('buzzer/players').set(Object.fromEntries(keys.map((k, i) => [k, { name: k[0].toUpperCase() + k.slice(1), avatar: '🦊', color: farben[i], team: i % 2, seen: Date.now(), stats: { buzzes: 0, wins: 0, games: 0 } }])));
+    const nimm = l => l[Math.floor(Math.random() * l.length)];
+    const tu = k => { const a = H.auf[k], t = H.kopf; if (!H.an || !a || !t || !t.active || t.zu || a.round !== t.round || a.ergebnis || H.stumm.has(k)) return; const id = k + t.round; if (H.fertig[id]) return;
+      const e = { runde: a.round, fertig: true }; if (a.art === 'packen') { const b = a.angebot.filter(x => x.wert), g = a.angebot.filter(x => !x.wert), l = (b.length && Math.random() < .65 ? [nimm(b)] : []).concat(g).slice(0, a.zahl); e.dinge = l.reduce((m, x) => m.concat(kofPlatz(x.id, m, 4)), []); if (Math.random() < .6) e.erklaerung = 'Spruch von ' + k; }
+      else if (a.art === 'unter') e.ding = kofPlatz(nimm(a.angebot).id, a.dinge, 4); else if (a.art === 'roentgen') { if (a.rolle === 'besitzer') return; const l = nimm(a.dinge); e.tipp = Math.random() < .35 ? { durch: true } : { x: kofUmriss(l)[0][0], y: kofUmriss(l)[0][1] }; }
+      else if (a.art === 'wer') { if (!a.leute) return; e.wer = nimm(a.leute).uid; } else if (a.art === 'debatte') e.stimme = nimm(a.verbote).id; else if (a.art === 'griff') e.griff = Math.floor(Math.random() * a.koffer.length); else return;
+      H.fertig[id] = 1; setTimeout(() => { if (H.an) db.ref('buzzer/kof/answers/' + k).set(e); else delete H.fertig[id]; }, 30 + Math.random() * 150); };
+    window.alle = () => keys.forEach(tu); db.ref('buzzer/kof/kopf').on('value', x => { H.kopf = x.val(); H.log.push(JSON.stringify(H.kopf)); alle(); });
+    keys.forEach(k => db.ref('buzzer/kof/auftrag/' + k).on('value', x => { H.auf[k] = x.val(); if (H.auf[k] && ['roentgen', 'wer', 'schau'].includes(H.auf[k].art)) H.rollen.push([k, H.auf[k].rolle || '', H.auf[k].art, JSON.stringify(H.auf[k])]); tu(k); }));
+  }, [keys, FARBEN, echt]);
+  await h.evaluate(() => showScreen('kof-setup-screen')); await h.waitForFunction(n => allPlayers.length === n, n, { polling: 100, timeout: 6000 });
+  const ps = []; if (echt) for (const k of keys) { const q = await c.newPage(); q.on('pageerror', e => f.push('Handy ' + k + ': ' + e.message)); await q.setViewportSize({ width: 390, height: 664 }); await q.addInitScript(k => { localStorage.setItem('buzzAccount', JSON.stringify({ key: k, name: k[0].toUpperCase() + k.slice(1), avatar: '🦊', color: '#22C55E' })); }, k); await q.goto(s.base + '/buzzer/', { waitUntil: 'load' }); await bis(() => q.evaluate(() => typeof kofDran === 'function' && !!acc)); ps.push(q); }
+  // Wie ein Mensch, nur schneller: Knoepfe druecken, Dinge antippen
+  const bediene = async () => { for (const [i, q] of ps.entries()) await q.evaluate(i => { window.__an = true; window.__sicht = window.__sicht || {}; const klick = e => e && e.click(), $ = x => document.querySelector('#screen-kof ' + x);
+    if (window.__lauf) return; window.__lauf = setInterval(() => { if (!window.__an || !document.querySelector('#screen-kof.active')) return; const a = kofAuftrag(); __sicht[kofSicht] = 1; if (!a) return;
+      if (kofSicht === 'packen') { if (kofS.dinge.length < a.zahl) { const frei = a.angebot.filter(x => !kofS.dinge.some(d => d.id === x.id)), w = i % 2 && !kofS.dinge.length ? frei.find(x => x.wert) || frei[0] : frei.find(x => !x.wert) || frei[0]; kofS.dinge = kofS.dinge.concat({ ...kofPlatz(w.id, kofS.dinge, 4), ebene: kofS.dinge.length + 1 }); kofGeaendert(); kofStand(); } else klick($('#kof-knopf')); }
+      else if (kofSicht === 'zettel') { if (!kofS.text && i) { $('#kof-text').value = 'Handy ' + i; $('#kof-text').dispatchEvent(new Event('input', { bubbles: true })); } klick($('#kof-knopf')); }
+      else if (kofSicht === 'unter') { if (!kofS.ding) { kofS.ding = { ...kofPlatz(a.angebot[i].id, a.dinge, 4), ebene: 99 }; kofGeaendert(); kofStand(); } else klick($('#kof-knopf')); }
+      else if (kofSicht === 'roentgen') { if (kofS.fertig) return; if (i && !kofS.tipp) { const u = kofUmriss(a.dinge[i])[0]; kofTippen({ x: u[0], y: u[1] }); } else klick($(i ? '[data-tun="alarm"]' : '[data-tun="durch"]')); }
+      else if (kofSicht === 'wer' && !kofS.fertig) klick($('[data-wer]')); else if (kofSicht === 'debatte' && !kofS.fertig) klick(document.querySelectorAll('#screen-kof [data-stimme]')[i]); else if (kofSicht === 'griff' && !kofS.fertig) { if (kofGriffWahl < 0) klick(document.querySelectorAll('#screen-kof [data-griff]')[i]); else klick($('#kof-knopf')); } }, 90); }, i); };
+  const ruhe = async an => { await p.evaluate(an => { H.an = an; if (an) alle(); }, an && !echt); for (const q of ps) await q.evaluate(an => { window.__an = an; }, an); };
+  await h.evaluate(keys => { window.runIntroThen = () => {}; fieldSet('kof-laenge', 'normal'); Object.assign(roster('kof'), { selected: new Set(keys), guests: [], seeded: true }); tournament = tournamentClean({ name: 'T', teams: ['Rot', 'Blau'], games: [{ game: 'Nicht mein Koffer!', weight: 1, done: false, scores: null }] }); saveTournament(); activeTournamentGameIndex = 0; startKof(); kofLos(); document.querySelectorAll('.black-backdrop,.intro-overlay').forEach(x => x.remove()); }, keys);
+  await h.evaluate(WAECHTER);
+  const st = () => h.evaluate(() => ({ phase: kofState.phase, schritt: kofState.schritt, start: kofState.start, art: kofEingabeArt(), round: kofState.round, nr: kofState.nr, runde: kofState.runde, da: kofFortschritt(), punkte: kofState.players.map(q => q.score).join(), steht: !!kofState.steht, undo: kofUndoStack.can() }));
+  const gold = () => h.evaluate(() => { const d = document.createElement('div'); d.innerHTML = kofGmControlsHtml(''); const g = d.querySelectorAll('.gm-gold'); if (g.length !== 1) return 'Goldknoepfe: ' + g.length; const w = g[0].getAttribute('onclick'); (0, eval)(w); (0, eval)(w); return w; });
+  const weiter = (x, ms = 9000) => h.waitForFunction(a => kofState.start !== a, x.start, { polling: 40, timeout: ms }).then(() => true, () => false), verrat = [], gesehen = {};
+  const neuladen = async () => { const [v, g] = await h.evaluate(() => [window.verrat, window.gesehen]); verrat.push(...v); Object.keys(g).forEach(k => { gesehen[k] = (gesehen[k] || 0) + g[k]; }); await h.reload({ waitUntil: 'domcontentloaded' }); await h.waitForFunction(() => typeof kofState === 'object' && document.readyState === 'complete' && kofState.active, null, { polling: 80, timeout: 9000 }); await h.evaluate(() => { const g = document.getElementById('host-gate'); if (g) g.style.display = 'none'; if (window.SFX) SFX.enabled = false; window.runIntroThen = () => {}; }); await h.evaluate(WAECHTER); await warte(450); };
+
+  check('· ' + j + 'Start', (await st()).phase === 'intro');
+  if (echt) { await ps[1].waitForSelector('[data-koffer="1"]', { timeout: 5000 }); const v = await h.evaluate(() => kofState.players[1].koffer); await ps[1].click('[data-koffer="1"]'); check(j + 'Koffer am Handy tauschen', await bis(() => h.evaluate(v => kofState.players[1].koffer !== v, v)), v); }
+  await gold(); let x = await st(); check(j + 'Doppeldruck auf Gold macht nur einen Schritt', x.phase === 'vorschrift', x.phase);
+  if (n === 6) { const t = Date.now(); check(j + 'Vorschrift laeuft von selbst weiter', await weiter(x, 11000) && Date.now() - t > 5000, Date.now() - t); await bediene(); } else { await bediene(); }
+  // F5 in jeder Eingabephase, einmal. Die Haelfte hat schon abgegeben.
+  const offen = new Set(['packen', 'unter', 'roentgen', 'wer', 'debatte', 'griff']); let undo = false, halt = false, erg = false, tot = false, weg = false, pause = false, gegen = false, sack = ''; const zahl = {}, von = {};
+  for (let i = 0; i < 600; i++) {
+    x = await st(); if (x.phase === 'done') break; zahl[x.phase + (x.schritt ? '/' + x.schritt : '')] = (zahl[x.phase + (x.schritt ? '/' + x.schritt : '')] || 0) + 1;
+    if (x.art) {
+      if (offen.has(x.art) && !(n === 8 && x.art === 'packen')) {
+        offen.delete(x.art); await bis(async () => (await st()).da.done >= Math.min(1, x.da.total - 1), 3000); await ruhe(false); await warte(90); const vor = await st();
+        if (vor.start === x.start) { await neuladen(); const nach = await st(); check(j + 'F5 bei „' + x.art + '": gleicher Schritt, gleiche Runde, Abgaben da', nach.phase === vor.phase && nach.schritt === vor.schritt && nach.round === vor.round && nach.da.done >= vor.da.done && nach.da.total === vor.da.total && nach.punkte === vor.punkte, [vor.da, nach.da]); }
+        if (x.art === 'packen' && echt) { const l = await ps[0].evaluate(() => kofS.dinge.length); await ps[0].reload({ waitUntil: 'load' }); await bis(() => ps[0].evaluate(() => typeof kofDran === 'function' && kofDran() && kofGebaut)); check(j + 'Handy laedt mitten im Packen neu', (await ps[0].evaluate(() => kofS.dinge.length)) === l, l); await bediene(); }
+        await ruhe(true);
+      }
+      if (tot && x.phase === 'finale') await h.evaluate(() => { if (kofState.zeitEnde > Date.now() + 2500) kofState.zeitEnde = Date.now() + 2500; });
+      // Zweimal von selbst eingesammelt reicht als Beweis, danach drueckt der Host, sobald alle fertig sind.
+      von[x.art] = (von[x.art] || 0) + 1; if (von[x.art] > 2 && x.art !== 'debatte' && await bis(async () => { const y = await st(); return y.start !== x.start || y.da.done >= y.da.total; }, 6000) && (await st()).start === x.start) { await gold(); continue; }
+      if (!await weiter(x, 16000)) { sack = JSON.stringify(await st()) + JSON.stringify(await h.evaluate(() => kofMuss().filter(p => !kofEingabe(p).fertig).map(p => [p.uid, kofState.eingaben[p.key]]))); break; } continue;
+    }
+    if (x.schritt === 'rollt' && !halt) { halt = true; await h.evaluate(() => kofAnhalten()); await warte(4600); const y = await st(); check(j + 'Anhalten haelt', y.schritt === 'rollt' && y.steht, y.schritt); await h.evaluate(() => kofAnhalten()); check(j + 'und laeuft danach weiter', await weiter(x, 6000)); continue; }
+    if (x.schritt === 'auf' && !erg) { erg = true; check('· ' + j + 'Handys wissen es nicht vor der Leinwand', await p.evaluate(() => Object.values(H.auf).every(a => !a.ergebnis))); check(j + 'Ergebnis kommt nach der Leinwand aufs Handy', await bis(() => p.evaluate(() => Object.values(H.auf).every(a => a.ergebnis && a.ergebnis.titel && Number.isFinite(a.ergebnis.plus))), 9000)); }
+    if (x.schritt === 'auf' && !undo) { undo = true; await ruhe(false); const punkte = x.punkte; await h.evaluate(() => kofUndo()); await warte(1900); const y = await st(); check(j + 'Undo zurueck ins Roentgen: steht, Tipps da, Punkte weg', y.schritt === 'roentgen' && y.steht && y.da.done === y.da.total && /^0(,0)*$/.test(y.punkte), [punkte, y.punkte, y.da]); await gold(); check('· ' + j + 'noch einmal geoeffnet, gleiche Punkte', (await st()).punkte === punkte); await ruhe(true); continue; }
+    if (n > 3 && x.schritt === 'rollt' && x.nr === 1 && !weg) { weg = true; const w = await h.evaluate(() => { kofZensieren(2); kofKofferWeg(3); const o = kofState.koffer[3].weg; kofKofferWeg(1); return [o, kofState.nr, kofState.koffer[2].zensiert, JSON.parse(document.getElementById('kof-buehne').dataset.spiel).koffer.erklaerung]; }); check(j + 'Ueberspringen und Schwaerzen', w[0] && w[1] === 2 && w[2] && /geschwärzt/.test(w[3]), w); continue; }
+    if (n === 8 && x.phase === 'stand' && !pause) { pause = true; await h.evaluate(k => kofPause(k), keys[7]); }
+    if (x.phase === 'finale' && x.schritt === 'erklaerung' && n > 3) { tot = true; await p.evaluate(k => H.stumm.add(k), keys[0]); }
+    if (x.schritt === 'auf' && x.runde > 0 && !gegen && n === 6) { gegen = await h.evaluate(() => { const k = kofJetzt(); if (!k.gefragt) return false; const alt = window.kofLoesung, vor = verrat.length; window.kofLoesung = q => ({ ...alt(q), unter: q.unter }); kofRender(); window.kofLoesung = alt; return new Promise(ok => setTimeout(() => { const m = verrat.splice(vor); kofRender(); ok(m.length ? m[0] : 'nichts gemerkt'); }, 60)); }); if (gegen) check(j + 'Gegenprobe: der Waechter schlaegt an, wenn der Unterschieber durchsickert', /Unterschieber/.test(gegen), gegen); }
+    const g = await gold(); if (g.startsWith('Goldknoepfe')) { sack = g + ' ' + x.phase; break; } await warte(15);
+  }
+  const e = await h.evaluate(() => ({ phase: kofState.phase, aktiv: kofState.active, dabei: kofState.dabei.length, archiv: kofState.archiv.length, unter: kofState.archiv.filter(k => k.unter).length, eigen: kofState.archiv.filter(k => k.eigen).length, hl: kofState.highlights.map(x => x.art), bericht: kofState.bericht, t: tournament.games[0], summe: kofState.players.reduce((a, q) => a + q.score, 0), fin: kofState.fin, voll: kofState.archiv.every(k => k.dinge.length === 5 && new Set(k.dinge.map(d => d.id)).size === 5 && k.erg.verboten.length <= 1), arten: kofState.arten }));
+  const soll2 = e.arten.length * n - (n > 3 ? 2 : 0) - (pause && e.arten.length > 1 ? 1 : 0);
+  check(j + 'bis zum Endstand ohne Sackgasse', e.phase === 'done' && !e.aktiv && !sack, sack || [e.archiv, 'Koffer']); check(j + 'alle Koffer gespielt, je fuenf Dinge, hoechstens eins verboten', e.archiv === soll2 && e.voll && e.unter > 0 && e.eigen > 0, [e.archiv, soll2, e.unter, e.eigen]);
+  check(j + 'jeder Schritt kam vor', ['packen', 'unterschieben', 'koffer/roentgen', 'koffer/auf', 'koffer/werauf', 'stand', 'finale/packen', 'finale/debatte', 'finale/schredder', 'finale/griff', 'finale/griffauf', 'finale/letzte', 'ehrung'].every(k => zahl[k]), zahl); check(j + 'F5 in allen sechs Eingabephasen', offen.size === (n === 8 ? 1 : 0), [...offen]);
+  check(j + 'Finale: jeder hat gegriffen' + (tot ? ', das tote Handy den eigenen' : ''), Object.keys(e.fin.griffe).length === e.dabei && (!tot || e.fin.koffer[e.fin.griffe[keys[0]]].wem === keys[0]) && Object.values(e.fin.beute).every(z => z >= 0 && z <= 900), e.fin.beute); check(j + 'Beweisfotos: hoechstens sechs, keins doppelt', e.hl.length > 0 && e.hl.length <= 6 && new Set(e.hl).size === e.hl.length, e.hl);
+  check(j + 'Turnier hat das Ergebnis', e.t.done === true && e.t.scores.reduce((a, b) => a + b, 0) === e.summe && /eingetragen/.test(e.bericht), [e.t.scores, e.summe]);
+  const [rest, g2] = await h.evaluate(() => [window.verrat, window.gesehen]); verrat.push(...rest); Object.keys(g2).forEach(k => { gesehen[k] = (gesehen[k] || 0) + g2[k]; }); check(j + 'nichts verraten: Leinwand', !verrat.length && gesehen.geheim > 0 && gesehen['koffer/roentgen'] > 0 && gesehen['finale/griff'] > 0, verrat.length ? verrat.slice(0, 4) : gesehen);
+  const log = await p.evaluate(() => [H.log, H.rollen, H.kopf, __fbGet('buzzer/kof/auftrag')]), leck = log[1].filter(([k, r, a, roh]) => a === 'roentgen' && !/"ergebnis"/.test(roh) && (/verboten|"wert"|fremd|"unter"/.test(r === 'unter' ? roh.replace('"rolle":"unter"', '') : roh))); check(j + `nichts verraten: ${log[0].length} Koepfe, ${log[1].length} Auftraege`, log[0].every(l => !/dinge|"unter":|loesung|verboten"|wem|rolle/.test(l)) && !leck.length && log[1].filter(q => q[1] === 'unter').length > 0, leck.slice(0, 2)); check(j + 'am Ende ist der Kanal zu', log[2].active === false && !log[3]);
+  if (echt) { const l = await Promise.all(ps.map(q => q.evaluate(() => Object.keys(window.__sicht || {})))); check(j + 'echte Handyseiten waren in jedem Zustand', ['packen', 'zettel', 'zu', 'unter', 'roentgen', 'besitzer', 'debatte', 'griff', 'schau'].every(z => l.flat().includes(z)), [...new Set(l.flat())]); }
+  await c.close();
+}
+
+/* ── Hauptfenster ── */
+const BUEHNE = () => {
+  const b = document.getElementById('kof-buehne'), g = b.getBoundingClientRect(), bef = [], r = e => e.getBoundingClientRect(), da = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+  if (Math.abs(g.width / g.height - 16 / 9) > .01 || g.bottom > innerHeight + 1 || g.right > innerWidth + 1 || g.top < 0 || g.width < innerWidth * .8) bef.push('Buehne ' + [g.width, g.height].map(Math.round));
+  b.querySelectorAll('b,span,q,p,strong,em,h3,small,.kof-titel,.kof-zeile i,#kof-uhr,#kof-getippt,.kof-zaehler').forEach(e => { if (!da(e) || !e.textContent.trim()) return; const q = r(e); if (q.width && (q.left < g.left - 1 || q.right > g.right + 1 || q.top < g.top - 1 || q.bottom > g.bottom + 1)) bef.push('ragt heraus: ' + e.textContent.slice(0, 30)); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).overflow !== 'visible') bef.push('abgeschnitten: ' + e.textContent.slice(0, 40)); if (parseFloat(getComputedStyle(e).fontSize) < 12 && !e.closest('.kof-koffer')) bef.push('Schrift unter 12: ' + e.textContent.slice(0, 20)); });
+  const eng = (sel, was) => { const l = [...b.querySelectorAll(sel)].filter(da).map(e => [e, r(e)]); l.forEach(([e, p], i) => l.slice(i + 1).forEach(([f, q]) => { if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 2 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 2) bef.push(was + ': ' + e.textContent + ' / ' + f.textContent); })); };
+  eng('.kof-koffer > em', 'Namen uebereinander'); eng('.kof-unter b', 'Schilder uebereinander'); eng('.kof-finger b', 'Abdrucknamen uebereinander'); eng('.kof-schild', 'Verbote uebereinander'); eng('.kof-zettel > *', 'Zettel');
+  const uhr = document.getElementById('kof-uhr'); if (da(uhr) && uhr.textContent) b.querySelectorAll('.kof-schild, .kof-ruf, #kof-getippt, .kof-titel').forEach(e => { const p = r(uhr), q = r(e); if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1) bef.push('Uhr liegt auf: ' + e.textContent.slice(0, 20)); });
+  if ([...b.querySelectorAll('img')].some(i => !i.getAttribute('src') || !i.naturalWidth)) bef.push('Bild fehlt');
+  return [...new Set(bef)];
+};
+async function layout(s, f) {
+  const c = await s.ctx({}), alle = Object.keys(B.AUFBAU).filter(z => /^kof/.test(z) && z !== 'kof-drei'), bilder = []; let schlecht = 0, n = 0;
+  const h = await B.host(c, s.base, '', f, 'layout'); await h.mouse.click(5, 5); await h.addStyleTag({ content: '#gm-embed-overlay{display:none!important}' }); await h.evaluate(() => KofRoentgen.laden(Object.keys(kofDinge())).then(() => KofRoentgen.laden(Object.keys(kofDinge()), { klein: true })));
+  for (const [w, leute, l] of [[1280, 10, alle], [1920, 8, alle], [1280, 3, alle], ...[4, 5, 6, 7, 9].map(k => [1280, k, ['kof', 'kof-debatte', 'kof-griffauf', 'kof-ehrung', 'kof-stand']])]) {
+    await h.setViewportSize({ width: w, height: w * 9 / 16 });
+    for (const z of l) {
+      await h.evaluate(k => { kofTimerWeg(); kofStopUhr(); kofBilder.clear(); window.kofLeute = k; }, leute); await h.evaluate('(' + B.AUFBAU[z].toString() + ')()'); await bis(() => h.evaluate(() => ![...document.querySelectorAll('#kof-buehne img')].some(i => !i.getAttribute('src') || !i.complete)), 6000);
+      await h.addStyleTag({ content: '.kof-buehne *{animation-duration:.01ms!important;animation-delay:0s!important}' }).catch(() => {}); await warte(60); n++;
+      const m = await h.evaluate(BUEHNE); if (m.length) { schlecht++; console.log(`     ${w} ${leute} Leute ${z}: ` + m.slice(0, 3).join(' | ')); }
+      if (leute !== 8) { if (leute === 10 || l !== alle || /^(kof|kof-debatte|kof-letzte)$/.test(z)) bilder.push([z + ' ' + leute, (await h.screenshot({ type: 'jpeg', quality: 80 })).toString('base64')]); }
+    }
+  }
+  for (const [name, teil] of [['kof-layout', bilder.filter(x => / 10$/.test(x[0]))], ['kof-leute', bilder.filter(x => !/ 10$/.test(x[0]))]]) { const b = await c.newPage(); await b.setViewportSize({ width: 1960, height: 300 }); await b.setContent('<body style="margin:0;background:#777;font:14px sans-serif">' + teil.map(([z, d]) => `<div style="display:inline-block;margin:3px"><img src="data:image/jpeg;base64,${d}" style="width:480px;display:block">${z}</div>`).join('')); await warte(250); await b.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true }); await b.close(); }
+  check(`Hauptfenster: ${n} Bilder, 3 bis 10 Leute, 1280x720 und 1920x1080`, !schlecht, schlecht || undefined); await c.close();
+}
 (async () => {
   fs.mkdirSync(OUT, { recursive: true }); const s = await B.start(), f = [], t0 = Date.now();
   if (soll('regeln')) await regeln(s, f);
+  for (const n of [3, 6, 8]) if (soll('spiel' + n)) await spiel(s, n, f);
   if (soll('ziehen')) await ziehen(s, f);
   if (soll('handy')) await handy(s, f);
+  if (soll('layout')) await layout(s, f);
   check('keine Fehler in der Konsole', !f.length, f.slice(0, 5)); await s.ende();
   console.log(`\n${ok} in Ordnung, ${fehl} Fehler, ${Math.round((Date.now() - t0) / 1000)} s`); process.exit(fehl ? 1 : 0);
 })();
