@@ -48,7 +48,7 @@ export const CSS = `
 #idt3d .i-fehler{color:#a01c0e;border-bottom:.07em solid transparent}#idt3d .i-fehler.voll{border-bottom-color:#a01c0e}
 #idt3d .i-karte{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 #idt3d .i-karte b{color:#8d1408;line-height:1.15;white-space:nowrap}
-#idt3d .i-karte span{display:block;width:100%;line-height:1.13;overflow-wrap:anywhere;text-wrap:pretty}
+#idt3d .i-karte span{display:block;width:100%;line-height:1.09;overflow-wrap:anywhere;text-wrap:pretty}
 #idt3d .i-kopf.kork{top:calc(var(--e)*2);padding:0 calc(var(--e)*30) 0 calc(var(--e)*8);text-align:left;display:flex;flex-direction:column-reverse}
 #idt3d .i-kopf.kork .i-frage{font-family:'IDT Schablone',sans-serif;font-weight:900;text-transform:uppercase;font-size:calc(var(--e)*8.6);line-height:.95;color:#f3e6c8}
 #idt3d .i-kopf.kork .i-wer{font-size:calc(var(--e)*3.8);line-height:1.12;margin:calc(var(--e)*.4) 0 0}
