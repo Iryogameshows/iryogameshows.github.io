@@ -25,6 +25,10 @@ Twist“, „baust du mich bitte irgendwie als Moderator ein, und bereitest Szen
 - **Spiel 3:** Aus sechs ausgearbeiteten Ideen gewählt: „Nicht mein Koffer!“ (Schmuggeln, alle suchen im Röntgenbild). David zu den ersten Bildern: „der style gefällt mir“;
   zur Idee selbst hat er nichts gesagt. Die Alternative „Nur Selbstabholer“ ist damit angehalten. Ideen und Rechnungen: `Documents\coding\gameshows\Spiel3-Ideen`.
 - **Fallstrick:** `vendor/welten/` steht in `.git/info/exclude` (von einem Agent gesetzt, gilt für alle Arbeitskopien). Vor dem Commit der Bilder die Zeile entfernen.
+- **Spiel 4 „Kamera an!“:** Davids Idee, ein Spiel im Videocall. Kacheln sind das Spielbrett, man schiebt Peinliches zum Nachbarn, bis der Chef die Kameras sehen will.
+  Entwürfe in `Documents\coding\gameshows\Spiel4-Ideen`, Baupläne für Spiel 3 und 4 im Scratchpad (`bau3/PLAN.md`, `bau4/PLAN.md`), Zweige `arbeit/kof-*`, `arbeit/kam-*`.
+- **Teleprompter fertig (25.12.):** `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen` unter `Documents\coding\gameshows`, je `Teleprompter.mp4`, `Sprechtexte.md` und
+  `zeiten.json` (Beginn je Aufnahme und Zeile, zum Schneiden). Bei Identitäter laufen Intro-Film (70 s) und Ringtausch (41 s) im Bild mit.
 - **Offen:** alles. Live erst nach Davids OK.
 
 ## 2026-12-25 — Live: Jury-Finale mit Davids Ansagen und Identitäter
