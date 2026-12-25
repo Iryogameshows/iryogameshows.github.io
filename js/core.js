@@ -953,6 +953,8 @@ function showScreen(id) {
   const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','tournament-screen'].includes(id);
   if (logoBox) logoBox.style.marginTop = bigLogo ? '44px' : '';
   if (logoSvg) logoSvg.style.width = bigLogo ? 'min(600px, 92vw)' : '';
+  // Vor dem Spielstart traegt die Show ihre eigene Welt (js/spielwelt.js) - nach dem Logo, das sie ersetzt.
+  if (typeof weltScreen === 'function') weltScreen(id);
   // Beim Screenwechsel ganz nach oben und den Hoch-Button neu bewerten.
   window.scrollTo(0, 0);
   updateEditorTopBtn();
@@ -985,6 +987,8 @@ function addBlackBackdrop() {
    @param {boolean} an */
 function setBoardIdle(an){
   document.body.classList.toggle('board-idle', !!an);
+  // Ab hier gilt die Design-Richtung, auch wenn der Start an showScreen() vorbeigeht (schwarzer Vorhang).
+  if (!an && typeof weltHost === 'function') weltHost('');
 }
 // Zeigt ein Vollbild-Overlay, das der Host per Klick weiterschaltet - der
 // Klick zählt erst nach delayMs, damit ein Doppelklick am Ende der vorigen

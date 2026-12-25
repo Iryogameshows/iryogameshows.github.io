@@ -912,7 +912,8 @@ function applyTheme(key) {
     if (key) localStorage.setItem(THEME_STORE_KEY, key);
     else localStorage.removeItem(THEME_STORE_KEY);
   } catch {}
-  applyThemeToDoc(document, key);
+  // In der Einrichtung einer Show gilt deren Welt, die Richtung kommt erst mit dem Spiel (js/spielwelt.js).
+  if (typeof weltHostShow === 'undefined' || !weltHostShow) applyThemeToDoc(document, key);
   /* Der Mainscreen ist ein eigenes Dokument: der Spiegel traegt nur den
      <body> herueber, nicht die Variablen am <html>. */
   if (typeof boardWin !== 'undefined' && boardWin && !boardWin.closed) {
@@ -1034,6 +1035,7 @@ function openDesignGallery(key) {
 /** Der Knopf im Hauptmenue: fuehrt in die Design-Auswahl. */
 function openDesigns() {
   showScreen('design-screen');
+  weltSchalterZeichnen();
   renderDesignScreen();
 }
 

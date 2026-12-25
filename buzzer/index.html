@@ -20,6 +20,8 @@
      Laden die zuletzt gesehene Richtung aus dem localStorage, damit nicht erst
      das Studio-Blau aufblitzt; die gueltige kommt danach aus Firebase. -->
 <script src="../js/theme.js"></script>
+<!-- Aussehen der Lobby je Show (WELTEN: Titel, Satz, Schriften). -->
+<script src="../js/spielwelt.js"></script>
 <style>
   /* ── Design-Tokens ──────────────────────────────────────────────────────
      Dieselben Farben und Kurven wie auf der Hostseite (styles.css). Vorher
@@ -741,6 +743,142 @@
   :root[data-theme="O"] #screen-login h1,:root[data-theme="O"] #screen-login input{text-align:left;}
   :root[data-theme="O"] .wait-orb{width:100%;height:14px;}
 
+  /* ══ Spielwelten ════════════════════════════════════════════════════════
+     Lobby, Pause und "gesperrt" im Aussehen der Show, die der Host gerade
+     einrichtet oder spielt (buzzer/welt, Tabelle in js/spielwelt.js). Alles
+     haengt an html[data-welt]; ohne das Feld steht hier die Lobby wie bisher.
+     Beim Buzzern, Schaetzen, Abstimmen gilt weiter die Design-Richtung.
+     Die Kulisse liegt in zwei Ebenen, damit ein Wechsel ueberblendet. */
+  #welt-hg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
+  #welt-hg div{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .9s ease;}
+  #welt-hg div.an{opacity:1;}
+  .lobby-rahmen,.lobby-karte{display:contents;}
+  .welt-kopf,.welt-satz{display:none;}
+
+  :root{--st-papier:url(../assets/welten/papier.webp);--st-karton:url(../assets/welten/karton.webp);--st-akte:url(../assets/welten/akte.webp);--st-holz:url(../assets/welten/holz.webp);
+    --st-schiefer:url(../assets/welten/schiefer.webp);--st-leinen:url(../assets/welten/leinen.webp);--st-stahl:url(../assets/welten/stahl.webp);--st-messing:url(../assets/welten/messing.webp);}
+  html[data-welt]{--wb:system-ui,sans-serif;--wd:var(--wb);--tinte:#23160c;--blatt:var(--st-papier) center/480px,#EFE6D0;background:#0b0a09;}
+  html[data-welt="feud"]{--wb:'DM Sans',sans-serif;--wd:'Shrikhand',serif;--tinte:#3B1D0B;--blatt:var(--st-leinen) center/384px #EEE8D8;}
+  html[data-welt="jeopardy"]{--wb:'Archivo',sans-serif;--wd:'Anton',sans-serif;--tinte:#fff;--blatt:linear-gradient(158deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.04) 28%,transparent 28.4%),repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 40%,#2549D6,#132B9C 60%,#0A1A66);}
+  html[data-welt="wwm"]{--wb:'Josefin Sans',sans-serif;--wd:'Bodoni Moda',serif;--tinte:#142C2A;--blatt:repeating-radial-gradient(circle at 92% 12%,transparent 0 4px,rgba(31,96,88,.16) 4px 5px),repeating-linear-gradient(-24deg,transparent 0 5px,rgba(158,116,40,.11) 5px 6px),linear-gradient(#DDE8DFcc,#DDE8DFcc),var(--st-leinen) center/384px #EEE8D8;}
+  html[data-welt="wwds"]{--wb:'Zilla Slab',serif;--wd:'Zilla Slab',serif;--tinte:#22262E;--blatt:linear-gradient(180deg,transparent 11px,rgba(178,40,36,.75) 11px 13px,transparent 13px),repeating-linear-gradient(180deg,transparent 0 25px,rgba(48,92,160,.2) 25px 26px),var(--st-leinen) center/384px #EEE8D8;}
+  html[data-welt="ddf"]{--wb:'DM Sans',sans-serif;--wd:'Caveat',cursive;--tinte:#1B2440;--blatt:repeating-linear-gradient(90deg,rgba(70,120,190,.2) 0 1px,transparent 1px 18px),repeating-linear-gradient(180deg,rgba(70,120,190,.2) 0 1px,transparent 1px 18px),var(--st-papier) center/480px #F0EBDE;}
+  html[data-welt="pih"]{--wb:'Archivo',sans-serif;--wd:'Archivo Black',sans-serif;--tinte:#16181A;--blatt:linear-gradient(90deg,rgba(0,0,0,.07),transparent 7% 92%,rgba(0,0,0,.09)),var(--st-papier) center/480px #F0EBDE;}
+  html[data-welt="tp"]{--wb:'Alegreya Sans',sans-serif;--wd:'Abril Fatface',serif;--tinte:#2B1B10;--blatt:linear-gradient(180deg,#2F6E9E 0 16.6%,#C4527A 0 33.3%,#E0A92E 0 50%,#7B4B93 0 66.6%,#3F8A55 0 83.3%,#D9702B 0) left/14px 100% no-repeat,var(--st-leinen) center/384px #EEE8D8;}
+  html[data-welt="jury"]{--wb:'Patrick Hand',cursive;--wd:'Permanent Marker',cursive;--tinte:#24130A;--blatt:var(--st-karton) center/520px #BE9464;}
+  html[data-welt="idt"]{--wb:'IBM Plex Mono',monospace;--wd:'Big Shoulders Stencil Display',sans-serif;--tinte:#26231B;--blatt:linear-gradient(90deg,transparent 15px,rgba(163,32,28,.3) 15px 16.5px,transparent 16.5px),var(--st-papier) center/480px #F0EBDE;}
+
+  html[data-welt] body{background:none;padding:max(54px,calc(env(safe-area-inset-top) + 50px)) max(16px,env(safe-area-inset-right)) max(14px,calc(env(safe-area-inset-bottom) + 6px)) max(16px,env(safe-area-inset-left));font-family:var(--wb);}
+  html[data-welt] .icon-btn{background:rgba(12,10,8,.62);border-color:rgba(255,255,255,.3);color:#fff;}
+  html[data-welt] .topbar{top:max(10px,calc(env(safe-area-inset-top) + 6px));right:max(12px,env(safe-area-inset-right));}
+  html[data-welt] .screen.active{gap:clamp(8px,1.9vh,17px);}
+  html[data-welt] .welt-kopf{display:block;order:-1;width:min(72vw,40vh,320px);}
+  html[data-welt] .welt-kopf .welt-titel{margin:0 auto;}
+  html[data-welt] .screen.welt-neu{animation:weltRein .8s var(--ease-out);}
+  @keyframes weltRein{from{opacity:0;}}
+
+  /* Begruessung: ein kleines Schild der Welt */
+  html[data-welt] .lobby-title{font:400 clamp(1.1rem,3vh,1.5rem)/1.1 var(--wd);letter-spacing:0;color:var(--tinte);padding:.38em .85em;background:var(--blatt);box-shadow:0 5px 12px rgba(0,0,0,.45);}
+  html[data-welt] .lobby-badge{background:#0E3B20;color:#B6F5CC;border-color:#3FDC7C;font-family:var(--wb);}
+
+  /* Das Video im Rahmen der Welt */
+  html[data-welt] .lobby-rahmen{--g:min(56vw,27vh,250px);display:block;position:relative;line-height:0;box-shadow:0 14px 26px rgba(0,0,0,.55);}
+  html[data-welt] .lobby-gif{width:var(--g);height:var(--g);border-radius:0;box-shadow:none;background:#0b0a09;}
+
+  /* Karte mit Satz, Name und Team */
+  html[data-welt] .lobby-karte{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.3vh,11px);width:min(100%,350px);padding:clamp(11px,2vh,18px) 20px clamp(12px,2.1vh,19px);background:var(--blatt);color:var(--tinte);box-shadow:0 14px 26px rgba(0,0,0,.5);position:relative;}
+  html[data-welt] .welt-satz{display:block;font:600 clamp(1rem,2.4vh,1.16rem)/1.25 var(--wb);text-align:center;text-wrap:balance;color:var(--tinte);}
+  html[data-welt] .me-row{color:var(--tinte);font:700 clamp(1.1rem,2.8vh,1.4rem)/1.1 var(--wb);max-width:100%;}
+  html[data-welt] .me-row b{min-width:0;overflow-wrap:anywhere;}
+  html[data-welt] .me-av{flex:none;width:40px;height:40px;font-size:1.5rem;}
+  html[data-welt] .lobby-team{border-radius:4px;padding:6px 14px;font:700 .98rem/1.2 var(--wb);color:var(--tinte);background:transparent;border:1.5px solid currentColor;max-width:100%;overflow-wrap:anywhere;}
+  /* Weiss auf reinem Teamgruen waere 2,3 : 1 - die Teamfarbe wird abgedunkelt. */
+  html[data-welt] .lobby-team.hat-team{color:#fff;box-shadow:inset 0 0 0 99px rgba(0,0,0,.36);}
+  html[data-welt] :is(.lobby-sub,.lobby-count){font:500 .92rem/1.35 var(--wb);color:var(--tinte) !important;text-transform:none;letter-spacing:0;max-width:none;}
+  html[data-welt] .team-chip{border-radius:4px;font-family:var(--wb);box-shadow:inset 0 0 0 99px rgba(0,0,0,.36),0 6px 14px rgba(0,0,0,.45);}
+
+  /* Pause zwischen zwei Fragen und "gesperrt": Titel gross, darunter ein Blatt */
+  html[data-welt] #screen-wait .wait-orb{display:none;}
+  html[data-welt] #screen-wait .welt-kopf{width:min(84vw,46vh,380px);animation:weltAtem 5s ease-in-out infinite;}
+  @keyframes weltAtem{50%{transform:scale(1.025);}}
+  html[data-welt] #screen-wait .lobby-title{font-size:clamp(1.5rem,4.4vh,2.1rem);}
+  html[data-welt] :is(#screen-wait,#screen-blocked) .lobby-sub{width:min(100%,340px);padding:14px 20px 15px;background:var(--blatt);box-shadow:0 12px 24px rgba(0,0,0,.5);font-size:1.02rem;}
+  html[data-welt] #screen-wait .lobby-sub{padding-left:26px;}
+
+  /* Jury: Foto mit Klebeband, Pappe mit Rissen */
+  html[data-welt="jury"] .lobby-title{background:var(--st-papier) center/480px #F0EBDE;transform:rotate(-1.6deg);}
+  html[data-welt="jury"] .lobby-rahmen{padding:9px 9px 14px;background:#F6F0E2;transform:rotate(1.7deg);}
+  html[data-welt="jury"] .lobby-rahmen::before,html[data-welt="jury"] .lobby-rahmen::after{content:"";position:absolute;z-index:1;top:-9px;width:66px;height:21px;background:rgba(255,240,180,.74);box-shadow:0 1px 3px rgba(0,0,0,.3);}
+  html[data-welt="jury"] .lobby-rahmen::before{left:-22px;transform:rotate(-34deg);} html[data-welt="jury"] .lobby-rahmen::after{right:-22px;transform:rotate(31deg);}
+  html[data-welt="jury"] :is(.lobby-karte,#screen-wait .lobby-sub,#screen-blocked .lobby-sub){clip-path:polygon(0 2%,17% 0,38% 1.6%,61% 0,84% 1.8%,100% 0,99% 38%,100% 71%,98.8% 100%,72% 98.4%,44% 100%,21% 98.6%,0 100%,1.1% 62%,0 31%);transform:rotate(-.7deg);}
+  html[data-welt="jury"] .me-row b{font-family:var(--wd);font-weight:400;}
+  html[data-welt="jury"] :is(.welt-satz){font-size:clamp(1.12rem,2.8vh,1.32rem);} html[data-welt="jury"] :is(.lobby-sub,.lobby-count,.lobby-team){font-size:1.08rem;}
+
+  /* Identitaeter: Polaroid mit Bueroklammer an der Akte, Stempel */
+  html[data-welt="idt"] .lobby-title{background:none;box-shadow:none;color:#FFF3E2;background:#A3201C;font:900 clamp(1.3rem,3.6vh,1.8rem)/1 var(--wd);border-radius:3px;box-shadow:inset 0 0 0 2.5px #A3201C,inset 0 0 0 4px rgba(255,243,226,.75),0 4px 9px rgba(0,0,0,.45);transform:rotate(-1.4deg);padding:.42em .85em;}
+  html[data-welt="idt"] .lobby-rahmen{padding:9px 9px 30px;background:#F7F4EC;transform:rotate(-1.8deg);}
+  html[data-welt="idt"] .lobby-rahmen::before{content:"";position:absolute;z-index:1;right:26px;top:-13px;width:14px;height:44px;border:2.5px solid #9298A0;border-radius:8px;box-shadow:1px 2px 2px rgba(0,0,0,.45),inset 1px 1px 1px rgba(255,255,255,.75);}
+  html[data-welt="idt"] .lobby-karte{padding-left:32px;border-radius:2px;} html[data-welt="idt"] .welt-satz{font-size:clamp(.94rem,2.2vh,1.06rem);}
+  html[data-welt="idt"] .lobby-karte::before{content:"";position:absolute;inset:-7px -7px auto auto;width:62%;height:26px;z-index:-1;background:var(--st-akte) center/520px #D6B882;border-radius:8px 8px 0 0;}
+
+  /* Preis ist heiss: Prospektfoto, Kassenbon */
+  html[data-welt="pih"] .lobby-title{background:#FFD91C;color:#A60D16;letter-spacing:-.02em;transform:rotate(-1.5deg);}
+  html[data-welt="pih"] .lobby-rahmen{padding:7px;background:#C4121C;border-bottom:17px solid #FFD91C;}
+  html[data-welt="pih"] :is(.lobby-karte,#screen-wait .lobby-sub,#screen-blocked .lobby-sub){--z:11px;padding-block:clamp(16px,2.6vh,22px);-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;}
+  html[data-welt="pih"] .me-row{align-self:stretch;justify-content:center;padding-top:9px;border-top:2px dashed currentColor;}
+
+  /* Millionaer: Bild im Geldschein, Scheck */
+  html[data-welt="wwm"] .lobby-title{color:#F4DD9C;background:linear-gradient(180deg,#23264A,#0D0F20);font:italic 600 clamp(1.15rem,3.2vh,1.6rem)/1.1 var(--wd);font-variation-settings:'opsz' 11;border-block:1.5px solid #D9AE58;padding-inline:1.6em;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);}
+  html[data-welt="wwm"] .lobby-rahmen{padding:15px;background:repeating-radial-gradient(circle at 0 0,transparent 0 3px,rgba(31,96,88,.36) 3px 4px),repeating-radial-gradient(circle at 100% 100%,transparent 0 3px,rgba(31,96,88,.36) 3px 4px),#E2EBDF;outline:1.5px solid #2A6A62;outline-offset:-5px;}
+  html[data-welt="wwm"] .lobby-gif{outline:2.5px solid #2A6A62;outline-offset:1px;}
+  html[data-welt="wwm"] .lobby-karte{box-shadow:inset 0 0 0 6px #E9F0E8,inset 0 0 0 7.5px #2A6A62,0 14px 26px rgba(0,0,0,.55);padding-inline:24px;}
+  html[data-welt="wwm"] .me-row b{font:italic 600 1.2em/1.1 var(--wd);font-variation-settings:'opsz' 11;}
+
+  /* Wer weiss denn sowas: Schaukasten aus Nussbaum mit Messingschild, Karteikarte */
+  html[data-welt="wwds"] .lobby-title{background:var(--st-messing) center/700px #BA924A;color:#2A1705;font-weight:700;border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(74,46,10,.6),0 5px 10px rgba(0,0,0,.5);}
+  html[data-welt="wwds"] .lobby-rahmen{padding:15px;background:linear-gradient(180deg,rgba(255,220,170,.35),transparent 3px),var(--st-holz) center/620px #5C3A24;}
+  html[data-welt="wwds"] .lobby-rahmen::after{content:"";position:absolute;inset:15px;pointer-events:none;box-shadow:inset 0 0 0 5px #EFE3C6,inset 0 6px 14px 4px rgba(0,0,0,.5);}
+  html[data-welt="wwds"] .lobby-karte{border-radius:8px 8px 2px 2px;padding-top:24px;} html[data-welt="wwds"] #screen-wait .lobby-sub{padding-top:22px;}
+  html[data-welt="wwds"] .me-row b{font:700 1.35em/1 'Caveat',cursive;color:#1E3E86;}
+
+  html[data-welt="ddf"] .welt-kopf svg{box-sizing:border-box;padding:3% 5% 2%;border:6px solid #5C3A22;background:var(--st-schiefer) 20% 80%/700px #273832;box-shadow:0 10px 18px rgba(0,0,0,.45);}
+  /* Der Duemmste fliegt: Foto mit Magneten an der Tafel, Blatt aus dem Matheheft */
+  html[data-welt="ddf"] .lobby-title{color:#FAD45C;background:var(--st-schiefer) center/700px #273832;font-weight:700;font-size:clamp(1.5rem,4vh,2rem);line-height:.95;border:4px solid #5C3A22;padding:.2em .8em .3em;}
+  html[data-welt="ddf"] .lobby-rahmen{padding:9px;background:#FBF9F2;transform:rotate(1.2deg);}
+  html[data-welt="ddf"] .lobby-rahmen::before,html[data-welt="ddf"] .lobby-rahmen::after{content:"";position:absolute;z-index:1;top:-8px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FF9C8E,#C1272D 60%,#6E0F12);box-shadow:0 4px 6px rgba(0,0,0,.5);}
+  html[data-welt="ddf"] .lobby-rahmen::before{left:14px;} html[data-welt="ddf"] .lobby-rahmen::after{right:14px;background:radial-gradient(circle at 36% 30%,#A8CBFF,#2A5FB8 60%,#12306A);}
+  html[data-welt="ddf"] .welt-satz{font:700 clamp(1.25rem,3.3vh,1.55rem)/1.05 var(--wd);} html[data-welt="ddf"] .me-row b{font:700 1.35em/1 var(--wd);color:#B3202A;}
+
+  /* Family Feud: Goldrahmen, gestickter Stoff */
+  html[data-welt="feud"] .lobby-title{color:#2B1704;background:linear-gradient(180deg,rgba(255,246,214,.5),transparent 45%),var(--st-messing) center/700px #BA924A;border-radius:4px;}
+  html[data-welt="feud"] .lobby-rahmen{border:13px solid transparent;background:linear-gradient(#F5EAD2,#F5EAD2) padding-box,linear-gradient(135deg,#F6DC9A,#B4823A 22%,#6E4714 46%,#D9AC5C 60%,#7B5119 82%,#E9C67E) border-box;padding:8px;border-radius:4px;} html[data-welt="feud"] .lobby-gif{box-shadow:0 0 0 1px rgba(0,0,0,.35),0 -3px 8px rgba(0,0,0,.4);}
+  html[data-welt="feud"] .lobby-karte{border-radius:5px;outline:2px dashed #B4582A;outline-offset:-8px;padding-inline:26px;}
+
+  /* Jeopardy: Roehrenfernseher */
+  html[data-welt="jeopardy"] .lobby-title{color:#FFC85C;border-radius:5px;box-shadow:0 0 0 4px #0A0C11,0 6px 14px rgba(0,0,0,.6);}
+  html[data-welt="jeopardy"] .lobby-rahmen{padding:14px 14px 32px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 3px),linear-gradient(180deg,#363B45,#14171D 70%);}
+  html[data-welt="jeopardy"] .lobby-gif{border-radius:24px/20px;} html[data-welt="jeopardy"] .lobby-rahmen::before{content:"";position:absolute;z-index:1;inset:14px 14px 32px;border-radius:24px/20px;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,.26) 0,rgba(255,255,255,.05) 24%,transparent 24.5%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);box-shadow:inset 0 0 26px 6px rgba(0,0,0,.55);}
+  html[data-welt="jeopardy"] .lobby-rahmen::after{content:"";position:absolute;right:26px;bottom:8px;width:52px;height:16px;background:radial-gradient(circle,#C9CED8 0 5px,#59606E 6px 7px,transparent 8px) 0 0/26px 16px;}
+  html[data-welt="jeopardy"] .lobby-karte{border-radius:14px/11px;box-shadow:0 0 0 6px #0A0C11,0 0 0 7px rgba(255,255,255,.2),0 16px 30px rgba(0,0,0,.6);}
+
+  /* Trivial Pursuit: Laufbahn um das Bild, Fragekarte */
+  html[data-welt="tp"] .lobby-title{border-radius:4px;background:var(--st-leinen) center/384px #EEE8D8;}
+  html[data-welt="tp"] .lobby-rahmen{padding:15px;border-radius:8px;background:repeating-linear-gradient(90deg,#2F6E9E 0 26px,#F1E6CB 26px 28px,#C4527A 28px 54px,#F1E6CB 54px 56px,#E0A92E 56px 82px,#F1E6CB 82px 84px,#7B4B93 84px 110px,#F1E6CB 110px 112px,#3F8A55 112px 138px,#F1E6CB 138px 140px,#D9702B 140px 166px,#F1E6CB 166px 168px);box-shadow:0 0 0 4px #3A2413,0 15px 26px rgba(0,0,0,.55);} html[data-welt="tp"] .lobby-gif{outline:3px solid #F1E6CB;}
+  html[data-welt="tp"] .lobby-karte{border-radius:7px;padding-left:32px;overflow:hidden;} html[data-welt="tp"] .me-av{border-radius:50%;}
+
+  /* Sehr niedrig: erst faellt die Nebenzeile weg, dann wird es enger */
+  @media (max-height:620px) and (orientation:portrait){ html[data-welt] #screen-lobby :is(.lobby-sub,.lobby-count){display:none;} html[data-welt] #screen-lobby .welt-kopf{width:min(62vw,33vh);} html[data-welt] .lobby-rahmen{--g:min(48vw,23vh);} }
+  /* Quer: links das Bild, rechts Titel und Karte */
+  @media (orientation:landscape) and (max-height:560px){
+    html[data-welt] body{padding-top:max(12px,env(safe-area-inset-top));}
+    html[data-welt] #screen-lobby.active{display:grid;grid-template-columns:auto minmax(0,330px);grid-template-rows:1fr auto auto auto 1fr;justify-content:center;align-items:center;justify-items:center;gap:8px 34px;}
+    html[data-welt] #screen-lobby .lobby-rahmen{--g:min(56vh,34vw);grid-column:1;grid-row:1/-1;}
+    html[data-welt] #screen-lobby :is(.welt-kopf,.lobby-title,.lobby-badge,.lobby-karte){grid-column:2;}
+    html[data-welt] #screen-lobby .welt-kopf{grid-row:2;width:min(38vh,200px);} html[data-welt] #screen-lobby .lobby-title{grid-row:3;} html[data-welt] #screen-lobby .lobby-badge{grid-row:3;} html[data-welt] #screen-lobby .lobby-badge:not([style*="none"]) ~ .lobby-rahmen{grid-row:1/-1;}
+    html[data-welt] #screen-lobby .lobby-karte{grid-row:4;} html[data-welt] #screen-lobby :is(.lobby-sub,.lobby-count){display:none;}
+    html[data-welt] #screen-wait .welt-kopf{width:min(56vh,40vw);}
+  }
+
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{
       animation-duration:.01ms !important;
@@ -752,6 +890,9 @@
     .idt-bild.maske span{animation:none !important;}   /* sonst fehlt die Maske, solange die Verzoegerung laeuft */
   }
 </style></head><body>
+
+  <!-- Kulisse der Show in Lobby und Pause, zwei Ebenen zum Ueberblenden (handyWelt) -->
+  <div id="welt-hg" aria-hidden="true"><div></div><div></div></div>
 
   <div id="conn"></div>
 
@@ -801,15 +942,21 @@
     <div class="wait-orb" aria-hidden="true"></div>
     <div class="lobby-title">Gleich geht's weiter</div>
     <div class="lobby-sub">Lass das Handy offen. Sobald es weitergeht, wechselt der Bildschirm von selbst.</div>
+    <div class="welt-kopf"></div>
   </div>
 
   <!-- LOBBY -->
   <div id="screen-lobby" class="screen">
+    <div class="welt-kopf"></div>
     <div class="lobby-title" id="lobby-title">Du bist drin! 🎉</div>
     <div class="lobby-badge" id="lobby-badge" style="display:none;">● Spiel läuft — halt dich bereit</div>
+    <div class="lobby-rahmen">
     <img class="lobby-gif" id="lobby-gif" alt="" style="visibility:hidden">
     <video class="lobby-gif" id="lobby-video" muted loop playsinline preload="auto"
            disablepictureinpicture disableremoteplayback style="visibility:hidden;display:none"></video>
+    </div>
+    <div class="lobby-karte">
+    <div class="welt-satz" id="welt-satz"></div>
     <div class="me-row"><span class="me-av" id="lobby-av"></span><b id="lobby-name"></b></div>
     <!-- In welchem Team man ist. Steht hier und nicht nur auf dem
          Buzzer-Screen: die Zuteilung passiert, WÄHREND man wartet, und wer
@@ -817,6 +964,7 @@
     <div class="lobby-team" id="lobby-team"></div>
     <div class="lobby-sub" id="lobby-sub">Gleich geht es los.<br>Nicht weggehen, das dauert nicht lang!</div>
     <div class="lobby-count" id="lobby-count"></div>
+    </div>
   </div>
 
   <!-- BUZZ -->
@@ -954,12 +1102,51 @@
 
   // Design-Richtung vom Show-Rechner (js/buzzer.js, designPushToPhones). Nur
   // bekannte Schluessel - der Knoten ist wie alles hier offen beschreibbar.
+  let handyRichtung = '';
+  try { handyRichtung = localStorage.getItem(THEME_STORE_KEY) || ''; } catch {}
   db.ref('design').on('value', snap => {
     const v = snap.val();
     const key = (typeof v === 'string' && themeByKey(v)) ? v : '';
     try { if (key) localStorage.setItem(THEME_STORE_KEY, key); else localStorage.removeItem(THEME_STORE_KEY); } catch {}
-    applyThemeToDoc(document, key);
+    handyRichtung = key;
+    if (!handyWeltZeigt) applyThemeToDoc(document, key);
   });
+
+  /* Spielwelt: welche Show der Host einrichtet oder spielt (weltKanal in js/spielwelt.js). Sie gilt auf den
+     Bildschirmen, auf denen man wartet; sobald etwas zu tun ist, gilt die Design-Richtung. Ein Host von vor
+     dieser Aenderung schreibt das Feld nicht - dann bleibt alles, wie es war. */
+  const WELT_WARTET = ['screen-lobby', 'screen-wait', 'screen-blocked'];
+  let handyWeltSoll = '', handyWeltZeigt = '', handyWeltTimer = null;
+  ref.child('welt').on('value', s => { handyWeltSoll = weltZu(s.val()) ? s.val() : ''; handyWelt(); });
+  function handyWelt(){
+    const wartet = WELT_WARTET.some(screenActive), show = wartet ? handyWeltSoll : '';
+    if (show === handyWeltZeigt) return;
+    const root = document.documentElement, w = weltZu(show), warWelt = !!handyWeltZeigt;
+    handyWeltZeigt = show;
+    const [a, b] = document.querySelectorAll('#welt-hg div'), neu = a.classList.contains('an') ? b : a, alt = neu === a ? b : a;
+    clearTimeout(handyWeltTimer);
+    if (!w){
+      root.removeAttribute('data-welt');
+      a.classList.remove('an'); b.classList.remove('an');
+      applyThemeToDoc(document, handyRichtung);
+      return;
+    }
+    weltSchriftLaden(show);
+    document.querySelectorAll('.welt-kopf').forEach(e => { e.innerHTML = weltTitelHtml(show); });
+    document.getElementById('welt-satz').textContent = w.handy;
+    // Erst das Bild holen, dann ueberblenden. Bis dahin (und falls es fehlt) steht der gezeichnete Grund da.
+    neu.style.backgroundImage = w.grund;
+    const zeig = () => { if (handyWeltZeigt !== show) return; neu.classList.add('an'); alt.classList.remove('an'); };
+    const bild = new Image();
+    bild.onload = () => { if (handyWeltZeigt !== show) return; neu.style.backgroundImage = 'url("' + bild.src + '"),' + w.grund; zeig(); };
+    bild.onerror = zeig;
+    bild.src = weltBild(show, 'hoch');
+    handyWeltTimer = setTimeout(zeig, warWelt ? 1200 : 250);
+    applyThemeToDoc(document, '');
+    root.setAttribute('data-welt', show);
+    const s = document.querySelector('.screen.active');
+    if (s) replay(s, 'welt-neu');
+  }
 
   const TEAM_COLORS_HEX = ['#E8453C', '#3B82F6', '#22C55E'];
   const BUZZ_GRADIENTS = [
@@ -1001,6 +1188,7 @@
       const v = document.getElementById('lobby-video');
       if (v && !v.paused) v.pause();
     }
+    handyWelt();
   }
 
   // Eine kurze Animation erneut anstossen: Klasse weg, Layout erzwingen, Klasse

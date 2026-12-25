@@ -998,7 +998,11 @@ ${boardHiddenScreensCss()}
   align-items:center;justify-content:center;padding:16px;box-sizing:border-box;
 }
 body.board-idle #board-idle{display:flex;}
-body.board-idle #main-logo{display:none;}`;
+body.board-idle #main-logo{display:none;}
+/* Wird gerade eine Show eingerichtet, steht statt des Logos deren Lobby da (js/spielwelt.js, styles.css "Spielwelten").
+   Sie blendet ueber beiden ein und aus; beim Spielstart liegt der schwarze Vorhang (z 1999) darueber. */
+#welt-lobby{display:block;}
+body.welt-lobby-an #welt-lobby{opacity:1;visibility:visible;transition-delay:0s;}`;
 }
 
 /* Schriften, styles.css und die Regeln in das Zuschauerfenster einsetzen.

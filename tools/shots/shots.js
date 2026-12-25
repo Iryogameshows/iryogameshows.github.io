@@ -178,7 +178,10 @@ async function kontaktbogen(page, show, bilder) {
     try { await r.fulfill({ response: await r.fetch() }); }
     catch { await r.fulfill({ contentType: 'application/javascript', body: 'window.firebase={apps:[],initializeApp(c){const a={options:c};this.apps.push(a);return a;}};' }); }
   });
-  await ctx.addInitScript(() => { window.alert = () => {}; window.confirm = () => true; window.open = () => null; });
+  /* Spielwelten aus: sie nehmen in der Einrichtung die Design-Richtung vom <html> (js/spielwelt.js). Hier geht es um die
+     Richtungen, auch in "setup" und den Editoren - die Welten prueft spielwelt.js. --vergleich belegt damit zugleich,
+     dass mit ausgeschaltetem Schalter alles beim Alten ist. */
+  await ctx.addInitScript(() => { window.alert = () => {}; window.confirm = () => true; window.open = () => null; try { localStorage.setItem('spielwelten', 'aus'); } catch {} });
   const page = await ctx.newPage();
   const befunde = [];
   let fehler = [];
