@@ -8,7 +8,7 @@
    Der Umriss kommt aus vendor/koffer/dinge.js (Vieleck, Anteile von b und h, -.5 bis .5).
    ════════════════════════════════════════════════════════════════════════ */
 
-/** @typedef {{id:string,x:number,y:number,dreh:number,ebene:number}} KofLage */
+/** alpha: nur beim Zeichnen, 0 = weg. @typedef {{id:string,x:number,y:number,dreh:number,ebene:number,alpha?:number}} KofLage */
 
 const KOF_B = 100, KOF_H = 64;
 /** So weit neben dem Umriss zaehlt ein Fingerabdruck noch: ein Finger ist am Handy rund 8 Einheiten breit. */
