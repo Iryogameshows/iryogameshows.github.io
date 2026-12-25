@@ -217,6 +217,8 @@ js/
                 kof-roentgen.js Zusammensetzer für Röntgen und Echtbild (auch am Handy), kof-stimme.js Durchsagen; geprüft mit tools/shots/kof.js
   kam.js        Kamera an! (Ablauf, Finale); kam-daten.js Dinge und Punkte, kam-regeln.js der Gong als reine Rechnung, kam-anzeige.js Bühne,
                 kam-stimme.js Ansagen; geprüft mit tools/shots/kam.js
+                kam-figur.js wer als welche Filzfigur sitzt (echte Personen nur aus einer eingelesenen Datei)
+  mitspielen.js Schalter „Ich spiele mit“ (Steuerfenster ohne Geheimnisse, wartende Schritte laufen von selbst); geprüft mit tools/shots/mitspielen.js
   spielwelt.js  eigenes Aussehen jeder Show VOR dem Start (Einrichtung, Beamer-Lobby, Handy); geprüft mit tools/shots/spielwelt.js
   tournament.js Turnier-Modus
   buzzer.js     Firebase-Buzzer, GM-Remote

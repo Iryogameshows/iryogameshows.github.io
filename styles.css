@@ -11071,13 +11071,13 @@ html[data-welt] :is(#setup-screen, .screen[id$="setup-screen"]) {
 html[data-welt="jury"] :is(#setup-screen, .screen[id$="setup-screen"]) {
   --papierfarbe: #F3E9CF; --rand: 4px; --eng: 0px; --hoch: -118px;
   &::before { display: none; }
-  & :is(.wwds-sub, .team-card, #intro-pick, .setup-guests) {
+  & :is(.wwds-sub, .team-card, #intro-pick, .setup-guests, .host-mit) {
     --fg: #2A170E; --fg-rgb: 42,23,14; --muted: #5E3F2C; --feld: rgba(255,255,255,.5); --feld-linie: 0; --fokus: #8E1B12; color-scheme: light;
     position: relative; padding: 26px 18px 16px; background: var(--st-papier) center / 620px, var(--papierfarbe); background-blend-mode: multiply; color: var(--fg);
     box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 12px 18px rgba(0,0,0,.42), 0 2px 3px rgba(0,0,0,.4);
   }
   /* Nagelkopf */
-  & :is(.wwds-sub, .team-card, #intro-pick, .setup-guests)::before { content: ''; display: block; position: absolute; inset: 9px auto auto 50%; width: 11px; height: 11px; margin-left: -5px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E9E4DA, #6D675E 62%, #35312C); box-shadow: 2px 4px 4px rgba(0,0,0,.5); -webkit-mask: none; mask: none; }
+  & :is(.wwds-sub, .team-card, #intro-pick, .setup-guests, .host-mit)::before { content: ''; display: block; position: absolute; inset: 9px auto auto 50%; width: 11px; height: 11px; margin-left: -5px; padding: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E9E4DA, #6D675E 62%, #35312C); box-shadow: 2px 4px 4px rgba(0,0,0,.5); -webkit-mask: none; mask: none; }
   & .wwds-sub { --papierfarbe: #E8D6AE; font-size: 1.22rem; transform: rotate(-.6deg); clip-path: polygon(0 0, 100% 0, 100% 90%, 96% 96%, 90% 91%, 83% 97%, 75% 92%, 66% 98%, 57% 92%, 48% 97%, 39% 91%, 30% 98%, 21% 92%, 12% 97%, 5% 92%, 0 96%); padding-bottom: 28px; filter: drop-shadow(0 8px 8px rgba(0,0,0,.4)); }
   & .setup-row .team-card:nth-child(odd) { transform: rotate(-1.1deg); } & .setup-row .team-card:nth-child(even) { transform: rotate(.9deg); --papierfarbe: #F2DC8C; }
   & .setup-row:nth-of-type(odd) .team-card:nth-child(even) { --papierfarbe: #D9DFCF; }
@@ -11136,7 +11136,7 @@ html[data-welt="idt"] :is(#setup-screen, .screen[id$="setup-screen"]) {
 html[data-welt="kof"] :is(#setup-screen, .screen[id$="setup-screen"]) {
   --rand: 34px; --hoch: -118px; --fokus: #B3261E; --haken: #1F6B45;
   &::before { background: linear-gradient(180deg, #1F6B45 0 14px, transparent 14px), repeating-linear-gradient(180deg, transparent 0 43px, rgba(31,107,69,.14) 43px 44.5px), var(--st-papier) center / 700px #E4EADF; background-blend-mode: normal, normal, multiply; border-radius: 4px; box-shadow: 0 26px 44px rgba(0,0,0,.6); }
-  & .wwds-sub, & .setup-row, & #intro-pick, & .kof-anzahl, & .kof-zeiten { --fg: #1C2420; --fg-rgb: 28,36,32; --muted: #3C4A42; --feld: rgba(255,255,255,.72); --feld-linie: 1.5px solid #1F6B45; --feld-rund: 2px; color-scheme: light; color: #1C2420; }
+  & .wwds-sub, & .setup-row, & #intro-pick, & .kof-anzahl, & .kof-zeiten, & .host-mit { --fg: #1C2420; --fg-rgb: 28,36,32; --muted: #3C4A42; --feld: rgba(255,255,255,.72); --feld-linie: 1.5px solid #1F6B45; --feld-rund: 2px; color-scheme: light; color: #1C2420; }
   & .wwds-sub { padding-top: 34px; font: 600 1.1rem/1.42 var(--font-body); }
   & .label { font: 700 .92rem/1.2 var(--font-body); color: #17523A; }
   & .kof-zeiten { text-align: left; } & .kof-anzahl { font: 600 1rem/1.4 var(--font-body); text-align: left; background: none; border: 0; }
@@ -11160,7 +11160,7 @@ html[data-welt="kam"] :is(#setup-screen, .screen[id$="setup-screen"]) {
   & .wwds-sub { padding-top: 30px; font-weight: 600; }
   & .label { display: block; margin-bottom: 6px; color: #1E3A3E; font: 700 1rem/1.2 var(--font-body); }
   & :is(.team-card input, .team-card .tour-mode-select) { font: 400 1.7rem/1 'VT323', monospace !important; box-shadow: inset 0 2px 5px rgba(20,34,12,.4) !important; } & .team-card .tour-mode-select { font-size: 1.4rem !important; }
-  & .kam-hinweis { color: var(--fg); text-align: left; font: 500 1rem/1.4 var(--font-body); }
+  & .kam-hinweis { color: var(--fg); text-align: left; font: 500 1rem/1.4 var(--font-body); } & .kam-hinweis .btn { background: linear-gradient(180deg, #F3EFDD, #D8D1B6); color: #26271C; border: 0; border-radius: 8px; opacity: 1; box-shadow: 0 2px 0 #97906F; }
   & .setup-lobby { --fg: #14200F; --fg-rgb: 20,32,15; --muted: #2A3A20; --gegen: #C4D6AF; --da: #2C5A26; padding: 26px 26px 24px; border-radius: 12px; background: var(--lcd); box-shadow: 0 0 0 12px #C9C2A4, 0 0 0 14px rgba(90,80,50,.45), inset 0 3px 12px rgba(20,34,12,.5), 0 26px 44px rgba(0,0,0,.5); margin: 12px; }
   & .setup-lobby .panel-head { font: 400 2.3rem/1 'VT323', monospace; }
   & .setup-lobby :is(.pr-row, .pr-empty, .pr-empty b, .roster-lineup) { font: 400 1.42rem/1.12 'VT323', monospace; }
@@ -11436,6 +11436,8 @@ body:not(.welt-lobby-an) .wl * { animation-play-state: paused !important; }
   & .wl-leute[data-n="8"] { --g: .84; } & .wl-leute[data-n="12"] { --g: .84; } & .wl-leute[data-n="12"] .wl-reihe { --sp: 6; } & .wl-leute[data-n="16"] { --g: .8; } & .wl-leute[data-n="16"] .wl-reihe { --sp: 8; --lx: calc(var(--e) * 1.4); }
   & .wl-reihe { row-gap: calc(var(--e) * 1.4); }
   & .wl-leer { background: #A9BE92; color: #14200F; font: 400 calc(var(--e) * 5.4)/1.12 'VT323', monospace; border-radius: calc(var(--e) * .8); box-shadow: 0 0 0 calc(var(--e) * .8) #C9C2A4; }
+  /* ab neun Leuten wird es zu schmal fuer den Namen daneben */
+  & .wl-leute:is([data-n="12"], [data-n="16"]) { & .wl-p { flex-direction: column; align-items: stretch; gap: 0; } & .wl-av { width: 100%; height: calc(var(--a) * 1.02); } & .wl-name { flex: none; width: 100%; text-align: center; } }
 }
 
 /* Preis ist heiss: Leute als Preisschilder an der Regalschiene, QR als Angebot. */

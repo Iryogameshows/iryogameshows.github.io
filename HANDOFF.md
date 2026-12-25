@@ -12,6 +12,26 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-25 — Davids Aufnahmen, Filzfiguren im Spiel, „Ich spiele mit“ (NUR LOKAL, nicht gepusht)
+
+**David:** „alle synchros“ (Aufnahme, 23 Minuten); „bitte mach aber auch dass ich überall mitspielen kann“, „mit meinem Character“; zu den Filzfiguren
+„2. Fassung ist besser, bei dem außerdem ist so'n typisches KI Label Quadrat Ding das find ich nicht cool“; „OK Bring das in die Puppengrafik“.
+
+- **Gemacht, Stimme:** 69 Ansagen nach `vendor/stimme/{idt,kof,kam}-*.mp3`. Koffer- und Kamerafilm richten sich nach der Länge der Aufnahme, die Zeilenanfänge stehen als `AUFNAHME`
+  in `kof-buehne.js` und `kam-buehne.js` (andere Länge = andere Aufnahme, dann sucht die Bühne die Pausen wieder selbst).
+- **Gemacht, Filzfiguren:** Jeder sitzt in „Kamera an!“ in seinem Zimmer, fünf Posen, blinzelt. `js/kam-figur.js` verteilt sie: eingelesene über Namen oder Auswahl, sonst zehn erfundene
+  (`vendor/kamera/figur-01..10`). Echte Personen liegen nur in `Documents\coding\gameshows\Kamera-Figuren\kamera-figuren.json` und nach dem Einlesen in der IndexedDB des Host-Browsers, nie im Repo, nie in der Firebase, nicht auf Handys.
+- **Gemacht, Schrift:** Rechtecke hinter Namen und Meldungen sind in beiden neuen Spielen weg (`band()`, `schild()`, `.kam-band`, `.kh-band`, Lobby), stattdessen Schrift mit dunklem Rand.
+- **Gemacht, Mitspielen:** `js/mitspielen.js`, Schalter in Jury, Identitäter, Koffer, Kamera. Steuerfenster ohne Geheimnisse, wartende Schritte kommen nach einer Lesezeit von selbst.
+  Identitäter kann jetzt `haar: 'langlocken'` und `brille: 'pilot'`; beide werden nie gewürfelt, sonst bekäme jeder Account eine andere Figur.
+- **Warum so:** Die Figur bleibt vor dem Weichzeichner scharf wie bei echten Videodiensten. Kram davor schneidet sie mit weicher Kante aus, ein scharfer Umriss verriete das Ding.
+  Quizshows haben den Schalter nicht: dort liest der Host die Antworten vor.
+- **Weggelassen:** ein Zuruf am Ende des Kamera-Films (992 s in der Aufnahme), der wie eine Beschimpfung wegen Herkunft klingt. Drin sind Davids Kraftausdrücke in `idt-film`, `idt-hl_ring`, `kam-hl_dieb`; vor dem Push fragen, das Repo ist öffentlich.
+- **Geprüft:** alle 69 Ansagen per Texterkennung (Übereinstimmung im Mittel 0,93). `mitspielen.js` vier Abende bis zur Siegerehrung ohne Hand am Laptop, nichts Geheimes im Steuerfenster. `kambuehne.js` alle Teile, höchstens 3,6 ms je Bild; `kofbuehne.js` szenen;
+  `kam.js` ansagen 18, handy 48, layout 4; `kof.js` spiel3 28, drumherum 7, handy 2; `idt.js` ansagen 23, regeln 13; `idt3d.js` moderator; `ablauf.js` 56; `juryfinale.js abend` 21; `spielwelt.js` host und beamer der neuen Spiele. `check.js --types` sauber.
+- **Offen:** Push und Live-Gang warten auf Davids OK. Echte Handys, Beamer und Menschen. Wartezeiten von „Ich spiele mit“ sind geschätzt, nicht am Spielabend erprobt.
+- **Fallstricke:** Der Kamera-Film stieg mit Aufnahme aus (`const` neu belegt), die Bühnenprüfung sah es nicht, weil ihre Kunstaufnahme eine andere Länge hat. Prüfungen, die sofort weiterklicken, laufen in die Klicksperre von 700 ms.
+
 ## 2026-12-25 — Spielwelten, Ringtausch mit David als Moderator, „Nicht mein Koffer!“, „Kamera an!“ (NUR Arbeitsbranch)
 
 **David:** „extra Themes für die Spiele, sowohl aufm Hostscreen, als auch auf den Handys bevor das Spiel losgeht“; Identitäter-„Finalrunde mit besonderem Twist“ und
@@ -21,7 +41,7 @@ er „irgendwie als Moderator“; „ein neues Spiel … evtl weg von Puppen“;
 - **Spielwelten:** `js/spielwelt.js`, elf Welten (auch Koffer und Kamera, deren Bilder sind aus `vendor/koffer/halle` und `vendor/kamera` zusammengesetzt) für Einrichtung, Beamer-Lobby und Handy, Bilder `vendor/welten/` (Pfadverfolger in `tools/kulissen`). Während des Spiels gilt
   weiter die Design-Richtung. Kanal `buzzer/welt`. Schalter auf der Design-Seite. Gedeutet als Aussehen, nicht als Titelmusik.
 - **Identitäter:** Rundenarten normal, wort, doppelt, wort, dann Der Ringtausch: alle beantworten dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu. Eigener Ausweis in 50 %
-  der Abende (zu dritt 60 %), Punkte 3 je Karte (zu viert 4, zu dritt 6). Intro-Film 70 s, David als Häkelfigur, kommt nur mit Aufnahme. `IDT_STIMMEN` noch leer.
+  der Abende (zu dritt 60 %), Punkte 3 je Karte (zu viert 4, zu dritt 6). Intro-Film 70 s, David als Häkelfigur, kommt nur mit Aufnahme. Aufnahmen: siehe Eintrag darüber.
 - **Nicht mein Koffer!** (`kof`): 30 Dinge als Dichte- und Farbbilder, im Spiel nur zusammengesetzt (Bilder malnehmen = Dichten addieren). Höchstens ein Verbotenes je Koffer.
 - **Kamera an!** (`kam`): Regeln, Handy, gezeichnete Bühne und Bilder (`vendor/kamera`, 8 Zimmer, 24 Dinge, 6 Ärmel) fertig. Beamer-Bühne `mainscreen/kam.js`, `kam-buehne.js`, `kam-webcam.js`: 2 bis 5 ms je Bild bei zehn Kacheln, geprüft mit `kambuehne.js`.
 - **Charaktere für Kamera an! (in Arbeit):** David: „erstell für dueses spiel auch wieder so charaktere von uns“. Filzfiguren mit `tools/kamera/figur.mjs`, Merkmale und Bilder nur in `Documents\\coding\\gameshows\\Kamera-Figuren`,
