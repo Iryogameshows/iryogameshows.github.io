@@ -12,6 +12,16 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-25 — Live: Jury-Finale mit Davids Ansagen und Identitäter
+
+**David:** auf die Frage nach dem Live-Gang: „Ja“.
+
+- **Gemacht:** alles ab `570cad9` auf `master`. Die Vermerke „NUR Arbeitsbranch“ in den Einträgen darunter sind damit überholt.
+- **Prüfskript:** `idt.js regeln` riss vor dem Live-Gang einmal (9 OK, 1 FEHL), danach 25 Läufe sauber. Wahrscheinlich die feste Wartezeit von 250 ms beim
+  Einlesen einer Datei: mit künstlich langsamem Lesen kommt dasselbe Bild. Wartet jetzt auf `loadend`. Am Spiel lag es nicht, `readJsonFile` wartet richtig.
+  `idt.js spiel` schlug selten falsch an: Es suchte `unter` im ganzen Text und fand die Frage mit „untertauchen“. Sucht jetzt nur den Schlüssel.
+- **Offen:** Echte Handys, Beamer, echte Datenbank mit den neuen Teilen. David muss `figuren.json` auf dem Host einlesen („Figuren importieren“).
+
 ## 2026-12-24 — Jury: Davids 23 Ansagen eingebaut, Puppe an allen Übergängen, Highlight-Schau läuft von selbst (NUR Arbeitsbranch)
 
 **David:** „ich brauch auch synchros für runden Übergänge"; in der Aufnahme: Highlights während der Siegerehrung, beste und schlechteste
