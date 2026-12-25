@@ -6,9 +6,8 @@
    Warum so:
    - Ohne Aufnahme gibt es keine Ansage (idtState.ansage bleibt null), und alles laeuft wie ohne
      Sprecher. Kein Untertitel: jede Tafel sagt schon selbst, was man wissen muss.
-   - Gesprochen wird im Hauptfenster, dort hat jemand geklickt. Nur den Film spielt der
-     Beamer samt Stimme auf seiner eigenen Uhr (idtKlangdatei('film')), sonst liefen Bild und
-     Ton auseinander.
+   - Gesprochen wird im Hauptfenster, dort hat jemand geklickt. Das gilt auch fuer den Film: die
+     Buehne haengt mit dem Bild an derselben Uhr (filmStart) und bewegt nur den Mund dazu.
    - Eine Ansage nennt Rundenzahlen. Passt der Satz nicht zum eingestellten Abend, faellt sie
      weg, statt etwas Falsches zu sagen (idtAnsageKey).
    ════════════════════════════════════════════════════════════════════════ */
@@ -128,6 +127,7 @@ function idtFilmStart(){
   idtPhase('film');
   s.filmStart = s.start;
   idtRender();
+  idtStimmeAn('film');                      // keine Ansage: im Film hat der Moderator seine eigene Rolle
   fadeOutBackdrop(document.querySelector('.black-backdrop'));
   idtSpaeter(IDT_FILM_DAUER, idtFilmWeiter);
 }
