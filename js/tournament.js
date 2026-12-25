@@ -133,6 +133,9 @@ const TOURNAMENT_GAMES = {
   'Identitäter':         { setup:'idt-setup-screen',      start:'startIdt',     lobby:null, roster:true,
                            import:'importIdt',
                            info:() => `${idtData.fragen.length} Fragen · ${idtData.woerter.length} Pflichtwörter` },
+  'Kamera an!':          { setup:'kam-setup-screen',      start:'startKam',     lobby:null, roster:true,
+                           import:'importKam',
+                           info:() => `${Object.keys(KAM_DINGE).length} Dinge${Object.keys(kamData.werte).length ? ' · Punkte geändert' : ''}` },
   'Trivial Pursuit':     { setup:'tp-setup-screen',       start:'startTp',      lobby:'tp',
                            import:'importTp',
                            info:() => `${tpData.categories.length} Kategorien · ${tpData.categories.reduce((n,c)=>n+c.questions.length,0)} Fragen` },
@@ -171,6 +174,7 @@ function tournamentGameIcon(name){
   if (name === 'Der Preis ist heiß') return '🏷️';
   if (name === 'Die Jury spinnt') return '🎭';
   if (name === 'Identitäter') return '🕵️';
+  if (name === 'Kamera an!') return '📹';
   if (name === 'Trivial Pursuit') return '🥧';
   return '🎮';
 }
@@ -469,7 +473,7 @@ function tournamentCreate(){
 // Gewichtungsfeld übernommen (kann vor dem Hinzufügen noch manuell geändert werden).
 const TOURNAMENT_DEFAULT_WEIGHTS = {
   'Family Feud': 1, 'Jeopardy': 2, 'Wer wird Millionär': 1, 'Wer weiß denn sowas': 1,
-  'Der Dümmste fliegt': 1, 'Der Preis ist heiß': 1, 'Trivial Pursuit': 2, 'Die Jury spinnt': 1, 'Identitäter': 1, 'Sonstiges': 1,
+  'Der Dümmste fliegt': 1, 'Der Preis ist heiß': 1, 'Trivial Pursuit': 2, 'Die Jury spinnt': 1, 'Identitäter': 1, 'Kamera an!': 1, 'Sonstiges': 1,
 };
 function tournamentGameTypeChanged(){
   const type = fieldVal('tour-game-type');
@@ -674,6 +678,7 @@ function renderTournament(){
           <option>Trivial Pursuit</option>
           <option>Die Jury spinnt</option>
           <option>Identitäter</option>
+          <option>Kamera an!</option>
           <option>Sonstiges</option>
         </select>
         <input type="number" id="tour-game-weight" value="${TOURNAMENT_DEFAULT_WEIGHTS['Family Feud']}" min="1" title="Gewichtung" style="flex:0 0 80px;margin-bottom:0;text-align:center;" placeholder="×">

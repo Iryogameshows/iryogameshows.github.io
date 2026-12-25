@@ -2057,6 +2057,7 @@ const INTRO_SLOTS = {
   'tp-setup-screen':       'tp-intro-slot',
   'jury-setup-screen':     'jury-intro-slot',
   'idt-setup-screen':      'idt-intro-slot',
+  'kam-setup-screen':      'kam-intro-slot',
   'tournament-screen':     'tournament-intro-slot',
 };
 

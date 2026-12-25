@@ -539,6 +539,10 @@ function logoIconMarkup(icon) {
         <path d="M6,14 Q22,4 40,7 L36,20 L41,33 L35,46 L40,59 L34,74 Q18,66 10,46 Q5,30 6,14 Z" fill="url(#goldGrad)"/>
         <path d="M14,31 Q22,24 31,31 Q22,38 14,31 Z" fill="#0b0e2c"/><path d="M12,24 Q21,17 31,23" fill="none" stroke="#0b0e2c" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M18,52 Q26,56 33,50" fill="none" stroke="#0b0e2c" stroke-width="3" stroke-linecap="round"/>`;
+    case 'kam': // Vier Kacheln, in einer steht die Ziege und schaut ueber den Rand zum Nachbarn (Kamera an!)
+      return `<path fill-rule="evenodd" fill="url(#goldGrad)" d="M4,8 H37 V37 H4 Z M9,13 V32 H32 V13 Z M43,8 H76 V37 H43 Z M48,13 V32 H71 V13 Z M4,43 H37 V72 H4 Z M9,48 V67 H32 V48 Z M43,43 H76 V72 H43 Z M48,48 V67 H71 V48 Z"/>
+        <path d="M14,67 L14,58 Q14,53 20,53 L37,53 L40,46 Q41,42 37,39 Q44,39 46,44 L55,49 Q57,51 54,53 L47,54 L45,62 L42,64 L42,72 L38,72 L38,65 L22,65 L22,72 L18,72 L18,64 Z" fill="url(#goldGrad)" stroke="#0b0e2c" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="46.5" cy="47.6" r="1.7" fill="#0b0e2c"/><path d="M50,54 L49,60" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/>`;
     case 'trophy': // Rangliste - Stern über absteigenden Balken, Gesamtwertung (Turnier)
       return `<path d="M40,5 L43.2,13.6 L52.4,14 L45.2,19.7 L47.6,28.5 L40,23.5 L32.4,28.5 L34.8,19.7 L27.6,14 L36.8,13.6 Z" fill="url(#goldGrad)"/>
         <rect x="14" y="40" width="52" height="10" rx="2.5" fill="url(#goldGrad)"/>
@@ -898,6 +902,8 @@ function showScreen(id) {
   if (id === 'jury-setup-screen') { juryLoadSettings(); renderRosterInputs('jury'); ensureRosterConnected('jury'); }
   if (id === 'idt-edit-screen') renderIdtEditor();
   if (id === 'idt-setup-screen') { idtLoadSettings(); ensureRosterConnected('idt'); }
+  if (id === 'kam-edit-screen') renderKamEditor();
+  if (id === 'kam-setup-screen') { kamLoadSettings(); ensureRosterConnected('kam'); }
   if (id === 'tp-edit-screen') { tpLoadSettings(); renderTpEditor(); }
   if (id === 'tp-setup-screen') { tpLoadSettings(); tpToggleTeam3(); renderTpCatPreview(); ensureTpLobbyConnected(); }
   /* Zeigt das Zuschauerfenster gerade einen Screen, der fuers Publikum
@@ -945,12 +951,13 @@ function showScreen(id) {
   else if (id.startsWith('pih')) renderLogo('DER PREIS', 'IST HEISS', 22, 'pih');
   else if (id.startsWith('jury-')) renderLogo('DIE JURY', 'SPINNT', 34, 'jury');
   else if (id.startsWith('idt-')) renderLogo('IDENTITÄTER', null, null, 'idt');
+  else if (id.startsWith('kam-')) renderLogo('KAMERA AN!', null, null, 'kam');
   else if (id.startsWith('tp-')) renderLogo('TRIVIAL', 'PURSUIT', 22, 'tp');
   else renderLogo('FAMILY', 'FEUD');
   // WWDS-, DDF- und Turnier-Logo etwas größer und ein Stück tiefer.
   const logoBox = /** @type {HTMLElement|null} */ (document.querySelector('.logo'));
   const logoSvg = /** @type {SVGSVGElement|null} */ (document.querySelector('#main-logo svg'));
-  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','tournament-screen'].includes(id);
+  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','kam-setup-screen','kam-edit-screen','tournament-screen'].includes(id);
   if (logoBox) logoBox.style.marginTop = bigLogo ? '44px' : '';
   if (logoSvg) logoSvg.style.width = bigLogo ? 'min(600px, 92vw)' : '';
   // Beim Screenwechsel ganz nach oben und den Hoch-Button neu bewerten.

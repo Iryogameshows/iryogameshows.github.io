@@ -10565,3 +10565,135 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 @media (prefers-reduced-motion: reduce) {
   .idt-buehne, .idt-buehne *, .idt-buehne *::before, .idt-buehne *::after { animation: none !important; transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KAMERA AN! - „Konfi", die Konferenz-Anlage der Firma (js/kam-anzeige.js)
+
+   Ein vergilbtes Kunststoffgehaeuse aus der Anschaffung von damals, eine gruene
+   Fluessigkristall-Anzeige, die Namen auf Praegeband. In jeder Design-Richtung gleich,
+   wie die Raeume der anderen Spiele: die Anlage gehoert der Firma, nicht der Show.
+
+   Die Kachelbreite --kw ergibt sich aus Spalten und Hoehe, alle Wege rechnen damit.
+   Was laeuft, laeuft VON einem Anfang ZUM fertigen Bild (Fuellung backwards) und zieht
+   mit --ab ab, was schon vergangen ist. */
+@font-face { font-family: 'Konfi Anzeige'; src: url(vendor/fonts/files/vt323_v18_pxiKyp0ihIEF2isfFJU.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: 'Konfi Schrift'; font-weight: 100 900; src: url(vendor/fonts/files/archivo_v25_k3kQo8UDI-1M0wlSfdnoLg.woff2) format('woff2'); font-display: swap; }
+body:has(#kam-screen.active) { height: 100vh; overflow: hidden; }
+body:has(#kam-screen#kam-screen.active) :is(.logo, #iryo-hub-logo) { display: none; }
+#kam-screen#kam-screen.active { flex: 1 1 0; min-height: 0; height: 100vh; width: 100%; max-width: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; color: #22261F; font-family: 'Konfi Schrift', system-ui, sans-serif;
+  --putz: #CBC5B1; --putz-hell: #DDD8C7; --putz-dunkel: #A39C86; --graphit: #2B2F2A; --lcd: #A9B794; --lcd-tinte: #1A2416; --ruf: #A83226; --band: #20302F;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .12 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"), linear-gradient(170deg, #D6D0BD, #BDB69F 78%, #AFA78E); }
+.kam-leiste { flex: none; display: flex; align-items: center; gap: 2.4vw; margin: 1.4vh 1.6vw 0; padding: .5vh 1.4vw .4vh; border-radius: 3px; background: linear-gradient(rgba(255,255,255,.16), transparent 40%), var(--lcd); color: var(--lcd-tinte); font: 400 clamp(20px, 4.4vh, 48px)/1.05 'Konfi Anzeige', monospace; box-shadow: inset 0 2px 6px rgba(20,26,16,.6), 0 0 0 .5vh #6E6B5C, 0 .75vh 0 .1vh rgba(255,255,255,.45); cursor: default; }
+.kam-leiste b { font: 800 .62em/1 'Konfi Schrift', sans-serif; letter-spacing: -.02em; padding: .3em .6em; margin-left: -.5vw; background: var(--lcd-tinte); color: var(--lcd); }
+.kam-leiste span:empty { display: none; }
+#kam-timer { margin-left: auto; font-size: 1.35em; line-height: .8; } #kam-timer.knapp { background: var(--lcd-tinte); color: var(--lcd); padding: 0 .25em; }
+
+.kam-buehne { position: relative; flex: 1 1 0; min-height: 0; container-type: size; overflow: hidden; isolation: isolate; }
+/* ── Kacheln ── */
+.kam-raster { --s: 2; --g: 1.5cqh; --kw: min((97cqw - (var(--s) - 1) * var(--g)) / var(--s), (75cqh - var(--g)) / 2 * 16 / 9); --kh: calc(var(--kw) * 9 / 16);
+  position: absolute; left: 50%; bottom: 2cqh; translate: -50% 0; width: calc(var(--s) * var(--kw) + (var(--s) - 1) * var(--g)); height: calc(2 * var(--kh) + var(--g)); }
+.kam-kachel { position: absolute; width: var(--kw); height: var(--kh); left: calc(var(--c) * (var(--kw) + var(--g))); top: calc(var(--r) * (var(--kh) + var(--g))); background: #14160F; border-radius: 2px; box-shadow: 0 0 0 .55cqh #45473D, 0 0 0 .75cqh #7F7B69, 0 1cqh 1.6cqh rgba(40,36,22,.5); }
+.kam-bild, .kam-arme { position: absolute; inset: 0; overflow: hidden; border-radius: 2px; } .kam-arme { z-index: 3; }
+.kam-zimmer { position: absolute; inset: 0; container-type: size; background: linear-gradient(105deg, rgba(255,232,190,.35), transparent 45%, rgba(20,16,10,.3)), linear-gradient(var(--wand) 0 56%, rgba(0,0,0,.35) 56% 57%, var(--boden) 57%); background-size: cover; }
+.kam-zimmer:not(.ohne) { background-size: cover; background-position: center; }
+.kam-zimmer > em { position: absolute; top: 5cqh; left: 50%; translate: -50% 0; font: 700 9cqh/1 'Konfi Schrift', sans-serif; color: rgba(20,16,10,.4); white-space: nowrap; }
+.kam-ding { position: absolute; left: calc(var(--x) * 100cqw); top: calc(var(--y) * 100cqh); width: calc(var(--b) * 100cqh); height: calc(var(--h) * 100cqh); translate: -50% -100%; font-style: normal; }
+.kam-ding img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; display: block; }
+.kam-ding.ohne { display: grid; place-items: center; background: linear-gradient(100deg, rgba(255,255,255,.28), transparent 40%, rgba(0,0,0,.25)), linear-gradient(var(--f), var(--fd)); border-radius: 5% 5% 2% 2%; box-shadow: 0 1.5cqh 2cqh -.8cqh rgba(0,0,0,.6); }
+.kam-ding b { padding: .08em .35em; background: rgba(20,18,12,.82); color: #F2EEDF; font: 600 6.4cqh/1.15 'Konfi Schrift', sans-serif; text-align: center; white-space: nowrap; max-width: none; }
+/* Der Hintergrundfilter */
+.unscharf .kam-bild { filter: blur(calc(var(--kh) * .062)) saturate(1.15); } .unscharf .kam-zimmer { inset: -7%; } .unscharf .kam-ding b, .unscharf .kam-zimmer em { visibility: hidden; }
+.unscharf .kam-kachel::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .3; background: repeating-linear-gradient(rgba(10,12,8,.5) 0 1px, transparent 1px 3px); }
+/* Praegeband */
+.kam-band { position: absolute; z-index: 70; left: 2.2%; bottom: 4%; max-width: 80%; padding: .16em .6em .14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(rgba(255,255,255,.2), transparent 30%, rgba(0,0,0,.25)), var(--band); color: #F4F1E6; font: 700 clamp(13px, calc(var(--kh, 30cqh) * .088), 34px)/1.2 'Konfi Schrift', sans-serif; letter-spacing: .035em; text-shadow: 0 1px 0 rgba(0,0,0,.6), 0 -1px 0 rgba(255,255,255,.25); rotate: -.7deg; border-radius: 1px; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.computer .kam-band { --band: #6B6552; }
+.kam-marke { position: absolute; z-index: 71; right: 2.2%; top: 4%; max-width: 90%; padding: .15em .55em; background: var(--lcd); color: var(--lcd-tinte); font: 400 clamp(15px, calc(var(--kh, 30cqh) * .1), 34px)/1.05 'Konfi Anzeige', monospace; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.kam-marke.instabil { background: #D9B54A; } .kam-marke.hof { background: #C6D99B; } .kam-marke + .kam-marke { top: 19%; }
+.kam-fertig { position: absolute; z-index: 5; right: 2.6%; bottom: 5.5%; width: calc(var(--kh) * .075); aspect-ratio: 1; border-radius: 50%; background: #3A3D33; box-shadow: inset 0 1px 2px #000, 0 0 0 2px rgba(20,22,16,.7); }
+.kam-fertig.da { background: radial-gradient(circle at 40% 35%, #E9F6B8, #8FB63C 60%, #56751E); box-shadow: 0 0 .9cqh #B6DD5A, 0 0 0 2px rgba(20,22,16,.7); }
+
+/* ── Der Chef: seine Webcam zeigt die Decke ── */
+.kam-chef { position: absolute; left: 1.5cqw; right: 1.5cqw; top: 2.2cqh; bottom: calc(5cqh + 75cqh); display: flex; background: #1A1B15; border-radius: 2px; box-shadow: 0 0 0 .55cqh #45473D, 0 0 0 .75cqh #7F7B69; overflow: hidden; --kh: 26cqh; }
+.kam-buehne:has(.kam-raster[style*="--s:4"]) .kam-chef { bottom: calc(5cqh + 2 * 13.6cqw + 1.5cqh); --gr: 8.4cqh; } .kam-buehne:has(.kam-raster[style*="--s:5"]) .kam-chef { --gr: 9cqh; bottom: calc(5cqh + 2 * 10.85cqw + 1.5cqh); }
+.kam-decke { position: absolute; inset: 0; background: radial-gradient(38cqw 60cqh at 78% 0, rgba(255,226,160,.9), rgba(214,190,140,.35) 55%, transparent 75%), linear-gradient(94deg, #A19A86, #C4BCA5 60%, #8C8571); }
+.kam-decke::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(8deg, transparent 0 19%, rgba(60,54,38,.28) 19% 19.6%), linear-gradient(8deg, rgba(60,54,38,.3) 12%, transparent 12.6%); }
+.kam-decke i { position: absolute; left: 78%; top: -6cqh; width: 11cqh; height: 11cqh; border-radius: 0 0 50% 50%; rotate: 9deg; background: radial-gradient(circle at 50% 80%, #FFF6D8, #E8C67A 60%, #9C7A3B); box-shadow: 0 0 5cqh 2cqh rgba(255,232,170,.6); }
+.kam-chef.weg .kam-decke { filter: brightness(.62) saturate(.7); }
+.kam-chef.wartet .kam-decke { animation: kamFlackert 2.6s var(--ab, 0s) steps(1) infinite; }
+@keyframes kamFlackert { 0%, 100% { filter: brightness(.55); } 46% { filter: brightness(.9); } 52% { filter: brightness(.45); } 58% { filter: brightness(.85); } }
+.kam-spricht { position: relative; align-self: center; max-width: 82cqw; margin-left: 2cqw; padding: .6cqh 1.8cqw .9cqh; background: rgba(22,23,17,.86); color: #F2EEDF; }
+.kam-spricht span { font: 400 clamp(16px, 3.4cqh, 36px)/1 'Konfi Anzeige', monospace; color: var(--lcd); }
+.kam-spricht h2 { margin: 0; font: 800 clamp(22px, var(--gr, 6.4cqh), 88px)/1.05 'Konfi Schrift', sans-serif; letter-spacing: -.015em; text-wrap: balance; } .kam-spricht p { margin: .5cqh 0 0; font: 500 clamp(14px, 3.05cqh, 34px)/1.25 'Konfi Schrift', sans-serif; text-wrap: pretty; }
+.kam-chef .kam-band { left: auto; right: 1cqw; bottom: 1.6cqh; }
+
+/* ── Ein Gong: Arme, Dinge auf Reisen, Tueren ── */
+.kam-arm { position: absolute; width: 100%; height: calc(var(--kh) * .2); left: 0; top: calc(var(--q) * var(--kh) - var(--kh) * .1); font-style: normal; animation: kamArm 2.4s calc(var(--ab, 0s) + var(--wo, 0s)) both cubic-bezier(.3,.1,.3,1); }
+.kam-arm img { width: 100%; height: 100%; object-fit: contain; object-position: right; }
+.kam-arm s { position: absolute; inset: 8% 16% 8% -30%; border-radius: 6px 0 0 6px; background: linear-gradient(rgba(255,255,255,.22), transparent 35%, rgba(0,0,0,.4)), repeating-linear-gradient(90deg, transparent 0 9%, rgba(0,0,0,.14) 9% 10%), var(--f); border-right: calc(var(--kh) * .025) solid var(--fd); text-decoration: none; }
+.kam-arm u { position: absolute; right: 0; top: 16%; width: 17%; height: 68%; border-radius: 45% 55% 55% 45%; background: radial-gradient(circle at 40% 30%, #E2B595, #A8755A); }
+.kam-arm.links { rotate: 180deg; } .kam-arm.oben, .kam-arm.unten { width: var(--kh); left: calc(var(--q) * var(--kw) - var(--kh) * .5); top: 40%; rotate: 90deg; } .kam-arm.oben { rotate: -90deg; }
+.kam-arm.fest { animation: none; transform: translateX(calc((var(--weit) - 1) * 100%)); }
+@keyframes kamArm { 0%, 6% { transform: translateX(-125%); } 34%, 52% { transform: translateX(calc((var(--weit) - 1) * 100%)); } 90%, 100% { transform: translateX(-125%); } }
+.kam-arm.rein { animation-delay: calc(var(--ab, 0s) + var(--wo, 0s) + .25s); }
+.kam-arm.klemmt { animation-name: kamKlemmt; } @keyframes kamKlemmt { 0%, 14% { transform: translateX(-125%); } 34% { transform: translateX(-84%); } 38%, 46%, 54% { transform: translateX(-81%) rotate(3deg); } 42%, 50% { transform: translateX(-86%) rotate(-3deg); } 80%, 100% { transform: translateX(-125%); } }
+.kam-autsch { position: absolute; z-index: 6; top: 36%; padding: .05em .3em; background: var(--ruf); color: #fff; font: 800 calc(var(--kh) * .16)/1.1 'Konfi Schrift', sans-serif; font-style: normal; animation: kamKnallt 2.6s calc(var(--ab, 0s) + var(--wo, 0s) + .9s) both; } .kam-autsch.links { left: 3%; } .kam-autsch.rechts { right: 3%; } .kam-autsch.oben { top: 4%; left: 42%; } .kam-autsch.unten { top: auto; bottom: 4%; left: 42%; }
+@keyframes kamKnallt { 0% { scale: 0; } 10% { scale: 1.35; } 16%, 80% { scale: 1; opacity: 1; } 100% { scale: 1; opacity: 0; } }
+.kam-fluege { position: absolute; inset: 0; z-index: 8; pointer-events: none; container-type: normal; }
+.kam-fluege .kam-ding { left: var(--x1); top: var(--y1); width: calc(var(--b) * var(--kh)); height: calc(var(--h) * var(--kh)); filter: blur(calc(var(--kh) * .05)); animation: kamFliegt 1.9s calc(var(--ab, 0s) + var(--wo, 0s) + .55s) both cubic-bezier(.45,.05,.35,1); }
+@keyframes kamFliegt { from { left: var(--x0); top: var(--y0); } 45% { rotate: 7deg; } to { rotate: 0deg; } }
+.kam-fluege .kam-ding.raus { animation-name: kamRaus; } @keyframes kamRaus { from { left: var(--x0); top: var(--y0); opacity: 1; } 55% { opacity: 1; } 75%, to { opacity: 0; } }
+.kam-fluege .kam-ding.rein { animation-name: kamRein; } @keyframes kamRein { from, 25% { opacity: 0; left: var(--x0); top: var(--y0); } 45% { opacity: 1; } to { opacity: 1; } }
+.kam-fluege .kam-ding.prallt { left: var(--x0); top: var(--y0); animation-name: kamPrallt; } @keyframes kamPrallt { 0% { left: var(--x0); top: var(--y0); } 42% { left: var(--x1); top: var(--y1); rotate: 0deg; } 50% { rotate: -16deg; } 78% { left: var(--x0); top: var(--y0); rotate: 5deg; } 100% { left: var(--x0); top: var(--y0); rotate: 0deg; } }
+.kam-tuer { position: absolute; inset: 0; z-index: 2; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(0,0,0,.45), transparent 8% 90%, rgba(0,0,0,.35)), linear-gradient(rgba(255,240,210,.1), rgba(0,0,0,.2)), repeating-linear-gradient(91deg, #6B4A2E 0 3%, #744F31 3% 5.5%, #5F4128 5.5% 9%); box-shadow: inset 0 0 0 calc(var(--kh) * .03) #4B321E, inset 0 0 0 calc(var(--kh) * .1) #6B4A2E, inset 0 0 0 calc(var(--kh) * .115) #3E2917; animation: kamTuer 4.2s var(--ab, 0s) both; }
+.kam-tuer::after { content: ''; position: absolute; right: 9%; top: 48%; width: 9%; height: 6%; border-radius: 40% 10% 10% 40%; background: linear-gradient(#D8C48C, #7E6734); box-shadow: 0 2px 4px rgba(0,0,0,.6); }
+.kam-tuer span { position: absolute; left: 50%; top: 30%; translate: -50% -50%; padding: .1em .5em; background: #E9E2CB; color: #2B2016; font: 700 calc(var(--kh) * .12)/1.2 'Konfi Schrift', sans-serif; rotate: -2deg; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+@keyframes kamTuer { 0% { transform: perspective(60cqh) rotateY(-96deg); } 9%, 86% { transform: perspective(60cqh) rotateY(0deg); } 100% { transform: perspective(60cqh) rotateY(-96deg); } }
+.kam-arm.haelt { animation: kamHaelt 4.2s var(--ab, 0s) both; } @keyframes kamHaelt { 0%, 6% { transform: translateX(-125%); } 14%, 80% { transform: translateX(-62%); } 90%, 100% { transform: translateX(-125%); } }
+/* Kacheln neu sortiert */
+.s-sprung .kam-kachel { animation: kamSpringt 1.5s calc(var(--ab, 0s) + .35s + var(--i) * .05s) both cubic-bezier(.6,0,.25,1); }
+@keyframes kamSpringt { from { left: calc(var(--c0) * (var(--kw) + var(--g))); top: calc(var(--r0) * (var(--kh) + var(--g))); } 50% { scale: .82; z-index: 9; } }
+
+/* ── Kamera an! ── */
+.s-an .kam-bild { animation: kamScharf 1.5s calc(var(--ab, 0s) + .5s) both; }
+@keyframes kamScharf { 0% { filter: blur(calc(var(--kh) * .062)) saturate(1.15); } 12% { filter: blur(calc(var(--kh) * .062)) saturate(0) brightness(1.7); } 16% { filter: blur(0) contrast(1.6); } 24% { filter: blur(calc(var(--kh) * .05)); } 30% { filter: blur(0) brightness(1.4); } 38% { filter: blur(calc(var(--kh) * .025)); } 60%, 100% { filter: none; } }
+.kam-wert { position: absolute; z-index: 71; right: 2.2%; bottom: 4%; padding: .02em .28em; background: #C6D99B; color: #1A2416; font: 400 calc(var(--kh, 40cqh) * .25)/.95 'Konfi Anzeige', monospace; box-shadow: 0 0 0 .3cqh #45473D, 0 .6cqh 1cqh rgba(0,0,0,.5); } .kam-wert.minus { background: #E0A08C; color: #3A0F08; }
+.s-an .kam-wert, .s-an .kam-marke { animation: kamDa .35s calc(var(--ab, 0s) + 2.9s + var(--i, 0) * .22s) both; } @keyframes kamDa { from { opacity: 0; scale: 1.5; } }
+.kam-kachel.best { box-shadow: 0 0 0 .55cqh #E6C75A, 0 0 0 .95cqh #7D6420, 0 1cqh 1.6cqh rgba(40,36,22,.5); }
+.s-an .kam-kachel.best { animation: kamBest .4s calc(var(--ab, 0s) + 4.9s) both; } @keyframes kamBest { from { box-shadow: 0 0 0 .55cqh #45473D, 0 0 0 .95cqh #7F7B69, 0 1cqh 1.6cqh rgba(40,36,22,.5); } }
+.kam-ruf { position: absolute; z-index: 7; left: 50%; top: 45%; translate: -50% -50%; padding: .1em .5em; background: var(--ruf); color: #fff; font: 800 calc(var(--kh) * .16)/1.15 'Konfi Schrift', sans-serif; white-space: nowrap; rotate: -3deg; box-shadow: 0 .5cqh 1.4cqh rgba(0,0,0,.6); } .s-an .kam-ruf { top: 14%; font-size: calc(var(--kh) * .1); }
+
+/* ── Begehung und Schau ── */
+.kam-begehung { position: absolute; inset: 2.6cqh 1.8cqw; display: grid; grid-template-columns: min(62cqw, 88cqh * 16 / 9) minmax(0, 1fr); gap: 2.6cqw; align-items: center; animation: kamAuf .5s var(--kstart, 0s) both; } @keyframes kamAuf { from { opacity: 0; scale: .96; } }
+.kam-gross { position: relative; aspect-ratio: 16 / 9; --kh: min(62cqw * 9 / 16, 88cqh); background: #14160F; border-radius: 2px; box-shadow: 0 0 0 .8cqh #45473D, 0 0 0 1.1cqh #7F7B69, 0 2cqh 3cqh rgba(40,36,22,.55); } .kam-gross .kam-zimmer { overflow: hidden; } .kam-gross .kam-wert { font-size: 13cqh; } .kam-gross .kam-band { font-size: clamp(16px, 4.4cqh, 46px); }
+.kam-neben { min-width: 0; } .kam-neben h2 { margin: 0 0 1.6cqh; font: 800 clamp(20px, 5cqh, 56px)/1.05 'Konfi Schrift', sans-serif; letter-spacing: -.015em; text-wrap: balance; } .kam-neben q { display: block; quotes: '„' '“'; font: 600 clamp(18px, 4.3cqh, 48px)/1.22 'Konfi Schrift', sans-serif; text-wrap: pretty; overflow-wrap: anywhere; } .kam-neben > p { margin: 2.4cqh 0 0; font: 500 clamp(15px, 3.2cqh, 36px)/1.3 'Konfi Schrift', sans-serif; } .kam-begehung.unfall q, .kam-begehung.schau q { quotes: none; }
+.kam-neben small { display: block; margin-top: 2.4cqh; font: 400 clamp(17px, 3.6cqh, 40px)/1.15 'Konfi Anzeige', monospace; }
+/* Rueckblende: ein Streifen Ueberwachungsbild mit dem Aermel des Taeters */
+.kam-rueck { position: relative; margin-top: 2.6cqh; padding: 1.6cqh 1.4cqw 11cqh; overflow: hidden; background: repeating-linear-gradient(rgba(0,0,0,.22) 0 1px, transparent 1px 3px), linear-gradient(#5A6350, #3B4234); color: #EEF2DE; box-shadow: 0 0 0 .5cqh #45473D; --kw: 34cqw; --kh: 21cqh; animation: kamAuf .4s calc(var(--kstart, 0s) + 2.2s) both; }
+.kam-rueck p { position: relative; z-index: 3; margin: 0; padding-right: 1cqw; font: 600 clamp(15px, 3.1cqh, 34px)/1.25 'Konfi Schrift', sans-serif; text-shadow: 0 1px 2px #000; } .kam-rueck .kam-band { position: relative; z-index: 3; left: 0; bottom: 0; display: inline-block; margin-bottom: 1cqh; font-size: clamp(14px, 3cqh, 32px); }
+.kam-rueck .kam-arm { top: auto; bottom: 1cqh; height: 7cqh; animation: none; transform: translateX(-34%); }
+
+/* ── Punktestand ── */
+.kam-tafel { position: absolute; inset: 3cqh 4cqw; display: flex; flex-direction: column; gap: 2cqh; justify-content: center; } .kam-tafel h2 { margin: 0; font: 800 clamp(26px, 8.4cqh, 96px)/1 'Konfi Schrift', sans-serif; letter-spacing: -.02em; overflow-wrap: anywhere; } .kam-tafel > p { margin: 0; font: 500 clamp(14px, 3cqh, 34px)/1.3 'Konfi Schrift', sans-serif; }
+.kam-liste { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--z), auto); gap: 1.1cqh 3cqw; } .kam-liste.zwei { grid-template-columns: 1fr 1fr; }
+.kam-liste > div { display: grid; grid-template-columns: 1.6em 1.1em minmax(0, 1fr) auto 3.1em; align-items: center; gap: .5em; padding: .3em .7em; background: var(--putz-hell); box-shadow: inset 0 1px 0 #fff, 0 1px 0 #8B846D, 0 3px 6px rgba(60,54,36,.3); font: 700 clamp(17px, min(5cqh, 2.7cqw), 54px)/1.15 'Konfi Schrift', sans-serif; font-variant-numeric: tabular-nums; }
+.kam-liste i { font-style: normal; font-weight: 500; } .kam-liste u { height: 1.1em; text-decoration: none; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); } .kam-liste b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kam-liste em { font: 400 .95em/1 'Konfi Anzeige', monospace; color: #35531B; } .kam-liste em.minus { color: #8E2417; } .kam-liste strong { text-align: right; } .kam-liste .vorn { background: #E9D48A; } .kam-liste .computer { opacity: .72; font-weight: 500; }
+
+/* ── Ehrung: der Sieger wird angepinnt ── */
+.kam-ehrung { position: absolute; inset: 3cqh 2cqw; } .kam-pin { position: absolute; background: #14160F; box-shadow: 0 0 0 .8cqh #45473D, 0 0 0 1.1cqh #7F7B69, 0 2cqh 3cqh rgba(40,36,22,.5); animation: kamPin .6s calc(var(--ab, 0s) + var(--t)) both cubic-bezier(.2,1.2,.4,1); } @keyframes kamPin { from { opacity: 0; scale: .5; } }
+.kam-pin.s1 { left: 0; top: 0; --kh: min(94cqh, 58cqw * 9 / 16); width: calc(var(--kh) * 16 / 9); height: var(--kh); box-shadow: 0 0 0 .9cqh #E6C75A, 0 0 0 1.4cqh #7D6420, 0 2cqh 3cqh rgba(40,36,22,.5); } .kam-pin:is(.s2, .s3) { right: 0; --kh: min(36cqh, 33cqw * 9 / 16); width: calc(var(--kh) * 16 / 9); height: var(--kh); } .kam-pin.s2 { top: 0; } .kam-pin.s3 { top: calc(min(36cqh, 33cqw * 9 / 16) + 4cqh); }
+.kam-pin em { position: absolute; z-index: 71; left: 2.4%; top: 4%; min-width: 1.4em; text-align: center; background: #E6C75A; color: #2B2310; font: 800 calc(var(--kh) * .15)/1.25 'Konfi Schrift', sans-serif; font-style: normal; } .kam-pin .kam-zimmer { overflow: hidden; } .kam-pin .kam-wert { font-size: calc(var(--kh) * .17); }
+.kam-briefmarke { position: absolute; right: 0; bottom: 0; width: 33cqw; display: flex; align-items: center; gap: 1.2cqw; animation: kamPin .5s calc(var(--ab, 0s) + var(--t)) both; } .kam-briefmarke .kam-zimmer { position: relative; inset: auto; flex: none; width: 13cqw; aspect-ratio: 16 / 9; overflow: hidden; border: .8cqh solid #EFE9D6; box-shadow: 0 2px 5px rgba(0,0,0,.5); rotate: -3deg; } .kam-briefmarke .kam-ding b { display: none; } .kam-briefmarke span { font: 600 clamp(13px, 2.8cqh, 32px)/1.25 'Konfi Schrift', sans-serif; }
+.kam-aermel { position: absolute; inset: 0; z-index: 3; overflow: hidden; }
+
+/* ── Anleitung, Einrichtung, Editor ── */
+.kam-tut { --kh: 24vh; --kw: calc(24vh * 16 / 9); display: flex; justify-content: center; align-items: center; gap: 1.2vw; margin-bottom: 2.4vh; } .kam-kachel.lose { position: relative; left: auto; top: auto; flex: none; box-shadow: 0 0 0 5px #45473D, 0 0 0 7px #7F7B69; font-family: 'Konfi Schrift', sans-serif; --band: #20302F; --lcd-tinte: #1A2416; } .kam-kachel.lose.zu .kam-bild { filter: blur(1.5vh); } .kam-kachel.lose .kam-arm { z-index: 3; clip-path: inset(0 0 0 6%); } .kam-kachel.lose { overflow: hidden; }
+.kam-band:empty { display: none; }
+.kam-hinweis { margin: 10px 0; font-size: .9rem; line-height: 1.45; text-align: center; color: var(--muted); }
+.kam-spalten { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; } @media (max-width: 760px) { .kam-spalten { grid-template-columns: 1fr; } }
+.kam-zeile { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 84px auto; align-items: center; gap: 10px; min-height: 44px; } .kam-zeile i { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(128,128,128,.6); } .kam-zeile span { font-size: .8rem; color: var(--muted); } .kam-zeile.aus label { text-decoration: line-through; opacity: .65; } .kam-zeile > b { width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .kam-buehne, .kam-buehne *, .kam-buehne *::before, .kam-buehne *::after { animation: none !important; transition: none !important; }
+  .kam-arm:not(.fest), .kam-fluege .raus, .kam-tuer { display: none; }
+}
+/* Standbild fuer tools/shots */
+.kam-buehne.steht, .kam-buehne.steht *, .kam-buehne.steht *::before { animation-play-state: paused !important; }
