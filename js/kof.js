@@ -304,7 +304,18 @@ function kofPhase(phase, schritt){
   kofUhrLauf();
   if (s.ansage) kofStimmeAn(s.ansage.key);
 }
-function kofStopUhr(){ const s = kofState; if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; } }
+function kofStopUhr(){ const s = kofState; kofUhrStoss = null; if (s.timerInt) { clearInterval(s.timerInt); s.timerInt = null; } }
+/* Liegt der Beamer ganz ueber dem Hauptfenster, gilt es als verdeckt, und Chrome weckt seine Intervalle nach fuenf Minuten
+   nur noch einmal je Minute. Dieses Spiel laeuft aber von selbst. Ein Worker wird nicht gedrosselt: er stoesst die Uhr mit an. */
+/** @type {(() => void)|null} */ let kofUhrStoss = null;
+/** @type {Worker|null} */ let kofWecker = null;
+function kofWeckerAn(){
+  if (kofWecker) return;
+  try {
+    kofWecker = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250)'], { type: 'text/javascript' })));
+    kofWecker.onmessage = () => { if (kofUhrStoss) kofUhrStoss(); };
+  } catch { /* ohne Worker bleibt das Intervall */ }
+}
 /** @param {number} rest Sekunden, -1 = keine Uhr */
 function kofUhrZeigen(rest){
   const el = document.getElementById('kof-uhr');
@@ -329,6 +340,8 @@ function kofUhrLauf(){
     // Die Handys schicken bei null ihren letzten Stand: dem noch Zeit lassen.
     if (art) { updateGamemaster(); kofSpaeter(1.6, () => { if (s.timeUp && !s.steht) kofWeiter(start); }); } else kofWeiter(start);
   };
+  kofWeckerAn();
+  kofUhrStoss = lauf;
   s.timerInt = setInterval(lauf, 150);
   lauf();
 }
@@ -854,6 +867,8 @@ function kofStandFuerBuehne(){
    Fotografierte Kulissen aus vendor/koffer/halle, alles Veraenderliche liegt als DOM an den
    Stellen, die KOFFER_ORTE nennt. Masse in cqw: die Buehne ist immer 16:9. */
 
+/** Volle Adresse: der Spiegel haengt das Markup ins Fenster unter mainscreen/, dort zeigte ein relativer Pfad ins Leere. */
+const KOF_HALLE = new URL('../vendor/koffer/halle/', (document.currentScript instanceof HTMLScriptElement && document.currentScript.src) || location.href).href;
 const kofOrte = () => /** @type {any} */ (window).KOFFER_ORTE || { bilder: {}, koffer: [] };
 /** @param {number} x Anteil der Breite */ const kofX = x => (x * 100).toFixed(3) + 'cqw';
 /** @param {number} y Anteil der Hoehe */ const kofY = y => (y * 56.25).toFixed(3) + 'cqw';
@@ -895,12 +910,12 @@ function kofKofferHtml(art, o, name, klasse, stil){
   if (!k) return `<div class="kof-koffer ohne ${klasse || ''}" style="left:${kofX(o.x - .05)};top:${kofY(o.y - .16)};width:10cqw;height:9cqw;${stil || ''}"><b>${escapeHtml(name)}</b></div>`;
   const b = k.meter * o.meter * 100, h = b * k.h / k.b, a = k.anhaenger;
   const schrift = a ? Math.min(a.h * h * .62, a.b * b * 1.62 / Math.max(3, name.length)) : 0;
-  return `<div class="kof-koffer ${klasse || ''}" style="left:${(o.x * 100 - k.mitte * b).toFixed(2)}cqw;top:${(o.y * 56.25 - k.fuss * h).toFixed(2)}cqw;width:${b.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;${stil || ''}"><img src="vendor/koffer/halle/${escAttr(k.datei)}" alt="">
+  return `<div class="kof-koffer ${klasse || ''}" style="left:${(o.x * 100 - k.mitte * b).toFixed(2)}cqw;top:${(o.y * 56.25 - k.fuss * h).toFixed(2)}cqw;width:${b.toFixed(2)}cqw;height:${h.toFixed(2)}cqw;${stil || ''}"><img src="${KOF_HALLE}${escAttr(k.datei)}" alt="">
     ${a && name ? `<b style="left:${a.x * 100}%;top:${a.y * 100}%;width:${a.b * 100}%;height:${a.h * 100}%;rotate:${a.dreh}deg;color:${a.farbe};font:${schrift.toFixed(2)}cqw/1 '${a.schrift}',cursive"><span>${escapeHtml(name)}</span></b>` : ''}</div>`;
 }
 /** Alle nebeneinander auf dem Band. @param {(p:KofSpieler) => string} klasse @param {(p:KofSpieler, i:number) => string} [stil] */
 function kofReiheHtml(klasse, stil){
-  const o = (kofOrte().bilder.lobby || {}).band || { y: .76, meter: .15, von: .04, bis: .96 }, l = kofState.players, m = l.map((/** @type {KofSpieler} */ p) => (kofOrte().koffer[p.koffer] || { meter: .6 }).meter * o.meter), luft = .008, summe = m.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) + luft * (l.length - 1), f = Math.min(1, (o.bis - o.von) / summe);
+  const o = (kofOrte().bilder.lobby || {}).band || { y: .76, meter: .15, von: .04, bis: .96 }, l = kofState.players, m = l.map((/** @type {KofSpieler} */ p) => (kofOrte().koffer[p.koffer] || { meter: .6 }).meter * o.meter), luft = .008, summe = m.reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0) + luft * (l.length - 1), f = Math.min(.86, (o.bis - o.von) / summe);   // darueber stiesse der Cellokasten in die Tafel
   const frei = Math.min(.035, Math.max(0, (o.bis - o.von - summe * f) / (l.length + 1)));
   let x = .5 - (summe * f + frei * (l.length - 1)) / 2;
   return l.map((/** @type {KofSpieler} */ p, /** @type {number} */ i) => { const b = m[i] * f, h = kofKofferHtml(p.koffer, { x: x + b / 2, y: o.y, meter: o.meter * f }, p.label, klasse(p), stil ? stil(p, i) : '').replace(/<\/div>$/, `<em>${escapeHtml(p.label)}</em></div>`); x += b + luft * f + frei; return h; }).join('');
@@ -925,7 +940,7 @@ function kofSchirmHtml(inhalt, kopf, fuss){
   const s = (kofOrte().bilder.spiel || {}).schirm || { x: .023, y: .06, b: .625, h: .69 };
   return `<div class="kof-schirm" style="left:${kofX(s.x)};top:${kofY(s.y)};width:${kofX(s.b)};height:${kofY(s.h)}"><div class="kof-leiste"><span>${kopf}</span><span>${fuss}</span></div><div class="kof-bild">${inhalt}</div></div>`;
 }
-/** @param {string} datei */ function kofKulisse(datei){ return `<img class="kof-kulisse" src="vendor/koffer/halle/${datei}.webp" alt="">`; }
+/** @param {string} datei */ function kofKulisse(datei){ return `<img class="kof-kulisse" src="${KOF_HALLE}${datei}.webp" alt="">`; }
 /** @param {number} n */ function kofPlus(n){ return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
 
 function kofKofferSzene(){
@@ -939,7 +954,7 @@ function kofKofferSzene(){
   const durch = l ? l.tipps.filter((/** @type {any} */ t) => t.durch).map((/** @type {any} */ t) => escapeHtml(kofName(t.uid))) : [];
   const punkte = l ? l.punkte.filter((/** @type {any} */ x) => x.plus && (s.schritt === 'auf' || x.uid === k.wem || x.uid === k.unter)).sort((/** @type {any} */ a, /** @type {any} */ b) => b.plus - a.plus) : [];
   /** @type {string} */ let zettel = `<span>Inhalt laut ${name}</span><q>${escapeHtml(k.zensiert ? KOF_ZENSIERT : k.erklaerung)}</q>`;
-  if (s.schritt === 'auf') zettel = `<div class="kof-urteil"><strong class="${ding ? 'boese' : 'brav'}">${ding ? `${escapeHtml(kofDingName(ding.id))}, verboten` : 'Alles erlaubt'}</strong><em>${l && l.von ? `${l.getaeuscht} von ${l.von} getäuscht` : 'Niemand hat getippt'}${ding ? '' : ' · falscher Alarm zählt für ' + name}</em></div><div class="kof-plus">${punkte.map((/** @type {any} */ x) => `<b class="${x.plus < 0 ? 'minus' : ''}">${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
+  if (s.schritt === 'auf') zettel = `<div class="kof-urteil"><strong class="${ding ? 'boese' : 'brav'}">${ding ? `${escapeHtml(kofDingName(ding.id))}, verboten` : 'Alles erlaubt'}</strong><em>${l && l.von ? `${l.getaeuscht} von ${l.von} getäuscht` : 'Niemand hat getippt'}${ding ? '' : ' · falscher Alarm zählt für ' + name}</em></div><div class="kof-plus${punkte.length > 8 ? ' viele' : ''}">${punkte.map((/** @type {any} */ x) => `<b class="${x.plus < 0 ? 'minus' : ''}">${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
   if (s.schritt === 'wer') zettel = `<span>${fremd ? `${escapeHtml(kofDingName(fremd.id))}: nicht von ${name} gepackt` : ''}</span><q class="frage">${name}, wer war das?</q>`;
   if (s.schritt === 'werauf') zettel = `<div class="kof-urteil"><strong class="${k.werTipp === k.unter ? 'brav' : 'boese'}">Es war ${escapeHtml(kofName(k.unter))}</strong><em>${k.werTipp ? `${name} sagt: ${escapeHtml(kofName(k.werTipp))}.` : `${name} schweigt.`} ${k.werTipp === k.unter ? 'Erwischt!' : 'Davongekommen.'}</em></div><div class="kof-plus">${punkte.map((/** @type {any} */ x) => `<b>${escapeHtml(kofName(x.uid))} ${kofPlus(x.plus)}</b>`).join('')}</div>`;
   const auf = `Koffer ${s.nr + 1} von ${s.koffer.length}: ${name}`;
@@ -950,9 +965,10 @@ function kofKofferSzene(){
 }
 /** Zehn Schirme, je Koffer einer. @param {any[]} l @param {(i:number) => string} unter @param {(i:number) => string} marke @param {boolean} schwarz */
 function kofGitterHtml(l, unter, marke, schwarz){
-  const alle = ((kofOrte().bilder.griff || {}).plaetze || []), pl = l.length > 5 ? alle.slice(5, 10).concat(alle.slice(0, 5)).slice(0, 5).concat(alle.slice(0, l.length - 5)) : alle.slice(0, 5), ab = l.length <= 5 ? Math.floor((5 - l.length) / 2) : 0;
+  // plaetze: 0 bis 4 untere Reihe, 5 bis 9 obere. Ab sechs Koffern moeglichst gleich lange Reihen, mittig.
+  const alle = (kofOrte().bilder.griff || {}).plaetze || [], oben = l.length > 5 ? Math.ceil(l.length / 2) : 0, ab = Math.floor((5 - (oben || l.length)) / 2);
   return l.map((k, i) => {
-    const o = pl[i + ab];
+    const o = alle[i < oben ? 5 + ab + i : ab + i - oben];
     if (!o) return '';
     const p = k.wem ? kofByUid(k.wem) : null, f = /** @type {any} */ (window).KOFFER_DINGE.koffer.klein.feld;
     return `<div class="kof-mini${k.raus && k.raus.length ? ' trifft' : ''}" style="left:${kofX(o.schirm.x)};top:${kofY(o.schirm.y)};width:${kofX(o.schirm.b)};height:${kofY(o.schirm.h)};--i:${i}"><div><img src="${kofBild(k.dinge, 'roentgen', 420)}" alt="">${(k.raus || []).map((/** @type {number} */ j) => kofUmrissHtml(f, k.dinge[j], 'boese')).join('')}</div>${marke(i)}</div>
@@ -974,11 +990,11 @@ function kofFinaleSzene(){
   if (t === 'griff') fuss = '<p class="gross">Alle Koffer sehen gleich aus. Greift zu!<i id="kof-getippt"></i></p>';
   if (t === 'griffauf') fuss = '<p class="gross">Wer hat was?</p>';
   if (t === 'letzte') fuss = '<p>Eine allerletzte Vorschrift:</p>' + schild(f.verbote[0], '', 'gewaehlt');
-  return kofKulisse('griff') + kofGitterHtml(l, i => t === 'griff' ? `<b class="nummer">${i + 1}</b>` : t === 'griffauf' || t === 'letzte' ? kofGreiferHtml(greifer(i), t === 'letzte' ? f.beute : null) : `<b>${zahl(i)}</b>`, () => '', t === 'griff') + `<div class="kof-pult s-${t}">${fuss}</div>`;
+  return kofKulisse('griff') + kofGitterHtml(l, i => t === 'griff' ? '' : t === 'griffauf' || t === 'letzte' ? kofGreiferHtml(greifer(i), t === 'letzte' ? f.beute : null) : `<b>${zahl(i)}</b>`, i => t === 'griff' ? `<b class="nummer">${i + 1}</b>` : '', t === 'griff') + `<div class="kof-pult s-${t}">${fuss}</div>`;
 }
 function kofListeHtml(){
   const l = kofStand(), done = kofState.phase === 'done';
-  return `<div class="kof-liste${l.length > 5 ? ' zwei' : ''}" style="--z:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map((x, i) => { const p = /** @type {KofSpieler} */ (kofByUid(x.uid)), k = kofOrte().koffer[p.koffer]; return `<div style="--i:${i}"><i>${l.findIndex(y => y.punkte === x.punkte) + 1}</i>${k ? `<img src="vendor/koffer/halle/${escAttr(k.datei)}" alt="">` : '<span></span>'}<b>${escapeHtml(p.label)}</b><em>${!done && x.plus ? kofPlus(x.plus) : ''}</em><strong>${kofPlus(x.punkte).replace('+', '')}</strong></div>`; }).join('')}</div>`;
+  return `<div class="kof-liste${l.length > 5 ? ' zwei' : ''}" style="--z:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map((x, i) => { const p = /** @type {KofSpieler} */ (kofByUid(x.uid)), k = kofOrte().koffer[p.koffer]; return `<div style="--i:${i}"><i>${l.findIndex(y => y.punkte === x.punkte) + 1}</i>${k ? `<img src="${KOF_HALLE}${escAttr(k.datei)}" alt="">` : '<span></span>'}<b>${escapeHtml(p.label)}</b><em>${!done && x.plus ? kofPlus(x.plus) : ''}</em><strong>${kofPlus(x.punkte).replace('+', '')}</strong></div>`; }).join('')}</div>`;
 }
 function kofInhaltHtml(){
   const s = kofState, v = s.vorschrift;
@@ -997,10 +1013,12 @@ function kofInhaltHtml(){
   if (s.phase === 'finale') return kofFinaleSzene();
   if (s.phase === 'ehrung'){
     const pod = kofPodium(), z = kofEhrungZeiten(), o = kofOrte().bilder.ehrung || { podest: [], daneben: [] }, rest = s.players.filter((/** @type {KofSpieler} */ p) => !pod.some(x => x.uids.includes(p.uid)));
-    const oben = pod[0] ? pod[0].uids.map(kofName).join(' & ') : '';
+    const oben = pod[0] ? pod[0].uids.map(kofName).join(' & ') : '', schluss = kofStand().pop(), letzter = schluss && rest.find((/** @type {KofSpieler} */ p) => p.uid === schluss.uid);
+    if (letzter) rest.splice(rest.indexOf(letzter), 1);
     return kofKulisse('ehrung') + `<div class="kof-spaet" style="--t:${z[0]}s">${kofTafelHtml('ehrung', oben.length > 16 ? ['Es gewinnen', '', oben] : ['Es gewinnt', { t: oben, gold: true }], true)}</div>`
+      + (letzter && o.runde ? kofKofferHtml(letzter.koffer, { ...o.runde[0], meter: o.runde[0].meter * .8 }, letzter.label, 'daneben') : '')   // der Letzte dreht einsam seine Runden
       + rest.map((/** @type {KofSpieler} */ p, /** @type {number} */ i) => o.daneben[i] ? kofKofferHtml(p.koffer, { ...o.daneben[i], x: Math.max(.05, o.daneben[i].x), meter: o.daneben[i].meter * .8 }, p.label, 'daneben') : '').join('')
-      + pod.map((st, i) => o.podest[i] ? st.uids.map((u, j) => { const p = /** @type {KofSpieler} */ (kofByUid(u)), q = o.podest[i], m = st.uids.length; return kofKofferHtml(p.koffer, { x: q.x + (j - (m - 1) / 2) * .075, y: q.y, meter: q.meter * (m > 1 ? .72 : 1) }, p.label, 'podest', `--t:${z[i]}s`); }).join('') + `<div class="kof-podpunkte" style="left:${kofX(o.podest[i].x)};top:${kofY(o.podest[i].y + .018)};--t:${z[i]}s">${st.punkte}</div>` : '').join('');
+      + pod.map((st, i) => o.podest[i] ? st.uids.map((u, j) => { const p = /** @type {KofSpieler} */ (kofByUid(u)), q = o.podest[i], m = st.uids.length; return kofKofferHtml(p.koffer, { x: q.x + (j - (m - 1) / 2) * .075, y: q.y, meter: q.meter * (m > 1 ? .72 : 1) }, p.label, 'podest', `--t:${z[i]}s`); }).join('') + `<div class="kof-podpunkte" style="left:${kofX(o.podest[i].x)};top:${kofY(.905)};--t:${z[i]}s">${st.punkte}</div>` : '').join('');
   }
   if (s.phase === 'schau'){
     const h = s.highlights[s.hl], p = h && kofByUid(h.uid);
@@ -1050,7 +1068,7 @@ let kofBulk = false, kofOffen = '';
 function renderKofEditor(){
   const l = kofData.vorschriften, e = kofData.erklaerungen, dinge = kofDinge();
   setHtml('kof-editor', `<div class="editor-toolbar"><span class="pih-card-head">${l.filter(v => v.an).length} von ${l.length} Vorschriften an</span></div>
-    <div class="hint-line">Verboten ist alles, was daneben angehakt ist. Es braucht mindestens drei Dinge, und acht müssen harmlos bleiben.</div>
+    <div class="hint-line">Der Knopf rechts zeigt, welche Dinge dazugehören. Es braucht mindestens drei, und acht müssen harmlos bleiben.</div>
     <div class="kof-regeln">${l.map((v, i) => { const drin = Object.keys(dinge).filter(id => kofVerboten(v, id)), geht = kofSpielbar(v); return `<div class="kof-regel${v.an ? '' : ' aus'}"><label class="kof-an"><input type="checkbox" ${v.an ? 'checked' : ''} onchange="kofSetRegel(${i}, 'an', this.checked)" aria-label="Mitspielen"></label>
         <input type="text" id="kof-regel-${i}" value="${escAttr(v.text)}" maxlength="34" placeholder="Alles, was ..." oninput="kofSetRegel(${i}, 'text', this.value)">
         <button class="btn btn-secondary btn-xs${geht ? '' : ' warnt'}" onclick="kofRegelAuf(${escJsArg(v.id)})">${drin.length} Dinge${geht ? '' : ', das geht nicht auf'}</button>
@@ -1288,7 +1306,7 @@ function updateGamemasterKof(){
   .answer .text b{display:block;font-size:.78rem;opacity:.8;} .answer s{opacity:.6;}
   .answer .pts .gm-btn,.zeile .gm-btn,.kopf .gm-btn,.money .gm-btn,.fehlt .gm-btn{padding:8px 12px;min-height:36px;font-size:.78rem;}
   .fall{padding:8px 0;border-top:1px solid rgba(128,128,128,.35);font-size:.86rem;} .fall.jetzt{border:none;font-size:1rem;} .fall .answer{margin-bottom:0;padding:7px 10px;}
-  .dinge{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px;} .dinge span{padding:3px 9px;border-radius:5px;background:rgba(128,128,128,.22);} .dinge .boese{background:#A3231C;color:#fff;font-weight:700;}
+  .dinge{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 7px;} .dinge span{padding:3px 9px;border-radius:5px;background:rgba(128,128,128,.22);} .dinge .boese{background:#A3231C;color:#fff !important;font-weight:700;}
   .kopf,.zeile,.money,.fehlt{display:flex;align-items:center;gap:10px;} .kopf{justify-content:space-between;margin-bottom:6px;font-weight:600;} .zeile{flex-wrap:wrap;margin-top:8px;font-size:.85rem;}
   .fehlt{margin-bottom:6px;justify-content:space-between;font-size:.88rem;}
   .money{font-size:.88rem;margin-bottom:5px;} .money span{flex:1;} .money strong{color:#FFD23F;} .money.aus span{opacity:.6;} .warnt{color:#FF9A8A;font-weight:700;}
