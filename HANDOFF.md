@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-25 — „Kamera an!“ in Puppengrafik, neue Animationen, Musik (NUR LOKAL, nicht gepusht)
+
+**David** zum ersten Testlauf: „das hat nicht die Puppen Grafik, Animationen waren billig, die einblendung3n waren billig, keine  Musik usw usw. Bring das auf ein Jackbox Standard“.
+
+- **Gemacht:** `tools/kampuppen/puppen.mjs` (gebaut nach `vendor/kampuppen.js`) rechnet die Häkelfiguren aus Identitäter live: sitzen, winken, jubeln, erschrecken, schieben, klauen, lachen, schämen, Launen im Leerlauf.
+  David ist der Chef mit Krawatte und Headset, die Lippen folgen der Aufnahme. Gehäkelte Arme greifen quer durch die Kacheln. `kam-buehne.js`: Strickhintergrund, Garnrahmen in Spielerfarbe, Filzbuchstaben (`wucht`), Wollknäuel als Uhr, Bommel-Konfetti, Bildwackeln, Quetschen beim Schieben.
+  `js/kam-musik.js`: Musik mit Absenkung bei Ansagen, vorläufig `jury-cafe.mp3`. Handys zeigen die neuen Ärmel.
+- **Weg damit:** gefilzte Bilderfiguren samt `js/kam-figur.js` und Import. Es gelten die Figuren aus Identitäter (`idtFigurVon`), also reicht dort das Einlesen von `figuren.json`.
+- **Warum so:** ein Bogen als eigene WebGL-Fläche, oben die Arme, darunter je Puppe eine Zelle; `kam-webcam.js` setzt sie in die Zimmer. Gezeichnet wird mit den Wünschen des vorigen Bilds, zwei Durchgänge kosteten doppelt.
+  Der Chef geht am Figur-Schema vorbei (`chefBauen`), sonst verwirft `sauber()` Haare, Brille und Krawatte.
+- **Geprüft:** `kambuehne.js` szenen, gong, film, takt (höchstens 8,5 ms bei zehn Kacheln), verrat, kaputt, spieler, host und neu `dauer` (Speicher gleich, 99 % der Bilder unter 12 ms). `kam.js` ansagen 18, handy 48, spiel zu dritt 32. `mitspielen.js kam`. `check.js --types` sauber.
+- **Offen:** Musik eigens für die Show (Download braucht Davids Ja), `kam.js spiel` zu 6 und 8 nach dem Umbau, echter Beamer. Gegenstände und Zimmer sind weiter fotonah, nicht gehäkelt. Koffer hat keine Musik.
+- **Fallstricke:** Puppen brauchen einige Sekunden, bis sie gehäkelt sind; Fotos vorher zeigen leere Zimmer (`fleissig` abwarten). `klemm(maul) > .22` heißt Staunmund, Grinsen braucht `maul: 0, lach: 1`.
+
 ## 2026-12-25 — Davids Aufnahmen, Filzfiguren im Spiel, „Ich spiele mit“ (NUR LOKAL, nicht gepusht)
 
 **David:** „alle synchros“ (Aufnahme, 23 Minuten); „bitte mach aber auch dass ich überall mitspielen kann“, „mit meinem Character“; zu den Filzfiguren

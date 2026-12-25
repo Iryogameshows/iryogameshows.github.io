@@ -332,11 +332,10 @@ function weltLobbyFuellen() {
   const zeigen = weltLeute.slice(0, WELT_LEUTE_MAX), mehr = weltLeute.length - zeigen.length;
   const teams = weltHostShow === 'wwm' ? [] : contextTeamNames(weltHostShow);
   box.dataset.n = String(zeigen.length <= 4 ? 4 : zeigen.length <= 8 ? 8 : zeigen.length <= 12 ? 12 : 16);
-  const koepfe = weltHostShow === 'kam' ? kamFigurenVerteilen(zeigen.map(p => ({ key: p.key, name: p.name }))) : [];
   const karten = zeigen.map((p, i) => {
     const t = p.team !== null && p.team < teams.length ? p.team : null;
     return `<div class="wl-p" style="--i:${i}"${t === null ? '' : ` data-team="${t}"`}><span class="wl-av"${weltHostShow === 'idt' ? '' : ` style="background:${escAttr(p.color)}"`}>${
-      weltHostShow === 'idt' ? weltFigur(p, i) : weltHostShow === 'kam' ? `<img src="${escAttr(kamFigurKopf(koepfe[i]))}" alt="">` : escapeHtml(p.avatar || '👤')}</span><span class="wl-name"><b>${escapeHtml(p.name)}</b>${t === null ? '' : `<small>${escapeHtml(teams[t])}</small>`}</span></div>`;
+      weltHostShow === 'idt' || weltHostShow === 'kam' ? weltFigur(p, i) : escapeHtml(p.avatar || '👤')}</span><span class="wl-name"><b>${escapeHtml(p.name)}</b>${t === null ? '' : `<small>${escapeHtml(teams[t])}</small>`}</span></div>`;
   }).join('') + (mehr > 0 ? `<div class="wl-p wl-mehr"><span class="wl-name"><b>und ${mehr} weitere</b></span></div>` : '');
   // Bei Millionaer steht der Kandidat auf dem Scheck, die Handys sitzen im Publikum.
   const scheck = weltHostShow === 'wwm' ? `<div class="wl-scheck"><small>Zahlen Sie gegen diesen Scheck an</small><b>1.000.000 Euro</b><i>${escapeHtml(fieldVal('wwm-name') || 'Kandidat')}</i></div>` : '';

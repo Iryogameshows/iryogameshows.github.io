@@ -133,6 +133,7 @@ function kamInhaltHtml(){
   return `<div class="kam-tafel"><h2>${top.length === 1 ? `${escapeHtml(kamName(top[0].uid))} wird befördert` : 'Gleichstand'}</h2>${s.bericht || top.length > 1 ? `<p>${escapeHtml(s.bericht || top.map((/** @type {any} */ x) => kamName(x.uid)).join(' und '))}</p>` : ''}${kamRangHtml(true)}</div>`;
 }
 function kamRender(){
+  KAM_MUSIK.anwerfen();
   const s = kamState, b = document.getElementById('kam-buehne');
   kamSchauUhr();
   setText('kam-runde', s.phase === 'runde' ? `Runde ${s.runde + 1} von ${s.runden}` : s.phase === 'finale' ? `Finale, Anlauf ${s.anlauf} von ${KAM_ANLAEUFE}` : { ehrung: 'Beförderungen', schau: 'Aufzeichnung', done: 'Meeting beendet' }[/** @type {string} */ (s.phase)] || 'Meeting');

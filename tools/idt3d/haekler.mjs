@@ -2,7 +2,7 @@
    Jede Figur entsteht in kleinen Schritten (Generatoren in haekel.mjs). Beamer und Hauptfenster teilen
    sich einen Thread, deshalb wird nach wenigen Millisekunden abgegeben. */
 import { kopfBauen, leibBauen } from './haekel.mjs'; import { sauber, schluessel } from './schema.mjs';
-export const GUETE = { fein: 1, grob: .42 };
+export const GUETE = { fein: 1, mittel: .68, grob: .42 };
 export class Haekler {
   constructor() { this.lager = new Map(); this.offen = []; this.laeuft = false; this.takt = 7; }
   get fleissig() { return this.offen.length > 0; }

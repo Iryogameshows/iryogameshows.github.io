@@ -102,7 +102,7 @@ async function spiel(s, n, verrat = 0) {
     if (v === 4) window.kamPunkteZeigen = p => p.score;
     if (v === 5) { const alt = kamKopf; window.kamKopf = () => ({ ...alt(), noch: kamState.ende - kamState.gong }); }
     /* Die Leinwand: was sie erst spaeter wissen darf */
-    const felder = 'phase,schritt,start,halt,runde,runden,anlauf,anlaeufe,regel,gong,warteraum,brett,spieler,zimmer,zimmerVor,zuege,tuer,offen,meinung,begehung,rufer,zeitEnde,ansage,filmStart,hlStart,zeiten,stand,podium,schlimmstes,hl', sp = 'uid,name,platz,platzVor,zimmer,stuhl,tasse,figur,aermel,punkte,fertig,computer,instabil';
+    const felder = 'phase,schritt,start,halt,runde,runden,anlauf,anlaeufe,regel,gong,warteraum,brett,spieler,zimmer,zimmerVor,zuege,tuer,offen,meinung,begehung,rufer,zeitEnde,ansage,filmStart,hlStart,zeiten,stand,podium,schlimmstes,hl', sp = 'uid,name,platz,platzVor,zimmer,stuhl,tasse,figur,farbe,aermel,punkte,fertig,computer,instabil';
     new MutationObserver(() => { const b = document.getElementById('kam-buehne'), d = JSON.parse(b.dataset.spiel), s = kamState; staende[d.phase + ' ' + d.schritt] = (staende[d.phase + ' ' + d.schritt] || 0) + 1;
       if (Object.keys(d).join() !== felder) sag('unbekannte Felder', Object.keys(d).filter(x => !felder.split(',').includes(x))); if (d.spieler.some(p => Object.keys(p).join() !== sp)) sag('Spieler weiss zu viel', d.spieler[0]);
       if (!['an', 'begehung', 'stand'].includes(d.schritt)) { if (d.begehung) sag('Begehung zu frueh', d.schritt); if (['runde', 'finale'].includes(d.phase)) { if (!b.classList.contains('unscharf')) sag('Bild scharf bei ' + d.schritt); if (b.querySelector('.kam-wert')) sag('Werte zu frueh'); } }

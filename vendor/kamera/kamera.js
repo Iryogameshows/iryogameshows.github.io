@@ -46,17 +46,3 @@ const KAMERA_AERMEL = {
   pullover: {b: 512, h: 304, hand: {schieben: [0.8, 0.4], greifen: [0.84, 0.62], zuhalten: [0.85, 0.55]}},
   ofenhandschuh: {b: 512, h: 304, hand: {schieben: [0.8, 0.4], greifen: [0.84, 0.62], zuhalten: [0.85, 0.55]}},
 };
-/* Erfundene Mitspieler: figur-<nr>-<sitzt|sitzt-zu|schreck|jubel|schiebt|kopf>.webp. b, h = Mass bei Groesse 1 als Anteil der Bildhoehe, fuss = Standlinie,
-   sitz = Sitzflaeche, kopf = [x, y, Halbmesser zur Hoehe], huefte = hier abschneiden, wenn nur der Oberkoerper gezeigt wird. Alle Posen deckungsgleich. */
-const KAMERA_FIGUREN = {
-  '0': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2462, 0.1286], huefte: 0.5909},
-  '1': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2321, 0.1286], huefte: 0.5909},
-  '2': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2462, 0.1286], huefte: 0.5909},
-  '3': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2462, 0.1286], huefte: 0.5909},
-  '4': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2321, 0.1286], huefte: 0.5909},
-  '5': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2283, 0.1286], huefte: 0.5909},
-  '6': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2359, 0.1286], huefte: 0.5909},
-  '7': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2359, 0.1286], huefte: 0.5909},
-  '8': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2462, 0.1286], huefte: 0.5909},
-  '9': {b: 0.6972, h: 1, fuss: 0.9612, sitz: [0.5, 0.6019], kopf: [0.5, 0.2321, 0.1286], huefte: 0.5909},
-};
