@@ -9,7 +9,7 @@ export class Haekler {
   /** Netze einer Figur in 'fein' oder 'grob'. vorn = dringend. Ergebnis: { geos: {kopf, leib}|null, da: Promise } */
   hole(fig, stufe, vorn = false) {
     const k = stufe + '|' + schluessel(fig); let e = this.lager.get(k); if (e) { if (vorn && !e.geos) { const i = this.offen.indexOf(e); if (i > 0) { this.offen.splice(i, 1); this.offen.unshift(e); } } return e; }
-    const o = sauber(fig), q = GUETE[stufe]; e = { k, geos: null }; e.da = new Promise((ok, nein) => { e.ok = ok; e.nein = nein; }); e.da.catch(() => { }); e.werk = (function* () { const leib = yield* leibBauen(o, q), kopf = yield* kopfBauen(o, q); return { kopf, leib }; })(); this.lager.set(k, e); if (vorn) this.offen.unshift(e); else this.offen.push(e); if (!this.laeuft) { this.laeuft = true; setTimeout(() => this.arbeite(), 0); } return e;
+    const o = sauber(fig), q = GUETE[stufe]; e = { k, geos: null }; e.da = new Promise((ok, nein) => { e.ok = ok; e.nein = nein; }); e.da.catch(() => { }); e.werk = (function* () { const leib = yield* leibBauen(o, q), kopf = yield* kopfBauen(o, q); leib.grob = kopf.grob = q < .7; return { kopf, leib }; })(); this.lager.set(k, e); if (vorn) this.offen.unshift(e); else this.offen.push(e); if (!this.laeuft) { this.laeuft = true; setTimeout(() => this.arbeite(), 0); } return e;
   }
   arbeite() {
     const bis = performance.now() + this.takt; do { const e = this.offen[0]; if (!e) break; let r; try { r = e.werk.next(); } catch (f) { this.offen.shift(); this.lager.delete(e.k); e.nein(f); continue; } if (r.done) { this.offen.splice(this.offen.indexOf(e), 1); e.geos = r.value; e.werk = null; e.ok(e.geos); } } while (performance.now() < bis);
