@@ -46,7 +46,7 @@ const KAM_SAETZE = {
   gut1: 'Ah, sehr schön, sehr lobenswert, so will ich das sehen. Von wem haben Sie das geklaut?', gut2: 'Vorbildlich, da könnte ich glatt einziehen.',
 };
 
-/** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,computer:boolean,zimmer:string,aermel:string,wunsch:string,stuhl:number,tasse:number,score:number}} KamSpieler */
+/** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,computer:boolean,zimmer:string,aermel:string,wunsch:string,stuhl:number,tasse:number,figur?:string,score:number}} KamSpieler */
 /** @typedef {{art:'gut'|'schlimm'|'unfall',uid:string,wert:number,id:string,nr:number,von:string,satz:string,zusatz:string,key:string}} KamKarte */
 
 /** Punkte je Ding, vom Host geaendert. Nur was von der Vorgabe abweicht. @type {{werte:Record<string,number>}} */
@@ -104,6 +104,7 @@ function startKam(){
   });
   // Der Praktikant sitzt auf dem Platz, der uebrig bleibt. Er zaehlt fuer das schoenste Zimmer, aber nicht fuer den Sieg.
   kamState.players.push({ uid: KAM_PRAKTIKANT, label: 'Praktikant', name: 'Praktikant', avatar: '', color: '#8A8577', key: null, computer: true, zimmer: zimmer[people.length % zimmer.length], aermel: '', wunsch: '', stuhl: 3, tasse: 0, score: 0 });
+  kamFigurenVerteilen(kamState.players).forEach((f, i) => { kamState.players[i].figur = f; });
   kamAermelVerteilen();
   kamUndoStack.reset();
   kamSaveSettings();
@@ -658,7 +659,7 @@ function kamStandFuer3d(){
   return JSON.stringify({
     phase: s.phase, schritt: s.schritt, start: s.start, halt: s.haltRest >= 0, runde: s.runde + 1, runden: s.runden, anlauf: s.anlauf, anlaeufe: KAM_ANLAEUFE, regel: s.phase === 'finale' ? 9 : kamRegelNr(), gong: s.gong, warteraum: kamWarteraum(),
     brett: b,
-    spieler: wer.map((/** @type {KamSpieler} */ p, /** @type {number} */ i) => ({ uid: p.uid, name: p.label, platz: call ? s.sitz.indexOf(p.uid) : i, platzVor: s.platzVor ? s.platzVor[p.uid] : null, zimmer: p.zimmer, stuhl: p.stuhl, tasse: p.tasse, aermel: p.aermel, punkte: kamPunkteZeigen(p), fertig: zug && kamFertig(p), computer: p.computer, instabil: zug && !!s.verpasst[p.uid] })),
+    spieler: wer.map((/** @type {KamSpieler} */ p, /** @type {number} */ i) => ({ uid: p.uid, name: p.label, platz: call ? s.sitz.indexOf(p.uid) : i, platzVor: s.platzVor ? s.platzVor[p.uid] : null, zimmer: p.zimmer, stuhl: p.stuhl, tasse: p.tasse, figur: p.figur, aermel: p.aermel, punkte: kamPunkteZeigen(p), fertig: zug && kamFertig(p), computer: p.computer, instabil: zug && !!s.verpasst[p.uid] })),
     zimmer: call ? Object.fromEntries(s.sitz.map((/** @type {string} */ u) => [u, kamListe(s.raeume[u])])) : {},
     zimmerVor: s.raeumeVor && s.schritt === 'wusch' ? Object.fromEntries(s.sitz.map((/** @type {string} */ u) => [u, kamListe(/** @type {any} */ (s.raeumeVor)[u])])) : null,
     zuege: s.schritt === 'wusch' ? s.wege : null, tuer: s.schritt === 'wusch' ? s.tuer : [], offen: zug ? s.tuer : [],

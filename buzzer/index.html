@@ -29,8 +29,8 @@
 <!-- Kamera an!: Dinge und Rechnung gemeinsam mit der Hostseite, Anzeige in kam.js. Vor dem Hauptskript, das ruft kamHStart(ref). -->
 <script src="../vendor/kamera/kamera.js"></script>
 <script src="../js/kam-daten.js?v=1"></script>
-<script src="kam.js?v=1"></script>
-<link rel="stylesheet" href="kam.css?v=1">
+<script src="kam.js?v=2"></script>
+<link rel="stylesheet" href="kam.css?v=2">
 <!-- Aussehen der Lobby je Show (WELTEN: Titel, Satz, Schriften). -->
 <script src="../js/spielwelt.js"></script>
 <style>
@@ -884,7 +884,7 @@
   /* Kamera an: Gehaeuse der Konferenzanlage, Name auf Praegeband */
   html[data-welt="kam"] .lobby-title{background:#A9BE92;color:#14200F;font:400 clamp(1.6rem,4.2vh,2.1rem)/1 'VT323',monospace;padding:.28em .7em;border-radius:5px;box-shadow:0 0 0 5px #C9C2A4,inset 0 2px 6px rgba(20,34,12,.45),0 8px 14px rgba(0,0,0,.45);}
   html[data-welt="kam"] .lobby-rahmen{padding:12px 12px 26px;border-radius:16px;background:radial-gradient(circle at calc(100% - 24px) calc(100% - 13px),#FFB3A4 0 2px,#E5301F 2.5px 5px,transparent 6px),linear-gradient(180deg,rgba(255,255,255,.6),transparent 5px),linear-gradient(168deg,#DED8BF,#BDB596);}
-  html[data-welt="kam"] .lobby-karte{border-radius:16px;} html[data-welt="kam"] .me-row b{padding:.24em .55em .28em;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 20% 80%,rgba(0,0,0,.3)),#1E3A3E;color:#F4F6EE;letter-spacing:.6px;}
+  html[data-welt="kam"] .lobby-karte{border-radius:16px;} html[data-welt="kam"] .me-row b{color:#1E3A3E;}
   html[data-welt="pih"] .lobby-title{background:#FFD91C;color:#A60D16;letter-spacing:-.02em;transform:rotate(-1.5deg);}
   html[data-welt="pih"] .lobby-rahmen{padding:7px;background:#C4121C;border-bottom:17px solid #FFD91C;}
   html[data-welt="pih"] :is(.lobby-karte,#screen-wait .lobby-sub,#screen-blocked .lobby-sub){--z:11px;padding-block:clamp(16px,2.6vh,22px);-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;}

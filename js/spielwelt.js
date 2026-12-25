@@ -132,9 +132,9 @@ const WELTEN = {
     handy: 'Räum kurz auf. Gleich will der Chef alle Kameras sehen.',
     beamer: 'Alle im Homeoffice, alle Bilder unscharf. Irgendwo steht eine Ziege.',
     leer: 'Noch niemand im Meeting. Der Chef wartet seit 20 Minuten allein.', rein: 'Scannen und dem Meeting beitreten',
-    /* Praegeband auf dem Gehaeuse, daneben die Aufnahmelampe */
-    titel: () => { const band = "font-family:'Archivo Black',sans-serif;color:#F4F6EE;letter-spacing:7px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 18% 80%,rgba(0,0,0,.3)),#1E3A3E;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 1px rgba(0,0,0,.6);box-shadow:0 5px 9px rgba(0,0,0,.45);border-radius:3px;line-height:1";
-      return `<div style="padding:8px 4px 18px"><div style="position:relative;padding:30px 26px 34px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 7px),linear-gradient(168deg,#DAD3B8,#BDB596);box-shadow:0 18px 30px rgba(0,0,0,.5),inset 0 -7px 0 rgba(90,80,50,.35)"><div style="display:flex;align-items:center;gap:20px;justify-content:center"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFC9BC,#E5301F 46%,#8E1409);box-shadow:0 0 26px rgba(240,60,40,.75),0 0 0 6px #6C6650"></span><span style="${band};font-size:92px;padding:12px 14px 14px 21px">KAMERA</span></div><div style="text-align:right;margin-top:-6px"><span style="${band};display:inline-block;font-size:122px;padding:12px 16px 16px 23px;transform:rotate(-2.6deg)">AN!</span></div></div></div>`; },
+    /* In das Gehaeuse gepraegt, daneben die Aufnahmelampe */
+    titel: () => { const band = "font-family:'Archivo Black',sans-serif;color:#1E3A3E;letter-spacing:3px;text-shadow:0 2px 0 rgba(255,255,255,.6),0 -1px 0 rgba(0,0,0,.35);padding:0 6px";
+      return `<div style="padding:8px 4px 18px"><div style="position:relative;padding:26px 26px 30px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 7px),linear-gradient(168deg,#DAD3B8,#BDB596);box-shadow:0 18px 30px rgba(0,0,0,.5),inset 0 -7px 0 rgba(90,80,50,.35)"><div style="display:flex;align-items:center;gap:20px;justify-content:center"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFC9BC,#E5301F 46%,#8E1409);box-shadow:0 0 26px rgba(240,60,40,.75),0 0 0 6px #6C6650"></span><span style="${band};font-size:92px">KAMERA</span></div><div style="text-align:right;margin-top:4px"><span style="${band};display:inline-block;font-size:122px;transform:rotate(-2.6deg)">AN!</span></div></div></div>`; },
   },
 };
 
@@ -332,10 +332,11 @@ function weltLobbyFuellen() {
   const zeigen = weltLeute.slice(0, WELT_LEUTE_MAX), mehr = weltLeute.length - zeigen.length;
   const teams = weltHostShow === 'wwm' ? [] : contextTeamNames(weltHostShow);
   box.dataset.n = String(zeigen.length <= 4 ? 4 : zeigen.length <= 8 ? 8 : zeigen.length <= 12 ? 12 : 16);
+  const koepfe = weltHostShow === 'kam' ? kamFigurenVerteilen(zeigen.map(p => ({ key: p.key, name: p.name }))) : [];
   const karten = zeigen.map((p, i) => {
     const t = p.team !== null && p.team < teams.length ? p.team : null;
     return `<div class="wl-p" style="--i:${i}"${t === null ? '' : ` data-team="${t}"`}><span class="wl-av"${weltHostShow === 'idt' ? '' : ` style="background:${escAttr(p.color)}"`}>${
-      weltHostShow === 'idt' ? weltFigur(p, i) : escapeHtml(p.avatar || '👤')}</span><span class="wl-name"><b>${escapeHtml(p.name)}</b>${t === null ? '' : `<small>${escapeHtml(teams[t])}</small>`}</span></div>`;
+      weltHostShow === 'idt' ? weltFigur(p, i) : weltHostShow === 'kam' ? `<img src="${escAttr(kamFigurKopf(koepfe[i]))}" alt="">` : escapeHtml(p.avatar || '👤')}</span><span class="wl-name"><b>${escapeHtml(p.name)}</b>${t === null ? '' : `<small>${escapeHtml(teams[t])}</small>`}</span></div>`;
   }).join('') + (mehr > 0 ? `<div class="wl-p wl-mehr"><span class="wl-name"><b>und ${mehr} weitere</b></span></div>` : '');
   // Bei Millionaer steht der Kandidat auf dem Scheck, die Handys sitzen im Publikum.
   const scheck = weltHostShow === 'wwm' ? `<div class="wl-scheck"><small>Zahlen Sie gegen diesen Scheck an</small><b>1.000.000 Euro</b><i>${escapeHtml(fieldVal('wwm-name') || 'Kandidat')}</i></div>` : '';

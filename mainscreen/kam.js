@@ -59,7 +59,7 @@
   function bauen() {
     wrap = document.createElement('div'); wrap.id = 'kam3d'; wrap.setAttribute('data-nur-beamer', ''); wrap.setAttribute('aria-hidden', 'true');
     var canvas = document.createElement('canvas'); wrap.appendChild(canvas);
-    var b = new W.KamBuehne(canvas, { basis: new URL('../', hier).href, ton: function () { return vomHaupt('kamTonquelle', []); }, huelle: function (/** @type {string} */ k) { return vomHaupt('kamStimmhuelle', [k]); } });
+    var b = new W.KamBuehne(canvas, { basis: new URL('../', hier).href, ton: function () { return vomHaupt('kamTonquelle', []); }, huelle: function (/** @type {string} */ k) { return vomHaupt('kamStimmhuelle', [k]); }, figur: function (/** @type {string} */ id) { return vomHaupt('kamFigurBilder', [id]); } });
     return b.bereit().then(function () { if (tot) { b.aufraeumen(); return; } buehne = b; W.kamBuehne = b; melde('da', false); stand = ''; groesse(); schau(); });
   }
 
