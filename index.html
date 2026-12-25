@@ -777,6 +777,13 @@ document.write(new URLSearchParams(location.search).has('stumm')
         <input type="number" id="idt-rounds" min="1" max="4" value="3">
       </div>
       <div class="team-card">
+        <div class="label">Finale</div>
+        <select id="idt-finale" class="tour-mode-select">
+          <option value="an">Der Ringtausch</option>
+          <option value="aus">Ohne Finale</option>
+        </select>
+      </div>
+      <div class="team-card">
         <div class="label">Turnierwertung</div>
         <select id="idt-tour-mode" class="tour-mode-select">
           <option value="team">Team (Summe)</option>
@@ -786,19 +793,27 @@ document.write(new URLSearchParams(location.search).has('stumm')
     </div>
     <div class="setup-row idt-zeiten">
       <div class="team-card">
-        <div class="label">Fragen (Sek.)</div>
+        <div class="label">Fragen</div>
         <input type="number" id="idt-t-fragen" min="0" max="600" value="60">
       </div>
       <div class="team-card">
-        <div class="label">Antworten (Sek.)</div>
+        <div class="label">Antworten</div>
         <input type="number" id="idt-t-antworten" min="0" max="900" value="120">
       </div>
       <div class="team-card">
-        <div class="label">Tippen (Sek.)</div>
+        <div class="label">Tippen</div>
         <input type="number" id="idt-t-tippen" min="0" max="300" value="30">
       </div>
+      <div class="team-card">
+        <div class="label">Finale: Schreiben</div>
+        <input type="number" id="idt-t-ringschreiben" min="0" max="900" value="90">
+      </div>
+      <div class="team-card">
+        <div class="label">Finale: Zuordnen</div>
+        <input type="number" id="idt-t-ringzuordnen" min="0" max="900" value="120">
+      </div>
     </div>
-    <div class="idt-hinweis">Die letzte Runde ist das Finale. Zeit 0 schaltet die Uhr aus.</div>
+    <div class="idt-hinweis">Runde 1 frei, Runde 2 mit Pflichtwort, in Runde 3 können beide lügen und alles zählt doppelt. Danach kommt das Finale: Alle tauschen die Identität, jeder sucht jeden. Zeiten in Sekunden, 0 schaltet die Uhr aus.</div>
     <div class="setup-lobby" id="idt-setup-lobby"></div>
     <div class="idt-anzahl" id="idt-anzahl"></div>
     <div class="setup-guests idt-werkstatt">
@@ -823,7 +838,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
 
 <!-- IDENTITAETER - EDIT -->
 <div id="idt-edit-screen" class="screen wide-editor">
-  <div class="page-title"><em>Identitäter</em> Fragen und Pflichtwörter</div>
+  <div class="page-title"><em>Identitäter</em> Fragen, Pflichtwörter, Finalfragen</div>
   <div class="editor-layout">
     <div class="editor-card">
       <div id="idt-editor"></div>
@@ -831,6 +846,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
     <div class="editor-side">
       <button class="btn btn-accent" onclick="idtAddZeile('fragen')">+ Frage</button>
       <button class="btn btn-accent" onclick="idtAddZeile('woerter')">+ Pflichtwort</button>
+      <button class="btn btn-accent" onclick="idtAddZeile('ring')">+ Finalfrage</button>
       <button class="btn btn-secondary" onclick="exportIdt()">Exportieren</button>
       <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importIdt(event)" style="display:none;"></label>
       <button class="btn btn-secondary" onclick="idtVorgabe()">Mitgelieferte laden</button>
@@ -1050,6 +1066,8 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/idt-fragen.js"></script>
 <script src="js/idt-figur.js"></script>
 <script src="js/idt.js"></script>
+<script src="js/idt-stimme.js"></script>
+<script src="js/idt-ring.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>

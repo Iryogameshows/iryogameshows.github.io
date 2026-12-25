@@ -10511,6 +10511,100 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 .idt-zettel b { display: inline-block; font-size: clamp(15px, 4cqh, 42px); font-weight: 800; } .idt-zettel b::before { content: '— '; }
 .idt-zettel small { display: block; margin-top: .4em; font-size: clamp(13px, 3.1cqh, 32px); font-weight: 600; }
 
+/* ── Der Ringtausch (js/idt-ring.js) ───────────────────────────────────────
+   Ausweise aus Pappe, Aussagen auf Papier, und ein roter Wollfaden, an dem am Ende alle haengen.
+   Aufloesung je Schritt, dieselben Zeiten wie IDT_RING_TAFEL: 1,2 s Maske, 2,0 s Name, 2,8 s Treffer,
+   3,6 s der Naechste am Faden. --ab zaehlt hier ab dem Schritt, nicht ab der Phase. */
+.idt-buehne { --papier: #EFE7D3; --papier-tinte: #241B14; --wolle: #A3262A; --wolle-hell: #CE5A50;
+  --faden: repeating-linear-gradient(118deg, var(--wolle-hell) 0 .28cqh, var(--wolle) .28cqh .95cqh, #7A171C .95cqh 1.15cqh); }
+.p-ring .idt-latte { --frei: 25cqh; } :is(.r-zuordnen, .r-fertig) .idt-latte, .idt-buehne:has(.idt-aussagen) .idt-latte { display: none; }
+/* Erklaerung: vier Saetze, jeder bleibt stehen, bis der Host weitermacht */
+.r-erklaerung .idt-titel { top: 2.4cqh; } .r-erklaerung .idt-titel h2 { font-size: calc(10cqh * var(--zt, 1)); }
+.idt-ablauf { position: absolute; z-index: 2; inset: 20.5cqh 5cqw auto; height: 33cqh; margin: 0; padding: 0; list-style: none; display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 1.4cqh 1.6cqw; counter-reset: satz; }
+.idt-ablauf li { counter-increment: satz; position: relative; display: grid; align-content: center; padding: .6cqh 2cqw .6cqh 5.6cqw; background: linear-gradient(100deg, rgba(255,255,255,.3), transparent 40%), var(--papier); color: var(--papier-tinte); box-shadow: 0 .7cqh 1.5cqh rgba(0,0,0,.34); font-size: clamp(15px, 3.3cqh, 36px); font-weight: 600; line-height: 1.24; text-wrap: pretty; animation: idtHinlegen .5s calc(var(--t) + var(--ab)) var(--ease-out) backwards; }
+.idt-ablauf li::before { content: counter(satz); position: absolute; left: 1.7cqw; top: 50%; translate: 0 -50%; font-family: var(--font-display); font-size: calc(9cqh * var(--zt, 1)); line-height: 1; color: var(--wolle); }
+.idt-ablauf li:nth-child(2) { rotate: .35deg; } .idt-ablauf li:nth-child(3) { rotate: .3deg; } .idt-ablauf li:nth-child(4) { rotate: -.35deg; }
+.idt-ablauf b { font-weight: 850; }
+@keyframes idtHinlegen { from { opacity: 0; translate: 0 5cqh; scale: 1.04; } }
+.idt-austeilen { position: absolute; inset: 0; } .idt-austeilen .idt-reihe { bottom: 1.6cqh; }
+.r-erklaerung .idt-steht { flex-basis: min(25cqh, 15cqw); }
+/* Alle Ausweise wandern in die Mitte und liegen danach wieder vor jedem - nur eben vertauscht */
+.idt-stapel { position: absolute; z-index: 3; left: 5cqw; right: 5cqw; bottom: 9cqh; height: 11cqh; display: flex; justify-content: center; gap: calc((10 - var(--n)) * .5cqw); pointer-events: none; }
+.idt-stapel span { flex: 0 1 min(25cqh, 15cqw); display: grid; place-items: center; animation: idtStapeln 3.6s calc(1.4s + var(--i) * .07s + var(--ab)) cubic-bezier(.5,.05,.3,1) backwards; }
+.idt-ausweis { position: relative; display: block; height: 10cqh; aspect-ratio: 1.5; border-radius: .7cqh; background: radial-gradient(circle at 50% 1.4cqh, #4A3A2C .62cqh, transparent .68cqh), repeating-radial-gradient(circle at 78% 120%, rgba(58,92,84,.2) 0 .12cqh, transparent .12cqh .62cqh), linear-gradient(115deg, #E4DDC4, #C9CDB4); box-shadow: 0 .5cqh 1.1cqh rgba(0,0,0,.42), inset 0 0 0 .18cqh rgba(60,50,36,.4); }
+.idt-ausweis b { position: absolute; left: .9cqh; bottom: 1cqh; width: 4cqh; height: 5cqh; background: radial-gradient(ellipse 1.1cqh 1.35cqh at 50% 40%, #59665C 98%, transparent), radial-gradient(ellipse 1.9cqh 1.6cqh at 50% 104%, #59665C 98%, transparent), #AEB7A2; }
+.idt-ausweis u { position: absolute; left: 5.8cqh; right: 1cqh; height: .7cqh; bottom: 3.6cqh; background: rgba(50,44,34,.5); } .idt-ausweis u:last-child { bottom: 1.6cqh; right: 3.4cqh; }
+@keyframes idtStapeln { 0% { translate: 0 0; rotate: 0deg; } 32% { translate: calc(((var(--n) - 1) / 2 - var(--i)) * min(25cqh, 90cqw / var(--n))) -9cqh; rotate: calc((var(--i) - 3) * 9deg); } 58% { translate: calc(((var(--n) - 1) / 2 - var(--i)) * min(25cqh, 90cqw / var(--n))) -9cqh; rotate: calc((4 - var(--i)) * 11deg); } 100% { translate: 0 0; rotate: 0deg; } }
+
+/* Die Frage steht waehrend des ganzen Finales oben */
+.idt-ringfrage { position: absolute; z-index: 2; top: 1.6cqh; left: 11cqw; right: 11cqw; height: 18.5cqh; display: grid; align-content: center; justify-items: center; text-align: center; color: var(--tinte); }
+.idt-ringfrage span { padding: .12em .8em; background: var(--tinte); color: var(--creme); font-size: clamp(13px, 2.8cqh, 28px); font-weight: 700; }
+.idt-ringfrage q { margin-top: .22em; font-size: 6.4cqh; font-weight: 800; line-height: 1.1; quotes: '„' '“'; text-wrap: balance; overflow-wrap: anywhere; } .idt-ringfrage.l q { font-size: 5.2cqh; } .idt-ringfrage.xl q { font-size: 3.95cqh; }
+:is(.r-schreiben, .r-sichtung) .idt-ringfrage { top: 4cqh; height: 27cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage q { font-size: 7.6cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.l q { font-size: 6.6cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.xl q { font-size: 5.6cqh; }
+:is(.r-schreiben, .r-sichtung) .idt-zaehler { top: 32cqh; } :is(.r-schreiben, .r-sichtung) .idt-latte { --frei: 34cqh; } :is(.r-schreiben, .r-sichtung) .idt-steht { flex-basis: min(29cqh, 16cqw); }
+.idt-ringfuss { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.4cqh; text-align: center; font-size: clamp(14px, 3.2cqh, 32px); font-weight: 800; font-variant-numeric: tabular-nums; } .idt-ringfuss span { padding: .12em .8em; background: rgba(20,16,12,.78); } .idt-ringfuss span:empty { display: none; }
+
+/* Eine Aussage: wer es angeblich ist, steht daneben */
+.idt-aussage { position: absolute; inset: 22cqh 6cqw 9cqh; display: grid; grid-template-columns: 38cqh minmax(0, 1fr); align-items: center; gap: 2.4cqw; }
+.idt-wer-angeblich { align-self: end; height: 66cqh; margin-bottom: -5cqh; animation: idtKommt .5s var(--ab) var(--ease-out) backwards; }
+.idt-blatt { position: relative; padding: 3.6cqh 3cqw 4cqh; background: linear-gradient(100deg, rgba(255,255,255,.34), transparent 38%), repeating-linear-gradient(transparent 0 4.7cqh, rgba(96,70,40,.1) 4.7cqh 4.86cqh), var(--papier); color: var(--papier-tinte); box-shadow: 0 1.5cqh 3.2cqh rgba(0,0,0,.42); rotate: -.6deg; }
+.idt-blatt::before { content: ''; position: absolute; top: -1.8cqh; left: 50%; width: 15cqh; height: 3.8cqh; translate: -50% 0; rotate: -1.6deg; background: rgba(214,196,150,.78); box-shadow: 0 .2cqh .5cqh rgba(0,0,0,.2); }
+.idt-blatt span { display: block; font-family: var(--font-display); font-size: calc(7cqh * var(--zt, 1)); line-height: 1.08; color: var(--wolle); overflow-wrap: anywhere; }
+.idt-blatt p { margin: 1.2cqh 0 0; font-size: 9cqh; font-weight: 800; line-height: 1.12; text-wrap: pretty; overflow-wrap: anywhere; } .idt-blatt p.m { font-size: 8cqh; } .idt-blatt p.l { font-size: 6.4cqh; } .idt-blatt p.xl { font-size: 5.5cqh; }
+.r-tafel .idt-blatt { animation: idtZettel .5s calc(.25s + var(--ab)) var(--ease-out) backwards; }
+
+/* Alle Aussagen auf einmal: so viele Zeilen, wie es braucht. --f rechnet idtRingSchrift aus Textlaenge und Zeilen */
+.idt-aussagen { position: absolute; inset: 21.5cqh 2.4cqw 8cqh; display: grid; grid-template: repeat(var(--z), minmax(0, 1fr)) / 1fr 1fr; gap: 1.2cqh 1.2cqw; }
+.r-tafel .idt-aussagen { bottom: 2.4cqh; }
+.idt-aussagen > div { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch; background: linear-gradient(100deg, rgba(255,255,255,.3), transparent 38%), var(--papier); color: var(--papier-tinte); box-shadow: 0 .6cqh 1.3cqh rgba(0,0,0,.36); overflow: hidden; }
+.idt-aussagen > div:nth-child(4n+2) { rotate: .25deg; } .idt-aussagen > div:nth-child(4n+3) { rotate: -.2deg; }
+.idt-aussagen.ungerade > div:last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - .6cqw); }
+.idt-aussagen i { width: calc(62cqh / var(--z) * .66); max-width: 21cqh; min-height: 0; overflow: hidden; background: #7C8478; } .idt-aussagen i .idf { height: auto; }
+.idt-aussagen > div > div { min-width: 0; display: grid; align-content: center; padding: .3cqh 1.1cqw .4cqh; }
+.idt-aussagen span { font-size: clamp(13px, calc(12cqh / var(--z)), 4cqh); font-weight: 800; line-height: 1.15; color: var(--wolle); }
+.idt-aussagen p { margin: 0; font-size: calc(var(--f) * var(--fb, 1)); font-weight: 700; line-height: 1.16; overflow-wrap: anywhere; }
+
+/* Der Faden wird gezogen */
+.idt-faden { position: absolute; z-index: 3; left: 0; right: 0; top: 81cqh; height: 1.1cqh; border-radius: 1cqh; background: var(--faden); box-shadow: 0 .5cqh .7cqh rgba(0,0,0,.34); transform-origin: 0 50%; animation: idtZiehen 1.5s calc(.3s + var(--ab)) cubic-bezier(.6,0,.2,1) backwards; }
+@keyframes idtZiehen { from { transform: scaleX(0); } }
+.idt-kettentitel { position: absolute; z-index: 3; top: 2.6cqh; left: 12cqw; right: 12cqw; text-align: center; color: var(--tinte); } .idt-kettentitel h2 { font-family: var(--font-display); font-weight: 400; font-size: calc(9.4cqh * var(--zt, 1)); line-height: 1.06; margin: 0; overflow-wrap: anywhere; animation: idtName .35s var(--ab) var(--ease-pop) backwards; }
+.idt-maskenfall { position: absolute; left: 3cqw; top: 15cqh; width: 42cqh; height: 62cqh; animation: idtSchwenk .6s var(--ab) cubic-bezier(.2,.7,.2,1) backwards; }
+@keyframes idtSchwenk { from { translate: 60cqw 0; opacity: 0; } }
+.idt-maskenfall .idt-figur { height: 66cqh; }
+.idt-maskenfall .idf-maske { opacity: 0; animation: idtMaske 1.05s calc(1.2s + var(--ab)) cubic-bezier(.5,0,.8,.6) backwards; transform-box: fill-box; transform-origin: 20% 90%; }
+.idt-maskenfall .idf-echt { animation: idtZeigen .01s calc(1.2s + var(--ab)) backwards; } .idt-maskenfall .idf-perueck { opacity: 0; animation: idtWeg .01s calc(1.55s + var(--ab)) backwards; }
+.idt-blatt.kette { position: absolute; left: calc(3cqw + 47cqh); right: 3.4cqw; top: 16cqh; padding: 2.6cqh 2.4cqw 2.8cqh; } .idt-blatt.kette span { font-size: calc(5cqh * var(--zt, 1)); }
+.idt-blatt.kette p { margin-top: .6cqh; font-size: 6.4cqh; } .idt-blatt.kette p.m { font-size: 5.6cqh; } .idt-blatt.kette p.l { font-size: 4.7cqh; } .idt-blatt.kette p.xl { font-size: 4.1cqh; }
+.idt-darunter { position: absolute; left: calc(3cqw + 47cqh); right: 3.4cqw; top: 46cqh; height: 30cqh; display: grid; align-content: center; justify-items: start; }
+.idt-darunter span { font-size: clamp(14px, 3.6cqh, 38px); font-weight: 700; padding: .1em .7em; background: rgba(20,16,12,.78); animation: idtZeigen .3s calc(1.5s + var(--ab)) backwards; }
+.idt-darunter strong { max-width: 100%; font-family: var(--font-display); font-weight: 400; font-size: calc(14cqh * var(--zt, 1)); line-height: 1.06; padding: .02em .28em .05em; background: var(--tinte); color: var(--creme); overflow-wrap: anywhere; animation: idtStempel .3s calc(2s + var(--ab)) cubic-bezier(.5,0,.9,.4) backwards; }
+.selbst ~ .idt-darunter strong { background: #2F6B46; }
+.idt-darunter em { margin-top: .5em; font-style: normal; font-size: clamp(14px, 3.7cqh, 40px); font-weight: 800; padding: .1em .7em; background: var(--creme); color: var(--tinte); animation: idtName .35s calc(2.8s + var(--ab)) var(--ease-pop) backwards; }
+/* Alle, die schon am Faden haengen */
+.idt-kette { position: absolute; z-index: 2; left: 2.4cqw; right: 2.4cqw; bottom: 1.6cqh; height: 17cqh; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.idt-kette > div { position: relative; display: grid; justify-items: center; align-content: start; min-width: 0; }
+.idt-kette > div:not(.leer):not(:first-child):not(.ring)::before { content: ''; position: absolute; z-index: -1; right: 50%; width: 100%; top: 5.4cqh; height: 1cqh; background: var(--faden); box-shadow: 0 .4cqh .6cqh rgba(0,0,0,.34); }
+.idt-kette i { width: 10.6cqh; height: 11.6cqh; overflow: hidden; background: #7C8478; box-shadow: 0 0 0 .5cqh var(--creme), 0 .8cqh 1.4cqh rgba(0,0,0,.4); } .idt-kette i .idf { height: auto; }
+.idt-kette b { margin-top: .9cqh; max-width: 96%; padding: 0 .4em; background: var(--tinte); color: var(--creme); font-size: clamp(12px, 2.6cqh, 27px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idt-kette .jetzt i { box-shadow: 0 0 0 .5cqh #E3B23C, 0 0 0 .9cqh var(--tinte), 0 .8cqh 1.4cqh rgba(0,0,0,.4); }
+.idt-kette .leer::after { content: ''; margin-top: 3.4cqh; width: 5cqh; height: 5cqh; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #C9B48E, #7D6543 62%, #4B3A25); box-shadow: 0 .5cqh .8cqh rgba(0,0,0,.4); }
+.idt-kette .neu { animation: idtKommt .5s calc(3.4s + var(--ab)) var(--ease-out) backwards; } .idt-kette .neu::before { transform-origin: 0 50%; animation: idtZiehen .5s calc(2.8s + var(--ab)) backwards; }
+.idt-knoten { position: absolute; z-index: 4; right: 4cqw; top: 53cqh; rotate: 2.5deg; padding: .06em .7em .1em; background: var(--wolle); color: #fff; font-size: 4.4cqh; font-weight: 800; box-shadow: 0 .8cqh 1.6cqh rgba(0,0,0,.4); animation: idtStempel .3s calc(3.7s + var(--ab)) cubic-bezier(.5,0,.9,.4) backwards; }
+
+/* Schliesst sich der Ring, laeuft der Faden vom Letzten ueber alle Koepfe zurueck zum Ersten */
+.idt-kette s { position: absolute; z-index: -1; left: calc(50% / var(--l)); right: calc(50% / var(--l)); top: -1.8cqh; height: 6cqh; border: 1cqh solid var(--wolle); border-bottom: 0; border-radius: 2.4cqh 2.4cqh 0 0; box-shadow: inset 0 .28cqh var(--wolle-hell); }
+.idt-kette s.jetzt { animation: idtZu .7s calc(3.2s + var(--ab)) cubic-bezier(.6,0,.2,1) backwards; } @keyframes idtZu { from { clip-path: inset(-2cqh 0 -2cqh 100%); } to { clip-path: inset(-2cqh 0 -2cqh 0); } }
+
+/* Das ganze Bild: jeder Ring ein geschlossener Faden */
+.r-fertig .idt-titel { top: 2.6cqh; } .r-fertig .idt-titel h2 { font-size: calc(9cqh * var(--zt, 1)); }
+.idt-ringe { position: absolute; inset: 21cqh 2cqw 0; display: grid; gap: 1cqw; } .idt-ringe > div { position: relative; min-width: 0; }
+.idt-ringe svg:not(.idf) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .5cqh .5cqh rgba(0,0,0,.4)); } .idt-ringe svg:not(.idf) ellipse { fill: none; stroke: var(--wolle); stroke-width: 1.1cqh; vector-effect: non-scaling-stroke; } .idt-ringe svg:not(.idf) .d { stroke: var(--wolle-hell); stroke-dasharray: .5cqh .9cqh; stroke-width: .5cqh; }
+.idt-ringe u { position: absolute; width: 0; height: 0; margin: -1.5cqh; border: 1.5cqh solid transparent; border-left: 2.7cqh solid var(--wolle); border-right: 0; filter: drop-shadow(0 .4cqh .4cqh rgba(0,0,0,.35)); }
+.idt-ringe > div > div { position: absolute; translate: -50% -50%; display: grid; justify-items: center; width: 24cqh; animation: idtName .35s calc(.1s + var(--i) * .08s + var(--ab)) var(--ease-pop) backwards; }
+.idt-ringe i { width: 13cqh; height: 14.4cqh; overflow: hidden; background: #7C8478; box-shadow: 0 0 0 .5cqh var(--creme), 0 .8cqh 1.4cqh rgba(0,0,0,.4); } .idt-ringe i .idf { height: auto; }
+.idt-ringe b { margin-top: .9cqh; max-width: 100%; padding: 0 .5em; background: var(--tinte); color: var(--creme); font-size: clamp(13px, 3.1cqh, 32px); font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.idt-ringe small { margin-top: .4cqh; padding: 0 .5em; background: #2F6B46; color: #fff; font-size: clamp(12px, 2.6cqh, 26px); font-weight: 700; }
+
 /* Richtungen, deren --tile-open durchsichtig oder zu blass ist: hier haengt die Tafel frei im Raum. */
 :root[data-theme="D"] .idt-buehne { --tafel: #FF5B1F; --tafel-fg: #0E0E0E; }
 :root[data-theme="J"] .idt-buehne { --tafel: #E9E9DF; --tafel-fg: #22332F; }
@@ -10553,7 +10647,7 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 /* ── Anleitung und Editor ── */
 .idt-tut-reihe { display: flex; gap: 18px; justify-content: center; align-items: center; margin-bottom: 14px; }
 .idt-tut-figur { width: clamp(120px, 24vh, 220px); padding: 8px 8px 0; background: #7C8478; overflow: hidden; } .idt-tut-figur .idf { height: auto; }
-.idt-tut-reihe i { font-style: normal; display: grid; place-content: center; width: 54px; height: 54px; border-radius: 50%; background: #F3EBD6; color: #1C1713; font-size: 1.9rem; font-weight: 900; } .idt-tut-reihe i.pfeil { background: none; color: inherit; font-size: 2.6rem; }
+.idt-tut-reihe i { font-style: normal; display: grid; place-content: center; width: 54px; height: 54px; border-radius: 50%; background: #F3EBD6; color: #1C1713; font-size: 1.9rem; font-weight: 900; } .idt-tut-reihe i.pfeil { background: none; color: inherit; font-size: 2.6rem; } .idt-tut-reihe i.faden { width: 44px; height: 9px; margin: 0 -18px; z-index: 1; border-radius: 5px; background: repeating-linear-gradient(118deg, #CE5A50 0 2px, #A3262A 2px 7px, #7A171C 7px 9px); }
 .idt-tut-punkte { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 10px 20px; align-items: baseline; font-size: 1.35rem; text-align: left; } .idt-tut-punkte b { font-size: 2.1rem; font-weight: 900; text-align: right; color: var(--accent-text); }
 .idt-zeilen.woerter { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 12px; }
 .idt-zeile { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
