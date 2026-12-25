@@ -1,5 +1,5 @@
 // @ts-check
-/* ═══ IDENTITAETER: FRAGEVORSCHLAEGE UND PFLICHTWOERTER ═════════════════════
+/* ═══ IDENTITAETER: FRAGEVORSCHLAEGE, PFLICHTWOERTER, FINALFRAGEN ═════════════════════
    Jeder Zeuge bekommt drei davon zum Antippen, eigene Fragen sind besser. Was hier
    hereinkommt, muss drei Dinge koennen:
    - Es redet einen Freund an („du") und passt auf jeden am Tisch.
@@ -179,4 +179,69 @@ const IDT_WOERTER = [
   'Regentonne', 'Sauerkraut', 'Trompete', 'Wurstwasser', 'Dachgepäckträger', 'Seniorenteller', 'Panflöte', 'Unterhemd', 'Kaffeefahrt', 'Biomüll',
   'Luftmatratze', 'Maulwurf', 'Handtuchhalter', 'Bratensoße', 'Parkscheibe', 'Murmeltier', 'Zeltplatz', 'Toastbrot', 'Schwimmflügel', 'Weihbischof',
   'Knoblauchpresse', 'Rasensprenger', 'Dinkelkeks', 'Thermounterwäsche', 'Salzstange', 'Faxgerät', 'Bierdeckel', 'Kuckucksuhr', 'Ohrenschmalz', 'Hallenbad',
+];
+
+/** Finalfragen fuer den Ringtausch (js/idt-ring.js): alle bekommen dieselbe und antworten als jemand anderes.
+ *  Deshalb zaehlt nicht, WAS einer weiss, sondern WIE er klingt: Nachrichten, Ausreden, Ansprachen, Wutausbrueche.
+ *  Verworfen: alles, worauf es eine richtige Antwort gibt (Lieblingsessen, Beruf) - das waere Wissen, keine Faelschung. */
+const IDT_RINGFRAGEN = [
+  // Vor Gericht und auf der Wache
+  'Du stehst vor Gericht. Verteidige dich in einem Satz.',
+  'Die Polizei hält dich an. Was sagst du durch den Fensterspalt?',
+  'Man hat dich auf frischer Tat ertappt. Deine erste Ausrede?',
+  'Dein Schlusswort, bevor du ins Gefängnis musst.',
+  'Du darfst einen Anruf machen. Was sagst du, sobald jemand rangeht?',
+  'Du wirst als Zeuge befragt und willst da nicht hineingezogen werden. Was gibst du zu Protokoll?',
+
+  // Nachrichten
+  'Akku bei einem Prozent. Welche letzte Nachricht schickst du in die Gruppe?',
+  'Du sagst eine Verabredung ab, zehn Minuten vorher. Wie lautet die Nachricht?',
+  'Sprich auf den Anrufbeantworter von jemandem, der dir noch Geld schuldet.',
+  'Du schreibst um drei Uhr nachts betrunken eine Nachricht. Was steht drin?',
+  'Schreib einen Zettel an den Nachbarn, der wieder zu laut war.',
+  'Deine Antwort auf: „Wir müssen reden.“',
+  'Du bist aus Versehen in der falschen Gruppe gelandet. Wie verabschiedest du dich?',
+  'Gratulier jemandem zum Geburtstag, den du eigentlich nicht leiden kannst.',
+  'Jemand schreibt dir nur: „Hä?“ Was schreibst du zurück?',
+
+  // Kleinanzeigen und Bewertungen
+  'Schreib deine Kontaktanzeige. Du hast genau einen Satz.',
+  'Du verkaufst dein altes Sofa im Internet. Wie lautet die Anzeige?',
+  'Deine Bewertung für ein Restaurant, in dem ein Haar in der Suppe war.',
+  'Eine Bewertung mit einem Stern für das Leben im Allgemeinen.',
+  'Bewirb dich als Bademeister. Der erste Satz muss sitzen.',
+  'Preis dich selbst an wie einen Gebrauchtwagen.',
+
+  // Ansprachen
+  'Halt eine Rede auf einer Hochzeit, auf der du keinen kennst.',
+  'Du gewinnst einen Preis, den du nicht verdient hast. Deine Dankesrede?',
+  'Du bist einen Tag lang Bundeskanzler. Dein erster Satz im Fernsehen?',
+  'Motivier deine Mannschaft, die zur Halbzeit null zu neun hinten liegt.',
+  'Du bist Pilot, und es wackelt. Was sagst du den Fluggästen?',
+  'Was rufst du von der Bühne, wenn der Strom ausfällt und alle dich anstarren?',
+  'Sprich das Wort zum Sonntag.',
+  'Eröffne feierlich eine öffentliche Toilette.',
+
+  // Wenn es ernst wird
+  'Der Aufzug steckt fest, mit euch allen drin. Was sagst du als Erstes?',
+  'Auf deiner Pizza ist das Falsche drauf. Was sagst du dem Boten?',
+  'Jemand hat sich an der Kasse vorgedrängelt. Und du so?',
+  'Der Zahnarzt fragt, ob es wehtut. Was sagst du mit vollem Mund?',
+  'Es brennt. Was rettest du zuerst, und mit welchem Spruch?',
+  'Ein Einbrecher steht nachts in deiner Küche. Wie begrüßt du ihn?',
+  'Du hast das Auto von jemandem hier zerkratzt. Wie bringst du es ihm bei?',
+  'Ein Zombie klopft an deine Tür. Was rufst du durch den Briefschlitz?',
+  'Du hast dich verfahren, gibst es aber nicht zu. Was sagst du den Mitfahrern?',
+
+  // Weisheiten und Reste
+  'Deine Lebensweisheit, wie sie auf einem Kalenderblatt stehen würde.',
+  'Was steht auf deinem Grabstein, wenn du ihn selbst schreiben darfst?',
+  'Erklär einem Kind, wo die Socken in der Waschmaschine hingehen.',
+  'Beschreib den Sinn des Lebens, während du eigentlich aufs Klo musst.',
+  'Tröste jemanden, dem das Eis heruntergefallen ist.',
+  'Gib jemandem einen Liebestipp, um den er nie gebeten hat.',
+  'Fluche, ohne ein einziges Schimpfwort zu benutzen.',
+  'Schwöre feierlich, dass du ab morgen gesünder lebst.',
+  'Wirf einen Gast hinaus, der um vier Uhr früh immer noch auf dem Sofa sitzt.',
+  'Dein letzter Satz, bevor dich Außerirdische mitnehmen.',
 ];

@@ -132,7 +132,7 @@ const TOURNAMENT_GAMES = {
                            info:() => `${(juryData.themen||[]).length} Themen` },
   'Identitäter':         { setup:'idt-setup-screen',      start:'startIdt',     lobby:null, roster:true,
                            import:'importIdt',
-                           info:() => `${idtData.fragen.length} Fragen · ${idtData.woerter.length} Pflichtwörter` },
+                           info:() => `${idtData.fragen.length} Fragen · ${idtData.woerter.length} Pflichtwörter · ${idtData.ring.length} Finalfragen` },
   'Trivial Pursuit':     { setup:'tp-setup-screen',       start:'startTp',      lobby:'tp',
                            import:'importTp',
                            info:() => `${tpData.categories.length} Kategorien · ${tpData.categories.reduce((n,c)=>n+c.questions.length,0)} Fragen` },

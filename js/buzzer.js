@@ -782,6 +782,8 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   // Identitaeter
   'idtRegelZeigen','idtAnderesWort','idtFragenAuf','idtFragenZu','idtAntwortenZu','idtTippenAuf','idtAufloesen','idtNaechsterFall','idtFallWeg',
   'idtZensieren','idtFrageTauschen','idtHostText','idtHostWahl','idtPause','idtStartTimer','idtNaechsteRunde','idtHighlight','idtUndo','idtQuit',
+  'idtFilmWeiter','idtRingAuf','idtOhneFinale','idtRingSchreiben','idtRingAndereFrage','idtRingSammeln','idtRingVorlesen','idtRingKarte','idtRingZuordnen','idtRingAufloesen','idtRingSchritt','idtRingEhrung',
+  'idtRingZensieren','idtRingHostFuer','idtRingHostTipp',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',
   /* Bis 2026-10-10 fehlten diese, obwohl ihre Knoepfe im GM-Fenster stehen:

@@ -401,6 +401,47 @@
   .idt-plus{margin-top:22px;font-size:1.25rem;font-weight:700;} .idt-plus b{font-size:2.6rem;font-weight:800;line-height:1;margin-right:2px;font-variant-numeric:tabular-nums;}
   .idt-urteil p{margin-top:10px;font-size:1.02rem;line-height:1.4;overflow-wrap:anywhere;}
 
+  /* Ringtausch: der falsche Ausweis, das Zuordnen und die Kette.
+     Zuordnen: oben die Aussagen zum Vergleichen, unten bleiben die Namen immer stehen - ein aufklappendes
+     Menue verdeckte genau den Text, um den es gerade geht. Erst Karte, dann Name, es springt von selbst weiter. */
+  .idt-pass{position:relative;width:min(100%,340px);display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;margin:0 auto;padding:44px 18px 18px;border-radius:10px;text-align:left;color:#22261E;
+    background:repeating-radial-gradient(circle at 82% 130%,rgba(58,92,84,.17) 0 1px,transparent 1px 6px),linear-gradient(115deg,#EAE4CE,#CDD2BA);box-shadow:0 0 0 1px rgba(60,50,36,.5),0 10px 22px rgba(0,0,0,.32);rotate:-1.2deg;}
+  .idt-pass::before{content:"";position:absolute;left:50%;top:13px;width:46px;height:12px;margin-left:-23px;border-radius:6px;background:rgba(20,18,14,.72);}
+  .idt-pass > i{display:grid;place-items:center;height:126px;background:repeating-linear-gradient(#DDE2E6 0 13px,#9AA5AF 13px 14.5px);font-style:normal;box-shadow:inset 0 0 0 2px rgba(60,50,36,.4);}
+  .idt-pass > i span{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;font-size:2.8rem;line-height:1;}
+  .idt-pass small{display:block;font-size:.88rem;font-weight:600;line-height:1.2;}
+  .idt-pass .idt-titel{margin:2px 0 12px;color:#7E1C1A;}
+  .idt-pass p{padding-top:8px;border-top:2px solid rgba(60,50,36,.35);font-size:.95rem;font-weight:600;line-height:1.3;}
+  .idt-zu{display:flex;flex-direction:column;gap:8px;padding-bottom:6px;}
+  .idt-zu .idt-titel{font-size:calc(1.35rem*var(--idt-gr,1));} .idt-zu > p{margin:-4px 0 4px;font-size:.95rem;font-weight:600;line-height:1.3;color:rgba(var(--fg-rgb),.85);overflow-wrap:anywhere;}
+  .idt-steckt{display:grid;grid-template-columns:44px 1fr;flex:none;width:100%;padding:0;border:none;border-radius:6px;overflow:hidden;background:#F5F7F3;color:#1B2230;font:600 1rem/1.3 var(--font-body);text-align:left;cursor:pointer;touch-action:manipulation;scroll-margin:8px;
+    box-shadow:0 0 0 1px rgba(27,34,48,.4),0 3px 8px rgba(0,0,0,.24);}
+  .idt-steckt .wer{display:grid;place-items:start center;padding-top:9px;background:repeating-linear-gradient(#DDE2E6 0 13px,#9AA5AF 13px 14.5px);}
+  .idt-steckt .wer i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font-size:1.25rem;font-style:normal;line-height:1;}
+  .idt-steckt .txt{min-width:0;padding:7px 11px 8px;overflow-wrap:anywhere;} .idt-steckt .txt b{display:block;font-size:.88rem;font-weight:700;color:#8E1F1A;}
+  .idt-steckt .drin{grid-column:1/-1;display:flex;align-items:center;gap:7px;min-height:32px;padding:3px 11px;border-top:2px dashed rgba(27,34,48,.4);font-size:.95rem;font-weight:600;line-height:1.2;min-width:0;}
+  .idt-steckt .drin b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .idt-steckt.voll .drin{border-top:none;background:#1B2230;color:#fff;}
+  .idt-steckt[aria-current]{outline:4px solid var(--accent-text);outline-offset:1px;}
+  .idt-steckt.eigen{background:#D9DDD6;cursor:default;} .idt-steckt.eigen .drin{border-top:2px solid rgba(27,34,48,.25);}
+  #idt-namen b{display:block;margin-bottom:6px;font-size:1rem;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .idt-namen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;} .idt-namen.zwei{grid-template-columns:1fr 1fr;}
+  .idt-namen button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;min-height:46px;padding:3px 7px;border-radius:6px;border:2px solid rgba(var(--fg-rgb),.32);background:linear-gradient(rgba(var(--fg-rgb),.1),rgba(var(--fg-rgb),.1)),var(--bg);color:var(--fg);font:700 .95rem/1.15 var(--font-body);text-align:left;cursor:pointer;touch-action:manipulation;}
+  .idt-namen i{grid-row:1/3;font-style:normal;font-size:1.25rem;line-height:1;} .idt-namen span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .idt-namen span{grid-column:2;} .idt-namen span:last-child{grid-row:1/3;} .idt-namen small{grid-column:2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;font-weight:600;line-height:1.1;}
+  .idt-namen .weg{border-style:dashed;background:var(--bg);} .idt-namen .weg i{opacity:.55;}
+  .idt-namen [aria-pressed="true"]{border:2px solid var(--accent-text);background:var(--accent-text);color:var(--bg);} .idt-namen [aria-pressed="true"] i{opacity:1;}
+  .idt-namen button:disabled{opacity:1;cursor:default;}
+  .klein .idt-namen button{min-height:44px;} .klein #idt-namen b{margin-bottom:4px;font-size:.92rem;} .klein .idt-steckt{font-size:.95rem;}
+  .idt-bilanz{display:flex;flex-direction:column;gap:12px;padding:6px 0 18px;}
+  .idt-bilanz .idt-urteil{max-width:none;padding:20px 16px 16px;text-align:center;} .idt-bilanz .idt-plus{margin-top:14px;}
+  .idt-bilanz > .idt-titel{text-align:center;} .idt-bilanz ol{list-style:none;margin:0;padding:0;}
+  .idt-bilanz li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:8px 4px;border-top:1px solid rgba(var(--fg-rgb),.25);font-size:1rem;line-height:1.3;overflow-wrap:anywhere;} .idt-bilanz li b{font-weight:800;} .idt-bilanz li strong{font-variant-numeric:tabular-nums;}
+  .idt-bilanz li small{display:block;font-size:.88rem;color:rgba(var(--fg-rgb),.8);}
+  .quer .idt-pass{padding:34px 16px 12px;} .quer .idt-pass > i{height:96px;}
+  #screen-idt.quer.zuordnen.active{grid-template:auto minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);}
+  .quer.zuordnen .idt-mitte{grid-area:2/1/3/2;} .quer.zuordnen .idt-fuss{grid-area:1/2/3/3;flex-direction:column;justify-content:flex-end;} #screen-idt.quer.zuordnen .btn{flex:none;}
+  .quer .idt-bilanz{display:grid;grid-template-columns:1fr 1fr;align-items:start;} .quer .idt-bilanz > .idt-titel{grid-column:1/-1;}
+
   /* Schriften mit breitem Schnitt etwas kleiner, sonst bricht jedes Wort */
   :root[data-theme="B"] #screen-idt{--idt-gr:.62;} :root[data-theme="B"] #screen-idt .idt-titel{line-height:1.4;}
   :root:is([data-theme="A"],[data-theme="C"],[data-theme="M"],[data-theme="Q"]) #screen-idt{--idt-gr:.86;}
@@ -913,6 +954,7 @@
       <div id="idt-tafel" hidden></div>
     </div>
     <div class="idt-fuss" id="idt-fuss">
+      <div id="idt-namen" hidden><b id="idt-namen-h"></b><div class="idt-namen" role="group" aria-labelledby="idt-namen-h"></div></div>
       <button class="idt-beide" id="idt-beide" data-wahl="2" aria-pressed="false" hidden><span class="nr" aria-hidden="true">×<i class="idt-haken"></i></span><span class="txt">Beide falsch<small id="idt-beide-sub"></small></span></button>
       <button class="btn" id="idt-knopf" hidden></button>
     </div>
@@ -1841,7 +1883,7 @@
      idtS ist der eigene Stand dieser round. Er liegt zusaetzlich im
      sessionStorage: ein Neuladen vor den 700 ms Drossel oder ohne Verbindung
      kostete sonst die letzten Zeichen bzw. den ganzen Text. */
-  const idtLeer = () => ({ art:'', text:'', texte:{}, wahl:null, karte:0, fertig:false, raus:true });
+  const idtLeer = () => ({ art:'', text:'', texte:{}, wahl:null, paare:{}, karte:0, fertig:false, raus:true });
   const idtNr = v => Number(v) || 0;
   const idtStr = v => (typeof v === 'string' || typeof v === 'number') ? String(v) : '';
   let idtK = null, idtA = null, idtS = idtLeer(), idtRunde = 0, idtKonto = '', idtAuftragRef = null, idtAntwortRef = null;
@@ -1896,13 +1938,20 @@
         if (typeof e.text === 'string') idtS.text = e.text;
         if (e.texte && typeof e.texte === 'object') Object.entries(e.texte).forEach(([id, t]) => { if (typeof t === 'string') idtS.texte[id] = t; });
         if ([0, 1, 2].includes(e.wahl)) idtS.wahl = e.wahl;
+        if (e.paare && typeof e.paare === 'object') idtS.paare = idtPaareSauber(e.paare);
         idtS.fertig = zu; idtS.raus = true;
         idtSichern(); idtGebaut = ''; refreshRoot();
       }
       if (erste){ erste = false; if (!idtS.raus && !zu) idtSchreiben(); }
     });
   }
-  function idtHatWas(){ return !!idtS.text.trim() || Object.values(idtS.texte).some(t => t.trim()) || idtS.wahl !== null; }
+  function idtHatWas(){ return !!idtS.text.trim() || Object.values(idtS.texte).some(t => t.trim()) || idtS.wahl !== null || Object.keys(idtS.paare).length > 0; }
+  /** Zuordnung aus dem Speicher oder der Datenbank: Karte 'k0' … → Stelle in der Namensliste, jeder Name einmal. */
+  function idtPaareSauber(p){
+    const w = {}, da = new Set();
+    Object.entries(p || {}).forEach(([k, n]) => { if (/^k\d$/.test(k) && Number.isInteger(n) && n >= 0 && n < 10 && !da.has(n)) { w[k] = n; da.add(n); } });
+    return w;
+  }
   function idtSichern(){ try { sessionStorage.setItem('idtEntwurf', JSON.stringify({ r: idtRunde, k: idtKonto, s: idtS })); } catch {} }
   function idtLaden(r){
     try {
@@ -1912,6 +1961,7 @@
       s.art = idtStr(d.s.art); s.text = idtStr(d.s.text); s.karte = idtNr(d.s.karte); s.fertig = d.s.fertig === true; s.raus = d.s.raus !== false;
       Object.entries(d.s.texte || {}).forEach(([id, t]) => { s.texte[id] = idtStr(t); });
       if ([0, 1, 2].includes(d.s.wahl)) s.wahl = d.s.wahl;
+      s.paare = idtPaareSauber(d.s.paare);
       return s;
     } catch { return null; }
   }
@@ -1928,8 +1978,20 @@
         const id = t && typeof t === 'object' ? idtStr(t.id) : '';
         if (!id || /[.#$/[\]]/.test(id) || da[id]) return false;
         return (da[id] = true);
-      }).slice(0, 3).map(t => ({ id: idtStr(t.id), falsch: t.rolle === 'falsch', ziel: mensch(t.ziel), frager: mensch(t.frager), frage: idtStr(t.frage), wort: idtStr(t.wort).trim() }));
+      }).slice(0, 3).map(t => ({ id: idtStr(t.id), falsch: t.rolle === 'falsch', ziel: mensch(t.ziel), frager: mensch(t.frager), frage: idtStr(t.frage), wort: idtStr(t.wort).trim(), ring: t.ring === true }));
       return aufgaben.length ? { art: a.art, max: max(a.max, 160), aufgaben } : null;
+    }
+    // Der Ringtausch: Ausweis, Pause beim Vorlesen, Zuordnen, Kette
+    if (a.art === 'ringausweis' || a.art === 'ringpause') return { art: a.art, ziel: mensch(a.ziel), selbst: a.selbst === true };
+    if (a.art === 'ringzuordnen'){
+      const namen = juryListe(a.namen).slice(0, 10).map(mensch), karten = juryListe(a.karten).slice(0, 10).map(k => ({ als: mensch(k && k.als), text: idtStr(k && k.text) || '…' })), e = juryListe(a.eigen).map(idtNr);
+      if (karten.length < 3 || namen.length !== karten.length || !karten[e[0]] || !namen[e[1]]) return null;
+      return { art: a.art, frage: idtStr(a.frage), karten, namen, eigen: e };
+    }
+    if (a.art === 'ringkette'){
+      const e = (a.ergebnis && typeof a.ergebnis === 'object') ? a.ergebnis : {};
+      return { art: a.art, ergebnis: { von: idtNr(e.von), richtig: idtNr(e.richtig), plus: idtNr(e.plus), fertig: e.fertig === true,
+        schritte: juryListe(e.schritte).slice(0, 10).map(x => ({ als: mensch(x.als).name, war: mensch(x.war).name, selbst: x.selbst === true, eigen: x.eigen === true, richtig: x.richtig === true, tipp: idtStr(x.tipp), glaubt: idtNr(x.glaubt), plus: idtNr(x.plus) })) } };
     }
     if (a.art === 'tippen'){
       if (!['zeuge', 'zuschauer', 'echt', 'faelscher'].includes(a.rolle)) return null;
@@ -1960,7 +2022,7 @@
       idtZeitRaus = idtK.zeit.start;
       if (!idtS.fertig && idtHatWas()) idtSchreiben();
     }
-    if (rest > 0 && rest <= 10 && idtZehn !== idtRunde && (idtSicht === 'schreiben' || idtSicht === 'tippen')){ idtZehn = idtRunde; idtSagen('Noch ' + rest + ' Sekunden'); }
+    if (rest > 0 && rest <= 10 && idtZehn !== idtRunde && ['schreiben', 'tippen', 'zuordnen'].includes(idtSicht)){ idtZehn = idtRunde; idtSagen('Noch ' + rest + ' Sekunden'); }
     if (idtSicht === 'poker') idtSpruch();
   }
   setInterval(idtUhr, 250);
@@ -1979,6 +2041,7 @@
     const e = { runde: r, fertig };
     if (idtS.art === 'fragen') e.text = sauber(idtS.text);
     else if (idtS.art === 'antworten') e.texte = Object.fromEntries(Object.entries(idtS.texte).map(([id, t]) => [id, sauber(t)]));
+    else if (idtS.art === 'ringzuordnen') e.paare = idtS.paare;
     else if (idtS.wahl !== null) e.wahl = idtS.wahl;
     const stand = JSON.stringify(e);
     idtSchreiben.zuletzt = stand;
@@ -2059,6 +2122,10 @@
 
   function idtWelche(a){
     if (!a) return 'warten';
+    if (a.art === 'ringausweis') return 'ausweis';
+    if (a.art === 'ringpause') return 'ringpause';
+    if (a.art === 'ringkette') return 'kette';
+    if (a.art === 'ringzuordnen') return idtS.fertig ? 'abgegeben' : 'zuordnen';
     if (a.art !== 'tippen') return idtS.fertig ? 'abgegeben' : 'schreiben';
     if (a.ergebnis) return 'ergebnis';
     /* Wer getippt hat, sieht denselben Bildschirm wie Echter und Faelscher -
@@ -2075,11 +2142,13 @@
     }
     /* Neu gebaut wird nur, wenn sich wirklich etwas aendert: refreshRoot kommt
        bei jeder Presence-Meldung, und ein Neubau wuerfe Auswahl und Cursor weg. */
-    const sig = JSON.stringify([idtRunde, sicht, idtS.karte, sicht === 'poker' ? 0 : a]);
+    const sig = JSON.stringify([idtRunde, sicht, sicht === 'schreiben' ? idtS.karte : 0, sicht === 'poker' ? 0 : a]);
     if (sig !== idtGebaut){
       const anders = idtSicht !== sicht || !idtGebaut;
       idtGebaut = sig; idtSicht = sicht;
       const schreibt = sicht === 'schreiben', tafel = document.getElementById('idt-tafel');
+      document.getElementById('screen-idt').classList.toggle('zuordnen', sicht === 'zuordnen');
+      if (sicht === 'zuordnen') idtNamen(a);
       if (!schreibt) document.getElementById('idt-text').blur();
       document.getElementById('idt-schreiben').hidden = !schreibt;
       tafel.hidden = schreibt;
@@ -2095,7 +2164,11 @@
   }
   function idtTafel(a, sicht){
     if (sicht === 'warten') return idtRuhe(IDT_LEER, 'Gleich geht\'s weiter', '<p class="idt-klein" style="margin-top:8px">Lass das Handy offen. Der nächste Schritt kommt von selbst.</p>');
-    if (sicht === 'abgegeben') return idtRuhe(IDT_MAPPE, a.art === 'fragen' ? 'Deine Frage ist raus' : a.aufgaben.length > 1 ? 'Alles abgegeben' : 'Antwort abgegeben', '<p class="idt-klein" id="idt-klein" style="margin-top:8px"></p>');
+    if (sicht === 'ausweis') return `<div class="idt-ruhe"><div class="idt-pass"><i aria-hidden="true"><span style="background:${a.ziel.color}">${juryEsc(a.ziel.avatar)}</span></i><div><small>Du bist jetzt</small><h2 class="idt-titel">${juryEsc(a.ziel.name)}</h2><p>${a.selbst ? 'Ja, wirklich. Das ist dein eigener.' : 'Ab sofort. Denk schon mal wie ' + juryEsc(a.ziel.name) + '.'}</p></div></div><p class="idt-klein">Zeig das keinem und sag nichts dazu.</p></div>`;
+    if (sicht === 'ringpause') return idtRuhe(IDT_FIGUR, 'Pokerface', '<p class="idt-spruch" style="margin:10px auto 0">Jetzt wird vorgelesen. Hör genau hin: Wer schreibt so?</p>');
+    if (sicht === 'zuordnen') return idtZuTafel(a);
+    if (sicht === 'kette') return idtKette(a.ergebnis);
+    if (sicht === 'abgegeben') return idtRuhe(IDT_MAPPE, a.art === 'ringzuordnen' ? 'Alles zugeordnet' : a.art === 'fragen' ? 'Deine Frage ist raus' : a.aufgaben.length > 1 ? 'Alles abgegeben' : 'Antwort abgegeben', '<p class="idt-klein" id="idt-klein" style="margin-top:8px"></p>');
     if (sicht === 'poker') return idtRuhe(IDT_FIGUR, 'Pokerface', '<p class="idt-spruch" id="idt-spruch" style="margin:10px auto 6px"></p><p class="idt-klein" id="idt-klein"></p>');
     if (sicht === 'ergebnis'){
       const e = a.ergebnis, hat = idtS.wahl !== null, gut = a.tippt ? e.richtig : e.plus > 0;   // der Host kann fuer jemanden tippen, dann fehlt hier die Wahl
@@ -2113,6 +2186,67 @@
       + (a.wort ? `<div class="idt-pflicht">Pflichtwort für beide: <b>${juryEsc(a.wort)}</b></div>` : '') + '</div>'
       + `<div class="idt-plaetze" role="group" aria-label="Antworten">${platz(0)}${platz(1)}</div>`;
   }
+  // ── Ringtausch: zuordnen ──
+  const idtGesicht = p => `<i style="background:${p.color}">${juryEsc(p.avatar)}</i>`;
+  function idtZuTafel(a){
+    return `<div class="idt-zu"><h2 class="idt-titel">Wer steckt in wem?</h2><p>${juryEsc(a.frage)}</p>` + a.karten.map((k, i) => {
+      const eigen = i === a.eigen[0], tag = eigen ? 'div' : 'button';
+      return `<${tag} class="idt-steckt${eigen ? ' eigen' : ''}"${eigen ? '' : ` data-ringkarte="${i}"`}><span class="wer" aria-hidden="true">${idtGesicht(k.als)}</span><span class="txt"><b>Angeblich ${juryEsc(k.als.name)}</b>${juryEsc(k.text)}</span><span class="drin">${eigen ? 'Das hast du geschrieben' : ''}</span></${tag}>`;
+    }).join('') + '</div>';
+  }
+  function idtNamen(a){
+    const box = document.querySelector('#idt-namen .idt-namen');
+    box.classList.toggle('zwei', a.namen.length < 6);
+    box.innerHTML = a.namen.map((p, j) => j === a.eigen[1] ? '' : `<button data-ringname="${j}"><i aria-hidden="true">${juryEsc(p.avatar)}</i><span>${juryEsc(p.name)}</span></button>`).join('');
+    if (!a.karten[idtS.karte] || idtS.karte === a.eigen[0]) idtS.karte = idtOffeneKarte(a, -1);
+  }
+  /** Naechste Karte ohne Namen, hinter ab gesucht. Alle voll: bleiben, wo man ist. */
+  function idtOffeneKarte(a, ab){
+    const n = a.karten.length, frei = [...Array(n).keys()].map(i => (ab + 1 + i + n) % n).filter(i => i !== a.eigen[0]);
+    const i = frei.find(k => idtS.paare['k' + k] === undefined);
+    return i !== undefined ? i : ab >= 0 ? ab : frei[0];
+  }
+  function idtOffen(a){ return a.karten.length - 1 - Object.keys(idtS.paare).length; }
+  /** Name antippen: haengt er schon woanders, tauschen die beiden Karten. Noch einmal antippen nimmt ihn weg. */
+  function idtAnhaengen(a, j){
+    const k = 'k' + idtS.karte, p = idtS.paare, alt = p[k], wo = Object.keys(p).find(x => p[x] === j);
+    if (wo === k) delete p[k];
+    else {
+      if (wo) { if (alt !== undefined) p[wo] = alt; else delete p[wo]; }
+      p[k] = j;
+      // Eine Karte und ein Name uebrig: das ist entschieden.
+      if (idtOffen(a) === 1){ const i = idtOffeneKarte(a, -1), n = a.namen.findIndex((_, x) => x !== a.eigen[1] && !Object.values(p).includes(x)); if (n >= 0) p['k' + i] = n; }
+      idtS.karte = idtOffeneKarte(a, idtS.karte);
+    }
+    if (navigator.vibrate) navigator.vibrate(20);
+    idtGeaendert(); idtStand(a); idtZurKarte();
+  }
+  function idtZurKarte(){ const e = document.querySelector(`[data-ringkarte="${idtS.karte}"]`); if (e) e.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  function idtZuStand(a, zu){
+    document.querySelectorAll('#idt-tafel [data-ringkarte]').forEach(b => {
+      const i = Number(b.dataset.ringkarte), n = idtS.paare['k' + i], drin = b.querySelector('.drin'), voll = n !== undefined && !!a.namen[n], text = voll ? `Darin steckt <b>${juryEsc(a.namen[n].name)}</b>` : 'Wer steckt drin?';
+      b.classList.toggle('voll', voll); b.disabled = zu;
+      if (i === idtS.karte && !zu) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      if (drin.dataset.t !== text) { drin.dataset.t = text; drin.innerHTML = text; }
+    });
+    const jetzt = a.karten[idtS.karte], hier = idtS.paare['k' + idtS.karte], h = document.getElementById('idt-namen-h'), titel = 'Wer steckt in ' + jetzt.als.name + '?';
+    if (h.textContent !== titel) h.textContent = titel;
+    document.querySelectorAll('#idt-namen [data-ringname]').forEach(b => {
+      const j = Number(b.dataset.ringname), wo = Object.keys(idtS.paare).find(k => idtS.paare[k] === j), in_ = wo && a.karten[wo.slice(1)] ? 'in ' + a.karten[wo.slice(1)].als.name : '';
+      b.setAttribute('aria-pressed', String(hier === j)); b.classList.toggle('weg', !!wo && hier !== j); b.disabled = zu;
+      let s = b.querySelector('small'); if (in_ && !s) b.append(s = document.createElement('small')); if (s && !in_) s.remove(); else if (s && s.textContent !== in_) s.textContent = in_;
+    });
+  }
+  // ── Ringtausch: was die Leinwand schon gezeigt hat, das Neueste gross ──
+  function idtKette(e){
+    if (!e.schritte.length) return idtRuhe(IDT_LEER, 'Schau zur Leinwand', '<p class="idt-klein" style="margin-top:8px">Gleich fällt die erste Maske. Hier siehst du, wen du enttarnt hast.</p>');
+    const satz = x => x.eigen ? (x.selbst ? 'Du warst einfach du.' : `In ${x.als} hast du gesteckt.`) + (x.glaubt ? ` ${x.glaubt === 1 ? 'Einer hielt' : x.glaubt + ' hielten'} das für den echten Ausweis.` : ' Das hat dir keiner geglaubt.') : x.selbst ? `${x.als} war wirklich ${x.als}.` : `In ${x.als} steckte ${x.war}.`;
+    const tipp = x => x.eigen || x.richtig ? '' : x.tipp ? 'Du dachtest: ' + x.tipp + '.' : 'Dazu kam nichts von dir.';
+    const x = e.schritte[e.schritte.length - 1], wort = x.eigen ? (x.glaubt ? 'Reingelegt' : 'Das warst du') : x.richtig ? 'Enttarnt' : 'Daneben', gut = x.plus > 0;
+    const zeilen = (e.fertig ? e.schritte : e.schritte.slice(0, -1)).slice().reverse().map(y => `<li><span aria-hidden="true">${y.eigen ? '•' : y.richtig ? '✓' : '✕'}</span><span>${juryEsc(satz(y))}${tipp(y) ? `<small>${juryEsc(tipp(y))}</small>` : ''}</span><strong>${y.plus ? '+' + y.plus : '0'}</strong></li>`).join('');
+    const kopf = `<h2 class="idt-titel">${e.fertig ? 'Dein Finale: ' + (e.plus ? '+' + e.plus : 'nichts') : 'Enttarnt: ' + e.richtig + ' von ' + e.von}</h2>`;
+    return `<div class="idt-bilanz">${kopf}${e.fertig ? `<p class="idt-klein" style="margin:0 auto;text-align:center">${e.richtig} von ${e.von} enttarnt. Den Endstand verrät die Siegerehrung.</p>` : `<div class="idt-urteil"><div class="idt-stempel ${gut ? 'gut' : x.eigen ? '' : 'schlecht'}">${wort}</div><div class="idt-plus">${x.plus ? `<b>+${x.plus}</b> Punkte` : 'Keine Punkte'}</div><p>${juryEsc(satz(x))} ${juryEsc(tipp(x))}</p></div>`}${zeilen ? `<ol>${zeilen}</ol>` : ''}</div>`;
+  }
   /** Pflichtwort im Text unterstreichen. Erst teilen, dann escapen - andersherum
       faende die Suche Bruchstuecke von &amp; und Tags. */
   function idtMarkiert(t, wort){
@@ -2122,8 +2256,12 @@
   function idtKarte(a){
     const feld = document.getElementById('idt-text'), blatt = document.getElementById('idt-blatt'), vor = document.getElementById('idt-vorschlaege'), reiter = document.getElementById('idt-reiter');
     const t = a.art === 'antworten' ? a.aufgaben[idtS.karte] : null;
-    document.getElementById('idt-schreiben').dataset.rolle = t && t.falsch ? 'falsch' : 'echt';
-    if (t){
+    // Im Ringtausch sieht die Karte bei allen gleich aus: an der Farbe saehe der Nachbar, wer seinen eigenen Ausweis hat.
+    document.getElementById('idt-schreiben').dataset.rolle = t && (t.falsch || t.ring) ? 'falsch' : 'echt';
+    if (t && t.ring){
+      document.getElementById('idt-rolle').innerHTML = idtKopfzeile(idtMaske(t.ziel), 'Du bist jetzt ' + t.ziel.name, t.falsch ? 'Schreib so, wie ' + t.ziel.name + ' schreiben würde.' : 'Dein eigener Ausweis. Schreib einfach wie immer.');
+      document.getElementById('idt-frage').innerHTML = `<b>Alle beantworten dieselbe Frage:</b><p>${juryEsc(t.frage)}</p>`;
+    } else if (t){
       document.getElementById('idt-rolle').innerHTML = t.falsch
         ? idtKopfzeile(idtMaske(t.ziel), 'Fälsche ' + t.ziel.name, 'Schreib so, wie ' + t.ziel.name + ' schreiben würde.')
         : idtKopfzeile(idtBild({ avatar: acc.avatar, color: safeColor(acc.color) }), 'Antworte als du selbst', 'Schreib wie immer. Jemand macht dich gerade nach.');
@@ -2138,7 +2276,7 @@
     vor.innerHTML = t || !a.vorschlaege.length ? '' : '<div class="idt-vor-h">Oder nimm eine davon und ändere sie:</div>'
       + a.vorschlaege.map(v => `<button class="idt-vor" data-vor="${juryEsc(v.slice(0, a.max))}">${juryEsc(v)}</button>`).join('') + '<button class="idt-vor" id="idt-eigen" hidden>Meinen eigenen Text zurückholen</button>';
     feld.maxLength = a.max;
-    feld.placeholder = !t ? 'Deine Frage' : t.falsch ? 'Was würde ' + t.ziel.name + ' schreiben?' : 'Deine Antwort';
+    feld.placeholder = !t ? 'Deine Frage' : t.falsch || t.ring ? 'Was würde ' + t.ziel.name + ' schreiben?' : 'Deine Antwort';
     feld.setAttribute('aria-label', !t ? 'Deine Frage an ' + a.ziel.name : t.falsch ? 'Antwort als ' + t.ziel.name : 'Deine eigene Antwort');
     const soll = idtText(a);
     if (feld.value !== soll) feld.value = soll;   // schreibt der Host den Auftrag neu, bleibt der Cursor stehen
@@ -2158,6 +2296,7 @@
     const knopf = (text, an) => { btn.hidden = !text; btn.disabled = !an; if (btn.textContent !== text) btn.textContent = text; };
     const schritt = t => { if (el('idt-schritt').textContent !== t) el('idt-schritt').textContent = t; };
     beide.hidden = !(idtSicht === 'tippen' && a && a.beide);
+    el('idt-namen').hidden = idtSicht !== 'zuordnen';
     if (idtSicht === 'schreiben' && a){
       const text = idtText(a), da = !!text.trim();
       feld.disabled = zu;
@@ -2180,11 +2319,16 @@
           b.textContent = (ok ? '✓ ' : '') + (x.falsch ? 'Als ' + x.ziel.name : 'Du selbst');
           b.setAttribute('aria-label', `Antwort ${i + 1} von ${n}: ${x.falsch ? 'als ' + x.ziel.name : 'als du selbst'}${ok ? ', geschrieben' : ''}`);
         });
-        const wer = t.falsch ? 'Als ' + t.ziel.name : 'Als du selbst';
+        const wer = t.falsch || t.ring ? 'Als ' + t.ziel.name : 'Als du selbst';
         schritt((el('screen-idt').classList.contains('eng') ? wer + (n > 1 ? ', ' : '') : '') + (n > 1 ? (el('screen-idt').classList.contains('eng') ? '' : 'Antwort ') + (idtS.karte + 1) + ' von ' + n : ''));
         feld.enterKeyHint = offen ? 'next' : 'done';
         knopf(zu ? (da ? 'Zeit um, dein Text zählt' : 'Zeit um') : !da ? 'Schreib erst etwas' : !drin ? '„' + t.wort + '“ fehlt noch' : offen ? 'Weiter' : (idtFehler ? 'Noch einmal: ' : '') + (n === 1 ? 'Antwort abgeben' : n === 2 ? 'Beide abgeben' : 'Alle ' + n + ' abgeben'), da && drin && !zu);
       }
+    } else if (idtSicht === 'zuordnen' && a){
+      idtZuStand(a, zu);
+      const offen = idtOffen(a), n = a.karten.length - 1;
+      schritt(`${n - offen} von ${n}`);
+      knopf(zu ? 'Zeit um, deine Namen zählen' : offen ? `Noch ${offen} offen` : (idtFehler ? 'Noch einmal: ' : '') + 'Fertig, so abgeben', !offen && !zu);
     } else if (idtSicht === 'tippen' && a){
       if (!a.beide && idtS.wahl === 2) idtS.wahl = null;
       document.querySelectorAll('#screen-idt [data-wahl]').forEach(b => { b.setAttribute('aria-pressed', String(idtS.wahl === Number(b.dataset.wahl))); b.disabled = zu; });
@@ -2195,7 +2339,7 @@
       knopf('', false); schritt('');
       const k = el('idt-klein');
       const t = idtS.fertig && !idtS.raus && !online ? 'Keine Verbindung. Geht von selbst raus, sobald du wieder drin bist.'
-        : idtSicht === 'abgegeben' ? 'Die anderen schreiben noch. Schau auf die Leinwand.'
+        : idtSicht === 'abgegeben' ? (a && a.art === 'ringzuordnen' ? 'Die anderen grübeln noch. Schau auf die Leinwand.' : 'Die anderen schreiben noch. Schau auf die Leinwand.')
         : a && a.tippt ? 'Dein Tipp steht: ' + idtWahlText() + '.' : 'Gleich fallen die Masken.';
       if (k && k.textContent !== t) k.textContent = t;
     }
@@ -2228,6 +2372,8 @@
     if (!b || b.disabled || !a || !idtDran() || idtS.fertig || idtZu()) return;
     const feld = document.getElementById('idt-text');
     if (b.id === 'idt-knopf') idtDruck();
+    else if (b.dataset.ringkarte !== undefined && a.art === 'ringzuordnen'){ idtS.karte = Number(b.dataset.ringkarte); idtSichern(); idtStand(a); }
+    else if (b.dataset.ringname !== undefined && a.art === 'ringzuordnen') idtAnhaengen(a, Number(b.dataset.ringname));
     else if (b.dataset.karte !== undefined && a.art === 'antworten') idtBlaettern(Number(b.dataset.karte), a);
     else if ((b.dataset.vor !== undefined || b.id === 'idt-eigen') && a.art === 'fragen'){
       // Eigenen Text nicht verschlucken, wenn der Finger auf einen Vorschlag rutscht.
@@ -2246,7 +2392,7 @@
   document.getElementById('idt-knopf').addEventListener('mousedown', e => e.preventDefault());
   document.getElementById('idt-text').addEventListener('input', e => {
     const a = idtAuftrag();
-    if (!a || !idtDran() || idtS.fertig || a.art === 'tippen') return;
+    if (!a || !idtDran() || idtS.fertig || (a.art !== 'fragen' && a.art !== 'antworten')) return;
     if (a.art === 'fragen') idtS.text = e.target.value; else idtS.texte[a.aufgaben[idtS.karte].id] = e.target.value;
     idtGeaendert(); idtStand(a);
   });
