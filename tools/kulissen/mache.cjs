@@ -1,0 +1,22 @@
+/* Rendert die Kulissen der Bildschirme vor dem Spielstart → vendor/welten/<show>-quer|hoch|vorn.webp
+     NM=<Ordner mit node_modules/three> FFMPEG=<ffmpeg> node tools/kulissen/mache.cjs jury               eine Show, alle drei Fassungen
+     … mache.cjs alle --fassung quer,hoch --proben 400                                                   Auswahl
+     … mache.cjs jury --probe .3 --proben 48 --aus <Ordner>                                              kleine Vorschau, landet nicht in vendor
+   Pfadverfolgung auf der Grafikkarte (WebGPU, Chrome). Gleicher Aufruf, gleiches Bild (feste Zufallszahlen). */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), R = path.resolve(__dirname, '../..'), { chromium } = require(R + '/tools/shots/node_modules/playwright-core'), { chromiumPfad } = require(R + '/tools/shots/browser.js');
+const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; }, SHOWS = ['jury', 'idt', 'feud', 'jeopardy', 'wwm', 'wwds', 'ddf', 'pih', 'tp'], NM = path.resolve(process.env.NM || R, 'node_modules'), FF = process.env.FFMPEG || 'ffmpeg';
+const FASSUNG = { quer: [2560, 1440, 350, 900], hoch: [1080, 2340, 250, 900], vorn: [2560, 1440, 150, 500] }, klein = +arg('probe', 0), shows = !process.argv[2] || process.argv[2] === 'alle' ? SHOWS : process.argv[2].split(','), fas = arg('fassung', 'quer,hoch,vorn').split(','), aus = path.resolve(arg('aus', path.join(R, 'tools/shots/out/kulissen'))), ziel = path.join(R, 'vendor/welten');
+const TYP = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.wgsl': 'text/plain', '.woff2': 'font/woff2', '.css': 'text/css' };
+(async () => {
+  fs.mkdirSync(aus, { recursive: true }); fs.mkdirSync(ziel, { recursive: true });
+  const srv = http.createServer((q, r) => { const u = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (q.method === 'POST' && u.startsWith('/ablage/')) { const s = fs.createWriteStream(path.join(aus, path.basename(u))); q.pipe(s); return s.on('finish', () => { r.writeHead(200); r.end(); }); } const f = u.startsWith('/nm/') ? path.join(NM, u.slice(4)) : u.startsWith('/vendor/') ? path.join(R, u) : path.join(__dirname, u); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYP[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); }); await new Promise(ok => srv.listen(0, '127.0.0.1', ok));
+  const b = await chromium.launchPersistentContext(path.join(aus, 'profil'), { headless: true, executablePath: chromiumPfad(), args: ['--enable-unsafe-webgpu', '--js-flags=--max-old-space-size=8192'] }), p = await b.newPage();   // festes Profil: das uebersetzte Rechenprogramm bleibt im Zwischenspeicher
+  let fehler = 0; p.setDefaultTimeout(0); p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) { fehler++; console.log('  ' + m.text().slice(0, 900)); } }); p.on('pageerror', e => { fehler++; console.log('  JS ' + e.stack); });
+  p.on('requestfailed', q => console.log('  fehlt ' + q.url())); p.on('response', q => { if (q.status() > 399 && !/favicon/.test(q.url())) console.log('  ' + q.status() + ' ' + q.url()); });
+  await p.goto(`http://127.0.0.1:${srv.address().port}/seite.html`); await p.waitForFunction('window.fertig');
+  for (const s of shows) for (const f of fas) { let [w, h, kb, n] = FASSUNG[f]; if (klein) { w = Math.round(w * klein / 2) * 2; h = Math.round(h * klein / 2) * 2; } n = +arg('proben', n);
+    try { console.log(s, f, `${w}x${h}`, n, 'Proben:', await p.evaluate(([s, f, o]) => window.mache(s, f, o), [s, f, { w, h, proben: n }])); } catch (e) { fehler++; console.log(s, f, 'FEHLER', String(e.message).slice(0, 1500)); continue; }
+    if (!klein) { const png = path.join(aus, `${s}-${f}.png`), web = path.join(ziel, `${s}-${f}.webp`); for (let q = 88; q > 8; q -= 4) { execFileSync(FF, ['-v', 'error', '-y', '-i', png, '-c:v', 'libwebp', '-pix_fmt', f === 'vorn' ? 'yuva420p' : 'yuv420p', '-preset', 'photo', '-compression_level', '6', '-quality', String(q), web]); const g = fs.statSync(web).size / 1024; if (g <= kb) { console.log(`  → ${path.relative(R, web)} ${g.toFixed(0)} KB, Guete ${q}`); break; } } } }
+  await b.close(); srv.close(); process.exit(fehler ? 1 : 0);
+})();

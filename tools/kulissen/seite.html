@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Kulissen</title>
+<link rel="stylesheet" href="/vendor/fonts/permanent-marker_patrick-hand-ace58c.css"><link rel="stylesheet" href="/vendor/fonts/ibm-plex-mono_big-shoulders-stencil-display-48cc39.css"><link rel="stylesheet" href="/vendor/fonts/oswald_inter-ab9425.css"><link rel="stylesheet" href="/vendor/fonts/titan-one_caveat-cd0f39.css">
+<script type="importmap">{"imports":{"three":"/nm/three/build/three.module.js","three/addons/":"/nm/three/examples/jsm/"}}</script>
+<script type="module">
+import { verfolge } from './verfolger.mjs'; import { entwickle } from './entwicklung.mjs';
+window.mache = async (show, fassung, { w, h, proben, roh }) => {
+  if (document.readyState !== 'complete') await new Promise(ok => addEventListener('load', ok));
+  for (const f of ['Permanent Marker', 'Big Shoulders Stencil Display', 'IBM Plex Mono', 'Oswald', 'Caveat']) if (!(await document.fonts.load(`600 40px "${f}"`, 'Aa0')).length) console.error('Schrift fehlt: ' + f);
+  const { bau } = await import(`./szenen/${show}.mjs`), { szene, kamera, klang = {}, ...rest } = await bau(fassung), nackt = fassung === 'vorn';
+  const e = await verfolge(szene, kamera, { w, h, proben, nackt, ...rest, melde: a => { document.title = Math.round(a * 100) + ' %'; } }); if (roh) await fetch('/ablage/' + roh, { method: 'POST', body: e.roh });
+  const { bild, belichtung } = entwickle(e, klang, nackt), c = new OffscreenCanvas(w, h); c.getContext('2d').putImageData(bild, 0, 0); await fetch(`/ablage/${show}-${fassung}.png`, { method: 'POST', body: await c.convertToBlob({ type: 'image/png' }) });
+  return e.info + ', Belichtung ' + belichtung.toFixed(3); };
+window.fertig = true;
+</script>

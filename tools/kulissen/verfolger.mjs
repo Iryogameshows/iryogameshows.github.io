@@ -1,0 +1,75 @@
+/* Szene sammeln, BVH bauen, auf der Grafikkarte verfolgen (WebGPU), Lichtwerte zurueckgeben. */
+import * as THREE from 'three';
+export const farbe = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };           // sRGB-Hex → linear
+const ARTEN = { glatt: 0, holz: 1, metall: 2, lack: 3, stoff: 4, papier: 5, ziegel: 6, fliesen: 7, putz: 8, leder: 9, wolle: 10, rost: 11, filz: 13 };
+const zufall = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+
+export class Szene {
+  constructor(saat = 7) { this.saat = saat; this.z = zufall(saat); this.teile = []; this.stoffe = []; this.lichter = []; this.bilder = []; this.stapel = [new THREE.Matrix4()]; this.himmel = [0, 0, 0]; this.dunst = { dichte: 0, weit: 12, farbe: [1, 1, 1] }; }
+  /** Zufall zwischen a und b, fest je Szene */
+  zw(a, b) { return a + (b - a) * this.z(); }
+  /** aus Liste */
+  aus(l) { return l[Math.floor(this.z() * l.length)]; }
+  stoff(o) {
+    const f = o.farbe || '#888', g = o.glut ? farbe(o.glut).map(x => x * (o.kraft ?? 1)) : [0, 0, 0], l = x => Array.isArray(x) ? x : farbe(x);
+    this.stoffe.push([...l(f), o.rau ?? .6, ...l(o.farbe2 || f), o.metall ?? 0, ARTEN[o.art || 'glatt'], o.massstab ?? { holz: 70, metall: 9, lack: 14, stoff: 900, fliesen: 5, putz: 5, leder: 260 }[o.art] ?? 1, o.relief ?? 1, o.brech ?? 0, ...g, o.bild ?? -1, o.fleck ?? .4, o.staub ?? 0, o.kante ?? 0, o.streu ?? 0, ...(o.p || { wolle: [3, 90, 5e-4, 0], holz: [5, 0, 0, 0] }[o.art] || [0, 0, 0, 0]), o.leuchtet ?? 0, o.durch ?? 0, o.samt ?? 0, o.uv ? 1 : 0]);
+    if (this.stoffe.at(-1).length !== 28) throw new Error('Stoff ' + this.stoffe.at(-1).length); return this.stoffe.length - 1; }
+  /** Leinwandbild als Ebene; mal(ctx, b, h) zeichnet; ausserhalb durchsichtig */
+  bild(b, h, mal) { const c = new OffscreenCanvas(2048, 2048), x = c.getContext('2d'); x.scale(2048 / b, 2048 / h); mal(x, b, h); this.bilder.push(c); return this.bilder.length - 1; }
+  lage(p, r, s) { const m = new THREE.Matrix4(); return m.compose(new THREE.Vector3(...(p || [0, 0, 0])), Array.isArray(r) || !r ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(r || [0, 0, 0]), 'YXZ')) : r, typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...(s || [1, 1, 1]))); }
+  /** alles in fn steht in dieser Lage */
+  gruppe(p, r, fn, s) { this.stapel.push(this.stapel.at(-1).clone().multiply(this.lage(p, r, s))); fn(); this.stapel.pop(); return this; }
+  dazu(geo, stoff, p, r, s) { if (!geo?.attributes?.position) throw new Error('keine Form'); if (!(stoff >= 0)) throw new Error('kein Stoff'); const m = this.stapel.at(-1).clone().multiply(p?.isMatrix4 ? p : this.lage(p, r, s)); this.teile.push({ geo, stoff, m, z: this.z() }); return this; }
+  welt(p) { return new THREE.Vector3(...p).applyMatrix4(this.stapel.at(-1)); }
+  richt(p) { return new THREE.Vector3(...p).transformDirection(this.stapel.at(-1)); }
+  /** Kugellicht; kegel: [innen°, aussen°] mit ziel */
+  kugel({ p, r = .03, farbe: f = '#fff', kraft = 10, ziel, kegel }) { const w = this.welt(p), c = farbe(f).map(x => x * kraft); let u = [0, -1, 0], k = [-2, -2]; if (kegel) { const z = this.welt(ziel).sub(w).normalize(); u = z.toArray(); k = kegel.map(g => Math.cos(g * Math.PI / 180)); } this.lichter.push([...w.toArray(), 0, ...c, r, ...u, k[0], 0, 0, 0, k[1]]); }
+  /** Rechteck b×h um p, leuchtet Richtung ziel */
+  flaeche({ p, ziel, b, h, farbe: f = '#fff', kraft = 5, kegel, oben = [0, 1, 0] }) { const w = this.welt(p), z = this.welt(ziel).sub(w).normalize(), o = new THREE.Vector3(...oben); if (Math.abs(o.dot(z)) > .98) o.set(0, 0, 1); const u = new THREE.Vector3().crossVectors(o, z).normalize(), v = new THREE.Vector3().crossVectors(z, u); const k = kegel ? kegel.map(g => Math.cos(g * Math.PI / 180)) : [-2, -2]; this.lichter.push([...w.toArray(), 1, ...farbe(f).map(x => x * kraft), 0, ...u.multiplyScalar(b / 2).toArray(), k[0], ...v.multiplyScalar(h / 2).toArray(), k[1]]); }
+
+  packen() {
+    let n = 0; for (const t of this.teile) { const g = t.geo; t.n = (g.index ? g.index.count : g.attributes.position.count) / 3; n += t.n; }
+    const V = new Float32Array(n * 9), N = new Float32Array(n * 9), T = new Float32Array(n * 6), O = new Uint32Array(n), obj = new Float32Array(this.teile.length * 20), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let k = 0;
+    this.teile.forEach((t, oi) => { const g = t.geo, P = g.attributes.position, Q = g.attributes.normal, U = g.attributes.uv, I = g.index; nm.getNormalMatrix(t.m); const inv = t.m.clone().invert().elements; if (!g.boundingBox) g.computeBoundingBox(); const bb = g.boundingBox;
+      obj.set([inv[0], inv[4], inv[8], inv[12], inv[1], inv[5], inv[9], inv[13], inv[2], inv[6], inv[10], inv[14], (bb.max.x - bb.min.x) / 2, (bb.max.y - bb.min.y) / 2, (bb.max.z - bb.min.z) / 2, t.stoff, (bb.max.x + bb.min.x) / 2, (bb.max.y + bb.min.y) / 2, (bb.max.z + bb.min.z) / 2, t.z], oi * 20);
+      for (let i = 0; i < t.n; i++, k++) { O[k] = oi; for (let c = 0; c < 3; c++) { const j = I ? I.getX(i * 3 + c) : i * 3 + c; v.fromBufferAttribute(P, j).applyMatrix4(t.m); V[k * 9 + c * 3] = v.x; V[k * 9 + c * 3 + 1] = v.y; V[k * 9 + c * 3 + 2] = v.z; v.fromBufferAttribute(Q, j).applyMatrix3(nm).normalize(); N[k * 9 + c * 3] = v.x; N[k * 9 + c * 3 + 1] = v.y; N[k * 9 + c * 3 + 2] = v.z; if (U) { T[k * 6 + c * 2] = U.getX(j); T[k * 6 + c * 2 + 1] = U.getY(j); } } } });
+    // BVH: Flaechenheuristik mit 16 Faechern
+    const mn = new Float32Array(n * 3), mx = new Float32Array(n * 3), ce = new Float32Array(n * 3), id = new Uint32Array(n); for (let i = 0; i < n; i++) { id[i] = i; for (let a = 0; a < 3; a++) { const x = V[i * 9 + a], y = V[i * 9 + 3 + a], z = V[i * 9 + 6 + a]; mn[i * 3 + a] = Math.min(x, y, z); mx[i * 3 + a] = Math.max(x, y, z); ce[i * 3 + a] = (mn[i * 3 + a] + mx[i * 3 + a]) / 2; } }
+    const kn = new ArrayBuffer(n * 2 * 32 + 64), F = new Float32Array(kn), D = new Uint32Array(kn); let frei = 1; const B = 16, st = [[0, 0, n]], bz = new Int32Array(B), bb = new Float32Array(B * 6), re = new Float32Array(B);
+    const huelle = (kI, a, e) => { let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30; for (let i = a; i < e; i++) { const j = id[i] * 3; x0 = Math.min(x0, mn[j]); y0 = Math.min(y0, mn[j + 1]); z0 = Math.min(z0, mn[j + 2]); x1 = Math.max(x1, mx[j]); y1 = Math.max(y1, mx[j + 1]); z1 = Math.max(z1, mx[j + 2]); } F.set([x0, y0, z0], kI * 8); F.set([x1, y1, z1], kI * 8 + 4); };
+    while (st.length) { const [kI, a, e] = st.pop(); huelle(kI, a, e); const m = e - a; let teil = -1;
+      if (m > 3) { let best = 1e30, ba = 0, bs = 0, bmin = 0, bsk = 0; for (let ax = 0; ax < 3; ax++) { let c0 = 1e30, c1 = -1e30; for (let i = a; i < e; i++) { const c = ce[id[i] * 3 + ax]; if (c < c0) c0 = c; if (c > c1) c1 = c; } if (c1 - c0 < 1e-9) continue; const sk = B * .9999 / (c1 - c0); bz.fill(0); for (let b = 0; b < B; b++) { bb[b * 6] = bb[b * 6 + 1] = bb[b * 6 + 2] = 1e30; bb[b * 6 + 3] = bb[b * 6 + 4] = bb[b * 6 + 5] = -1e30; }
+          for (let i = a; i < e; i++) { const j = id[i] * 3, b = (ce[j + ax] - c0) * sk | 0, q = b * 6; bz[b]++; for (let d = 0; d < 3; d++) { if (mn[j + d] < bb[q + d]) bb[q + d] = mn[j + d]; if (mx[j + d] > bb[q + 3 + d]) bb[q + 3 + d] = mx[j + d]; } }
+          const lauf = (von, bis, s, tu) => { let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30, c = 0; for (let b = von; b !== bis; b += s) { const q = b * 6; c += bz[b]; x0 = Math.min(x0, bb[q]); y0 = Math.min(y0, bb[q + 1]); z0 = Math.min(z0, bb[q + 2]); x1 = Math.max(x1, bb[q + 3]); y1 = Math.max(y1, bb[q + 4]); z1 = Math.max(z1, bb[q + 5]); const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0; tu(b, c ? (dx * dy + dy * dz + dz * dx) * c : 0); } };
+          lauf(B - 1, 0, -1, (b, k) => { re[b] = k; }); lauf(0, B - 1, 1, (b, k) => { const g = k + re[b + 1]; if (g < best && g > 0) { best = g; ba = ax; bs = b; bmin = c0; bsk = sk; } }); }
+        if (best < 1e30) { let i = a, j = e - 1; while (i <= j) { if (((ce[id[i] * 3 + ba] - bmin) * bsk | 0) <= bs) i++; else { const t = id[i]; id[i] = id[j]; id[j] = t; j--; } } teil = i; } if (teil <= a || teil >= e) teil = m > 8 ? (a + e) >> 1 : -1; }
+      if (teil < 0) { D[kI * 8 + 3] = a; D[kI * 8 + 7] = m; } else { const l = frei; frei += 2; D[kI * 8 + 3] = l; D[kI * 8 + 7] = 0; st.push([l, a, teil], [l + 1, teil, e]); } }
+    if (D[7] > 0) { /* winzige Szene: Wurzel ist Blatt */ }
+    const tri = new Float32Array(n * 12), att = new Uint32Array(n * 9), af = new Float32Array(att.buffer), sn = x => Math.round(Math.max(-1, Math.min(1, x)) * 32767) & 65535;
+    for (let i = 0; i < n; i++) { const j = id[i], q = j * 9; tri.set([V[q], V[q + 1], V[q + 2], O[j], V[q + 3] - V[q], V[q + 4] - V[q + 1], V[q + 5] - V[q + 2], 0, V[q + 6] - V[q], V[q + 7] - V[q + 1], V[q + 8] - V[q + 2], 0], i * 12);
+      for (let c = 0; c < 3; c++) { let x = N[q + c * 3], y = N[q + c * 3 + 1], z = N[q + c * 3 + 2]; const s = Math.abs(x) + Math.abs(y) + Math.abs(z) || 1; x /= s; y /= s; z /= s; if (z < 0) { const a = (1 - Math.abs(y)) * (x >= 0 ? 1 : -1), b = (1 - Math.abs(x)) * (y >= 0 ? 1 : -1); x = a; y = b; } att[i * 9 + c] = (sn(x) | sn(y) << 16) >>> 0; af[i * 9 + 3 + c * 2] = T[j * 6 + c * 2]; af[i * 9 + 4 + c * 2] = T[j * 6 + c * 2 + 1]; } }
+    const mats = new Float32Array(this.stoffe.flat()), mu = new Uint32Array(mats.buffer); this.stoffe.forEach((m, i) => { mu[i * 28 + 8] = m[8]; });   // die Art ist im Rechenprogramm eine ganze Zahl
+    return { n, kn: new Uint8Array(kn, 0, frei * 32), tri, att, obj, mats, licht: new Float32Array(this.lichter.length ? this.lichter.flat() : new Array(16).fill(0)) }; }
+}
+
+let ger;
+export async function verfolge(sz, kam, { w, h, proben, nackt = false, tiefe = 7, klemme = 2, saat = 1, melde = () => {} }) {
+  if (!ger) { const a = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }); ger = await a.requestDevice({ requiredLimits: { maxStorageBufferBindingSize: a.limits.maxStorageBufferBindingSize, maxBufferSize: a.limits.maxBufferSize, maxStorageBuffersPerShaderStage: 10 } }); ger.lost.then(e => console.error('Geraet verloren: ' + e.message)); ger.addEventListener('uncapturederror', e => console.error('GPU: ' + e.error.message)); }
+  const d = ger, t0 = performance.now(), pk = sz.packen(), tb = performance.now() - t0, S = GPUBufferUsage, puf = (dat, use = S.STORAGE) => { const b = d.createBuffer({ size: Math.max(64, Math.ceil(dat.byteLength / 4) * 4), usage: use | S.COPY_DST }); d.queue.writeBuffer(b, 0, dat); return b; };
+  const code = await (await fetch('verfolger.wgsl')).text(), mod = d.createShaderModule({ code }), inf = await mod.getCompilationInfo(); for (const m of inf.messages) if (m.type === 'error') throw new Error('WGSL ' + m.lineNum + ':' + m.linePos + ' ' + m.message.split('\n')[0]);
+  const tex = d.createTexture({ size: [2048, 2048, Math.max(2, sz.bilder.length)], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT }); sz.bilder.forEach((c, i) => d.queue.copyExternalImageToTexture({ source: c }, { texture: tex, origin: [0, 0, i] }, [2048, 2048]));
+  const film = d.createBuffer({ size: w * h * 48, usage: S.STORAGE | S.COPY_SRC | S.COPY_DST }), uni = d.createBuffer({ size: 256, usage: S.UNIFORM | S.COPY_DST });
+  const tp = performance.now(), pipe = await d.createComputePipelineAsync({ layout: 'auto', compute: { module: mod, entryPoint: 'haupt' } }), bufs = [puf(pk.kn), puf(pk.tri), puf(pk.att), puf(pk.obj), puf(pk.mats), puf(pk.licht)];
+  const bg = d.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uni } }, ...bufs.map((b, i) => ({ binding: i + 1, resource: { buffer: b } })), { binding: 7, resource: { buffer: film } }, { binding: 8, resource: tex.createView({ dimension: '2d-array' }) }, { binding: 9, resource: d.createSampler({ magFilter: 'linear', minFilter: 'linear', addressModeU: 'repeat', addressModeV: 'repeat' }) }] });
+  const tq = performance.now() - tp, p = new THREE.Vector3(...kam.p), vo = new THREE.Vector3(...kam.ziel).sub(p), weite = vo.length(); vo.normalize(); const re = new THREE.Vector3().crossVectors(vo, new THREE.Vector3(Math.sin(kam.rolle || 0), Math.cos(kam.rolle || 0), 0)).normalize(), ho = new THREE.Vector3().crossVectors(re, vo), th = Math.tan(kam.fov * Math.PI / 360);
+  const U = new ArrayBuffer(256), f = new Float32Array(U), i = new Uint32Array(U); f.set([...p.toArray(), kam.sx || 0, ...re.toArray(), th * w / h, ...ho.toArray(), th, ...vo.toArray(), kam.sy || 0, ...sz.himmel, 0, sz.dunst.dichte, sz.dunst.weit, 0, 0, ...sz.dunst.farbe, 0]); i.set([w, h, 0, 0, 0, sz.lichter.length, tiefe], 28); f[35] = klemme; f[36] = kam.blende ?? .01; f[37] = kam.fokus ? (Array.isArray(kam.fokus) ? new THREE.Vector3(...kam.fokus).sub(p).dot(vo) : kam.fokus) : weite; i[38] = saat; i[39] = nackt ? 1 : 0; f[40] = kam.blatt ?? 7;
+  const K = 320, t1 = performance.now(); let je = 1;
+  const lauf = async proben => { for (let s = 0; s < proben;) { const n = Math.min(je, proben - s), ta = performance.now();
+    for (let y = 0; y < h; y += K) for (let x = 0; x < w; x += K) { for (let q = 0; q < n; q++) { i[30] = x; i[31] = y; i[32] = s + q; d.queue.writeBuffer(uni, 0, U); const e = d.createCommandEncoder(), c = e.beginComputePass(); c.setPipeline(pipe); c.setBindGroup(0, bg); c.dispatchWorkgroups(Math.ceil(Math.min(K, w - x) / 8), Math.ceil(Math.min(K, h - y) / 8)); c.end(); d.queue.submit([e.finish()]); } if ((x / K) % 3 === 2) await d.queue.onSubmittedWorkDone(); }
+    await d.queue.onSubmittedWorkDone(); s += n; const dt = performance.now() - ta; je = Math.max(1, Math.min(16, Math.round(n * 1500 / dt))); melde(s / proben); } };
+  const holen = async () => { const les = d.createBuffer({ size: w * h * 48, usage: S.MAP_READ | S.COPY_DST }), e = d.createCommandEncoder(); e.copyBufferToBuffer(film, 0, les, 0, w * h * 48); d.queue.submit([e.finish()]); await les.mapAsync(GPUMapMode.READ); const r = new Float32Array(les.getMappedRange()).slice(); les.unmap(); les.destroy(); return r; };
+  // Vorlauf: wie hell ist das Bild? Danach richtet sich, ab wann einzelne Ausreisser gekappt werden
+  f[35] = 1e6; await lauf(3); { const r = await holen(), l = []; for (let k = 0; k < r.length; k += 12 * 17) if (!nackt || r[k + 3] > 1.5) l.push((r[k] * .21 + r[k + 1] * .72 + r[k + 2] * .07) / 3); l.sort((a, b) => a - b); f[35] = klemme * Math.max(1e-6, l[Math.floor(l.length * .955)]); const e = d.createCommandEncoder(); e.clearBuffer(film); d.queue.submit([e.finish()]); } await lauf(proben);
+  const roh = await holen(); [film, uni, ...bufs].forEach(b => b.destroy()); tex.destroy();
+  for (let k = 0; k < roh.length; k++) roh[k] /= proben;
+  return { roh, w, h, info: `${(pk.n / 1000).toFixed(0)}k Dreiecke, ${sz.lichter.length} Lichter, BVH ${(tb / 1000).toFixed(1)} s, Uebersetzen ${(tq / 1000).toFixed(1)} s, Bild ${((performance.now() - t1) / 1000).toFixed(1)} s` }; }

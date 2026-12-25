@@ -1,0 +1,40 @@
+/* Formen: alles mit gerundeten Kanten, Masse in Metern. */
+import * as THREE from 'three';
+import { mergeVertices, mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+export { THREE, mergeGeometries, toCreasedNormals };
+const V2 = THREE.Vector2, V3 = THREE.Vector3;
+/** Kasten mit runden Kanten */
+export const kasten = (b, h, t, r = Math.min(b, h, t) * .08, seg = 2) => new RoundedBoxGeometry(b, h, t, seg, Math.min(r, Math.min(b, h, t) * .499));
+/** Drehkoerper aus [radius, hoehe]-Punkten; Ecken werden mit r gerundet, eine Zahl als drittes Element ueberschreibt r */
+export function dreh(pk, seg = 48, r = .002, von = 0, bis = Math.PI * 2) {
+  const p = [], n = pk.length; for (let i = 0; i < n; i++) { const a = new V2(pk[i][0], pk[i][1]), rr = pk[i][2] ?? r; if (i === 0 || i === n - 1 || rr <= 0) { p.push(a); continue; } const v = new V2(pk[i - 1][0], pk[i - 1][1]).sub(a), w = new V2(pk[i + 1][0], pk[i + 1][1]).sub(a), k = Math.min(rr, v.length() * .45, w.length() * .45), A = a.clone().add(v.normalize().multiplyScalar(k)), C = a.clone().add(w.normalize().multiplyScalar(k)); for (let j = 0; j <= 4; j++) { const t = j / 4; p.push(new V2(A.x * (1 - t) ** 2 + 2 * a.x * t * (1 - t) + C.x * t * t, A.y * (1 - t) ** 2 + 2 * a.y * t * (1 - t) + C.y * t * t)); } }
+  const g = new THREE.LatheGeometry(p, seg, von, bis - von); return g; }
+/** glattes Drehprofil durch die Punkte (Spline) */
+export const drehweich = (pk, seg = 48, n = 60) => new THREE.LatheGeometry(new THREE.SplineCurve(pk.map(p => new V2(...p))).getPoints(n), seg);
+export const walze = (r, h, seg = 40, f = Math.min(r, h) * .06) => dreh([[0, -h / 2], [r, -h / 2, f], [r, h / 2, f], [0, h / 2]], seg);
+export const kugel = (r, a = 40, b = 28) => new THREE.SphereGeometry(r, a, b);
+export const ring = (r, d, a = 64, b = 16) => new THREE.TorusGeometry(r, d, b, a);
+export const ebene = (b, h, nx = 1, ny = 1) => new THREE.PlaneGeometry(b, h, nx, ny);
+/** Rohr durch Punkte; uv.y laeuft in Metern */
+export function rohr(pk, r = .01, seg = 0, rund = 10, zu = false, art = 'centripetal') { const k = new THREE.CatmullRomCurve3(pk.map(p => p.isVector3 ? p : new V3(...p)), zu, art), L = k.getLength(), g = new THREE.TubeGeometry(k, Math.floor(seg) || Math.max(8, Math.ceil(L / r / 1.5)), r, rund, zu), u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const x = u.getX(i); u.setXY(i, u.getY(i), x * L); } return g; }
+/** haengendes Kabel zwischen a und b */
+export const durchhang = (a, b, tief, r = .005, n = 24, rund = 8) => rohr([...Array(n + 1)].map((_, i) => { const t = i / n; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - tief * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; }), r, 0, rund);
+export const form = (pk, loch) => { const s = new THREE.Shape(pk.map(p => new V2(...p))); if (loch) s.holes.push(...loch.map(l => new THREE.Path(l.map(p => new V2(...p))))); return s; };
+/** Umriss in die Tiefe gezogen, mit Fase */
+export function platte(s, t, f = .002, seg = 24) { const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(1e-4, t - 2 * f), bevelEnabled: f > 0, bevelThickness: f, bevelSize: f, bevelOffset: -f, bevelSegments: 3, curveSegments: seg }); g.translate(0, 0, -t / 2 + f); return toCreasedNormals(g, .7); }
+/** Punkte verschieben, Normalen neu */
+export function verform(g, f, scharf) { let q = g; const p = g.attributes.position, v = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); f(v, i); p.setXYZ(i, v.x, v.y, v.z); } g.boundingBox = null; if (scharf !== undefined) return toCreasedNormals(q, scharf); g.computeVertexNormals(); return g; }
+/** gleichmaessig feiner Kasten zum Verformen, glatt verschweisst */
+export function klotz(b, h, t, r, nx, ny, nz) { const g = new THREE.BoxGeometry(b, h, t, nx, ny, nz), p = g.attributes.position, v = new V3(), i3 = new V3(b / 2 - r, h / 2 - r, t / 2 - r), c = new V3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); c.copy(v).clamp(i3.clone().negate(), i3); v.sub(c); if (v.lengthSq() > 0) v.normalize().multiplyScalar(r); v.add(c); p.setXYZ(i, v.x, v.y, v.z); } g.deleteAttribute('normal'); g.deleteAttribute('uv'); const q = mergeVertices(g, 1e-5); q.computeVertexNormals(); return q; }
+const hs = (x, y, z) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647 / 7 | 0); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
+export function rausch(x, y = 0, z = 0) { const a = Math.floor(x), b = Math.floor(y), c = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - a), v = f(y - b), w = f(z - c), l = (p, q, t) => p + (q - p) * t; return l(l(l(hs(a, b, c), hs(a + 1, b, c), u), l(hs(a, b + 1, c), hs(a + 1, b + 1, c), u), v), l(l(hs(a, b, c + 1), hs(a + 1, b, c + 1), u), l(hs(a, b + 1, c + 1), hs(a + 1, b + 1, c + 1), u), v), w) * 2 - 1; }
+/** Tuch: Gitter nx×ny, Federn, Schwerkraft, Hindernisse. start(i,j)→[x,y,z], fest(i,j)→bool, stoss(v) schiebt aus Koerpern heraus */
+export function tuch({ nx, ny, start, fest = () => false, stoss = () => {}, schritte = 500, dicke = 0, steif = 14, schwer = 9.8 }) {
+  const n = (nx + 1) * (ny + 1), P = [], A = [], I = (i, j) => j * (nx + 1) + i, F = new Uint8Array(n); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const v = new V3(...start(i, j)); P.push(v); A.push(v.clone()); F[I(i, j)] = fest(i, j) ? 1 : 0; }
+  const fd = []; const fe = (a, b, k) => fd.push([a, b, P[a].distanceTo(P[b]), k]); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { if (i < nx) fe(I(i, j), I(i + 1, j), 1); if (j < ny) fe(I(i, j), I(i, j + 1), 1); if (i < nx && j < ny) { fe(I(i, j), I(i + 1, j + 1), .5); fe(I(i + 1, j), I(i, j + 1), .5); } if (i < nx - 1) fe(I(i, j), I(i + 2, j), .12); if (j < ny - 1) fe(I(i, j), I(i, j + 2), .12); }
+  const v = new V3(), dt2 = schwer * (1 / 120) ** 2; for (let s = 0; s < schritte; s++) { for (let k = 0; k < n; k++) if (!F[k]) { v.copy(P[k]).sub(A[k]).multiplyScalar(.975); A[k].copy(P[k]); P[k].add(v); P[k].y -= dt2; } for (let r = 0; r < steif; r++) { for (const [a, b, l, k] of fd) { v.copy(P[b]).sub(P[a]); const d = v.length() || 1e-6; v.multiplyScalar((d - l) / d * .5 * k); if (!F[a]) P[a].add(v); if (!F[b]) P[b].sub(v); } } for (let k = 0; k < n; k++) if (!F[k]) stoss(P[k], A[k]); }
+  const g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position, u = g.attributes.uv; const L = P[I(0, 0)], bx = [...Array(nx)].reduce((s, _, i) => s + fd.length * 0 + new V3(...start(i, 0)).distanceTo(new V3(...start(i + 1, 0))), 0), by = [...Array(ny)].reduce((s, _, j) => s + new V3(...start(0, j)).distanceTo(new V3(...start(0, j + 1))), 0); for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const k = I(i, j); p.setXYZ(k, P[k].x, P[k].y, P[k].z); u.setXY(k, i / nx * bx, j / ny * by); } g.computeVertexNormals(); return g; }
+/** Knaeuel: Faden in vielen Lagen um eine Kugel */
+export function knaeuel(R, r, z, lagen = 9, wind = 26) { const gs = []; for (let l = 0; l < lagen; l++) { const ax = new V3(z() - .5, z() - .5, z() - .5).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), ax), p = [], w = wind / lagen * 3, br = .75 + z() * .2; for (let i = 0; i <= w * 26; i++) { const t = i / (w * 26), a = t * w * Math.PI * 2, h = (t * 2 - 1) * br * .55, k = R * (.94 + .07 * z() * .3 + .05 * l / lagen); const tilt = .35 * Math.sin(a + l); const v = new V3(Math.cos(a) * Math.sqrt(1 - h * h), Math.sin(a) * Math.sqrt(1 - h * h), h + tilt * .3).normalize().multiplyScalar(k); p.push(v.applyQuaternion(q)); } gs.push(rohr(p, r, w * 40, 7)); } return mergeGeometries(gs); }
+export const gerundet = (b, h, r) => { const s = new THREE.Shape(), x = b / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
