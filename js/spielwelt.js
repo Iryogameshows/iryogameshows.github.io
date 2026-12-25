@@ -116,6 +116,26 @@ const WELTEN = {
     leer: 'Keine Verdächtigen. Das ist verdächtig.', rein: 'Scannen und ausweisen',
     titel: () => `<div style="padding:14px 8px 20px"><div style="position:relative;transform:rotate(-2.2deg);background:url('${weltStoff('papier')}') center/760px,#EFE8D6;box-shadow:0 16px 26px rgba(0,0,0,.5);padding:34px 26px 36px"><div style="border:7px solid #A3201C;border-radius:8px;padding:8px 6px 12px;box-shadow:inset 0 0 0 4px #EFE8D6,inset 0 0 0 7px #A3201C;text-align:center;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;font-size:126px;line-height:.98;color:#A3201C;letter-spacing:1px;-webkit-mask:linear-gradient(97deg,#000 0 22%,rgba(0,0,0,.72) 30%,#000 41% 63%,rgba(0,0,0,.66) 74%,#000 84%);mask:linear-gradient(97deg,#000 0 22%,rgba(0,0,0,.72) 30%,#000 41% 63%,rgba(0,0,0,.66) 74%,#000 84%)">Identitäter</div></div></div>`,
   },
+  kof: {
+    name: 'Nicht mein Koffer!', schrift: ['oswald_inter-ab9425.css', 'archivo_inter-373af9.css', 'permanent-marker_patrick-hand-ace58c.css'],
+    grund: 'radial-gradient(ellipse 60% 40% at 50% 12%, rgba(242,182,50,.2), transparent 74%), repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 4px, transparent 4px 190px), linear-gradient(180deg, #14191D 0%, #1C2226 72%, #3B4348 72.4% 76%, #0C0F11 76.4%)',
+    handy: 'Haben Sie Ihren Koffer selbst gepackt? Bitte überlegen Sie gut.',
+    beamer: 'Bitte lassen Sie Ihr Gepäck nie unbeaufsichtigt. Vor allem nicht bei Ihren Freunden.',
+    leer: 'Noch kein Gepäck am Band. Das ist verdächtig ruhig.', rein: 'Scannen und einchecken',
+    /* Klapptafel: jeder Buchstabe ein Plaettchen mit Naht in der Mitte */
+    titel: () => { const platte = (/** @type {string} */ t, /** @type {string} */ f, /** @type {number} */ b, /** @type {number} */ h) => `<div style="display:flex;justify-content:center;gap:5px">${t.split('').map(z => z === ' ' ? `<span style="width:${Math.round(b * .45)}px"></span>` : `<span style="width:${b}px;height:${h}px;display:flex;align-items:center;justify-content:center;border-radius:5px;font:700 ${Math.round(h * .74)}px/1 Oswald,sans-serif;color:${f};background:linear-gradient(#2A2E30 0 49%,#0B0C0D 49% 51%,#1D2022 51%);box-shadow:0 2px 0 rgba(255,255,255,.1) inset,0 5px 9px rgba(0,0,0,.5)">${z}</span>`).join('')}</div>`;
+      return `<div style="padding:6px 0 14px"><div style="display:grid;gap:9px;padding:20px 14px 22px;background:#101315;border-radius:10px;box-shadow:0 0 0 3px #3A4246,0 0 0 5px #0B0D0E,0 18px 30px rgba(0,0,0,.6)">${platte('NICHT MEIN', '#ECE7D8', 52, 82)}${platte('KOFFER!', '#F2B632', 76, 124)}</div></div>`; },
+  },
+  kam: {
+    name: 'Kamera an!', schrift: ['archivo_inter-373af9.css', 'archivo-black_archivo-94b373.css', 'vt323_ibm-plex-mono-ca729e.css'],
+    grund: 'radial-gradient(ellipse 50% 60% at 82% 40%, rgba(255,226,160,.4), transparent 72%), linear-gradient(180deg, #B08A54 0%, #8C6A3E 66%, #7A3320 66.4%, #4A1C12 100%)',
+    handy: 'Räum kurz auf. Gleich will der Chef alle Kameras sehen.',
+    beamer: 'Alle im Homeoffice, alle Bilder unscharf. Irgendwo steht eine Ziege.',
+    leer: 'Noch niemand im Meeting. Der Chef wartet seit 20 Minuten allein.', rein: 'Scannen und dem Meeting beitreten',
+    /* Praegeband auf dem Gehaeuse, daneben die Aufnahmelampe */
+    titel: () => { const band = "font-family:'Archivo Black',sans-serif;color:#F4F6EE;letter-spacing:7px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 18% 80%,rgba(0,0,0,.3)),#1E3A3E;text-shadow:0 0 3px rgba(255,255,255,.55),0 2px 1px rgba(0,0,0,.6);box-shadow:0 5px 9px rgba(0,0,0,.45);border-radius:3px;line-height:1";
+      return `<div style="padding:8px 4px 18px"><div style="position:relative;padding:30px 26px 34px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 7px),linear-gradient(168deg,#DAD3B8,#BDB596);box-shadow:0 18px 30px rgba(0,0,0,.5),inset 0 -7px 0 rgba(90,80,50,.35)"><div style="display:flex;align-items:center;gap:20px;justify-content:center"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFC9BC,#E5301F 46%,#8E1409);box-shadow:0 0 26px rgba(240,60,40,.75),0 0 0 6px #6C6650"></span><span style="${band};font-size:92px;padding:12px 14px 14px 21px">KAMERA</span></div><div style="text-align:right;margin-top:-6px"><span style="${band};display:inline-block;font-size:122px;padding:12px 16px 16px 23px;transform:rotate(-2.6deg)">AN!</span></div></div></div>`; },
+  },
 };
 
 /** Punkt auf dem Kreis um 100/100, fuer die Tortenstuecke. @param {number} grad @param {number} r */
@@ -179,7 +199,7 @@ function weltSchalterZeichnen() {
 /** Zu welcher Show gehoert ein Screen? '' = zu keiner. @param {string} id */
 function weltVonScreen(id) {
   if (['setup-screen', 'edit-screen', 'game-screen', 'finale-screen'].includes(id)) return 'feud';
-  const m = /^(jeopardy|wwm|wwds|ddf|pih|tp|jury|idt)-/.exec(id);
+  const m = /^(jeopardy|wwm|wwds|ddf|pih|tp|jury|idt|kof|kam)-/.exec(id);
   return m ? m[1] : '';
 }
 

@@ -18,18 +18,17 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 er „irgendwie als Moderator“; „ein neues Spiel … evtl weg von Puppen“; „mach noch ein 4. wo man irgendwie in einem Zoom/Teamscall sitzt“; zum Röntgenbild „der style gefällt mir“;
 „reduziere dann bitte auch deine Agents“ (seitdem höchstens einer gleichzeitig).
 
-- **Spielwelten:** `js/spielwelt.js`, neun Welten für Einrichtung, Beamer-Lobby und Handy, Bilder `vendor/welten/` (Pfadverfolger in `tools/kulissen`). Während des Spiels gilt
+- **Spielwelten:** `js/spielwelt.js`, elf Welten (auch Koffer und Kamera, deren Bilder sind aus `vendor/koffer/halle` und `vendor/kamera` zusammengesetzt) für Einrichtung, Beamer-Lobby und Handy, Bilder `vendor/welten/` (Pfadverfolger in `tools/kulissen`). Während des Spiels gilt
   weiter die Design-Richtung. Kanal `buzzer/welt`. Schalter auf der Design-Seite. Gedeutet als Aussehen, nicht als Titelmusik.
 - **Identitäter:** Rundenarten normal, wort, doppelt, wort, dann Der Ringtausch: alle beantworten dieselbe Frage unter fremdem Ausweis, danach ordnet jeder zu. Eigener Ausweis in 50 %
   der Abende (zu dritt 60 %), Punkte 3 je Karte (zu viert 4, zu dritt 6). Intro-Film 70 s, David als Häkelfigur, kommt nur mit Aufnahme. `IDT_STIMMEN` noch leer.
 - **Nicht mein Koffer!** (`kof`): 30 Dinge als Dichte- und Farbbilder, im Spiel nur zusammengesetzt (Bilder malnehmen = Dichten addieren). Höchstens ein Verbotenes je Koffer.
-- **Kamera an!** (`kam`): Regeln, Handy und gezeichnete Bühne fertig. Bilder (`arbeit/kam-bilder`) und Beamer-Bühne fehlen; danach `vendor/kamera/kamera.js` in `index.html` und
-  `buzzer/index.html` vor `kam-daten.js` einbinden.
+- **Kamera an!** (`kam`): Regeln, Handy, gezeichnete Bühne und Bilder (`vendor/kamera`, 8 Zimmer, 24 Dinge, 6 Ärmel) fertig. Die Beamer-Bühne `mainscreen/kam.js` entsteht auf `arbeit/kam-buehne`.
 - **Warum so:** Echtzeit-3D für 30 Dinge wäre am Handy zu schwer; vorgerechnete Bilder sehen besser aus und kosten 2 bis 6 ms je Bild. Verworfene Ideen: `Documents\coding\gameshows\Spiel3-Ideen`, `Spiel4-Ideen`.
 - **Geprüft** (`idt.js`, `ablauf`, `rueckfall`, `juryfinale`, `kof` spiel3 und drumherum, `kam regeln` nach dem Zusammenführen, der Rest auf den Einzelzweigen): `ablauf.js` 56, `rueckfall.js` 15, `juryfinale.js abend` 21, `idt.js` regeln 13, ansagen 23, spiel 129, `idt3d.js` ring, verrat, takt und ein ganzer Abend mit Film
   ohne Befund, `kof.js` regeln 11, ziehen 26, spiel3 28, spiel6 28, handy, drumherum 7, `kam.js regeln` 32, `spielwelt.js` 55 Host-, 54 Handy-, 36 Beamerbilder und 25 Wechselpunkte. `check.js --types` sauber.
   Vorher auf den Einzelzweigen: `kam.js spiel` 251, `idthandy.js` 176.
-- **Offen:** Davids Aufnahmen (Teleprompter in `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen`), Bilder und Bühne für Kamera an!, Spielwelten für die zwei neuen Spiele, echte Handys und Beamer,
+- **Offen:** Davids Aufnahmen (Teleprompter in `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen`), Beamer-Bühne für Kamera an!, echte Handys und Beamer,
   Schwierigkeit der Röntgenbilder mit Menschen, `shots.js` über alle Richtungen, `geraete.js`. Live erst nach Davids OK.
 - **Fallstricke:** Klassische Skripte überschreiben gleichnamige Funktionen still (`idtBogen` gab es zweimal). Beim Zusammenführen ging in `aufbau.js` ein ganzer Block verloren, gefunden nur durch den Abgleich jeder
   hinzugefügten Zeile. Feste Wartezeiten in Prüfungen reißen, sobald nebenbei gerechnet wird. `KOF_FILM_DAUER` (62 s) nach der Aufnahme anpassen. Handydateien `kam*` tragen ein festes `?v=1`.

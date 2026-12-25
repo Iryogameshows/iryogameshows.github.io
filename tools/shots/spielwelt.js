@@ -12,7 +12,7 @@
 'use strict';
 const { start, host, beamer } = require('./basis.js'), fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, 'out'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const ALLE = ['feud', 'jeopardy', 'wwm', 'wwds', 'ddf', 'pih', 'tp', 'jury', 'idt'], SHOWS = arg('shows', ALLE.join(',')).split(',');
+const ALLE = ['feud', 'jeopardy', 'wwm', 'wwds', 'ddf', 'pih', 'tp', 'jury', 'idt', 'kof', 'kam'], SHOWS = arg('shows', ALLE.join(',')).split(',');
 const SETUP = s => s === 'feud' ? 'setup-screen' : s + '-setup-screen', EDIT = s => s === 'feud' ? 'edit-screen' : s + '-edit-screen';
 const TEILE = process.argv.slice(2).filter((a, i, l) => !a.startsWith('--') && !(l[i - 1] || '').startsWith('--')), will = t => !TEILE.length || TEILE.includes(t);
 const LEUTE = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Hugo', 'Hannelore-Friederike', 'Ida', 'Jo', 'Karl-Heinz', 'Lotte', 'Max', 'Nina', 'Otto'];

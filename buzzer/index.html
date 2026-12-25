@@ -818,6 +818,8 @@
   html[data-welt="pih"]{--wb:'Archivo',sans-serif;--wd:'Archivo Black',sans-serif;--tinte:#16181A;--blatt:linear-gradient(90deg,rgba(0,0,0,.07),transparent 7% 92%,rgba(0,0,0,.09)),var(--st-papier) center/480px #F0EBDE;}
   html[data-welt="tp"]{--wb:'Alegreya Sans',sans-serif;--wd:'Abril Fatface',serif;--tinte:#2B1B10;--blatt:linear-gradient(180deg,#2F6E9E 0 16.6%,#C4527A 0 33.3%,#E0A92E 0 50%,#7B4B93 0 66.6%,#3F8A55 0 83.3%,#D9702B 0) left/14px 100% no-repeat,var(--st-leinen) center/384px #EEE8D8;}
   html[data-welt="jury"]{--wb:'Patrick Hand',cursive;--wd:'Permanent Marker',cursive;--tinte:#24130A;--blatt:var(--st-karton) center/520px #BE9464;}
+  html[data-welt="kof"]{--wb:'Archivo',sans-serif;--wd:'Oswald',sans-serif;--tinte:#23190C;--blatt:radial-gradient(circle at 50% 21px,#15191B 0 7px,#A9884E 7.6px 11px,transparent 11.6px),linear-gradient(#EADBB6cc,#EADBB6cc),var(--st-papier) center/480px #EADBB6;}
+  html[data-welt="kam"]{--wb:'Archivo',sans-serif;--wd:'Archivo Black',sans-serif;--tinte:#26271C;--blatt:linear-gradient(180deg,rgba(255,255,255,.6),transparent 5px),linear-gradient(168deg,#DED8BF,#C4BC9D);}
   html[data-welt="idt"]{--wb:'IBM Plex Mono',monospace;--wd:'Big Shoulders Stencil Display',sans-serif;--tinte:#26231B;--blatt:linear-gradient(90deg,transparent 15px,rgba(163,32,28,.3) 15px 16.5px,transparent 16.5px),var(--st-papier) center/480px #F0EBDE;}
 
   html[data-welt] body{background:none;padding:max(54px,calc(env(safe-area-inset-top) + 50px)) max(16px,env(safe-area-inset-right)) max(14px,calc(env(safe-area-inset-bottom) + 6px)) max(16px,env(safe-area-inset-left));font-family:var(--wb);}
@@ -874,6 +876,15 @@
   html[data-welt="idt"] .lobby-karte::before{content:"";position:absolute;inset:-7px -7px auto auto;width:62%;height:26px;z-index:-1;background:var(--st-akte) center/520px #D6B882;border-radius:8px 8px 0 0;}
 
   /* Preis ist heiss: Prospektfoto, Kassenbon */
+  /* Koffer: Anhaenger mit Oese, das GIF laeuft auf dem Schirm am Scanner */
+  html[data-welt="kof"] .lobby-title{background:#F2B632;color:#17191A;font:700 clamp(1.25rem,3.5vh,1.7rem)/1 var(--wd);text-transform:uppercase;letter-spacing:.5px;padding:.42em .8em;box-shadow:0 0 0 3px #17191A,0 6px 12px rgba(0,0,0,.5);}
+  html[data-welt="kof"] .lobby-rahmen{padding:9px 9px 24px;border-radius:5px;background:repeating-linear-gradient(-52deg,#F2B632 0 10px,#17191A 10px 20px) bottom/100% 13px no-repeat,var(--st-stahl) center/600px #565F64;}
+  html[data-welt="kof"] :is(#screen-wait,#screen-blocked) .lobby-sub{background:linear-gradient(#EADBB6cc,#EADBB6cc),var(--st-papier) center/480px #EADBB6;border-top:4px solid #A9884E;}
+  html[data-welt="kof"] .lobby-karte{padding-top:44px;clip-path:polygon(0 30px,30px 0,calc(100% - 30px) 0,100% 30px,100% 100%,0 100%);} html[data-welt="kof"] .me-row b{font-family:var(--wd);text-transform:uppercase;letter-spacing:.4px;}
+  /* Kamera an: Gehaeuse der Konferenzanlage, Name auf Praegeband */
+  html[data-welt="kam"] .lobby-title{background:#A9BE92;color:#14200F;font:400 clamp(1.6rem,4.2vh,2.1rem)/1 'VT323',monospace;padding:.28em .7em;border-radius:5px;box-shadow:0 0 0 5px #C9C2A4,inset 0 2px 6px rgba(20,34,12,.45),0 8px 14px rgba(0,0,0,.45);}
+  html[data-welt="kam"] .lobby-rahmen{padding:12px 12px 26px;border-radius:16px;background:radial-gradient(circle at calc(100% - 24px) calc(100% - 13px),#FFB3A4 0 2px,#E5301F 2.5px 5px,transparent 6px),linear-gradient(180deg,rgba(255,255,255,.6),transparent 5px),linear-gradient(168deg,#DED8BF,#BDB596);}
+  html[data-welt="kam"] .lobby-karte{border-radius:16px;} html[data-welt="kam"] .me-row b{padding:.24em .55em .28em;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 20% 80%,rgba(0,0,0,.3)),#1E3A3E;color:#F4F6EE;letter-spacing:.6px;}
   html[data-welt="pih"] .lobby-title{background:#FFD91C;color:#A60D16;letter-spacing:-.02em;transform:rotate(-1.5deg);}
   html[data-welt="pih"] .lobby-rahmen{padding:7px;background:#C4121C;border-bottom:17px solid #FFD91C;}
   html[data-welt="pih"] :is(.lobby-karte,#screen-wait .lobby-sub,#screen-blocked .lobby-sub){--z:11px;padding-block:clamp(16px,2.6vh,22px);-webkit-mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;mask:conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/var(--z) 51% repeat-x,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/var(--z) 51% repeat-x;}

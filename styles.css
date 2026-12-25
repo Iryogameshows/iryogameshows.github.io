@@ -10962,6 +10962,8 @@ html[data-welt="ddf"] { --font-body: 'DM Sans', sans-serif; --font-display: 'Cav
 html[data-welt="pih"] { --font-body: 'Archivo', sans-serif; --font-display: 'Archivo Black', sans-serif; --bg: #1C3234; --panel: #2A4648; --panel-hi: #355759; --line: #7FA3A2; --fg: #F6FBF8; --fg-rgb: 246,251,248; --fg-strong: #fff; --muted: #C6DAD6; --gold-rgb: 255,217,28; --gold-deep: #F2BE00; --gold-dark: #6E5400; --on-accent: #231B00; }
 html[data-welt="tp"] { --font-body: 'Alegreya Sans', sans-serif; --font-display: 'Abril Fatface', serif; --bg: #0F2A26; --panel: #1D443D; --panel-hi: #28564D; --line: #5E8D80; --fg: #FBEFD3; --fg-rgb: 251,239,211; --fg-strong: #fff; --muted: #CBD8BE; --gold-rgb: 236,182,76; --gold-deep: #CF8F2A; --gold-dark: #6A430A; --on-accent: #251402; }
 html[data-welt="jury"] { --font-body: 'Patrick Hand', cursive; --font-display: 'Permanent Marker', cursive; --bg: #22110B; --panel: #4A2A1C; --panel-hi: #5C3826; --line: #8E6248; --fg: #FFF0DA; --fg-rgb: 255,240,218; --fg-strong: #fff; --muted: #E4C6A8; --gold-rgb: 246,196,96; --gold-deep: #DA982E; --gold-dark: #6A400A; --on-accent: #231203; }
+html[data-welt="kof"] { --font-body: 'Archivo', sans-serif; --font-display: 'Oswald', sans-serif; --bg: #14181B; --panel: #22292D; --panel-hi: #2E373C; --line: #5E6A70; --fg: #ECE7D8; --fg-rgb: 236,231,216; --fg-strong: #fff; --muted: #B9BFBE; --gold-rgb: 242,182,50; --gold-deep: #C98E14; --gold-dark: #6A4806; --on-accent: #1D1400; }
+html[data-welt="kam"] { --font-body: 'Archivo', sans-serif; --font-display: 'Archivo Black', sans-serif; --bg: #24261C; --panel: #3A3D2E; --panel-hi: #4A4E3B; --line: #85896C; --fg: #F2F1E2; --fg-rgb: 242,241,226; --fg-strong: #fff; --muted: #CDCDB4; --gold-rgb: 176,200,148; --gold-deep: #86A36A; --gold-dark: #3C4F2C; --on-accent: #12200A; }
 html[data-welt="idt"] { --font-body: 'IBM Plex Mono', monospace; --font-display: 'Big Shoulders Stencil Display', sans-serif; --bg: #1E1D18; --panel: #35332A; --panel-hi: #434135; --line: #7C7760; --fg: #F6EFDC; --fg-rgb: 246,239,220; --fg-strong: #fff; --muted: #D2C9AE; --gold-rgb: 232,196,120; --gold-deep: #C2954A; --gold-dark: #5C4010; --on-accent: #1E1404; }
 
 html[data-welt] body { background: none; font-size: 1rem; }
@@ -11124,6 +11126,43 @@ html[data-welt="idt"] :is(#setup-screen, .screen[id$="setup-screen"]) {
 }
 @media (min-width: 1040px) { html[data-welt="idt"] #main-logo { margin-bottom: 14px; } html[data-welt="idt"] #main-logo .welt-titel { width: 340px; margin-left: auto; }
   html[data-welt="idt"] #main-logo { height: 96px; } html[data-welt="idt"] #idt-setup-screen { z-index: 1; } html[data-welt="idt"] #main-logo { z-index: 2; pointer-events: none; } }
+
+/* ── Nicht mein Koffer: Zollformular, Klapptafel, Gepaeckband ── */
+html[data-welt="kof"] :is(#setup-screen, .screen[id$="setup-screen"]) {
+  --rand: 34px; --hoch: -118px; --fokus: #B3261E; --haken: #1F6B45;
+  &::before { background: linear-gradient(180deg, #1F6B45 0 14px, transparent 14px), repeating-linear-gradient(180deg, transparent 0 43px, rgba(31,107,69,.14) 43px 44.5px), var(--st-papier) center / 700px #E4EADF; background-blend-mode: normal, normal, multiply; border-radius: 4px; box-shadow: 0 26px 44px rgba(0,0,0,.6); }
+  & .wwds-sub, & .setup-row, & #intro-pick, & .kof-anzahl, & .kof-zeiten { --fg: #1C2420; --fg-rgb: 28,36,32; --muted: #3C4A42; --feld: rgba(255,255,255,.72); --feld-linie: 1.5px solid #1F6B45; --feld-rund: 2px; color-scheme: light; color: #1C2420; }
+  & .wwds-sub { padding-top: 34px; font: 600 1.1rem/1.42 var(--font-body); }
+  & .label { font: 700 .92rem/1.2 var(--font-body); color: #17523A; }
+  & .kof-zeiten { text-align: left; } & .kof-anzahl { font: 600 1rem/1.4 var(--font-body); text-align: left; background: none; border: 0; }
+  & .kof-zeiten :is(summary, label, p) { color: #1C2420; } & .kof-zeiten input { background: rgba(255,255,255,.72) !important; color: #1C2420 !important; border: 1.5px solid #1F6B45 !important; border-radius: 2px !important; }
+  /* Klapptafel mit den Leuten */
+  & .setup-lobby { --fg: #ECE7D8; --fg-rgb: 236,231,216; --gegen: #14181B; --feld-rund: 3px; --da: #1F6B45; padding: 26px 26px 24px; border-radius: 6px; background: repeating-linear-gradient(90deg, transparent 0 41px, rgba(0,0,0,.35) 41px 43px), linear-gradient(180deg, #23282B, #15191B); box-shadow: 0 0 0 5px #39424700, 0 0 0 4px #39434A, 0 0 0 7px #0B0D0E, 0 24px 40px rgba(0,0,0,.6); }
+  & .setup-lobby .panel-head { font: 700 1.9rem/1 var(--font-display); color: #F2B632; text-transform: uppercase; letter-spacing: 1px; }
+  & .setup-lobby .pr-row { border-bottom: 2px solid #0A0C0D; box-shadow: 0 1px 0 rgba(255,255,255,.08); } & .setup-lobby .pr-name { font: 600 1.16rem/1.2 var(--font-display); letter-spacing: .6px; text-transform: uppercase; }
+  & .setup-lobby :is(.pr-team-btn.active, .roster-pick.btn-primary) { background: #F2B632; border-color: #F2B632; color: #1D1400; }
+  /* Gepaeckband */
+  & .setup-actions { border-radius: 4px; background: repeating-linear-gradient(-52deg, #F2B632 0 18px, #17191A 18px 36px) top / 100% 8px no-repeat, linear-gradient(180deg, transparent 50%, rgba(0,0,0,.4)), var(--st-stahl) center / 1024px #565F64; box-shadow: 0 -10px 22px rgba(0,0,0,.4), 0 14px 24px rgba(0,0,0,.6); padding-top: 24px; }
+  & .setup-actions .btn { border-radius: 4px; } & .setup-actions .btn-secondary { background: rgba(10,13,15,.72); border-color: rgba(255,255,255,.28); }
+  & .setup-actions .btn-primary { background: linear-gradient(180deg, #F8C64E, #E0A01E); color: #1D1400; font: 700 1.55rem/1 var(--font-display); letter-spacing: .5px; box-shadow: 0 4px 0 #8A5F0A, 0 9px 15px rgba(0,0,0,.5); }
+}
+
+/* ── Kamera an: die Konferenzanlage „Konfi“ ── vergilbtes Gehaeuse, gruene Anzeige, Praegeband. */
+html[data-welt="kam"] :is(#setup-screen, .screen[id$="setup-screen"]) {
+  --fg: #26271C; --fg-rgb: 38,39,28; --muted: #4B4C38; --gegen: #E9E6D2; --rand: 34px; --hoch: -132px; --fokus: #B8281A; --haken: #3E7A34; --lcd: linear-gradient(180deg, rgba(20,34,12,.24), transparent 9px), repeating-linear-gradient(0deg, rgba(20,34,12,.07) 0 1px, transparent 1px 3px), #A9BE92; --feld: var(--lcd); --feld-fg: #14200F; --feld-linie: 2px solid #55573F; --feld-rund: 4px; color-scheme: light; color: var(--fg);
+  --huelle: linear-gradient(180deg, rgba(255,255,255,.6), transparent 6px), linear-gradient(168deg, #DED8BF, #C4BC9D);
+  &::before { border-radius: 20px; background: var(--huelle); box-shadow: 0 26px 44px rgba(0,0,0,.55), inset 0 -8px 0 rgba(90,80,50,.3); }
+  & .wwds-sub { padding-top: 30px; font-weight: 600; }
+  & .label { display: inline-block; padding: 5px 9px 6px; margin-bottom: 8px; border-radius: 2px; background: linear-gradient(180deg, rgba(255,255,255,.2), transparent 22% 78%, rgba(0,0,0,.28)), #1E3A3E; color: #F4F6EE; font: 700 .9rem/1 var(--font-body); letter-spacing: .6px; box-shadow: 0 2px 3px rgba(0,0,0,.35); }
+  & :is(.team-card input, .team-card .tour-mode-select) { font: 400 1.7rem/1 'VT323', monospace !important; box-shadow: inset 0 2px 5px rgba(20,34,12,.4) !important; } & .team-card .tour-mode-select { font-size: 1.4rem !important; }
+  & .kam-hinweis { color: var(--fg); text-align: left; font: 500 1rem/1.4 var(--font-body); }
+  & .setup-lobby { --fg: #14200F; --fg-rgb: 20,32,15; --muted: #2A3A20; --gegen: #C4D6AF; --da: #2C5A26; padding: 26px 26px 24px; border-radius: 12px; background: var(--lcd); box-shadow: 0 0 0 12px #C9C2A4, 0 0 0 14px rgba(90,80,50,.45), inset 0 3px 12px rgba(20,34,12,.5), 0 26px 44px rgba(0,0,0,.5); margin: 12px; }
+  & .setup-lobby .panel-head { font: 400 2.3rem/1 'VT323', monospace; }
+  & .setup-lobby :is(.pr-row, .pr-empty, .pr-empty b, .roster-lineup) { font: 400 1.42rem/1.12 'VT323', monospace; }
+  & .setup-actions { border-radius: 16px; background: var(--huelle); box-shadow: 0 -8px 18px rgba(0,0,0,.28), 0 14px 24px rgba(0,0,0,.55), inset 0 -6px 0 rgba(90,80,50,.3); padding-bottom: 20px; }
+  & .setup-actions .btn { border-radius: 8px; } & .setup-actions .btn-secondary { border: 0; background: linear-gradient(180deg, #F3EFDD, #D8D1B6); color: #26271C; box-shadow: 0 3px 0 #97906F, 0 5px 8px rgba(0,0,0,.3); }
+  & .setup-actions .btn-primary { background: linear-gradient(180deg, #4F9A44, #2F6E2A); color: #fff; font: 400 1.35rem/1 var(--font-display); box-shadow: 0 5px 0 #1C471A, 0 9px 14px rgba(0,0,0,.4); }
+}
 
 /* ── Preis ist heiss: Regal, Kassenbon, Kassenband ── */
 html[data-welt="pih"] :is(#setup-screen, .screen[id$="setup-screen"]) {
@@ -11313,6 +11352,7 @@ html[data-welt="tp"] :is(#setup-screen, .screen[id$="setup-screen"]) {
 .wl[data-welt="wwm"] { --body: 'Josefin Sans', sans-serif; --disp: 'Bodoni Moda', serif; } .wl[data-welt="wwds"] { --body: 'Zilla Slab', serif; --disp: 'Zilla Slab', serif; }
 .wl[data-welt="ddf"] { --body: 'DM Sans', sans-serif; --disp: 'Caveat', cursive; } .wl[data-welt="pih"] { --body: 'Archivo', sans-serif; --disp: 'Archivo Black', sans-serif; }
 .wl[data-welt="tp"] { --body: 'Alegreya Sans', sans-serif; --disp: 'Abril Fatface', serif; } .wl[data-welt="jury"] { --body: 'Patrick Hand', cursive; --disp: 'Permanent Marker', cursive; }
+.wl[data-welt="kof"] { --body: 'Archivo', sans-serif; --disp: 'Oswald', sans-serif; } .wl[data-welt="kam"] { --body: 'Archivo', sans-serif; --disp: 'Archivo Black', sans-serif; }
 .wl[data-welt="idt"] { --body: 'IBM Plex Mono', monospace; --disp: 'Big Shoulders Stencil Display', sans-serif; }
 .wl :is(.wl-hinten, .wl-vorn) { position: absolute; inset: -3%; background-size: cover; background-position: center; }
 .wl .wl-hinten { animation: wlHinten 38s ease-in-out infinite alternate; } .wl .wl-vorn { inset: -5%; pointer-events: none; animation: wlVorn 38s ease-in-out infinite alternate; }
@@ -11367,6 +11407,30 @@ body:not(.welt-lobby-an) .wl * { animation-play-state: paused !important; }
   & .wl-av { width: 100%; height: calc(var(--e) * 19 * var(--g)); place-items: end center; background: repeating-linear-gradient(180deg, transparent 0 calc(var(--e) * 3), rgba(30,28,20,.28) calc(var(--e) * 3) calc(var(--e) * 3 + 1.5px)), #97A09A; } & .wl-av .idf { width: 100%; height: 100%; min-height: 0; display: block; }
   & .wl-name { flex: none; padding: calc(var(--e) * .9 * var(--g)) 0 calc(var(--e) * 1.2 * var(--g)); text-align: center; } & .wl-name b { font-size: calc(var(--e) * 3.7 * var(--g)); }
   & .wl-leer { background: var(--st-papier) center / 700px #F0EBDE; color: #26231B; box-shadow: 0 .4em .9em rgba(0,0,0,.5); font-size: calc(var(--e) * 3.8); }
+}
+
+/* Nicht mein Koffer: Wegweiser in Flughafengelb, Leute als Kofferanhaenger. */
+.wl[data-welt="kof"] {
+  & .wl-satz span { background: rgba(12,15,17,.86); color: #ECE7D8; padding: .45em .85em .5em; border-left: .3em solid #F2B632; }
+  & .wl-mit { background: #F2B632; color: #17191A; padding: calc(var(--e) * 2.6) calc(var(--e) * 2.8) calc(var(--e) * 2.4); border-radius: calc(var(--e) * .8); box-shadow: 0 0 0 calc(var(--e) * .5) #17191A, 0 calc(var(--e) * 2) calc(var(--e) * 4) rgba(0,0,0,.6); }
+  & .wl-qr { width: calc(var(--e) * 31); padding: calc(var(--e) * 1); background: #fff; } & .wl-adresse b { font: 700 calc(var(--e) * 5.4)/1.1 var(--disp); }
+  & .wl-p { padding: calc(var(--e) * 1.5 * var(--g)) calc(var(--e) * 2 * var(--g)) calc(var(--e) * 1.5 * var(--g)) calc(var(--e) * 4.4 * var(--g)); background: radial-gradient(circle at calc(var(--e) * 2.3 * var(--g)) 50%, #15191B 0 calc(var(--e) * .75 * var(--g)), #A9884E calc(var(--e) * .8 * var(--g)) calc(var(--e) * 1.15 * var(--g)), transparent calc(var(--e) * 1.2 * var(--g))), var(--st-papier) center / 620px, #EADBB6; background-blend-mode: normal, multiply, normal; color: #23190C; clip-path: polygon(calc(var(--e) * 2.4 * var(--g)) 0, 100% 0, 100% 100%, calc(var(--e) * 2.4 * var(--g)) 100%, 0 72%, 0 28%); rotate: var(--r, -1.2deg); }
+  & .wl-p:nth-child(even) { --r: 1deg; } & .wl-p:nth-child(3n) { --r: -.4deg; }
+  & .wl-av { border-radius: 50%; width: calc(var(--a) * .92); height: calc(var(--a) * .92); } & .wl-name b { font: 700 calc(var(--e) * 4 * var(--g))/1.15 var(--disp); letter-spacing: .02em; text-transform: uppercase; }
+  & .wl-leer { background: rgba(12,15,17,.88); color: #ECE7D8; border-left: .3em solid #F2B632; }
+}
+
+/* Kamera an: jeder sitzt schon als Kachel im Raster, der Name klebt als Praegeband darauf. */
+.wl[data-welt="kam"] { --band: linear-gradient(180deg, rgba(255,255,255,.22), transparent 20% 80%, rgba(0,0,0,.3)), #1E3A3E; --huelle: linear-gradient(180deg, rgba(255,255,255,.6), transparent 4px), linear-gradient(168deg, #DED8BF, #C0B898);
+  & .wl-satz span { background: linear-gradient(180deg, rgba(20,34,12,.25), transparent .5em), #A9BE92; color: #14200F; font: 400 calc(var(--e) * 5.2)/1.1 'VT323', monospace; padding: .3em .7em .35em; border-radius: calc(var(--e) * .8); box-shadow: 0 0 0 calc(var(--e) * .8) #C9C2A4, 0 calc(var(--e) * 1.6) calc(var(--e) * 3) rgba(0,0,0,.45); margin-top: calc(var(--e) * 1); }
+  & .wl-mit { background: var(--huelle); color: #26271C; padding: calc(var(--e) * 2.6) calc(var(--e) * 2.8); border-radius: calc(var(--e) * 2.4); box-shadow: 0 calc(var(--e) * 2) calc(var(--e) * 4) rgba(0,0,0,.5), inset 0 calc(var(--e) * -.8) 0 rgba(90,80,50,.3); }
+  & .wl-qr { width: calc(var(--e) * 31); padding: calc(var(--e) * 1); background: #fff; border-radius: calc(var(--e) * .6); }
+  & .wl-p { flex-direction: column; align-items: stretch; gap: 0; padding: calc(var(--e) * .8); background: var(--huelle); border-radius: calc(var(--e) * 1.2); box-shadow: 0 calc(var(--e) * 1) calc(var(--e) * 2.2) rgba(0,0,0,.45); }
+  & .wl-av { width: 100%; height: calc(var(--a) * 1.06); padding-bottom: calc(var(--a) * .2); border-radius: calc(var(--e) * .7); font-size: calc(var(--a) * .68); box-shadow: inset 0 0 calc(var(--e) * 3) rgba(0,0,0,.45); }
+  & .wl-name { position: relative; flex: none; margin: calc(var(--e) * -1.5 * var(--g)) auto 0; width: 96%; text-align: center; } & .wl-name b { display: inline-block; max-width: 100%; padding: .2em .55em .24em; border-radius: 2px; background: var(--band); color: #F4F6EE; font: 700 calc(var(--e) * 3.3 * var(--g))/1.1 var(--body); letter-spacing: .04em; box-shadow: 0 2px 4px rgba(0,0,0,.4); } & .wl-name small { color: #26271C; padding: .15em 0 0; }
+  & .wl-leute[data-n="8"] { --g: .9; } & .wl-leute[data-n="12"] { --g: .84; } & .wl-leute[data-n="12"] .wl-reihe { --sp: 6; } & .wl-leute[data-n="16"] { --g: .8; } & .wl-leute[data-n="16"] .wl-reihe { --sp: 8; --lx: calc(var(--e) * 1.4); }
+  & .wl-reihe { row-gap: calc(var(--e) * 1.4); }
+  & .wl-leer { background: #A9BE92; color: #14200F; font: 400 calc(var(--e) * 5.4)/1.12 'VT323', monospace; border-radius: calc(var(--e) * .8); box-shadow: 0 0 0 calc(var(--e) * .8) #C9C2A4; }
 }
 
 /* Preis ist heiss: Leute als Preisschilder an der Regalschiene, QR als Angebot. */
