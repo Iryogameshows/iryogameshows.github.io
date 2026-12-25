@@ -12,4 +12,12 @@
    koffer[0..9] = Kofferart, koffer[10] = schwarzer Einheitskoffer
      meter    Breite des Bilds in Metern; Anzeigebreite = meter * standlinie.meter * Breite des Hintergrunds
      mitte    x im Kofferbild, das auf die Standlinie gehoert; fuss = y der Unterkante im Kofferbild
-     anhaenger  freie Schreibflaeche: x/y MITTE, b/h Groesse, dreh in Grad im Uhrzeigersinn, dazu Schriftfarbe und Schrift */
+     anhaenger  freie Schreibflaeche: x/y MITTE, b/h Groesse, dreh in Grad im Uhrzeigersinn, dazu Schriftfarbe und Schrift
+   tafel.licht   Helligkeit der leeren Klappe im Hintergrund (0..255), je Klappe. Kachel angleichen: filter brightness(min(1.12, (licht / teile.zeichen.leer) ^ .45))
+   sprecher / licht in den Hintergruenden: wohin die freigestellten Teile gehoeren (sprecher = Rechteck, licht = Standlinie)
+   teile.zeichen   Kachelblatt der Klapptafel. Zeichen i steht in Spalte i % spalten, Zeile (farbe * 5 + stufe) * jeStufe + floor(i / spalten).
+                   Umklappen von A nach B: B 'ruhe' (obere Haelfte) + A 'ruhe' (untere Haelfte), darueber nacheinander A alt35, A alt68, B neu112, B neu145, dann B ruhe
+   teile.sprecher  trichter = Mitte der beiden Trichter (links, rechts), aufhaengung = Drehpunkt zum Wackeln
+   teile.licht     9 Kacheln nebeneinander: 0 = aus, 1..8 = eine Umdrehung; b/h je Kachel, meter wie bei Koffern
+   teile.vorhang   Lamellen, Rahmen und Gehaeuse, die auf spiel.webp VOR dem Koffer liegen; Rechteck x/y/b/h im Hintergrund.
+                   Bild k zeigen, solange die Koffermitte zwischen koffermitte[k] und [k+1] liegt; 0 = Ruhe, 11..14 = auspendeln, takt = s je Bild */
