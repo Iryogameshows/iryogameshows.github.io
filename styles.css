@@ -10565,3 +10565,138 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 @media (prefers-reduced-motion: reduce) {
   .idt-buehne, .idt-buehne *, .idt-buehne *::before, .idt-buehne *::after { animation: none !important; transition: none !important; }
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   NICHT MEIN KOFFER! - die Gepaeckhalle im Hauptfenster (js/kof.js)
+
+   Fotografierte Kulissen (vendor/koffer/halle) in 16:9, darauf an festen Stellen Klapptafel,
+   Koffer, Schirm. Die Halle sieht in jeder Design-Richtung gleich aus, wie der Keller der Jury.
+   Alles misst sich an der Buehne (cqw, die Hoehe ist immer 56,25cqw).
+
+   Aufmachen: die Zeiten stehen auch in KOF_AUF (js/kof.js) und am Beamer. 0,3 s Abdruecke, 3,4 s
+   Lichtkante, 5,4 s Stempel, 6,6 s Punkte. Jede Animation laeuft VON einem Anfang ZUM normalen
+   Zustand (Fuellung backwards), --ab zieht ab, was schon vergangen ist. */
+body:has(#kof-screen.active) { height: 100vh; }
+body:has(#kof-screen#kof-screen.active) .logo { margin: 4px 0 2px; }
+body:has(#kof-screen#kof-screen.active) .logo svg { width: auto; height: clamp(30px, 6.4vh, 74px); max-height: none; }
+#kof-screen#kof-screen.active { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; padding: 0 8px 8px; margin: 0; position: relative; display: grid; place-items: center; container-type: size; }
+.kof-buehne { --creme: #ECE7D8; --gelb: #F2B632; --rot: #B3261E; --gruen: #1F6B45; --tinte: #16181A; --schild: 'Archivo', 'Inter', sans-serif;
+  position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16 / 9; container-type: size; overflow: hidden; isolation: isolate; background: #0B0D10; color: var(--creme); font-family: var(--schild); font-weight: 600; }
+.kof-kulisse { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#kof-uhr { position: absolute; z-index: 6; right: calc(50% - min(50cqw, 88.888cqh) + 1.4vh); top: calc(50% - min(28.125cqw, 50cqh) + 1.4vh); padding: .04em .34em; background: #14171A; color: #F2B632; font: 700 clamp(22px, 5.4vh, 62px)/1.12 'Oswald', sans-serif; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 2px #2C3034, 0 4px 14px rgba(0,0,0,.5); }
+#kof-uhr:empty { display: none; } #kof-uhr.knapp { background: #B3261E; color: #fff; }
+
+/* ── Klapptafel ── */
+.kof-tafel { position: absolute; inset: 0; font-family: 'Oswald', 'Archivo', sans-serif; font-weight: 700; color: var(--creme); }
+.kof-zeile { position: absolute; left: 0; right: 0; height: 0; font-size: calc(var(--h) * .74); }
+.kof-zeile i { position: absolute; width: var(--b); height: var(--h); translate: -50% -50%; display: grid; place-content: center; font-style: normal; line-height: 1; background: linear-gradient(#232627 0 49.2%, #0A0B0C 49.2% 50.8%, #1C1F20 50.8%); text-shadow: 0 0 .5em rgba(255,240,205,.12); animation: kofKlapp .42s calc(var(--i) * 11ms + var(--ab)) cubic-bezier(.3,0,.2,1) backwards; }
+.kof-zeile i::after { content: ''; position: absolute; inset: 49.4% 0 auto; height: 1.4%; min-height: 1px; background: rgba(6,7,8,.72); }
+.kof-zeile.gold { color: var(--gelb); }
+.kof-tafel.still i { animation: none; }
+@keyframes kofKlapp { 0% { transform: scaleY(.04); filter: brightness(.4); } 30% { transform: scaleY(1); } 45% { transform: scaleY(.1); filter: brightness(.6); } }
+
+/* ── Koffer ── */
+.kof-koffer { position: absolute; }
+.kof-koffer img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .5cqw .5cqw rgba(0,0,0,.45)); }
+.kof-koffer > b { position: absolute; translate: -50% -50%; display: grid; place-items: center; white-space: nowrap; }
+.kof-koffer > b span { padding-top: .16em; }
+.kof-koffer > em { position: absolute; left: 50%; top: 100%; translate: -50% 1.1cqw; padding: .04em .5em; background: rgba(12,14,16,.8); color: var(--creme); font-style: normal; font-size: 1.65cqw; font-weight: 700; white-space: nowrap; } .kof-koffer.da > em { background: var(--gruen); color: #fff; }
+.kof-koffer.ohne { background: #4A3B2D; border-radius: 6px; } .kof-koffer.ohne b { inset: 0; translate: none; }
+.kof-koffer.kommt { animation: kofKommt .7s calc(.5s + var(--i) * .17s + var(--ab)) cubic-bezier(.2,.8,.3,1) backwards; }
+@keyframes kofKommt { from { translate: 112cqw 0; } }
+.kof-koffer.wartet img { filter: brightness(.42) saturate(.6); transition: filter .4s; } .kof-koffer.wartet > b { opacity: .75; }
+.kof-koffer.da img { filter: drop-shadow(0 .5cqw .5cqw rgba(0,0,0,.45)); } .kof-koffer.da > b { opacity: 1; }
+.kof-koffer.weg { opacity: .3; }
+.kof-koffer.rollt { animation: kofRollt 2.6s var(--ab) cubic-bezier(.2,.6,.25,1) backwards; }
+@keyframes kofRollt { from { translate: var(--weg) 0; } }
+.kof-koffer.drin { animation: kofDrin 1.5s var(--ab) cubic-bezier(.6,0,.8,.6) both; } .kof-koffer.raus { opacity: 0; }
+@keyframes kofDrin { from { translate: -25cqw 0; opacity: 1; } 78% { opacity: 1; } to { translate: 2cqw 0; opacity: 0; } }
+.kof-zaehler { position: absolute; left: 50%; bottom: 3.2cqw; translate: -50% 0; padding: .16em .9em; background: rgba(12,14,16,.86); font-size: 2.5cqw; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ── Der Schirm neben dem Tunnel ── */
+.kof-schirm { position: absolute; display: flex; flex-direction: column; background: #EDF3F2; overflow: hidden; }
+.kof-leiste { flex: none; height: 3.3cqw; padding: 0 1.2cqw; display: flex; justify-content: space-between; align-items: center; background: #21353A; color: #E6EEEA; font-size: 1.75cqw; font-weight: 700; white-space: nowrap; }
+.kof-leiste span:last-child { color: var(--gelb); }
+.kof-bild { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background: #6E97A8; }
+.kof-bild > img, .kof-echt, .kof-umriss { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.kof-bild > img[src=""], .kof-echt img[src=""] { visibility: hidden; }
+.kof-leer { position: absolute; inset: 0; background: radial-gradient(#F4F1E4, #BFD8DC 60%, #4F7F92); }
+.kof-echt { overflow: hidden; clip-path: polygon(0 0, 110% 0, 110% 100%, 0 100%); animation: kofAuf 1.7s calc(3.4s + var(--ab)) cubic-bezier(.5,0,.3,1) backwards; } .kof-echt img { width: 100%; height: 100%; object-fit: cover; } .kof-echt.fertig { animation: none; }
+@keyframes kofAuf { from { clip-path: polygon(0 0, 0 0, -9% 100%, 0 100%); } to { clip-path: polygon(0 0, 109% 0, 100% 100%, 0 100%); } }
+.kof-kante { position: absolute; top: -2%; bottom: -2%; left: 0; width: .5cqw; background: #fff; box-shadow: 0 0 1.4cqw .7cqw rgba(255,238,200,.75), 0 0 5cqw 2cqw rgba(255,232,190,.35); opacity: 0; rotate: 8.6deg; animation: kofKante 1.7s calc(3.4s + var(--ab)) cubic-bezier(.5,0,.3,1); }
+@keyframes kofKante { 0% { left: -6%; opacity: 1; } 96% { opacity: 1; } 100% { left: 104%; opacity: 0; } }
+.k-werauf .kof-kante, .k-wer .kof-kante { display: none; }
+.kof-umriss { overflow: visible; animation: kofDa .4s calc(5.4s + var(--ab)) backwards; pointer-events: none; }
+.kof-umriss polygon { fill: none; stroke: var(--rot); stroke-width: .55cqw; stroke-linejoin: round; vector-effect: non-scaling-stroke; paint-order: stroke; filter: drop-shadow(0 0 .25cqw #fff); }
+.kof-umriss.fremd polygon { stroke: var(--gelb); }
+.k-wer .kof-umriss, .k-werauf .kof-umriss { animation: none; } .k-schau .kof-umriss { animation-delay: calc(2.6s + var(--ab)); } .k-schau .kof-echt, .k-schau .kof-kante { animation-delay: calc(1.2s + var(--ab)); }
+@keyframes kofDa { from { opacity: 0; } }
+/* Abdruecke: der Finger drueckt sich ein, der Name klebt daneben */
+.kof-finger { position: absolute; width: 0; height: 0; z-index: 2; animation: kofDruck .3s calc(.3s + var(--i) * .28s + var(--ab)) cubic-bezier(.2,1.6,.4,1) backwards; }
+.kof-finger svg { position: absolute; width: 4.2cqw; translate: -50% -50%; rotate: calc(var(--i) * 23deg - 30deg); filter: drop-shadow(0 0 .22cqw rgba(255,255,255,.95)) drop-shadow(0 0 .1cqw #fff); }
+.kof-finger b { position: absolute; translate: -50% 0; padding: .06em .45em; background: #F6F3E9; color: var(--tinte); font-size: 1.55cqw; font-weight: 700; white-space: nowrap; box-shadow: 0 .15cqw .4cqw rgba(0,0,0,.4); }
+@keyframes kofDruck { from { scale: 1.9; opacity: 0; } }
+
+/* ── Zettel unter dem Schirm: die Zollerklaerung, spaeter das Urteil ── */
+.kof-zettel { position: absolute; left: 2.3cqw; bottom: 1.6cqw; width: 95.4cqw; height: 9.4cqw; padding: .7cqw 2cqw .8cqw; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(94deg, #E7DFC6, #F1EBD8 40%, #E4DBC1); color: var(--tinte); box-shadow: 0 .4cqw 1.6cqw rgba(0,0,0,.6); }
+.kof-zettel::before { content: ''; position: absolute; inset: .5cqw; border: .12cqw solid rgba(179,38,30,.5); pointer-events: none; }
+.kof-zettel span { font-size: 1.7cqw; font-weight: 600; color: #6A2A20; }
+.kof-zettel q { font: 700 4.3cqw/1.06 'Caveat', cursive; color: #1C2A58; quotes: '„' '“'; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .kof-zettel.lang q { font-size: 3.5cqw; }
+.kof-zettel .frage { font: 800 4.2cqw/1.1 var(--schild); color: var(--tinte); quotes: none; }
+.k-rollt .kof-zettel { animation: kofZettel .5s 1.5s cubic-bezier(.2,.9,.3,1.1) backwards; animation-delay: calc(1.5s + var(--ab)); }
+@keyframes kofZettel { from { translate: 0 12cqw; } }
+.kof-urteil { display: flex; align-items: baseline; gap: 1.6cqw; white-space: nowrap; }
+.kof-urteil strong { font-size: 3.3cqw; font-weight: 800; line-height: 1.15; } .kof-urteil .boese { color: var(--rot); } .kof-urteil .brav { color: var(--gruen); }
+.kof-urteil em { font-style: normal; font-size: 1.9cqw; }
+.k-auf .kof-urteil { animation: kofDa .3s calc(5.4s + var(--ab)) backwards; }
+.kof-plus { display: flex; flex-wrap: wrap; gap: .5cqw .9cqw; margin-top: .4cqw; }
+.kof-plus b { padding: .02em .5em; background: var(--gruen); color: #fff; font-size: 1.95cqw; font-weight: 700; font-variant-numeric: tabular-nums; } .kof-plus .minus { background: #5B5348; }
+.k-auf .kof-plus { animation: kofDa .3s calc(6.6s + var(--ab)) backwards; }
+.kof-rechts { position: absolute; left: 66.6cqw; right: 1.6cqw; top: 13cqw; display: flex; flex-direction: column; align-items: flex-start; gap: .7cqw; font-size: 2cqw; }
+.kof-ruf { padding: .1em .5em; background: var(--gelb); color: var(--tinte); font-size: 2.7cqw; font-weight: 800; line-height: 1.15; }
+#kof-getippt { padding: .14em .6em; background: rgba(12,14,16,.86); font-style: normal; font-size: 2cqw; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kof-durch { display: flex; flex-wrap: wrap; gap: .5cqw; animation: kofDa .4s calc(.3s + var(--ab)) backwards; } .kof-durch span { width: 100%; font-weight: 700; } .kof-durch b { padding: .04em .5em; background: #F6F3E9; color: var(--tinte); font-size: 1.8cqw; }
+
+/* ── Finale: die Schirme an der Gepaeckausgabe ── */
+.kof-mini { position: absolute; overflow: hidden; background: #BFD8DC; }
+.kof-mini > div { position: absolute; inset: 0; } .kof-mini img { width: 100%; height: 100%; object-fit: fill; display: block; } .kof-mini img[src=""] { visibility: hidden; }
+.kof-mini .kof-umriss polygon { stroke-width: .3cqw; } .kof-mini .kof-umriss { animation-delay: calc(1.6s + var(--ab)); } .k-letzte .kof-mini .kof-umriss { animation-delay: calc(3s + var(--ab)); }
+.kof-unter { position: absolute; translate: -50% .2cqw; display: grid; justify-items: center; width: 19cqw; z-index: 2; } .kof-unter .viele { font-size: 1.15cqw; }
+.kof-unter b { padding: .04em .5em; background: rgba(12,14,16,.86); font-size: 1.55cqw; font-weight: 700; white-space: nowrap; } .kof-unter .greift { background: var(--gelb); color: var(--tinte); } .kof-unter .nummer { background: var(--gelb); color: var(--tinte); font: 700 2.4cqw/1.15 'Oswald', sans-serif; } .kof-unter .niemand { opacity: .65; }
+.k-griffauf .kof-unter { animation: kofDa .4s calc(1s + var(--ab)) backwards; }
+/* Der Streifen unten ist schmal, damit die Namen unter der unteren Kofferreihe frei bleiben. */
+.kof-pult { position: absolute; left: 0; right: 0; bottom: 0; height: 5.7cqw; padding: 0 1.6cqw; display: flex; align-items: center; justify-content: center; gap: 1.3cqw; background: #101316; border-top: .25cqw solid var(--gelb); z-index: 3; } .s-debatte, .s-griff { padding-right: 11cqw; }
+.kof-pult p { flex: none; font-size: 1.85cqw; line-height: 1.2; font-weight: 700; } .kof-pult p.gross { display: flex; align-items: center; gap: 2cqw; font-size: 2.9cqw; font-weight: 800; }
+.kof-schild { padding: .35cqw 1.3cqw .4cqw; background: var(--gelb); color: var(--tinte); display: flex; align-items: baseline; gap: 1cqw; font-size: 2.15cqw; line-height: 1.15; white-space: nowrap; font-stretch: 84%; } .kof-schild b { font-weight: 800; } .kof-schild span { font-size: 1.6cqw; } .s-letzte .kof-schild, .s-schredder .gewaehlt { font-size: 2.9cqw; }
+#kof-screen:has(.kof-pult) #kof-uhr { top: auto; bottom: calc(50% - min(28.125cqw, 50cqh) + .8vh); font-size: clamp(20px, 4.6vh, 52px); }
+.kof-schild.gewaehlt { background: var(--rot); color: #fff; } .kof-schild.verloren { background: #33383C; color: #B8BDBE; }
+.kof-pult #kof-getippt { display: block; padding: 0; background: none; color: var(--gelb); font-size: 1.6cqw; }
+
+/* ── Punkte, Ehrung, Beweisfotos ── */
+.kof-titel { position: absolute; left: 10cqw; right: 10cqw; top: 6.4cqw; text-align: center; font: 700 5cqw/1.15 'Oswald', sans-serif; color: var(--gelb); text-shadow: 0 .2cqw .8cqw #000; } .kof-titel small { display: block; font: 600 1.7cqw/1.3 var(--schild); color: var(--creme); }
+.kof-liste { position: absolute; left: 22cqw; right: 22cqw; top: 14.6cqw; bottom: 3.4cqw; display: grid; grid-template-rows: repeat(var(--z), minmax(0, 7.2cqw)); gap: .5cqw 1.4cqw; align-content: center; } .kof-liste.zwei { left: 9cqw; right: 9cqw; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.kof-liste > div { display: grid; grid-template-columns: 1.3em 5cqw minmax(0, 1fr) auto minmax(2.2em, auto); align-items: center; gap: 1cqw; padding: 0 1.4cqw 0 .8cqw; background: linear-gradient(#25282A 0 49.4%, #0A0B0C 49.4% 50.6%, #1D2022 50.6%); font: 700 3.1cqw/1 'Oswald', sans-serif; animation: kofKlapp .45s calc(.2s + var(--i) * .12s + var(--ab)) backwards; min-height: 0; }
+.kof-liste i { font-style: normal; color: var(--gelb); text-align: right; } .kof-liste img { height: 5.8cqw; max-width: 5cqw; object-fit: contain; justify-self: center; } .kof-liste b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; padding-block: .1em; } .kof-liste em { font-style: normal; font-size: .72em; color: #8FD3A6; } .kof-liste strong { text-align: right; font-variant-numeric: tabular-nums; }
+.kof-spaet { animation: kofDa .4s calc(var(--t) + var(--ab)) backwards; }
+.kof-koffer.podest { animation: kofPodest .55s calc(var(--t) + var(--ab)) cubic-bezier(.3,1.3,.5,1) backwards; } @keyframes kofPodest { from { translate: 0 -46cqw; } }
+.kof-koffer.daneben img { filter: brightness(.6) drop-shadow(0 .4cqw .5cqw rgba(0,0,0,.5)); }
+.kof-podpunkte { position: absolute; translate: -50% 0; padding: .02em .5em; background: rgba(12,14,16,.86); color: var(--gelb); font: 700 2.4cqw/1.2 'Oswald', sans-serif; animation: kofDa .3s calc(var(--t) + .4s + var(--ab)) backwards; }
+.kof-akte { position: absolute; left: 63.6cqw; right: 1.8cqw; top: 9cqw; padding: 2.4cqw 2.2cqw; background: linear-gradient(100deg, #E7DFC6, #F1EBD8 45%, #E4DBC1); color: var(--tinte); rotate: 1.2deg; box-shadow: 0 .6cqw 2cqw rgba(0,0,0,.6); animation: kofAkte .5s calc(.2s + var(--ab)) cubic-bezier(.2,.9,.3,1) backwards; }
+@keyframes kofAkte { from { translate: 38cqw 0; rotate: 7deg; } }
+.kof-akte h3 { font-size: 2.2cqw; font-weight: 800; color: var(--rot); line-height: 1.15; } .kof-akte p { margin: 1.2cqw 0; font-size: 3.4cqw; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; hyphens: auto; } .kof-akte p.l { font-size: 2.6cqw; } .kof-akte small { font-size: 1.75cqw; font-weight: 600; line-height: 1.3; display: block; }
+
+/* ── Einrichtung, Editor, Anleitung ── */
+.kof-wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .kof-wahl .team-card { min-width: 0; } .kof-wahl .label { letter-spacing: .08em; }
+.kof-anzahl { margin: 10px 0; text-align: center; font-weight: 700; color: var(--fg); }
+.kof-zeiten { text-align: center; color: var(--fg); } .kof-zeiten summary { cursor: pointer; padding: 9px; font-weight: 600; font-size: .92rem; } .kof-zeiten > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .kof-zeiten label { display: grid; gap: 4px; font-size: .82rem; font-weight: 600; } .kof-zeiten p { margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
+.kof-zeiten input { width: 100%; padding: 9px 4px; border-radius: 6px; border: 1px solid rgba(var(--fg-rgb),.22); background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-size: 1rem; text-align: center; }
+.kof-regel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(var(--fg-rgb),.12); } .kof-regel.aus > input { opacity: .5; } .kof-an input { width: 22px; height: 22px; margin: 5px; accent-color: var(--gold); }
+.kof-regel > input { flex: 1 1 200px; min-width: 0; margin: 0; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(var(--fg-rgb),.14); background: rgba(0,0,0,.25); color: var(--fg); font: inherit; font-weight: 600; } .kof-regel .btn { min-height: 34px; } .kof-regel .warnt { border-color: #E0685C; }
+.kof-dingwahl { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; padding: 6px 0 10px; }
+.kof-dingwahl button { display: grid; grid-template-rows: 58px auto; justify-items: center; align-items: center; gap: 3px; padding: 6px 3px; border: 2px solid transparent; border-radius: 4px; background: #B9AF98; color: #17130E; font: 600 .78rem/1.15 inherit; font-family: inherit; cursor: pointer; opacity: .62; } .kof-dingwahl button.an { opacity: 1; border-color: #B3261E; background: #DDD3BA; } .kof-dingwahl img { max-width: 80px; max-height: 58px; }
+.kof-sprueche { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 12px; }
+.kof-tut-bild { position: relative; width: min(520px, 74vw); margin: 0 auto 14px; container-type: inline-size; } .kof-tut-bild > img { width: 100%; display: block; aspect-ratio: 117 / 82; } .kof-tut-bild > img[src=""] { visibility: hidden; } .kof-tut-bild .kof-finger svg { width: 60px; } .kof-tut-bild .kof-finger { animation: none; }
+@media (max-width: 560px) { .kof-wahl { grid-template-columns: 1fr; } .kof-zeiten > div { grid-template-columns: repeat(2, 1fr); } }
+@media (prefers-reduced-motion: reduce) {
+  .kof-buehne, .kof-buehne *, .kof-buehne *::before, .kof-buehne *::after { animation: none !important; transition: none !important; }
+}

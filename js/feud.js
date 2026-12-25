@@ -913,7 +913,7 @@ let boardMirrorScheduled = false;
 const BOARD_PUBLIC_SCREENS = [
   'game-screen', 'finale-screen', 'result-screen',
   'jeopardy-screen', 'wwm-screen', 'wwds-screen',
-  'ddf-screen', 'pih-screen', 'tp-screen', 'jury-screen', 'idt-screen',
+  'ddf-screen', 'pih-screen', 'tp-screen', 'jury-screen', 'idt-screen', 'kof-screen',
   // Die Schaufensterfassung des Turniers - nur Tabelle und Spielplan.
   // Der Turnier-Screen selbst (mit Spielplan-Editor, Ergebnis-Eingabe und
   // Spieldaten-Depot) bleibt beim Host.
@@ -1326,6 +1326,7 @@ function updateGamemaster() {
   if (tpState.active) return updateGamemasterTp();
   if (juryState.active) return updateGamemasterJury();
   if (idtState.active) return updateGamemasterIdt();
+  if (kofState.active) return updateGamemasterKof();
   /* DDF und PIH enden auf ihrem eigenen Screen und schalten dabei active
      aus. Ohne diese Zeilen fand das GM-Fenster danach nicht mehr zu ihnen
      und blieb auf "Weiter ->" stehen - der Knopf rief das Spielende ein
@@ -1335,6 +1336,7 @@ function updateGamemaster() {
   if (screenActive('tp-screen')) return updateGamemasterTp();
   if (screenActive('jury-screen')) return updateGamemasterJury();
   if (screenActive('idt-screen')) return updateGamemasterIdt();
+  if (screenActive('kof-screen')) return updateGamemasterKof();
   if (feudTieChoice && !gmActiveOverlay()) return updateGamemasterFeudTie();
   if (finaleState.active) return updateGamemasterFinale();
   if (screenActive('tournament-screen')) return updateGamemasterTournament();
@@ -2073,7 +2075,7 @@ function toggleGMBar() {
   const wwmActive = screenActive('wwm-screen');
   const wwdsActive = screenActive('wwds-screen');
   const resultActive = screenActive('result-screen');
-  const idtActive = screenActive('idt-screen');
+  const idtActive = screenActive('idt-screen') || screenActive('kof-screen');
   // Während eines Tutorials ist kein Screen aktiv - die Leiste soll sich aber
   // öffnen lassen, weil dort jetzt der Überspringen-Knopf sitzt.
   if (!gameActive && !finaleActive && !jeopardyActive && !wwmActive && !wwdsActive && !resultActive && !idtActive && !activeTutorialSkip) return;
@@ -2111,6 +2113,11 @@ function updateGMBar() {
   // Auch am Spielende: dort ist active schon aus, die Knoepfe braucht es trotzdem.
   if (idtState.active || screenActive('idt-screen')) {
     bar.innerHTML = `<span class="gm-label">Identitäter</span>` + idtGmControlsHtml('');
+    return;
+  }
+
+  if (kofState.active || screenActive('kof-screen')) {
+    bar.innerHTML = `<span class="gm-label">Koffer</span>` + kofGmControlsHtml('');
     return;
   }
 
@@ -2241,7 +2248,7 @@ function handleLogoClick() {
   const finaleActive = screenActive('finale-screen');
   const jeopardyActive = screenActive('jeopardy-screen');
   const wwmActive = screenActive('wwm-screen');
-  const idtActive = screenActive('idt-screen');
+  const idtActive = screenActive('idt-screen') || screenActive('kof-screen');
   if (gameActive || finaleActive || jeopardyActive || wwmActive || idtActive) toggleGMBar();
 }
 
