@@ -1,0 +1,8 @@
+/* Prueft das fertige Material: alle Dateien da, Umrisse hoechstens 24 Ecken, ohne Ueberschneidung, kleine Dateien unter 40 KB.
+     node tools/koffer/dinge/pruefdaten.cjs */
+globalThis.window = globalThis; const fs = require('fs'), R = require('path').resolve(__dirname, '../../..'); require(R + '/vendor/koffer/dinge.js'); const K = KOFFER_DINGE; let f = 0;
+const kr = L => { const k = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]), n = L.length; for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) { if (!i && j === n - 1) continue; const [p, q, r, s] = [L[i], L[(i + 1) % n], L[j], L[(j + 1) % n]]; if (k(p, q, r) * k(p, q, s) < 0 && k(r, s, p) * k(r, s, q) < 0) return 1; } return 0; };
+for (const [n, d] of Object.entries(K.dinge)) { for (const x of [n + '-d', n + '-f', n + '-l', 'klein/' + n + '-d', 'klein/' + n + '-f']) if (!fs.existsSync(R + '/vendor/koffer/' + x + '.webp')) { f++; console.log('fehlt', x); } if (d.umriss.length > 24 || d.umriss.length < 3 || kr(d.umriss) || d.umriss.flat().some(v => Math.abs(v) > .51)) { f++; console.log('Umriss', n); } }
+for (const x of fs.readdirSync(R + '/vendor/koffer/klein')) if (fs.statSync(R + '/vendor/koffer/klein/' + x).size > 40960) { f++; console.log('zu gross', x); }
+const z = {}; Object.values(K.dinge).forEach(d => d.merkmale.forEach(m => z[m] = (z[m] || 0) + 1)); console.log(Object.keys(K.dinge).length, 'Dinge,', f, 'Fehler'); console.log(JSON.stringify(z)); console.log('ohne Merkmal:', Object.entries(K.dinge).filter(([, d]) => !d.merkmale.length).map(x => x[0]).join()); console.log('groesstes:', Object.entries(K.dinge).map(([n, d]) => [n, d.b, d.h]).sort((a, b) => b[1] - a[1]).slice(0, 3).join(' | '));
+process.exitCode = f ? 1 : 0;
