@@ -45,7 +45,7 @@ export const CSS = `
 #idt3d .i-ut{text-wrap:balance;line-height:1}
 #idt3d .i-ut span{padding:calc(var(--e)*.55) calc(var(--e)*1.6) calc(var(--e)*.75);background:rgba(10,8,6,.84);font-size:calc(var(--e)*4.7);line-height:1.42;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #idt3d .i-ut.tafel span{background:#eddcae;color:#1a120b;font-size:calc(var(--e)*5.2)}
-#idt3d .i-fehler{color:#a01c0e;text-decoration:underline wavy;text-decoration-thickness:.05em;text-underline-offset:.12em}
+#idt3d .i-fehler{color:#a01c0e;border-bottom:.07em solid transparent}#idt3d .i-fehler.voll{border-bottom-color:#a01c0e}
 #idt3d .i-karte{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 #idt3d .i-karte b{color:#8d1408;line-height:1.15;white-space:nowrap}
 #idt3d .i-karte span{display:block;width:100%;line-height:1.13;overflow-wrap:anywhere;text-wrap:pretty}
