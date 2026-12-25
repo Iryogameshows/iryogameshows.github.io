@@ -13,20 +13,24 @@
    - Weichgezeichnet wird das ganze Kachelbild auf einmal (filter: blur), nicht jedes Ding.
    ════════════════════════════════════════════════════════════════════════ */
 
+/** Volle Adresse: der Spiegel haengt das Markup ins Fenster unter mainscreen/, dort zeigte ein relativer Pfad ins Leere. */
+const KAM_WURZEL = new URL('../', (document.currentScript instanceof HTMLScriptElement && document.currentScript.src) || location.href).href;
+/** @param {'ding'|'zimmer'|'aermel'} art @param {string} id */
+function kamBild(art, id){ const p = kamBildpfad(art, id); return p && KAM_WURZEL + p; }
 /** @param {string} id @param {string} zimmer @param {number} platz @param {string} [stil] */
 function kamDingHtml(id, zimmer, platz, stil){
-  const o = kamStandort(zimmer, platz), g = kamMass(id), d = kamDing(id), b = kamBildpfad('ding', id);
+  const o = kamStandort(zimmer, platz), g = kamMass(id), d = kamDing(id), b = kamBild('ding', id);
   return `<i class="kam-ding${b ? '' : ' ohne'}" style="--x:${o.x};--y:${o.y};--b:${(g.b * o.m).toFixed(3)};--h:${(g.h * o.m).toFixed(3)};z-index:${10 + Math.round(o.y * 50)};--f:${KAM_SORTEN[d.sorte].farbe};--fd:${KAM_SORTEN[d.sorte].dunkel};${stil || ''}">${b ? `<img src="${b}" alt="">` : `<b>${escapeHtml(d.name)}</b>`}</i>`;
 }
 /** Ein Zimmer mit allem, was drinsteht. @param {string} zimmer @param {{platz:number,id:string,nr?:number}[]} dinge */
 function kamZimmerHtml(zimmer, dinge){
-  const z = KAM_ZIMMER[zimmer] || KAM_ZIMMER.arbeitszimmer, b = kamBildpfad('zimmer', zimmer);
+  const z = KAM_ZIMMER[zimmer] || KAM_ZIMMER.arbeitszimmer, b = kamBild('zimmer', zimmer);
   return `<div class="kam-zimmer${b ? '' : ' ohne'}" style="--wand:${z.wand};--boden:${z.boden};${b ? `background-image:url('${b}')` : ''}">${b ? '' : `<em>${escapeHtml(z.name)}</em>`}${dinge.map(d => kamDingHtml(d.id, zimmer, d.platz)).join('')}</div>`;
 }
 /** Arm im Aermel, zeigt in eine Richtung. wo: 'raus' (eigene Kachel) oder 'rein' (fremde), t: wie weit er kommt.
  *  @param {string} aermel @param {string} richtung @param {string} klasse @param {number} hoehe @param {number} weit */
 function kamArmHtml(aermel, richtung, klasse, hoehe, weit){
-  const a = KAM_AERMEL[aermel] || KAM_AERMEL.pullover, b = kamBildpfad('aermel', aermel + (klasse.includes('greift') ? '-greifen' : klasse.includes('haelt') ? '-zuhalten' : '-schieben'));
+  const a = KAM_AERMEL[aermel] || KAM_AERMEL.pullover, b = kamBild('aermel', aermel + (klasse.includes('greift') ? '-greifen' : klasse.includes('haelt') ? '-zuhalten' : '-schieben'));
   return `<i class="kam-arm ${richtung} ${klasse}" style="--q:${hoehe.toFixed(2)};--weit:${weit.toFixed(2)};--f:${a.farbe};--fd:${a.rand}">${b ? `<img src="${b}" alt="">` : '<s></s><u></u>'}</i>`;
 }
 /** Laenge und Querlage: wagrecht zaehlt x, senkrecht y. @param {string} richtung @param {{x:number,y:number}} o */
