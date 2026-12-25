@@ -32,9 +32,9 @@ const KAMERA_DINGE = {
   katzenklo: {b: 0.402, h: 0.22, fuss: 0.967},
   heu: {b: 0.569, h: 0.32, fuss: 0.967},
   waesche: {b: 0.622, h: 0.34, fuss: 0.967},
-  luftmatratze: {b: 0.702, h: 0.24, fuss: 0.951},
+  luftmatratze: {b: 0.617, h: 0.24, fuss: 0.957},
   gartenzwerge: {b: 0.472, h: 0.33, fuss: 0.967},
   schaufensterpuppe: {b: 0.22, h: 0.64, fuss: 0.967},
-  ziege: {b: 0.594, h: 0.48, fuss: 0.967},
+  ziege: {b: 0.594, h: 0.48, fuss: 0.967, kauen: ["vendor/kamera/ziege-kau1.webp", "vendor/kamera/ziege-kau2.webp"]},
 };
 const KAMERA_AERMEL = {b: 512, h: 304, hand: {schieben: [0.8, 0.4], greifen: [0.84, 0.62], zuhalten: [0.85, 0.55]}};
