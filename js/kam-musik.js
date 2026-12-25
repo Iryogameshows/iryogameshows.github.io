@@ -1,12 +1,14 @@
 // @ts-check
 /* ═══ KAMERA AN!: MUSIK ═════════════════════════════════════════════════════
-   Warteschleife: laeuft vom Film bis zum Endstand und macht Platz, wenn der Chef spricht. Echte Aufnahmen, keine
-   gerechneten Klaenge, keine Pauken (Davids Geschmack). Im Hauptfenster, dort hat der Host geklickt.
+   Laeuft vom Film bis zum Endstand und macht Platz, wenn der Chef spricht. Echte Aufnahmen, keine gerechneten
+   Klaenge, keine Pauken (Davids Geschmack). Drei Stuecke von Kevin MacLeod (incompetech.com), CC BY 4.0: sein Name
+   steht auf dem Beamer beim Endstand (mainscreen/kam-buehne.js) und muss dort bleiben. Im Hauptfenster, dort hat der Host geklickt.
    Aufbau wie js/jury-musik.js: <audio> statt Web Audio, das darf auch bei file:// laden. */
 const KAM_MUSIK = (() => {
-  const STUECKE = ['vendor/musik/jury-cafe.mp3'];
+  /** warten: Film und Lobby, spiel: die Runden, feier: ab der Befoerderung */
+  const STUECKE = { warten: 'vendor/musik/kam-warten.mp3', spiel: 'vendor/musik/kam-spiel.mp3', feier: 'vendor/musik/kam-feier.mp3' };
   const LAUT = .5;
-  let an = storeGet('kamMusik') !== 'aus', pegel = 0, uhr = 0, nr = 0, wartet = false;
+  let an = storeGet('kamMusik') !== 'aus', pegel = 0, uhr = 0, art = '', wartet = false;
   /** @type {HTMLAudioElement|null} */ let stueck = null;
   function still(){ if (stueck) stueck.pause(); stueck = null; pegel = 0; clearInterval(uhr); uhr = 0; }
   /** Wie laut gerade? 0 = gar nicht. */
@@ -19,13 +21,15 @@ const KAM_MUSIK = (() => {
     if (['wusch', 'an'].includes(s.schritt)) return .5;             // hier knallen Tueren
     return s.schritt === 'zug' && s.bis && s.bis - Date.now() < 3500 ? .55 : .9;
   }
+  /** @returns {'warten'|'spiel'|'feier'} */
+  const welches = () => ['intro', 'film'].includes(kamState.phase) ? 'warten' : ['ehrung', 'schau', 'done'].includes(kamState.phase) ? 'feier' : 'spiel';
   function schritt(){
-    const z = ziel();
+    const neu = welches(), wechsel = !!stueck && art !== neu, z = wechsel ? 0 : ziel();
     pegel += Math.max(-.09, Math.min(.05, z - pegel));
-    if (!z && pegel < .01) { still(); return; }
+    if (!z && pegel < .01) { if (!wechsel) { still(); return; } if (stueck) stueck.pause(); stueck = null; pegel = 0; }
     if (wartet) return;
     if (!stueck || stueck.ended || stueck.error) {
-      const a = stueck = new Audio(STUECKE[nr++ % STUECKE.length]);
+      const a = stueck = new Audio(STUECKE[art = neu]);
       a.volume = 0;
       a.play().catch(e => {
         // Nach einem Neuladen ohne Klick sperrt der Browser den Ton: beim naechsten Klick noch einmal.

@@ -12,6 +12,17 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-25 — „Kamera an!“: Bühne als durchgehendes 3D-Bild (ZWISCHENSTAND, NUR LOKAL, Richtung noch nicht bestätigt)
+
+**David** zu Testlauf 2: „die ganzen Animationen, giga billig … dazu gefallen mir die Grafiken nicht so, und die Ziege ist katastrophal“. Zum Puppenhaus danach: „ne nicht so“, „schon mit Kamera“.
+
+- **Gemacht:** `tools/puppenhaus/` (gebaut mit `baue.mjs` nach `vendor/puppenhaus.js`): Zimmer, 24 Dinge und Ziege neu gehäkelt, alles in einem Raum mit einer Kamera, Regie für alle Phasen und den Film in `regie.mjs`. `mainscreen/kam-buehne.js` neu: nur noch Tücher mit Schrift, Bommel, Töne. Nach Davids Einwand statt Haus mit Dach ein Videocall: je Zimmer ein Bildschirm mit Webcam (Lämpchen rot = unscharf, grün = an) und Knopfleiste. Umschaltbar über `KAM_CALL = 0`.
+- **Musik:** drei Stücke von Kevin MacLeod (CC BY 4.0) über `tools/klang/baue.mjs --kam`, je nach Phase; der Name steht beim Endstand am Beamer und muss dort bleiben.
+- **Warum so:** Arme gehen vor den Rahmen herum, Dinge durch die Wand: so sieht man, wer greift, aber nicht, was. „Unscharf“ ist grober Strick (`strickZug`).
+- **Geprüft:** `kambuehne.js` szenen, film und spieler (4, 6, 10) ohne Befund, noch mit Dach; im Videocall-Look nur wusch und an. `check.js` und `check.js --types` sauber.
+- **Offen:** **Bildzeit bei zehn Zimmern 19 bis 41 ms, erlaubt sind 16.** `verrat`: ein Ding bewegt sich beim Umsprung. `gong`-Reihenfolge im Videocall, `kaputt`, `host`, `dauer`, `mainscreen/kam.js` (lädt noch die alten Teile) und Handybilder fehlen.
+- **Fallstricke:** `const y0` steht außerhalb des Dach-Blocks, der Videocall braucht es auch. Namen liegen auf Ebene 3, sonst schneidet die Maske ein Rechteck in den Strick.
+
 ## 2026-12-25 — „Kamera an!“ in Puppengrafik, neue Animationen, Musik (NUR LOKAL, nicht gepusht)
 
 **David** zum ersten Testlauf: „das hat nicht die Puppen Grafik, Animationen waren billig, die einblendung3n waren billig, keine  Musik usw usw. Bring das auf ein Jackbox Standard“.

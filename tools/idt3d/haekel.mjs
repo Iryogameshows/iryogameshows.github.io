@@ -308,4 +308,4 @@ const HAAR = {
   },
 };
 /** Handwerkszeug für Sonderanfertigungen (david.mjs): haarBau, gesichtBau und leibBau hängen an der Figur selbst. */
-export const BAU = { HAAR, PILOT, wolle, garn, glatt, mal, hexl, kappe, haarG, um, zufall };
+export const BAU = { HAAR, PILOT, Korb, wolle, garn, glatt, mal, hexl, kappe, haarG, um, zufall };

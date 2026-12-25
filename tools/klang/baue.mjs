@@ -3,9 +3,11 @@
      vendor/musik/<intro>.mp3 Musik der Film-Intros (INTRO_MUSIK in js/intro.js)
 
      vendor/musik/jury-*.mp3  Hintergrundmusik der Jury (js/jury-musik.js)
+     vendor/musik/kam-*.mp3   Musik von „Kamera an!" (js/kam-musik.js), Kevin MacLeod, CC BY 4.0: der Name muss genannt bleiben
 
      node tools/klang/baue.mjs [Ordner]   (Ordner fuer die Originale, Vorgabe tools/klang/quelle)
      node tools/klang/baue.mjs --jury     nur die Musik der Jury
+     node tools/klang/baue.mjs --kam      nur die Musik von „Kamera an!"
 
    Fehlende Originale werden geholt. Braucht ffmpeg. David hat alles nach Gehoer
    ausgesucht.
@@ -21,8 +23,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HIER = dirname(fileURLToPath(import.meta.url)), VENDOR = join(HIER, '../../vendor');
-const NUR_JURY = process.argv.includes('--jury'), QUELLE = process.argv.slice(2).find(a => !a.startsWith('--')) || join(HIER, 'quelle');
-const NETZ = { fsd: 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/', mus: 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/', ia: 'https://archive.org/download/' };
+const NUR_JURY = process.argv.includes('--jury'), NUR_KAM = process.argv.includes('--kam'), QUELLE = process.argv.slice(2).find(a => !a.startsWith('--')) || join(HIER, 'quelle');
+const NETZ = { fsd: 'https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/', mus: 'https://huggingface.co/datasets/SoundSafari/Public-Domain-Music/resolve/main/', ia: 'https://archive.org/download/', inc: 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/' };
 const FSD = (n, teil = 'dev') => ['fsd', `${teil}/${n}.wav`], MUS = t => ['mus', t + '.mp3'];
 /** Klaenge, die bis 8e7b05e im Browser gerechnet wurden (SFX, INTRO_TON), einmal aufgenommen. */
 const EIGEN = n => ['eigen', n + '.flac'];
@@ -93,6 +95,17 @@ async function jury(){
   const l = lufsVon([...k, '-filter_complex', f + ',ebur128']);
   ffmpeg(['-y', ...k, '-filter_complex', `${f},volume=${-28 - l}dB,alimiter=limit=0.5:level=0`, '-map_metadata', '-1', '-ar', String(SR), '-c:a', 'libmp3lame', '-b:a', '80k', join(VENDOR, 'musik', 'jury-keller.mp3')]);
 }
+/** Kamera an!: Warteschleife, Spiel, Siegerehrung. Alle auf dieselbe Lautheit wie die Jury. */
+const KAM = { warten: 'Local Forecast - Elevator', spiel: 'Lobby Time', feier: 'Backbay Lounge' };
+async function kam(){
+  mkdirSync(join(VENDOR, 'musik'), { recursive: true });
+  for (const [name, titel] of Object.entries(KAM)){
+    const q = ['-i', await hol(['inc', titel + '.mp3']), '-map', '0:a'], f = 'highpass=f=40,equalizer=f=2600:t=q:w=0.8:g=-2', l = lufsVon([...q, '-af', f + ',ebur128']);
+    ffmpeg(['-y', ...q, '-map_metadata', '-1', '-af', `${f},volume=${-20 - l}dB,alimiter=limit=0.9:level=0`, '-ar', String(SR), '-c:a', 'libmp3lame', '-b:a', '112k', join(VENDOR, 'musik', `kam-${name}.mp3`)]);
+  }
+}
+if (!NUR_JURY) await kam();
+if (NUR_KAM) { console.log('Musik von Kamera an!: ' + Object.keys(KAM).length + ' Stuecke'); process.exit(0); }
 await jury();
 if (NUR_JURY) { console.log('Musik der Jury: ' + Object.keys(JURY).length + ' Stuecke und der Keller'); process.exit(0); }
 const klang = {};
