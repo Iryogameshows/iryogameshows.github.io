@@ -368,6 +368,64 @@ const AUFBAU = {
     idtHighlight(s.highlights.length); fertig();
   }).toString() + ')(' + JSON.stringify(z) + ')')])),
   'edit-idt': () => { showScreen('idt-edit-screen'); },
+  // Nicht mein Koffer: jeder Schritt mit zehn Koffern, -drei mit dreien (window.kofLeute: andere Zahl). Feste Folge
+  // statt Zufall, die Uhr steht. Die Kofferbilder rechnet die Seite selbst, sie kommen einen Moment spaeter.
+  ...Object.fromEntries(['kof', 'kof-drei', 'kof-vorschrift', 'kof-packen', 'kof-unter', 'kof-rollt', 'kof-roentgen', 'kof-auf', 'kof-sauber', 'kof-wer', 'kof-werauf', 'kof-stand', 'kof-finale', 'kof-finalpacken', 'kof-debatte', 'kof-schredder', 'kof-griff', 'kof-griffauf', 'kof-letzte', 'kof-ehrung', 'kof-schau', 'kof-schau-letzte', 'kof-ende', 'gm-kof', 'gm-kof-packen', 'setup-kof'].map(z => [z, new Function('(' + (function (z) {
+    let n = 11; const mr = Math.random; Math.random = () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
+    const farben = ['#E8453C', '#F97316', '#D9A400', '#22A04C', '#3B82F6', '#8B5CF6', '#EC4899', '#14B8A6', '#7A4B2A', '#4A5560'];
+    allPlayers = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Maximilian', 'Kai', 'Lena'].slice(0, window.kofLeute || (z.endsWith('-drei') ? 3 : 10)).map((name, i) => ({ key: 'p' + i, name, avatar: '🦊', color: farben[i], team: i % 2 }));
+    Object.assign(roster('kof'), { selected: new Set(allPlayers.map(p => p.key)), guests: [], seeded: true });
+    if (z === 'setup-kof') { const l = allPlayers; showScreen('kof-setup-screen'); Math.random = mr; setTimeout(() => { allPlayers = l; renderRosterLobby('kof'); }, 120); return; }
+    fieldSet('kof-laenge', 'normal'); localStorage.removeItem('kofKoffer');
+    startKof();
+    const weg = () => document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay,.tut-overlay').forEach(e => e.remove());
+    weg(); kofLos(); weg();
+    const s = kofState, w = () => { kofWeiter(s.start); kofStopUhr(); };
+    s.arten = [1, 2]; s.regeln.sort((a, b) => (b.id === 'lebt' ? 2 : b.id === 'krach' ? 1 : 0) - (a.id === 'lebt' ? 2 : a.id === 'krach' ? 1 : 0));
+    const spruch = ['Dienstkleidung, bitte nicht wecken', 'Nichts. Wirklich nichts. Weiterfahren.', 'Geschenk für meine Schwiegermutter, bitte sehr vorsichtig rütteln'];
+    /** Alle Handys geben etwas ab, jedes n-te bleibt offen. */
+    const alle = offen => {
+      const art = kofEingabeArt(), k = kofJetzt();
+      kofMuss().forEach((p, i) => {
+        if (offen && i % offen === offen - 1) return;
+        const e = { runde: s.round, fertig: true };
+        if (art === 'packen') { const v = s.phase === 'packen' ? s.vorschrift : null; const an = s.angebote[p.uid], boese = an.filter(id => kofVerboten(v, id)), l = (i % 3 && boese.length ? [boese[i % boese.length]] : []).concat(an.filter(id => !kofVerboten(v, id))).slice(0, kofZahl()); e.dinge = kofAutoPacken(l, l.length, l.slice(0, 1).map(id => kofPlatz(id, [])), null); e.erklaerung = spruch[i % 3]; }
+        if (art === 'unter') e.ding = kofPlatz(s.unter[p.uid].angebot.find(id => i % 4 === 3 || kofVerboten(s.vorschrift, id)), s.koffer[s.unter[p.uid].koffer].dinge);
+        if (art === 'roentgen') { const b = k.dinge.findIndex(l => kofVerboten(s.vorschrift, l.id)), l = k.dinge[i % 4 === 0 && b >= 0 ? b : i % 2]; const u = kofUmriss(l); e.tipp = i % 3 === 1 ? { durch: true } : { x: (u[0][0] * 2 + l.x) / 3 + i % 5, y: (u[0][1] + l.y * 2) / 3 + i % 4 }; }
+        if (art === 'wer') e.wer = s.dabei.find(u => u !== p.uid && u !== k.unter);
+        if (art === 'debatte') e.stimme = s.fin.verbote[i % 5 ? 0 : 1].id;
+        if (art === 'griff') e.griff = i % 4 === 3 ? 0 : (i + 1) % s.dabei.length;
+        s.hostEin[p.uid] = e;
+      });
+    };
+    const fertig = () => {
+      Math.random = mr; kofStopUhr();
+      if (kofEingabeArt()) alle(z === 'kof-wer' ? 1 : 3);
+      if (/^(kof-(auf|sauber|wer|werauf|ehrung|schau|letzte|griffauf|schredder)|kof-schau-letzte|gm-kof)$/.test(z) || z === 'kof') s.start -= 60000;
+      kofRender(); if (kofEingabeArt()) kofUhrZeigen(12);
+      clearTimeout(kofFertigTimer); kofTimerWeg();
+    };
+    if (z === 'kof' || z === 'kof-drei') return fertig();
+    w(); if (z === 'kof-vorschrift') return fertig();
+    w(); if (z === 'kof-packen' || z === 'gm-kof-packen') return fertig();
+    alle(); w();
+    const schmuggel = () => s.koffer[s.nr].dinge.some(l => kofVerboten(s.vorschrift, l.id));
+    for (let i = 0; i < 140 && s.phase !== 'finale'; i++){
+      if (z === 'kof-rollt' && s.schritt === 'rollt') return fertig();
+      if (z === 'kof-roentgen' && s.schritt === 'roentgen' && schmuggel()) return fertig();
+      if ((z === 'kof-auf' || z === 'gm-kof') && s.schritt === 'auf' && schmuggel()) return fertig();
+      if (z === 'kof-sauber' && s.schritt === 'auf' && !schmuggel()) return fertig();
+      if ((z === 'kof-' + s.schritt && ['wer', 'werauf'].includes(s.schritt)) || z === 'kof-' + s.phase || (z === 'kof-unter' && s.phase === 'unterschieben')) return fertig();
+      alle(); w();
+    }
+    if (z === 'kof-finale') return fertig();
+    for (let i = 0; i < 14 && s.phase === 'finale'; i++) { w(); if (z === 'kof-' + s.schritt || (z === 'kof-finalpacken' && s.schritt === 'packen')) return fertig(); alle(); }
+    if (z === 'kof-ehrung') return fertig();
+    w(); if (z === 'kof-schau') return fertig();
+    while (s.phase === 'schau') { if (z === 'kof-schau-letzte' && s.hl === s.highlights.length - 1) return fertig(); w(); }
+    fertig();
+  }).toString() + ')(' + JSON.stringify(z) + ')')])),
+  'edit-kof': () => { showScreen('kof-edit-screen'); },
   tp: () => {
     const mr = Math.random; Math.random = () => 0; startTp(); Math.random = mr;
     document.querySelectorAll('.intro-overlay,.black-backdrop,.welcome-overlay').forEach(e => e.remove());

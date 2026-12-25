@@ -539,6 +539,13 @@ function logoIconMarkup(icon) {
         <path d="M6,14 Q22,4 40,7 L36,20 L41,33 L35,46 L40,59 L34,74 Q18,66 10,46 Q5,30 6,14 Z" fill="url(#goldGrad)"/>
         <path d="M14,31 Q22,24 31,31 Q22,38 14,31 Z" fill="#0b0e2c"/><path d="M12,24 Q21,17 31,23" fill="none" stroke="#0b0e2c" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M18,52 Q26,56 33,50" fill="none" stroke="#0b0e2c" stroke-width="3" stroke-linecap="round"/>`;
+    case 'kof': // Koffer im Roentgen: die Schale offen, darin eine Graete (Nicht mein Koffer!)
+      return `<path d="M29,17 L29,9 Q29,4 34,4 L46,4 Q51,4 51,9 L51,17" fill="none" stroke="url(#goldGrad)" stroke-width="5"/>
+        <path fill-rule="evenodd" d="M12,16 L68,16 Q78,16 78,26 L78,62 Q78,72 68,72 L12,72 Q2,72 2,62 L2,26 Q2,16 12,16 Z M14,23 Q9,23 9,28 L9,60 Q9,65 14,65 L66,65 Q71,65 71,60 L71,28 Q71,23 66,23 Z" fill="url(#goldGrad)"/>
+        <rect x="12" y="72" width="10" height="6" rx="2" fill="url(#goldGrad)"/><rect x="58" y="72" width="10" height="6" rx="2" fill="url(#goldGrad)"/>
+        <path d="M15,44 Q18,33 31,33 L31,55 Q18,55 15,44 Z" fill="url(#goldGrad)"/><circle cx="22.5" cy="41.5" r="2.4" fill="#0b0e2c"/>
+        <path d="M31,44 L58,44 M36,34 L39,44 L36,54 M43,35.5 L46,44 L43,52.5 M50,37.5 L52.5,44 L50,50.5" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M56,44 L66,34 L63.5,44 L66,54 Z" fill="url(#goldGrad)"/>`;
     case 'trophy': // Rangliste - Stern über absteigenden Balken, Gesamtwertung (Turnier)
       return `<path d="M40,5 L43.2,13.6 L52.4,14 L45.2,19.7 L47.6,28.5 L40,23.5 L32.4,28.5 L34.8,19.7 L27.6,14 L36.8,13.6 Z" fill="url(#goldGrad)"/>
         <rect x="14" y="40" width="52" height="10" rx="2.5" fill="url(#goldGrad)"/>
@@ -898,6 +905,8 @@ function showScreen(id) {
   if (id === 'jury-setup-screen') { juryLoadSettings(); renderRosterInputs('jury'); ensureRosterConnected('jury'); }
   if (id === 'idt-edit-screen') renderIdtEditor();
   if (id === 'idt-setup-screen') { idtLoadSettings(); ensureRosterConnected('idt'); }
+  if (id === 'kof-edit-screen') renderKofEditor();
+  if (id === 'kof-setup-screen') { kofLoadSettings(); ensureRosterConnected('kof'); }
   if (id === 'tp-edit-screen') { tpLoadSettings(); renderTpEditor(); }
   if (id === 'tp-setup-screen') { tpLoadSettings(); tpToggleTeam3(); renderTpCatPreview(); ensureTpLobbyConnected(); }
   /* Zeigt das Zuschauerfenster gerade einen Screen, der fuers Publikum
@@ -945,12 +954,13 @@ function showScreen(id) {
   else if (id.startsWith('pih')) renderLogo('DER PREIS', 'IST HEISS', 22, 'pih');
   else if (id.startsWith('jury-')) renderLogo('DIE JURY', 'SPINNT', 34, 'jury');
   else if (id.startsWith('idt-')) renderLogo('IDENTITÄTER', null, null, 'idt');
+  else if (id.startsWith('kof-')) renderLogo('NICHT MEIN', 'KOFFER!', 34, 'kof');
   else if (id.startsWith('tp-')) renderLogo('TRIVIAL', 'PURSUIT', 22, 'tp');
   else renderLogo('FAMILY', 'FEUD');
   // WWDS-, DDF- und Turnier-Logo etwas größer und ein Stück tiefer.
   const logoBox = /** @type {HTMLElement|null} */ (document.querySelector('.logo'));
   const logoSvg = /** @type {SVGSVGElement|null} */ (document.querySelector('#main-logo svg'));
-  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','tournament-screen'].includes(id);
+  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','kof-setup-screen','kof-edit-screen','tournament-screen'].includes(id);
   if (logoBox) logoBox.style.marginTop = bigLogo ? '44px' : '';
   if (logoSvg) logoSvg.style.width = bigLogo ? 'min(600px, 92vw)' : '';
   // Beim Screenwechsel ganz nach oben und den Hoch-Button neu bewerten.

@@ -19,6 +19,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link href="vendor/fonts/bebas-neue_inter_luckiest-guy_bungee_tilt-neon_press-start-2-335996.css" rel="stylesheet">
+<link href="vendor/fonts/oswald_inter-ab9425.css" rel="stylesheet">
+<link href="vendor/fonts/archivo_inter-373af9.css" rel="stylesheet">
+<link href="vendor/fonts/permanent-marker_patrick-hand-ace58c.css" rel="stylesheet">
+<link href="vendor/fonts/titan-one_caveat-cd0f39.css" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <!-- Datenbank: normal Firebase. Mit ?stumm=1 stattdessen die Ersatz-Datenbank
      aus tools/gemeinsam/fbstub.js - nur fuer die Durchgeh-Seite (tools/durchgang/).
@@ -153,6 +157,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <div class="menu-card-icon" data-game="idt"></div>
       <div class="menu-card-title">Identitäter</div>
       <div class="menu-card-sub">Zwei sind Kai, einer lügt</div>
+    </div>
+    <div class="menu-card" onclick="showScreen('kof-setup-screen')">
+      <div class="menu-card-icon" data-game="kof"></div>
+      <div class="menu-card-title">Nicht mein Koffer!</div>
+      <div class="menu-card-sub">Schmuggeln, röntgen, Freunde verpfeifen</div>
     </div>
     <div class="menu-card" onclick="showScreen('tournament-screen')">
       <div class="menu-card-icon" data-game="trophy"></div>
@@ -845,6 +854,82 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div class="idt-buehne" id="idt-buehne"></div>
 </div>
 
+<!-- NICHT MEIN KOFFER - SETUP -->
+<div id="kof-setup-screen" class="screen">
+  <div class="wwds-sub">Jeder packt heimlich einen Koffer. Im Röntgen suchen alle das Verbotene, und irgendwann packt ein Freund mit.</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row kof-wahl">
+      <div class="team-card">
+        <div class="label">Länge</div>
+        <select id="kof-laenge" class="tour-mode-select" onchange="kofAnzahlZeigen()">
+          <option value="kurz">Kurz</option>
+          <option value="normal" selected>Normal</option>
+          <option value="lang">Lang</option>
+        </select>
+      </div>
+      <div class="team-card">
+        <div class="label">Finale</div>
+        <select id="kof-finale" class="tour-mode-select" onchange="kofAnzahlZeigen()">
+          <option value="an">Neue Vorschrift!</option>
+          <option value="aus">Ohne Finale</option>
+        </select>
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="kof-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="setup-lobby" id="kof-setup-lobby"></div>
+    <div class="kof-anzahl" id="kof-anzahl"></div>
+    <details class="kof-zeiten">
+      <summary>Zeiten in Sekunden</summary>
+      <div>
+        <label>Packen <input type="number" id="kof-t-packen" min="0" max="300" value="60" oninput="kofAnzahlZeigen()"></label>
+        <label>Unterschieben <input type="number" id="kof-t-unter" min="0" max="120" value="25" oninput="kofAnzahlZeigen()"></label>
+        <label>Röntgen <input type="number" id="kof-t-roentgen" min="0" max="90" value="15" oninput="kofAnzahlZeigen()"></label>
+        <label>Verhandeln <input type="number" id="kof-t-debatte" min="0" max="180" value="25" oninput="kofAnzahlZeigen()"></label>
+        <label>Zugreifen <input type="number" id="kof-t-griff" min="0" max="90" value="20" oninput="kofAnzahlZeigen()"></label>
+      </div>
+      <p>0 schaltet die Uhr ab, dann geht es weiter, sobald alle fertig sind.</p>
+    </details>
+  </div>
+  <div class="intro-slot" id="kof-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="startKof()">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="showScreen('kof-edit-screen')">Vorschriften und Sprüche</button>
+    <button class="btn btn-secondary" onclick="showKofTutorial()">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- NICHT MEIN KOFFER - EDIT -->
+<div id="kof-edit-screen" class="screen wide-editor">
+  <div class="page-title"><em>Nicht mein Koffer!</em> Vorschriften und Zollerklärungen</div>
+  <div class="editor-layout">
+    <div class="editor-card">
+      <div id="kof-editor"></div>
+    </div>
+    <div class="editor-side">
+      <button class="btn btn-accent" onclick="kofRegelNeu()">+ Vorschrift</button>
+      <button class="btn btn-accent" onclick="kofSpruchNeu()">+ Zollerklärung</button>
+      <button class="btn btn-secondary" onclick="exportKof()">Exportieren</button>
+      <label class="btn btn-secondary" style="cursor:pointer;">Importieren <input type="file" accept=".json" onchange="importKof(event)" style="display:none;"></label>
+      <button class="btn btn-secondary" onclick="kofVorgabe()">Mitgelieferte laden</button>
+      <button class="btn btn-secondary editor-back" onclick="showScreen('kof-setup-screen')">← Zurück</button>
+    </div>
+  </div>
+</div>
+
+<!-- NICHT MEIN KOFFER - GAME -->
+<div id="kof-screen" class="screen">
+  <span id="kof-uhr"></span>
+  <div class="kof-buehne" id="kof-buehne"></div>
+</div>
+
 <!-- EIGENES INTRO - EDITOR -->
 <div id="intro-edit-screen" class="screen wide-editor">
   <div class="page-title" id="intro-edit-title"><em>Eigenes Intro</em> bearbeiten</div>
@@ -1050,6 +1135,13 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/idt-fragen.js"></script>
 <script src="js/idt-figur.js"></script>
 <script src="js/idt.js"></script>
+<script src="vendor/koffer/dinge.js"></script>
+<script src="vendor/koffer/halle/orte.js"></script>
+<script src="js/kof-form.js"></script>
+<script src="js/kof-roentgen.js"></script>
+<script src="js/kof-daten.js"></script>
+<script src="js/kof-stimme.js"></script>
+<script src="js/kof.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>
