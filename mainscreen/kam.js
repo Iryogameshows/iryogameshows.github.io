@@ -52,7 +52,8 @@
     if (laedt || tot) return; laedt = true; stilRein();
     skripte(['../vendor/klang.js', '../vendor/kamera/kamera.js', '../js/kam-daten.js', 'kam-webcam.js', 'kam-buehne.js'], function () {
       if (tot) return;
-      bauen().catch(function (/** @type {any} */ e) { aufgeben(e && e.message); });
+      /* ohne WebGL wirft schon der Aufbau, nicht erst das Laden */
+      try { bauen().catch(function (/** @type {any} */ e) { aufgeben(e && e.message); }); } catch (e) { aufgeben(e && /** @type {any} */ (e).message); }
     });
   }
   function bauen() {

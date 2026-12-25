@@ -23,7 +23,7 @@
       vec3 b=wei(v),c;if(f<.015){c=sch(v);vec3 n=.25*(sch(v+vec2(1.3,0.)/px)+sch(v-vec2(1.3,0.)/px)+sch(v+vec2(0.,1.3)/px)+sch(v-vec2(0.,1.3)/px));c+=clamp((c-n)*.55,-.08,.08);}
       else if(f>.97)c=b;else{vec3 s=vec3(0.);float R=min(f,.55)*px.y*.055;for(int i=0;i<16;i++){float a=float(i)*2.39996,q=sqrt((float(i)+.5)/16.);s+=sch(v+vec2(cos(a),sin(a))*q*R/px);}c=mix(s/16.,b,smoothstep(.40,.97,f));}
       /* Kompression: einzelne Bloecke haengen nach und sind grob */
-      if(kloetz>0.){vec2 B=vec2(14.),bl=floor(v*px/B);float q=h(bl+floor(t*9.)*3.1);if(q<kloetz){vec3 m=sch((bl+.5)*B/px+(h(bl)-.5)*.02);vec2 w=fract(v*px/B)-.5;c=mix(c,floor(m*14.+.5)/14.+w.x*(h(bl+5.)-.5)*.16,.86);}}
+      if(kloetz>0.){vec2 B=vec2(14.),bl=floor(v*px/B);float q=h(bl+floor(t*9.)*3.1);if(q<kloetz){vec2 mp=(bl+.5)*B/px+(h(bl)-.5)*.03;/* im Weichzeichner nie aus dem scharfen Bild: das verriete Farben */vec3 m=f>.3?wei(mp):sch(mp);vec2 w=fract(v*px/B)-.5;c=mix(c,floor(m*14.+.5)/14.+w.x*(h(bl+5.)-.5)*.16,.86);}}
       c+=max(b-.60,0.)*vec3(1.08,1.04,.98)*gegen;float l=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(l)*vec3(.92,1.,.95),.05+grau);c*=hell;
       float n=h(floor(gl_FragCoord.xy*.72)+floor(t*15.)*17.)-.5,nc=h(floor(gl_FragCoord.xy*.3)+floor(t*15.)*5.)-.5;c+=(n*.055+vec3(nc,-.4*nc,.8*nc)*.030)*rausch*(1.25-l*.8);
       vec2 q=u-.5;c*=1.-.40*dot(q,q)*1.6;vec2 e=max(abs(q)*px-px*.5+7.,0.);float a=1.-smoothstep(6.,7.4,length(e));o=vec4(clamp(c,0.,1.),1.)*a*deck;}`;
