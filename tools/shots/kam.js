@@ -151,9 +151,10 @@ async function spiel(s, n, verrat = 0) {
   const boese = await h.evaluate(k => { const q = kamByUid(k), alt = kamState.eingaben[k], s = kamState.schritt, zu = kamState.tuer; kamState.schritt = 'zug'; kamState.tuer = []; const p = z => { kamState.eingaben[k] = z; return kamEingabe(q); }, r = [p({ art: 'klauen', platz: 0, richtung: 'rechts' }), p({ art: 'schieben', platz: 77, richtung: 'rechts' }), p({ art: 'schieben', platz: 0, richtung: 'constructor' }), p({ art: 'schieben', platz: '0', richtung: ['rechts'] }), p({ art: 'ruf' }), p('x'), p({}), p({ art: 'tuer' })]; if (alt) kamState.eingaben[k] = alt; else delete kamState.eingaben[k]; kamState.schritt = s; kamState.tuer = zu; return r.map(x => x && x.art); }, keys[0]); check(j + 'Unsinn vom Handy zaehlt nicht', boese.slice(0, 7).every(x => x === null) && boese[7] === 'tuer', boese);
 
   /* Der Rest im Schnelldurchlauf: nur Gold an den Haltepunkten. Ab Runde drei ist ein Handy tot, in Runde vier hat einer Pause. */
-  const tot = keys[n - 1], weg = keys[1]; let pausiert = false, sprung = 0, meinung = 0, stand = 0, auto = 0, rufe = 0, undoF = false, letzter = Date.now(), alt = ''; const ende = Date.now() + 170000;
+  const tot = keys[n - 1], weg = keys[1]; let pausiert = false, sprung = 0, meinung = 0, stand = 0, auto = 0, rufe = 0, undoF = false, letzter = Date.now(), alt = ''; const ende = Date.now() + 260000;
   while (Date.now() < ende) {
-    const x = await st(); const m = x.phase + x.schritt + x.runde + x.gong + x.anlauf; if (m !== alt) { alt = m; letzter = Date.now(); } if (Date.now() - letzter > 16000) { sack.push('haengt bei ' + m); break; }
+    const x = await st(); const m = x.phase + x.schritt + x.runde + x.gong + x.anlauf; if (m !== alt) { alt = m; letzter = Date.now(); } if (Date.now() - letzter > 26000) {   // die Finale-Ansage dauert 18 s
+      sack.push('haengt bei ' + m); break; }
     if (x.phase === 'done' || x.phase === 'ehrung') break;
     if (x.schritt === 'sprung') { sprung++; await wart(() => kamState.schritt !== 'sprung'); continue; }
     if (x.schritt === 'ansage' && x.runde === 4 && x.phase === 'runde' && await h.evaluate(() => !!kamState.meinung)) meinung++;
