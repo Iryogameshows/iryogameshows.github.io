@@ -21,9 +21,9 @@
 /** Auswahlfelder. Der erste Wert ist der Rueckfall fuer alles Unbekannte. @type {Record<string,string[]>} */
 const IDT_WERTE = {
   kopf: ['rund', 'lang', 'kantig', 'schmal', 'oval'],
-  haar: ['glatze', 'stoppel', 'kurz', 'scheitel', 'wuschel', 'locken', 'lang', 'zopf', 'dutt', 'mittelscheitel', 'seite'],
+  haar: ['glatze', 'stoppel', 'kurz', 'scheitel', 'wuschel', 'locken', 'lang', 'zopf', 'dutt', 'mittelscheitel', 'seite', 'langlocken'],
   bart: ['kein', 'stoppeln', 'schnauz', 'ziege', 'voll', 'henri', 'kranz'],
-  brille: ['keine', 'rund', 'eckig', 'sonne'],
+  brille: ['keine', 'rund', 'eckig', 'sonne', 'pilot'],
   nase: ['klein', 'knolle', 'lang', 'breit'],
   augen: ['gross', 'muede', 'schmal'],
   kleidung: ['shirt', 'hoodie', 'hemd', 'pulli', 'jacke', 'polo'],
@@ -57,7 +57,7 @@ const IDT_NUR = { bartfarbe: f => f.bart !== 'kein', brillenfarbe: f => f.brille
 /** Beschriftung im Editor. @type {Record<string,string>} */
 const IDT_FELDER = { haut: 'Haut', kopf: 'Kopf', haar: 'Haare', haarfarbe: 'Haarfarbe', zerzaust: 'Frisur', bart: 'Bart', bartfarbe: 'Bartfarbe', brille: 'Brille', rahmen: 'Rahmen', brillenfarbe: 'Brillenfarbe', nase: 'Nase', augen: 'Augen', brauen: 'Brauen', brauenfarbe: 'Brauenfarbe', mund: 'Mund', lippen: 'Lippen', kleidung: 'Kleidung', ausschnitt: 'Ausschnitt', farbe: 'Kleiderfarbe', muster: 'Muster', farbe2: 'Musterfarbe', extra: 'Extra' };
 /** @type {Record<string,string>} */
-const IDT_WORTE = { gross: 'groß', muede: 'müde', muetze: 'Mütze', ziege: 'Ziegenbart', voll: 'Vollbart', schnauz: 'Schnauzer', sonne: 'Sonnenbrille', stoppel: 'raspelkurz', wuschel: 'Wuschel', dutt: 'Dutt', zopf: 'Zopf', locken: 'Locken', scheitel: 'Scheitel', glatze: 'Glatze', kappe: 'Kappe', kette: 'Kette', shirt: 'T-Shirt', hoodie: 'Hoodie', hemd: 'Hemd', pulli: 'Pulli', jacke: 'Jacke', polo: 'Poloshirt', knolle: 'Knolle', mittelscheitel: 'Mittelscheitel', henri: 'Henriquatre', seite: 'zur Seite', kranz: 'Kieferbart', duenn: 'dünn', laecheln: 'lächelt', tarn: 'Tarnmuster', streifen: 'Streifen', karo: 'Karo', kritzel: 'Pinselstriche', v: 'V-Ausschnitt', 'lippen voll': 'voll', 'rahmen dick': 'gehäkelt', 'rahmen duenn': 'dünner Draht' };
+const IDT_WORTE = { langlocken: 'lange Locken', pilot: 'Pilotenbrille', gross: 'groß', muede: 'müde', muetze: 'Mütze', ziege: 'Ziegenbart', voll: 'Vollbart', schnauz: 'Schnauzer', sonne: 'Sonnenbrille', stoppel: 'raspelkurz', wuschel: 'Wuschel', dutt: 'Dutt', zopf: 'Zopf', locken: 'Locken', scheitel: 'Scheitel', glatze: 'Glatze', kappe: 'Kappe', kette: 'Kette', shirt: 'T-Shirt', hoodie: 'Hoodie', hemd: 'Hemd', pulli: 'Pulli', jacke: 'Jacke', polo: 'Poloshirt', knolle: 'Knolle', mittelscheitel: 'Mittelscheitel', henri: 'Henriquatre', seite: 'zur Seite', kranz: 'Kieferbart', duenn: 'dünn', laecheln: 'lächelt', tarn: 'Tarnmuster', streifen: 'Streifen', karo: 'Karo', kritzel: 'Pinselstriche', v: 'V-Ausschnitt', 'lippen voll': 'voll', 'rahmen dick': 'gehäkelt', 'rahmen duenn': 'dünner Draht' };
 
 /** @param {any} v @param {string} sonst */
 function idtFarbe(v, sonst){ return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : sonst; }
@@ -92,6 +92,7 @@ function idtZufallsFigur(key){
   /** @param {[string,number][]} l */
   const gewicht = l => { let n = z() * l.reduce((s, x) => s + x[1], 0); for (const x of l){ n -= x[1]; if (n <= 0) return x[0]; } return l[0][0]; };
   const haut = eins(IDT_FARBEN.haut), dunkel = IDT_FARBEN.haut.indexOf(haut) > 3;
+  // 'langlocken' und 'pilot' werden nie gewuerfelt: neue Gewichte gaeben jedem bekannten Account ueber Nacht eine andere Figur
   const haar = gewicht([['glatze', 4], ['stoppel', 10], ['kurz', 17], ['scheitel', 14], ['wuschel', 13], ['locken', 14], ['lang', 13], ['zopf', 8], ['dutt', 8], ['mittelscheitel', 9], ['seite', 12]]);
   const lang = ['lang', 'zopf', 'dutt'].includes(haar), haarfarbe = dunkel ? gewicht([['#241A15', 50], ['#46301F', 34], ['#6E4A2B', 8], ['#8E8A84', 8]]) : gewicht([['#241A15', 14], ['#46301F', 20], ['#6E4A2B', 19], ['#9A6B38', 13], ['#C79A54', 12], ['#9C4A24', 8], ['#BE5F22', 6], ['#8E8A84', 5], ['#D8D3C8', 3]]);
   const bart = lang ? 'kein' : gewicht([['kein', 50], ['stoppeln', 16], ['schnauz', 12], ['ziege', 8], ['voll', 14], ['henri', 9], ['kranz', 8]]);
@@ -261,6 +262,15 @@ function idtHaar(f){
       [[.10, .37], [.22, .33], [.34, .28], [.45, .19], [.02, .42], [-.22, .37], [-.34, .29], [-.45, .19]].forEach(([x, y]) => l.push(idtBogen([[-.09, top + .02], [-.09 + (x + .09) * .5, top + .04], [x, (top + y) / 2 + .04], [x + (x > 0 ? .06 : -.06), y]])));
       return { hinten: grund(.76 * kb, -.5) + idtStraehnen(h, idtTief(c, .25), 6), vorn: idtStraehnen(l, c, 4.7) };
     }
+    case 'langlocken': {
+      // Mittelscheitel, davon gedrehte Straehnen bis zum Kinn. Jede Locke ist ein Faden, der um seinen Verlauf pendelt
+      /** @param {number[][]} p @param {number} w @param {number} r */
+      const dreh = (p, w, r) => { const q = [], n = 16, ph = z() * 6; for (let i = 0; i <= n; i++) { const u = i / n * (p.length - 1), k = Math.min(p.length - 2, Math.floor(u)), v = u - k, a = i / n * w * 6.283 + ph, s = r * Math.min(1, i / 5); q.push([p[k][0] + (p[k + 1][0] - p[k][0]) * v + Math.cos(a) * s, p[k][1] + (p[k + 1][1] - p[k][1]) * v + Math.sin(a) * s * .6]); } return idtBogen(q); };
+      /** @type {string[]} */ const h = []; for (let i = 0; i < 26; i++) { const u = i / 25 * 2 - 1, x = u * .80 * kb; h.push(dreh([[u * .3, top + .02], [x, .22], [x * 1.06, -.12], [x * 1.0, -.46 + um(-.08, .08)]], 3.2, .05)); }
+      [-1, 1].forEach(s => { for (let i = 0; i < 19; i++) { const u = i / 18, a = .60 + u * .24; l.push(dreh([[s * .02, top + .02], [s * (.24 + u * .06), top + .12 - u * .03], [s * (a - .10) * kb, .38], [s * (a + .02) * kb, .06], [s * (a + um(-.05, .06)) * kb, -.24 - u * .1 + um(-.12, .10)]], 3.4, .045)); } });
+      [[-.22, .30], [.27, .27], [-.36, .20], [.40, .18]].forEach(([x, y]) => l.push(dreh([[x > 0 ? .02 : -.02, top + .03], [x * .7, top - .06], [x, y + .08], [x * 1.15, y - .06]], 1.8, .03)));
+      return { hinten: grund(.78 * kb, -.34) + idtStraehnen(h, idtTief(c, .28), 5), vorn: idtStraehnen(l, c, 4.6) };
+    }
     case 'seite': {
       // Seiten kurz und dunkler, Ohren frei. Das Deckhaar sind Buescheln aus drei Faeden um einen duennen, laengeren: der macht die
       // Spitze. Drei Lagen uebereinander; lange durchgehende Faeden (erster Versuch) sahen aus wie eine Baskenmuetze
@@ -332,7 +342,10 @@ function idtKopfSvg(f, id){
   /** Unter einer Muetze ist oben kein Haar zu sehen. @param {string} h */
   const unterHut = h => hut && h ? `<g clip-path="url(#${id}h)">${h}</g>` : h;
   let brille = '';
-  if (f.brille !== 'keine'){
+  if (f.brille === 'pilot'){
+    const glas = [-1, 1].map(s => idtBogen([[-.160, .118], [-.02, .140], [.125, .128], [.172, .068], [.158, -.040], [.085, -.128], [-.020, -.148], [-.105, -.098], [-.158, .010], [-.160, .118]].map(([a, b]) => [s * (.222 + a), .030 + b]))).join(''), steg = idtBogen([[-.075, .146], [0, .160], [.075, .146]]) + idtBogen([[-.075, .054], [0, .068], [.075, .054]]) + [-1, 1].map(s => idtBogen([[s * .385, .10], [s * .52, .095], [s * .63 * kb, .07]])).join(''), g = f.brillenfarbe;
+    brille = `<linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g ? idtTief(g, .4) : '#33434A'}"/><stop offset="1" stop-color="${g ? idtHell(g, .15) : '#8E6E32'}"/></linearGradient><path d="${glas}${steg}" fill="none" stroke="url(#${id}p)" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  } else if (f.brille !== 'keine'){
     const rund = f.brille === 'rund', sonne = f.brille === 'sonne', fein = f.rahmen === 'duenn', g = f.brillenfarbe || (rund ? '#B08A4A' : '#17181B'), B = (rund ? .165 : sonne ? .182 : fein ? .192 : .165) * E, H = (rund ? .155 : sonne ? .13 : fein ? .128 : .118) * E, gx = (rund ? .2 : fein || sonne ? .213 : .2) * E, my = M - .045 * E, dick = rund ? 2.4 : sonne ? 3.4 : fein ? 3 : 4.6;
     const rahmen = [-1, 1].map(s => { const px = 100 + s * gx; return rund ? `M${idtN(px - B)} ${idtN(my)}a${idtN(B)} ${idtN(H)} 0 1 1 ${idtN(2 * B)} 0a${idtN(B)} ${idtN(H)} 0 1 1 ${idtN(-2 * B)} 0Z` : (() => { const q = sonne ? 9 : fein ? 8 : 5.5; return `M${idtN(px - B + q)} ${idtN(my - H)}h${idtN(2 * B - 2 * q)}q${q} 0 ${q} ${q}v${idtN(2 * H - 2 * q)}q0 ${q} ${-q} ${q}h${idtN(-2 * B + 2 * q)}q${-q} 0 ${-q} ${-q}v${idtN(-2 * H + 2 * q)}q0 ${-q} ${q} ${-q}Z`; })(); }).join('');
     const steg = `M${idtN(100 - gx + B)} ${idtN(my - 2)}Q100 ${idtN(my - 6)} ${idtN(100 + gx - B)} ${idtN(my - 2)}M${idtN(100 - gx - B)} ${idtN(my - 3)}L${idtN(100 - rx - 1)} ${idtN(my - 1)}M${idtN(100 + gx + B)} ${idtN(my - 3)}L${idtN(100 + rx + 1)} ${idtN(my - 1)}`;
