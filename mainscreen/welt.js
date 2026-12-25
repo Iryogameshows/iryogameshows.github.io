@@ -127,12 +127,12 @@
   }
   function aufgeben(g) { console.warn('Welt aus:', g); tot = true; if (welt) { welt.weg(); welt = null; } html.classList.remove('welt-an'); }
   function pruefen() {
-    if (tot) return; var k = html.getAttribute('data-theme') || '', soll = STOFFE[k] && document.querySelector('.screen.active') && !html.classList.contains('jury3d') ? k : null;
+    if (tot) return; var k = html.getAttribute('data-theme') || '', soll = STOFFE[k] && document.querySelector('.screen.active') && !html.classList.contains('jury3d') && !document.querySelector('#kam-screen.active') ? k : null;
     if ((welt ? welt.key : null) === soll) return; if (welt) { welt.weg(); welt = null; } if (soll !== null) { erster = true; try { welt = new Welt(soll); window.__welt = welt; } catch (e) { document.querySelectorAll('#welt-unten,#welt-oben').forEach(function (c) { c.remove(); }); aufgeben(e && e.message); } }
   }
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   new MutationObserver(pruefen).observe(html, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  function an() { pruefen(); new MutationObserver(function () { schmutzig = true; if (!welt) pruefen(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'], characterData: true }); setInterval(function () { schmutzig = true; }, 400); /* CSS-Uebergaenge melden sich nicht */ }
+  function an() { pruefen(); new MutationObserver(function () { schmutzig = true; if (!welt || document.querySelector('#kam-screen.active')) pruefen(); }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'], characterData: true }); setInterval(function () { schmutzig = true; }, 400); /* CSS-Uebergaenge melden sich nicht */ }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', an); else an();
   var gr; addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(function () { if (welt) welt.groesse(); }, 200); });
 })();
