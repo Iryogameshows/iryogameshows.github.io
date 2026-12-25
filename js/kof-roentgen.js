@@ -176,7 +176,10 @@ const KofRoentgen = (() => {
       const hh = (q.hoch || 10) * .62 + 1.5 + i * .9;
       an(G.schatten, {}); gl.uniform1i(G.schatten.u.b, 0);
       for (const [weit, wh, st] of klein ? [[.7, .05, .6]] : [[1, .028, .60], [.2, .06, .38]]) { gl.uniform2f(G.schatten.u.wh, wh * hh * 1.7 / q.b, wh * hh * 1.7 / q.h); gl.uniform1f(G.schatten.u.st, st * a); platz(G.schatten, s, W, H, d.x - LAMPE[0] / LAMPE[2] * hh * weit, d.y - LAMPE[1] / LAMPE[2] * hh * weit, q.b, q.h, d.dreh, 1.4); }
-      an(G.lampe, {}); const n = !klein && textur(datei(d.id, 'l', false), 1); textur(f, 0);
+      an(G.lampe, {}); const n = !klein && textur(datei(d.id, 'l', false), 1);
+      // Ohne Lichtbild muss Platz 1 trotzdem etwas anderes halten als das Bild, in das gemalt wird: sonst verwirft die Karte den Aufruf, und nur der Schatten bleibt.
+      if (!n) textur(f, 1);
+      textur(f, 0);
       gl.uniform1i(G.lampe.u.b, 0); gl.uniform1i(G.lampe.u.n, 1); gl.uniform1f(G.lampe.u.hat, n ? 1 : 0); gl.uniform1f(G.lampe.u.a, a);
       platz(G.lampe, s, W, H, d.x, d.y, q.b, q.h, d.dreh);
     });
