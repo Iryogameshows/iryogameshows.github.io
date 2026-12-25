@@ -1,5 +1,5 @@
 /* Abstandsfelder und Netze, uebernommen aus tools/koffer/dinge/form.mjs (Spiel 3) */
-import * as THREE from 'three'; const klemm = x => Math.max(0, Math.min(1, x)), V = (x, y, z) => new THREE.Vector3(x, y, z);
+import * as THREE from 'three'; const klemm = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, V = (x, y, z) => new THREE.Vector3(x, y, z);
 export function richte(g) {
   const p = g.attributes.position, I = g.index; let v = 0; const n = I ? I.count : p.count, k = i => I ? I.getX(i) : i;
   for (let i = 0; i < n; i += 3) { const a = k(i), b = k(i + 1), c = k(i + 2), ax = p.getX(a), ay = p.getY(a), az = p.getZ(a), bx = p.getX(b), by = p.getY(b), bz = p.getZ(b), cx = p.getX(c), cy = p.getY(c), cz = p.getZ(c); v += ax * (by * cz - bz * cy) + ay * (bz * cx - bx * cz) + az * (bx * cy - by * cx); }
