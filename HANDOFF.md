@@ -26,7 +26,7 @@ er „irgendwie als Moderator“; „ein neues Spiel … evtl weg von Puppen“;
 - **Kamera an!** (`kam`): Regeln, Handy und gezeichnete Bühne fertig. Bilder (`arbeit/kam-bilder`) und Beamer-Bühne fehlen; danach `vendor/kamera/kamera.js` in `index.html` und
   `buzzer/index.html` vor `kam-daten.js` einbinden.
 - **Warum so:** Echtzeit-3D für 30 Dinge wäre am Handy zu schwer; vorgerechnete Bilder sehen besser aus und kosten 2 bis 6 ms je Bild. Verworfene Ideen: `Documents\coding\gameshows\Spiel3-Ideen`, `Spiel4-Ideen`.
-- **Geprüft im gemeinsamen Stand:** `ablauf.js` 56, `rueckfall.js` 15, `juryfinale.js abend` 21, `idt.js` regeln 13, ansagen 23, spiel 129, `idt3d.js` ring, verrat, takt und ein ganzer Abend mit Film
+- **Geprüft** (`idt.js`, `ablauf`, `rueckfall`, `juryfinale`, `kof` spiel3 und drumherum, `kam regeln` nach dem Zusammenführen, der Rest auf den Einzelzweigen): `ablauf.js` 56, `rueckfall.js` 15, `juryfinale.js abend` 21, `idt.js` regeln 13, ansagen 23, spiel 129, `idt3d.js` ring, verrat, takt und ein ganzer Abend mit Film
   ohne Befund, `kof.js` regeln 11, ziehen 26, spiel3 28, spiel6 28, handy, drumherum 7, `kam.js regeln` 32, `spielwelt.js` 55 Host-, 54 Handy-, 36 Beamerbilder und 25 Wechselpunkte. `check.js --types` sauber.
   Vorher auf den Einzelzweigen: `kam.js spiel` 251, `idthandy.js` 176.
 - **Offen:** Davids Aufnahmen (Teleprompter in `Identitaeter-Ansagen`, `Koffer-Ansagen`, `Kamera-Ansagen`), Bilder und Bühne für Kamera an!, Spielwelten für die zwei neuen Spiele, echte Handys und Beamer,
