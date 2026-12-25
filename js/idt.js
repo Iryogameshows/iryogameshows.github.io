@@ -1170,7 +1170,7 @@ function idtGmControlsHtml(pfx){
     else b += grau(`idtFallWeg(${s.nr})`, 'Fall überspringen');
   }
   if (art && s.zeiten[art]) b += grau('idtStartTimer()', '⏱ Zeit neu');
-  if (s.phase === 'stand') b += idtRingFolgt() ? gold('idtRingAuf()', 'Zum Finale →') + grau('idtOhneFinale()', 'Ohne Finale zur Siegerehrung') : gold('idtNaechsteRunde()', 'Nächste Runde →');
+  if (s.phase === 'stand') b += idtRingFolgt() ? gold('idtRingAuf(true)', 'Zum Finale →') + grau('idtOhneFinale(true)', 'Ohne Finale zur Siegerehrung') : gold('idtNaechsteRunde()', 'Nächste Runde →');
   if (s.phase === 'ehrung') b += gold('idtHighlight(0,true)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
   if (s.phase === 'highlight') b += gold(`idtHighlight(${s.hl + 1},true)`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
   if (idtUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}idtUndo()">↩ Undo</button>`;

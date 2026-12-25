@@ -161,8 +161,8 @@ function idtZuFrueh(seit){ return Date.now() - seit < IDT_KLICKSPERRE; }
 function idtTonAus(){ idtStimmeAus(); idtSchauAus(); }
 /* Der Bildschirm kann auf vielen Wegen verschwinden (Beenden, Menue, Turnierstand, andere Show),
    und nach dem Endstand ist idtState.active schon aus. Deshalb haengt das Abschalten am
-   Bildschirm selbst. Kommt er zurueck, laeuft die Schau bei ihrer Karte weiter. */
+   Bildschirm selbst. Kommt er zurueck, laufen Schau und Kette dort weiter, wo sie waren. */
 (() => {
   const el = document.getElementById('idt-screen');
-  if (el) new MutationObserver(() => { if (screenActive('idt-screen')) idtSchauUhr(); else idtTonAus(); }).observe(el, { attributes: true, attributeFilter: ['class'] });
+  if (el) new MutationObserver(() => { if (screenActive('idt-screen')) { idtSchauUhr(); idtWeiterUhr(); } else { idtTonAus(); if (idtState.phase === 'film' || idtRingIn('erklaerung') || idtRingIn('aufloesung')) idtTimerWeg(); } }).observe(el, { attributes: true, attributeFilter: ['class'] });
 })();

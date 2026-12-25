@@ -85,9 +85,11 @@ function idtRingIn(schritt){ return idtState.phase === 'ring' && idtState.schrit
 function idtRingAktive(){ return idtState.players.filter((/** @type {IdtSpieler} */ p) => !idtState.pause[p.uid]).map((/** @type {IdtSpieler} */ p) => p.uid); }
 /** Kommt nach dieser Runde das Finale? */
 function idtRingFolgt(){ return !!idtState.mitFinale && idtState.runde + 1 >= idtState.runden; }
-function idtRingAuf(){
+/** Alle Knoepfe des Finales geben klick mit: nach einem Schritt steht an derselben Stelle gleich der naechste Goldknopf,
+ *  ein Doppelklick sammelte sonst leere Handys ein. @param {boolean} [klick] */
+function idtRingAuf(klick){
   const s = idtState;
-  if (s.phase !== 'stand' || !idtRingFolgt()) return;
+  if (s.phase !== 'stand' || !idtRingFolgt() || (klick && idtZuFrueh(s.start))) return;
   const da = idtRingAktive();
   if (da.length < IDT_MIN) { alert('Es machen zu viele Pause: für den Ringtausch braucht es mindestens drei. Sonst geht es auch ohne Finale zur Siegerehrung.'); return; }
   idtUndoStack.save();
@@ -104,8 +106,8 @@ function idtRingAusteilen(da){
     nr: -1, seit: 0, kette: [], punkte: [], jetzt: -1, kettenStart: 0, weiter: 0, fertig: false, hostFuer: '' };
   s.round = nextRoundId(s.round); s.eingaben = {}; s.hostEin = {};
 }
-/** Ohne Ringtausch weiter, wenn es spaet geworden ist. */
-function idtOhneFinale(){ if (idtState.phase === 'stand' && idtRingFolgt()) idtEhrungAuf(); }
+/** Ohne Ringtausch weiter, wenn es spaet geworden ist. @param {boolean} [klick] */
+function idtOhneFinale(klick){ if (idtState.phase === 'stand' && idtRingFolgt() && !(klick && idtZuFrueh(idtState.start))) idtEhrungAuf(); }
 /** Vor dem Schreiben eine neue Frage, danach auch noch: Entwuerfe auf den Handys bleiben stehen. */
 function idtRingAndereFrage(){
   const s = idtState;
@@ -114,14 +116,16 @@ function idtRingAndereFrage(){
   if (idtRingIn('schreiben')) idtAuftragNeu();
   idtRender();
 }
-function idtRingSchreiben(){
-  if (!idtRingIn('erklaerung')) return;
+/** @param {boolean} [klick] */
+function idtRingSchreiben(klick){
+  if (!idtRingIn('erklaerung') || (klick && idtZuFrueh(idtState.start))) return;
   idtUndoStack.save();
   idtPhase('ring', 'schreiben');
 }
-function idtRingSammeln(){
+/** @param {boolean} [klick] */
+function idtRingSammeln(klick){
   const s = idtState;
-  if (!idtRingIn('schreiben')) return;
+  if (!idtRingIn('schreiben') || (klick && idtZuFrueh(s.start))) return;
   idtUndoStack.save();
   s.ring.karten.forEach((/** @type {IdtRingKarte} */ k) => { const p = idtByUid(k.von); k.text = (p && idtEingabe(p).texte.ring) || IDT_SCHWEIGEN; });
   idtPhase('ring', 'sichtung');
@@ -414,8 +418,8 @@ function idtRingGanzHtml(){
 /** @param {(fn:string,t:string) => string} gold @param {(fn:string,t:string) => string} grau */
 function idtRingKnoepfe(gold, grau){
   const s = idtState, r = s.ring, n = r.karten.length;
-  if (s.schritt === 'erklaerung') return gold('idtRingSchreiben()', 'Handys öffnen: Schreiben') + grau('idtRingAndereFrage()', 'Andere Frage');
-  if (s.schritt === 'schreiben') return gold('idtRingSammeln()', 'Aussagen einsammeln') + grau('idtRingAndereFrage()', 'Andere Frage');
+  if (s.schritt === 'erklaerung') return gold('idtRingSchreiben(true)', 'Handys öffnen: Schreiben') + grau('idtRingAndereFrage()', 'Andere Frage');
+  if (s.schritt === 'schreiben') return gold('idtRingSammeln(true)', 'Aussagen einsammeln') + grau('idtRingAndereFrage()', 'Andere Frage');
   if (s.schritt === 'sichtung') return gold('idtRingVorlesen(0,true)', 'Erste Aussage vorlesen') + grau('idtRingVorlesen(-1,true)', 'Alle zeigen');
   if (s.schritt === 'tafel') return r.nr >= 0 && r.nr + 1 < n ? gold(`idtRingKarte(${r.nr + 1},true)`, 'Nächste Aussage →') + grau('idtRingKarte(-1,true)', 'Alle zeigen') : gold('idtRingZuordnen(true)', 'Handys öffnen: Wer steckt in wem?');
   if (s.schritt === 'zuordnen') return gold('idtRingAufloesen(true)', 'Auflösen');
