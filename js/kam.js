@@ -578,16 +578,17 @@ function kamKanalZu(ganz){
 
 /** Nur Menschen: der Praktikant laeuft ausser Konkurrenz. @returns {KamSpieler[]} */
 function kamRangliste(){ return kamMenschen().sort((a, b) => b.score - a.score); }
-/** Die drei besten Stufen, bei Gleichstand mehrere Leute auf einer. */
+/** Die drei besten Stufen, bei Gleichstand mehrere Leute auf einer. Dazu das schoenste Zimmer, das der Erste davon am Abend hatte. */
 function kamPodium(){
-  /** @type {{platz:number,punkte:number,uids:string[]}[]} */ const stufen = [];
-  kamRangliste().forEach((p, i) => { const st = stufen[stufen.length - 1]; if (st && st.punkte === p.score) st.uids.push(p.uid); else if (i < 3) stufen.push({ platz: i + 1, punkte: p.score, uids: [p.uid] }); });
+  /** @type {{platz:number,punkte:number,uids:string[],zimmer:string,dinge:any[]}[]} */ const stufen = [];
+  kamRangliste().forEach((p, i) => { const st = stufen[stufen.length - 1]; if (st && st.punkte === p.score) st.uids.push(p.uid); else if (i < 3) stufen.push({ platz: i + 1, punkte: p.score, uids: [p.uid], zimmer: p.zimmer, dinge: (kamZimmerDesAbends(true, p.uid) || { dinge: [] }).dinge }); });
   return stufen;
 }
-/** Das schlimmste Zimmer des Abends haengt als Briefmarke neben dem Sieger. @returns {any} */
-function kamZimmerDesAbends(gut){
+/** Das schoenste oder schlimmste Zimmer des Abends. Das schlimmste haengt als Briefmarke neben dem Sieger.
+ *  @param {boolean} gut @param {string} [uid] nur seins @returns {any} */
+function kamZimmerDesAbends(gut, uid){
   /** @type {any} */ let best = null;
-  kamState.archiv.forEach((/** @type {any} */ a) => a.wertung.forEach((/** @type {any} */ x) => { const p = kamByUid(x.uid); if (p && (!best || (gut ? x.zimmer > best.wert : x.zimmer < best.wert))) best = { uid: x.uid, wert: x.zimmer, zimmer: p.zimmer, dinge: kamListe(a.raeume[x.uid]) }; }));
+  kamState.archiv.forEach((/** @type {any} */ a) => a.wertung.forEach((/** @type {any} */ x) => { const p = kamByUid(x.uid); if (p && (!uid || uid === x.uid) && (!best || (gut ? x.zimmer > best.wert : x.zimmer < best.wert))) best = { uid: x.uid, wert: x.zimmer, zimmer: p.zimmer, dinge: kamListe(a.raeume[x.uid]) }; }));
   return best;
 }
 function kamEhrungAuf(){

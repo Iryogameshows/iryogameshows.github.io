@@ -114,6 +114,9 @@ function kamHOffen(){ return !!kamHJetzt && kamHJetzt.sicht === 'zug' && !!kamHK
 function kamHBild(art, id){ const p = kamBildpfad(art, id, true); return p ? '../' + p : ''; }
 function kamHZimmerStil(z){ const b = kamHBild('zimmer', z), f = KAM_ZIMMER[z]; return `--wand:${f.wand};--boden:${f.boden};` + (b ? `background-image:url('${b}')` : ''); }
 function kamHDingBild(id){ const b = kamHBild('ding', id), s = KAM_SORTEN[KAM_DINGE[id].sorte]; return b ? `<img src="${b}" alt="" draggable="false">` : `<i style="--f:${s.farbe};--fd:${s.dunkel}"></i>`; }
+/** Wo ein langer Name umbrechen darf. */
+const KAMH_TRENN = { espresso: 'Espresso\u00ADmaschine', buecherwand: 'Bücher\u00ADwand', waesche: 'Wäsche\u00ADberg', bierkaesten: 'Bier\u00ADkästen', dartscheibe: 'Dart\u00ADscheibe', luftmatratze: 'Luft\u00ADmatratze', heimtrainer: 'Heim\u00ADtrainer', gartenzwerge: 'Garten\u00ADzwerge', schaufensterpuppe: 'Schaufenster\u00ADpuppe', kuehlschrank: 'Kühl\u00ADschrank' };
+function kamHName(id){ return KAMH_TRENN[id] || KAM_DINGE[id].name; }
 function kamHZahl(n){ return `<b class="${n < 0 ? 'minus' : 'plus'}">${kamZahl(n)}</b>`; }
 function kamHArm(aermel, bild){ const a = KAM_AERMEL[aermel], b = kamHBild('aermel', aermel + '-' + (bild || 'schieben')); return b ? `<img class="kh-arm" src="${b}" alt="">` : `<span class="kh-arm" style="--f:${a.farbe};--fd:${a.rand}"></span>`; }
 /** Flecken eines Nachbarn an ihren Plaetzen. knoepfe: zum Greifen. */
@@ -157,7 +160,19 @@ function kamHZeigen(){
   else el.innerHTML = kamHBrettHtml(a) + `<div class="kh-unten" id="kam-unten"></div>`;
   kamHPlanZeigen();
   kamHKopfZeigen();
+  kamHPassen();
 }
+/** Die Zettel sind Beiwerk, das Zimmer ist das Spiel: wird es eng, werden sie erst niedriger und fallen dann weg. Namen und
+ *  Punkte stehen dann am Ding selbst und in der Zeile darunter. */
+function kamHPassen(){
+  const m = document.querySelector('.kh-mein'), l = document.querySelector('.kh-liste');
+  if (!m || !l) return;
+  const passt = () => l.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom + .5 && l.scrollHeight <= l.clientHeight + 1;
+  l.classList.remove('flach', 'weg');
+  if (!passt()) l.classList.add('eng', 'flach');
+  if (!passt()) l.classList.add('weg');
+}
+window.addEventListener('resize', () => { if (screenActive('screen-kam')) kamHPassen(); });
 function kamHRuhe(titel, text){ return `<div class="kh-ruhe"><div class="kh-decke"></div><h2>${titel}</h2><p>${text}</p></div>`; }
 function kamHWahlHtml(a){
   const meiner = a.gewaehlt || kamHWunsch ? (kamHWunsch && !a.vergeben.includes(kamHWunsch) ? kamHWunsch : a.gewaehlt ? a.aermel : '') : '';
@@ -169,8 +184,8 @@ function kamHBrettHtml(a){
   const z = kamHZug && kamHZug.runde === a.round ? kamHZug : null, w = kamWert(a.dinge, a.kombi), frisst = new Set(w.gefressen);
   const nb = r => { const n = a.nachbarn[r]; if (!n) return ''; const quer = r === 'oben' || r === 'unten'; return `<button class="kh-nb ${r}" data-nb="${r}" aria-label="${kamHText(n.name)}, ${r}"><span class="kh-fern"><span class="kh-raum" style="${kamHZimmerStil(n.zimmer)}">${kamHFlecken(n)}</span></span><span class="kh-band">${kamHText(n.name)}</span>${n.offen && a.sicht === 'zug' ? `<span class="kh-offen">${quer ? 'Tür muss offen bleiben' : 'offen'}</span>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${KAMH_PFEIL[r]}"/></svg></button>`; };
   const weg = z && z.art === 'schieben' ? z.platz : null;
-  const raum = a.dinge.map(d => { const o = kamStandort(a.zimmer, d.platz), g = kamMass(d.id); return `<button class="kh-ding${d.platz === weg ? ' geht ' + z.richtung : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}" data-platz="${d.platz}" aria-label="${KAM_DINGE[d.id].name}, ${kamZahl(d.w)}" style="left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${(g.b * o.m * 56.25).toFixed(1)}%;height:${(g.h * o.m * 100).toFixed(1)}%;z-index:${Math.round(o.y * 20)}">${kamHDingBild(d.id)}</button>`; }).join('');
-  const liste = a.dinge.map((d, i) => `<button class="kh-zettel${d.platz === weg ? ' geht' : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}${frisst.has(i) ? ' gefressen' : ''}" data-platz="${d.platz}"><span class="kh-klein">${kamHDingBild(d.id)}</span><span>${KAM_DINGE[d.id].name}</span>${kamHZahl(d.w)}</button>`).join('');
+  const raum = a.dinge.map(d => { const o = kamStandort(a.zimmer, d.platz), g = kamMass(d.id); return `<button class="kh-ding${d.platz === weg ? ' geht ' + z.richtung : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}${o.y < .8 ? ' hinten' : ''}" data-platz="${d.platz}" aria-label="${KAM_DINGE[d.id].name}, ${kamZahl(d.w)}" style="left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${(g.b * o.m * 56.25).toFixed(1)}%;height:${(g.h * o.m * 100).toFixed(1)}%;z-index:${Math.round(o.y * 20)}">${kamHDingBild(d.id)}${kamHZahl(d.w)}</button>`; }).join('');
+  const liste = a.dinge.map((d, i) => `<button class="kh-zettel${d.platz === weg ? ' geht' : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}${frisst.has(i) ? ' gefressen' : ''}" data-platz="${d.platz}"><span class="kh-klein">${kamHDingBild(d.id)}</span><span>${kamHName(d.id)}</span>${kamHZahl(d.w)}</button>`).join('');
   return `<div class="kh-brett">${KAMH_SEITEN.map(nb).join('')}
     <div class="kh-mein"><div class="kh-raum" style="${kamHZimmerStil(a.zimmer)}">${raum}${z && z.art === 'tuer' ? `<div class="kh-tuer"><span>Tür zu</span></div>` : ''}</div>
       <div class="kh-liste${a.dinge.length > 4 ? ' eng' : ''}">${liste || '<p>Dein Zimmer ist leer.</p>'}</div></div></div>`;

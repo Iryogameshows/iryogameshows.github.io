@@ -111,8 +111,8 @@ function kamRangHtml(ende){
   return `<div class="kam-liste${l.length > 5 ? ' zwei' : ''}" style="--z:${l.length > 5 ? Math.ceil(l.length / 2) : l.length}">${l.map((/** @type {any} */ x, /** @type {number} */ i) => { const p = /** @type {KamSpieler} */ (kamByUid(x.uid)), rang = menschen.findIndex((/** @type {any} */ y) => y.punkte === x.punkte) + 1; return `<div class="${!p.computer && rang === 1 ? 'vorn' : ''}${p.computer ? ' computer' : ''}" style="--i:${i}"><i>${p.computer ? '' : rang + '.'}</i><u style="background:${KAM_AERMEL[p.aermel].farbe}"></u><b>${escapeHtml(p.label)}</b><em class="${x.plus < 0 ? 'minus' : ''}">${ende ? '' : kamZahl(x.plus)}</em><strong>${kamZahl(x.punkte).replace('+', '')}</strong></div>`; }).join('')}</div>`;
 }
 function kamEhrungHtml(){
-  const s = kamState, pod = kamPodium(), z = kamEhrungZeiten(), muell = kamZimmerDesAbends(false), letzte = s.archiv[s.archiv.length - 1];
-  return `<div class="kam-ehrung">${pod.map((st, i) => { const p = /** @type {KamSpieler} */ (kamByUid(st.uids[0])); return `<div class="kam-pin s${i + 1}" style="--t:${z[i]}s">${kamZimmerHtml(p.zimmer, letzte && letzte.raeume[p.uid] && i === 0 ? kamListe(letzte.raeume[p.uid]) : [])}<b class="kam-band">${st.uids.map(u => escapeHtml(kamName(u))).join(' & ')}</b><em>${st.platz}</em><strong class="kam-wert">${st.punkte}</strong></div>`; }).join('')}
+  const pod = kamPodium(), z = kamEhrungZeiten(), muell = kamZimmerDesAbends(false);
+  return `<div class="kam-ehrung">${pod.map((st, i) => { const p = /** @type {KamSpieler} */ (kamByUid(st.uids[0])); return `<div class="kam-pin s${i + 1}" style="--t:${z[i]}s">${kamZimmerHtml(p.zimmer, st.dinge)}<b class="kam-band">${st.uids.map(u => escapeHtml(kamName(u))).join(' & ')}</b><em>${st.platz}</em><strong class="kam-wert">${st.punkte}</strong></div>`; }).join('')}
     ${muell && muell.wert < 0 ? `<div class="kam-briefmarke" style="--t:${z[0] + 1.6}s">${kamZimmerHtml(muell.zimmer, muell.dinge)}<span>Schlimmstes Zimmer: ${escapeHtml(kamName(muell.uid))}, ${kamZahl(muell.wert)}</span></div>` : ''}</div>`;
 }
 function kamInhaltHtml(){
