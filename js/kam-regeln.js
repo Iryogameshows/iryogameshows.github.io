@@ -54,15 +54,26 @@ function kamAusteilen(n, regel, rnd){
   const tiere = regel.kombi ? Array(Math.max(1, Math.round(n / 4))).fill('ziege').concat(Array(Math.max(1, Math.round(n / 4))).fill('heu')).filter(id => alle.includes(id)) : [];
   const dritte = kamMischen([...Array(n).keys()].map(i => i % 2 === 0), rnd), ng = n + dritte.filter(Boolean).length;
   const g = stapel(gut.length ? gut : mist, ng, tiere.filter(id => w(id) > 0)), m = stapel(mist.length ? mist : gut, n * 3 - ng, tiere.filter(id => w(id) < 0));
+  /* Ziel ist fuer alle derselbe feste Wert: knapp unter null, den schaffen zwei schoene mit einem peinlichen Ding genauso wie
+     umgekehrt. Ein Mittelwert der Haende zoege jede Runde woandershin. */
   const hand = dritte.map(schoen => [g.pop(), m.pop(), schoen ? g.pop() : m.pop()].map(x => /** @type {string} */ (x)));
   const zaehlt = (/** @type {string[]} */ h) => kamWert(h.map(id => ({ id, w: w(id) })), regel.kombi).wert + (h.includes('ziege') && h.includes('heu') ? 500 : 0) + (new Set(h).size < h.length ? 90 : 0);
-  const mitte = hand.reduce((s, h) => s + h.reduce((x, id) => x + w(id), 0), 0) / n, schief = (/** @type {number} */ i) => { const x = zaehlt(hand[i]) - mitte; return x * x; };
-  for (let v = 0; v < 300; v++){
+  const mitte = -10, schief = (/** @type {number} */ i) => { const x = zaehlt(hand[i]) - mitte; return x * x; };
+  for (let v = 0; v < 600; v++){
     const a = kamWuerfel(n, rnd), b = kamWuerfel(n, rnd), i = kamWuerfel(3, rnd), j = kamWuerfel(3, rnd);
-    if (a === b || (w(hand[a][i]) > 0) !== (w(hand[b][j]) > 0)) continue;       // schoen gegen schoen: jeder behaelt seine Mischung
+    if (a === b){
+      // Aus dem Lager gegen etwas Gleichartiges tauschen, das noch keiner hat. Ziege und Heu bleiben, die Runde braucht sie.
+      const alt = hand[a][i], lager = (w(alt) > 0 ? gut : mist).filter(id => !hand.some(h => h.includes(id)));
+      if (!lager.length || alt === 'ziege' || alt === 'heu') continue;
+      const vor = schief(a);
+      hand[a][i] = lager[kamWuerfel(lager.length, rnd)];
+      if (schief(a) > vor) hand[a][i] = alt;
+      continue;
+    }
     const vorher = schief(a) + schief(b), tausch = () => { [hand[a][i], hand[b][j]] = [hand[b][j], hand[a][i]]; };
     tausch();
-    if (schief(a) + schief(b) > vorher) tausch();
+    // Jeder behaelt mindestens ein Schoenes und ein Peinliches: sonst hat einer nichts zu schieben und einer nichts zu verlieren.
+    if (schief(a) + schief(b) > vorher || ![a, b].every(x => hand[x].some(id => w(id) > 0) && hand[x].some(id => w(id) < 0))) tausch();
   }
   let nr = 0;
   return hand.map(h => { /** @type {KamRaum} */ const r = Array(KAM_PLAETZE).fill(null); const p = kamMischen([...r.keys()], rnd); kamMischen(h, rnd).forEach((id, i) => { r[p[i]] = { nr: nr++, id }; }); return r; });
