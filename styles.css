@@ -10537,12 +10537,15 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 @keyframes idtStapeln { 0% { translate: 0 0; rotate: 0deg; } 32% { translate: calc(((var(--n) - 1) / 2 - var(--i)) * min(25cqh, 90cqw / var(--n))) -9cqh; rotate: calc((var(--i) - 3) * 9deg); } 58% { translate: calc(((var(--n) - 1) / 2 - var(--i)) * min(25cqh, 90cqw / var(--n))) -9cqh; rotate: calc((4 - var(--i)) * 11deg); } 100% { translate: 0 0; rotate: 0deg; } }
 
 /* Die Frage steht waehrend des ganzen Finales oben */
-.idt-ringfrage { position: absolute; z-index: 2; top: 1.6cqh; left: 11cqw; right: 11cqw; height: 18.5cqh; display: grid; align-content: center; justify-items: center; text-align: center; color: var(--tinte); }
+.idt-ringfrage { position: absolute; z-index: 2; top: 1.6cqh; left: 13.6cqw; right: 13.6cqw; height: 18.5cqh; display: grid; align-content: center; justify-items: center; text-align: center; color: var(--tinte); }
 .idt-ringfrage span { padding: .12em .8em; background: var(--tinte); color: var(--creme); font-size: clamp(13px, 2.8cqh, 28px); font-weight: 700; }
-.idt-ringfrage q { margin-top: .22em; font-size: 6.4cqh; font-weight: 800; line-height: 1.1; quotes: '„' '“'; text-wrap: balance; overflow-wrap: anywhere; } .idt-ringfrage.l q { font-size: 5.2cqh; } .idt-ringfrage.xl q { font-size: 3.95cqh; }
-:is(.r-schreiben, .r-sichtung) .idt-ringfrage { top: 4cqh; height: 27cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage q { font-size: 7.6cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.l q { font-size: 6.6cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.xl q { font-size: 5.6cqh; }
+.idt-ringfrage q { margin-top: .22em; font-size: calc(6.4cqh * var(--fb, 1)); font-weight: 800; line-height: 1.1; quotes: '„' '“'; text-wrap: balance; overflow-wrap: anywhere; } .idt-ringfrage.l q { font-size: calc(4.6cqh * var(--fb, 1)); } .idt-ringfrage.xl q { font-size: calc(3.95cqh * var(--fb, 1)); }
+:is(.r-schreiben, .r-sichtung) .idt-ringfrage { top: 4cqh; height: 27cqh; } :is(.r-schreiben, .r-sichtung) .idt-ringfrage q { font-size: calc(7.6cqh * var(--fb, 1)); } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.l q { font-size: calc(5.9cqh * var(--fb, 1)); } :is(.r-schreiben, .r-sichtung) .idt-ringfrage.xl q { font-size: calc(5.2cqh * var(--fb, 1)); }
 :is(.r-schreiben, .r-sichtung) .idt-zaehler { top: 32cqh; } :is(.r-schreiben, .r-sichtung) .idt-latte { --frei: 34cqh; } :is(.r-schreiben, .r-sichtung) .idt-steht { flex-basis: min(29cqh, 16cqw); }
 .idt-ringfuss { position: absolute; z-index: 3; left: 0; right: 0; bottom: 1.4cqh; text-align: center; font-size: clamp(14px, 3.2cqh, 32px); font-weight: 800; font-variant-numeric: tabular-nums; } .idt-ringfuss span { padding: .12em .8em; background: rgba(20,16,12,.78); } .idt-ringfuss span:empty { display: none; }
+
+/* --fb: Ausgleich fuer Lesefamilien, die breiter laufen als Inter */
+:root:is([data-theme="K"], [data-theme="P"], [data-theme="I"], [data-theme="HB"]) .p-ring { --fb: .9; } :root[data-theme="O"] .p-ring { --fb: .8; }
 
 /* Eine Aussage: wer es angeblich ist, steht daneben */
 .idt-aussage { position: absolute; inset: 22cqh 6cqw 9cqh; display: grid; grid-template-columns: 38cqh minmax(0, 1fr); align-items: center; gap: 2.4cqw; }
@@ -10622,7 +10625,8 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 :root[data-theme="B"] :is(.idt-nummer) { font-size: 4.6cqh; } :root[data-theme="B"] .idt-mal { font-size: 9cqh; line-height: 1.5; }
 
 /* ── Setup: Figuren schnitzen ── */
-.idt-zeiten { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .idt-zeiten .team-card { min-width: 0; }
+.idt-abend { display: grid; grid-template-columns: .7fr 1.05fr 1.35fr; } .idt-abend .team-card { min-width: 0; } .idt-abend .label { letter-spacing: .08em; } .idt-abend select { width: 100%; }
+.idt-zeiten { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); } .idt-zeiten > * { grid-column: span 2; } .idt-zeiten > :nth-child(n+4) { grid-column: span 3; } .idt-zeiten .team-card { min-width: 0; }
 #idt-setup-screen .idt-werkstatt, #idt-setup-screen .idt-werkstatt > div { max-width: none; width: 100%; } .idt-zeiten .label { letter-spacing: .08em; }
 .idt-datei { display: flex; gap: 8px; justify-content: center; margin: 14px 0 10px; } .idt-werkstatt .idt-hinweis { margin: 0; }
 .idt-hinweis { margin: -4px 0 14px; text-align: center; font-size: .85rem; color: var(--muted); }
@@ -10642,7 +10646,7 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 .idt-feld button:hover { border-color: rgba(var(--fg-rgb),.6); } .idt-feld button.an { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .idt-feld .farbe { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 2px solid rgba(0,0,0,.35); } .idt-feld .farbe.an { outline: 3px solid var(--gold); outline-offset: 2px; }
 .idt-feld .frei { position: relative; width: auto; padding: 0 12px 0 34px; border-radius: 17px; border-color: rgba(var(--fg-rgb),.26); display: flex; align-items: center; font-size: .8rem; font-weight: 600; cursor: pointer; } .idt-feld .frei input { position: absolute; left: 5px; top: 4px; width: 22px; height: 22px; margin: 0; padding: 0; border: 0; background: none; cursor: pointer; }
-@media (max-width: 560px) { .idt-zeiten { grid-template-columns: 1fr; } .idt-werkbank { grid-template-columns: 1fr; } .idt-vorschau { position: static; } .idt-vorschau .idf { height: 200px; } }
+@media (max-width: 560px) { .idt-abend, .idt-zeiten { grid-template-columns: 1fr; } .idt-zeiten > *, .idt-zeiten > :nth-child(n+4) { grid-column: auto; } .idt-werkbank { grid-template-columns: 1fr; } .idt-vorschau { position: static; } .idt-vorschau .idf { height: 200px; } }
 
 /* ── Anleitung und Editor ── */
 .idt-tut-reihe { display: flex; gap: 18px; justify-content: center; align-items: center; margin-bottom: 14px; }

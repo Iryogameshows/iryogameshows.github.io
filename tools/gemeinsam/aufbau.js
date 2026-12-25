@@ -366,7 +366,7 @@ const AUFBAU = {
       if (s.phase === 'stand') { if (z === 'idt-stand') return fertig(); if (!ring) idtNaechsteRunde(); }
     }
     if (ring) {
-      s.ringFragen = ['Du verkaufst dein altes Sofa im Internet, obwohl du weißt, was darauf alles passiert ist. Wie lautet deine Anzeige?']; s.ringPos = 0;
+      s.ringFragen = ['Du verkaufst dein altes Sofa im Internet, obwohl du weißt, was darauf alles passiert ist. Wie lautet deine Anzeige?' + (/-(drei|7)$/.test(z) ? ' Bitte.' : '')];   // mit 121 Zeichen die laengste Stufe s.ringPos = 0;
       // Mit eigenem Ausweis, wo er gebraucht wird: der Wuerfel ist fest, also so lange austeilen, bis es passt.
       const will = z === 'idt-ring-selbst' ? 1 : art0 === 'idt-ring-kette' ? 0 : -1;
       idtRingAuf();
