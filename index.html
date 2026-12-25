@@ -107,6 +107,9 @@ document.write(new URLSearchParams(location.search).has('stumm')
      gesteuert ueber die Klasse `board-idle` am <body>, siehe setBoardIdle()
      in js/core.js. -->
 <div id="board-idle"></div>
+<!-- Lobby am Beamer, solange eine Show eingerichtet wird (js/spielwelt.js). Wie #board-idle: im Hauptfenster
+     unsichtbar, der Spiegel traegt sie ins Zuschauerfenster. -->
+<div id="welt-lobby" aria-hidden="true"></div>
 
 <!-- MENU -->
 <div id="menu-screen" class="screen active">
@@ -190,6 +193,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <div id="design-screen" class="screen">
   <div class="page-title"><em>🎨 Design</em> der Show</div>
   <p class="design-hint">Gilt für diese Seite und den Mainscreen. Aktiv: <strong id="design-current"></strong></p>
+  <div id="welt-schalter" class="welt-schalter"></div>
   <div id="design-list" class="design-list"></div>
   <div class="edit-bar" style="margin-top:16px;">
     <button class="btn btn-secondary" onclick="openDesignGallery()">Alle Entwürfe ansehen</button>
@@ -1236,6 +1240,7 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/kam.js"></script>
 <script src="js/kam-anzeige.js"></script>
 <script src="js/kam-stimme.js"></script>
+<script src="js/spielwelt.js"></script>
 <script src="js/resume.js"></script>
 </body>
 </html>
