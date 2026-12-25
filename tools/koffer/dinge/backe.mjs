@@ -14,7 +14,7 @@ const leeren = () => { b.s.children.filter(o => !o.isLight && ![b.L, b.H, b.B].s
 const heraus = (m, w, h) => { const z = new THREE.WebGLRenderTarget(w, h, { depthBuffer: false }); b.voll(m, z); const p = new Uint8Array(w * h * 4); b.r.readRenderTargetPixels(z, 0, 0, w, h, p); z.dispose(); return p; };
 const b64 = p => { let s = ''; for (let i = 0; i < p.length; i += 32768) s += String.fromCharCode.apply(null, p.subarray(i, i + 32768)); return btoa(s); };
 /** Weiches Licht, das sich mit dem Ding drehen darf: grosse Flaeche genau darueber, rundum gleich viel von der Seite */
-export const weichlicht = () => { Object.assign(b.licht, { p: V(0, 0, 14), ziel: V(0, 0, .4), gross: 6.5, kraft: 3.3, farbe: '#fff0dc', winkel: .6, weich: 3.3, oben: '#ffeeda', seite: '#a9b4be', feld: 5 }); b.linse = 0; };
+export const weichlicht = () => { Object.assign(b.licht, { p: V(0, 0, 14), ziel: V(0, 0, .4), gross: 11, innen: .7, kraft: 4.0, farbe: '#fff0dc', winkel: .6, weich: 3.2, oben: '#ffeeda', seite: '#a9b4be', feld: 5 }); b.linse = 0; };
 const stelle = (n, lage = null) => { const [, s, w] = DINGE[n], g = hol(n).g; g.scale.setScalar(s); g.rotation.set(0, 0, w * PI / 180); g.position.set(0, 0, 0); g.updateMatrixWorld(true); return g; };
 X.masse = n => { const g = stelle(n), x = new THREE.Box3(), v = V(0, 0, 0); g.traverse(o => { if (!o.isMesh) return; const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) x.expandByPoint(v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld)); }); return x; };
 /** px = Bildpunkte je Koffereinheit */
