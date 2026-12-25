@@ -266,7 +266,7 @@ async function spiel(s, n, f) {
     if (x.art) {
       if (offen.has(x.art) && !(n === 8 && x.art === 'packen')) {
         offen.delete(x.art); await bis(async () => (await st()).da.done >= Math.min(1, x.da.total - 1), 3000); await ruhe(false); await warte(90); const vor = await st();
-        if (vor.start === x.start) { await neuladen(); const nach = await st(); check(j + 'F5 bei „' + x.art + '": gleicher Schritt, gleiche Runde, Abgaben da', nach.phase === vor.phase && nach.schritt === vor.schritt && nach.round === vor.round && nach.da.done >= vor.da.done && nach.da.total === vor.da.total && nach.punkte === vor.punkte, [vor.da, nach.da]); }
+        if (vor.start === x.start) { await neuladen(); const nach = await st(); check(j + 'F5 bei „' + x.art + '": gleicher Schritt, gleiche Runde, Abgaben da', (vor.da.done >= vor.da.total && nach.start > vor.start) /* alle hatten schon: dann schaltet das Spiel zu Recht weiter */ || (nach.phase === vor.phase && nach.schritt === vor.schritt && nach.round === vor.round && nach.da.done >= vor.da.done && nach.da.total === vor.da.total && nach.punkte === vor.punkte), [vor.da, nach.da]); }
         if (x.art === 'packen' && echt) { const l = await ps[0].evaluate(() => kofS.dinge.length); await ps[0].reload({ waitUntil: 'load' }); await bis(() => ps[0].evaluate(() => typeof kofDran === 'function' && kofDran() && kofGebaut)); check(j + 'Handy laedt mitten im Packen neu', (await ps[0].evaluate(() => kofS.dinge.length)) === l, l); await bediene(); }
         await ruhe(true);
       }
