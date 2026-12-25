@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-26 — „Kamera an!“: Videocall-Fenster mit Häkelpuppen in echten Räumen (NUR LOKAL, nicht gepusht)
+
+**David** der Reihe nach: „ne nicht so“ (Puppenhaus), „das normale video call fenster aber die Puppen sind da“, „bei den Kacheln nur so nen Ausschnitt wie normal … und dann wird reingezoomed“, „ich will die Puppen in einem realistischen Raum haben“, „wie die Gegenstände in den Räumen stehen/liegen gefällt mir nicht“.
+
+- **Gemacht:** `tools/puppenhaus/haus.mjs`: gewöhnliches Call-Fenster (Titelleiste, runde Kacheln, Knopfleiste). Kacheln zeigen die Puppe ab der Brust (`NAH`), das ganze Zimmer erst beim Hineingehen (`weit(1, r)`). Zimmer sind die gerechneten Bilder aus `tools/kamera`, jetzt 1920 breit (`tools/kamera/raeume.cjs`), davor unsichtbarer Boden und Wand für Schatten. Unscharf ist wieder ein Weichzeichner, Bewohner und Arme bleiben scharf.
+  Aufstellen: `kamEinrichten` in `js/kam-daten.js` stellt jedes Ding dorthin, wo es in echt stünde (Tabellen `KAM_STELLART`, `KAM_FLAECHEN`); Beamer und Handy nutzen dieselbe Funktion. Handybilder der Dinge und das Lobbybild kommen aus `tools/puppenhaus/handybilder.cjs`. Musik je Phase in `js/kam-musik.js`.
+- **Weg damit:** gehäkelte Zimmer, `tools/kampuppen`, `vendor/kampuppen.js`, `mainscreen/kam-webcam.js`, alte Zusatzbilder. Alles in der Historie (`b1a44a0`, `99a528a`).
+- **Warum so:** jede Kachel hat eine eigene three.js-Szene mit eigenem Licht und wird nur in ihr Rechteck gezeichnet (`malen`), sonst ragt der Ausschnitt in die Nachbarkachel. Objektiv 6 Grad: die Zimmerbilder bringen ihre Perspektive mit, bei 21 Grad schwebten die Dinge beim Hineingehen. Geklautes geht im Unscharfen hinter dem Bewohner vorbei.
+- **Geprüft:** `kambuehne.js` szenen, gong, film, spieler, verrat, kaputt, takt (zehn Kacheln, echter Bildabstand 9,7 ms), host, dauer (Speicher gleich, 99 % der Bilder unter 15 ms) ohne Befund, `spieler` und `gong` vor dem letzten Feinschliff. `kam.js` handy 48, layout 4, ansagen 18, spiel zu 3, 6 und 8: 96. `mitspielen.js kam`, `spielwelt.js beamer --shows kam`, `idt3d.js` moderator und film. `check.js` samt `--types`.
+- **Offen:** echter Beamer, echte Handys, Menschen. Beim ersten Wechsel vom Film ins Spiel steht das Bild einmal rund 0,5 s (Kacheln werden gebaut). Die Ziege hat noch keinen Laut. Koffer hat keine Musik.
+- **Fallstricke:** Klassische Skripte teilen sich einen Namensraum: `kamAufstellen` gab es in `js/kam.js` schon, `check.js` meldet das nicht, erst der Host-Lauf. `Feder` zerspringt bei harten Federn ab 30 ms, deshalb jetzt unterteilt (gilt auch für Identitäter). Schatten nur jedes dritte Bild zu rechnen macht Gesichter für einzelne Bilder dunkel. Lampen müssen auf allen Ebenen liegen, sonst prüft three.js im Maskendurchgang alle Stoffe neu. `getImageData` in der Taktprüfung kostete 13 ms, die im Spiel niemand zahlt.
+
 ## 2026-12-25 — „Kamera an!“: Bühne als durchgehendes 3D-Bild (ZWISCHENSTAND, NUR LOKAL, Richtung noch nicht bestätigt)
 
 **David** zu Testlauf 2: „die ganzen Animationen, giga billig … dazu gefallen mir die Grafiken nicht so, und die Ziege ist katastrophal“. Zum Puppenhaus danach: „ne nicht so“, „schon mit Kamera“.

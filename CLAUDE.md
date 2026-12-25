@@ -217,7 +217,7 @@ js/
                 kof-roentgen.js Zusammensetzer für Röntgen und Echtbild (auch am Handy), kof-stimme.js Durchsagen; geprüft mit tools/shots/kof.js
   kam.js        Kamera an! (Ablauf, Finale); kam-daten.js Dinge und Punkte, kam-regeln.js der Gong als reine Rechnung, kam-anzeige.js Bühne,
                 kam-stimme.js Ansagen; geprüft mit tools/shots/kam.js
-                kam-musik.js Musik; die Häkelpuppen am Beamer baut tools/kampuppen/baue.mjs nach vendor/kampuppen.js (nie von Hand ändern)
+                kam-musik.js Musik je Phase (Kevin MacLeod, CC BY 4.0: sein Name steht beim Endstand am Beamer und muss dort bleiben)
   mitspielen.js Schalter „Ich spiele mit“ (Steuerfenster ohne Geheimnisse, wartende Schritte laufen von selbst); geprüft mit tools/shots/mitspielen.js
   spielwelt.js  eigenes Aussehen jeder Show VOR dem Start (Einrichtung, Beamer-Lobby, Handy); geprüft mit tools/shots/spielwelt.js
   tournament.js Turnier-Modus
@@ -231,6 +231,9 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
   jury.js       3D-Buehne von „Die Jury spinnt", vom Beamer selbst gespielt; laedt
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
   idt.js        3D-Bühne von „Identitäter", vom Beamer selbst gespielt; lädt vendor/idt3d.js, Rückfall ist die CSS-Bühne aus js/idt.js
+  kam.js        Bühne von „Kamera an!“: Videocall-Fenster mit Häkelpuppen; lädt vendor/puppenhaus.js (gebaut mit tools/puppenhaus/baue.mjs,
+                nie von Hand ändern), kam-buehne.js malt Tücher, Schrift und Töne darüber. Zimmerbilder rechnet tools/kamera/raeume.cjs, die Dinge fürs Handy und das
+                Lobbybild rechnet tools/puppenhaus/handybilder.cjs aus denselben Modellen. Geprüft mit tools/shots/kambuehne.js
   kof.js        Bühne von „Nicht mein Koffer!“ (kof-buehne.js Szenen): setzt vorgerechnete Bilder aus vendor/koffer zusammen, Röntgen per WebGL
   orte.js       zehn Designs als echte Räume (T Bahnhof, JM, SM, EL, KO, MU, TH, WS, HB, GH): liest je Bildschirm
                 den Inhalt (`SZENEN`) und gibt ihn an vendor/orte.js (gebaut mit tools/orte/baue.mjs, nie von Hand ändern)

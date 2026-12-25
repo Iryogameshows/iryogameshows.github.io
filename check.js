@@ -238,6 +238,14 @@ if (callsDynamic) {
 notes.push(idsChecked + ' feste Element-IDs gegen ' + knownIds.size + ' IDs im Markup geprueft'
   + (idsDynamic ? ' (' + idsDynamic + ' zur Laufzeit gebildet)' : ''));
 notes.push('styles.css: ' + open + ' Klammernpaare');
+// Klassische Skripte teilen sich einen Namensraum: die zweite Funktion gleichen Namens ersetzt die erste still.
+{
+  const fs_ = require('fs'), wo = {};
+  for (const m of fs_.readFileSync(__dirname + '/index.html', 'utf8').matchAll(/<script src="(js\/[^"]+)"/g))
+    for (const f of fs_.readFileSync(__dirname + '/' + m[1], 'utf8').matchAll(/^(?:async )?function\*? ([\w$]+)\(/gm)) (wo[f[1]] = wo[f[1]] || []).push(m[1]);
+  for (const [n, d] of Object.entries(wo)) if (d.length > 1) problems.push('Funktion ' + n + ' gibt es doppelt: ' + d.join(', '));
+  notes.push(Object.keys(wo).length + ' Funktionsnamen, keiner doppelt vergeben');
+}
 
 console.log(notes.map(n => '  ' + n).join('\n'));
 

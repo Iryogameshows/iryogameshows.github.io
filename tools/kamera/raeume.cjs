@@ -1,0 +1,6 @@
+/* Die acht leeren Zimmer fuer den Beamer (vendor/kamera/zimmer-*-frei.webp, 1920 breit) und das Arbeitszimmer in 2560 fuers Lobbybild.
+     NM=<Ordner mit node_modules> FFMPEG=<Pfad> node tools/kamera/raeume.cjs [zimmer ...]      rund 20 s je Zimmer mit Grafikkarte
+   Eigenes Skript, weil baue.cjs auch die Masse in vendor/kamera/kamera.js neu schreibt; die gehoeren jetzt tools/puppenhaus/handybilder.cjs. */
+'use strict';
+const { auf, webp } = require('./baue.cjs'), fs = require('fs'), path = require('path'), AUS = path.join(__dirname, 'aus'), ZIEL = path.resolve(__dirname, '../../vendor/kamera'), L = process.argv.slice(2), P = +(process.env.PROBEN || 256);
+(async () => { const { p, zu } = await auf(); try { for (const n of await p.evaluate(() => X.zimmerliste())) { if (L.length && !L.includes(n)) continue; const t = Date.now(); for (const br of n === 'arbeitszimmer' ? [1920, 2560] : [1920]) { const e = await p.evaluate(([n, q, b]) => X.zimmer(n, q, true, b), [n, P, br]), f = path.join(AUS, `zimmer-${n}-frei-${br}.png`); fs.writeFileSync(f, Buffer.from(e.png.split(',')[1], 'base64')); if (br === 1920) webp(f, path.join(ZIEL, `zimmer-${n}-frei.webp`), { q: 88, alpha: false }); } console.log(n, Date.now() - t, 'ms'); } } finally { await zu(); } process.exit(0); })().catch(e => { console.error(e.message.slice(0, 600)); process.exit(1); });

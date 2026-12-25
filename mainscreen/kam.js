@@ -1,7 +1,7 @@
 /* Der Videocall von „Kamera an!", vom Beamerfenster SELBST gespielt.
 
    Aufbau wie mainscreen/kof.js: das Hauptfenster schreibt den Spielstand als data-spiel an #kam-buehne (kamRender in
-   js/kam-anzeige.js), der Spiegel bringt ihn her, hier wird gespielt (kam-buehne.js Regie, kam-webcam.js Grafik). Der Ton laeuft im
+   js/kam-anzeige.js), der Spiegel bringt ihn her, hier wird gespielt (kam-buehne.js Schrift und Ton, vendor/puppenhaus.js Grafik und Regie). Der Ton laeuft im
    AudioContext des Hauptfensters, denn nur dort hat jemand geklickt.
 
    Rueckfall ist die gezeichnete Buehne aus js/kam-anzeige.js, die der Spiegel ohnehin mitbringt. Sie bleibt stehen, wenn es kein
@@ -46,11 +46,11 @@
   function vomHaupt(/** @type {string} */ name, /** @type {any[]} */ args) { try { var o = /** @type {any} */ (window.opener); return o && o[name] ? o[name].apply(o, args) : null; } catch (e) { return null; } }
   function groesse() { if (!buehne) return; var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.min(innerWidth, innerHeight * 16 / 9), b = Math.max(320, Math.min(Math.round(w * px), stufe)); buehne.groesse(b, b * 9 / 16); zeiten = []; ab = performance.now() + 1500; }
   /** @param {string[]} l @param {() => void} dann */
-  function skripte(l, dann) { if (!l.length) { dann(); return; } var s = document.createElement('script'); s.src = new URL(l[0], hier).href; s.onload = function () { skripte(l.slice(1), dann); }; s.onerror = function () { if (/klang|kampuppen/.test(l[0])) skripte(l.slice(1), dann); else aufgeben('Skript nicht geladen: ' + l[0]); }; document.head.appendChild(s); }
+  function skripte(l, dann) { if (!l.length) { dann(); return; } var s = document.createElement('script'); s.src = new URL(l[0], hier).href; s.onload = function () { skripte(l.slice(1), dann); }; s.onerror = function () { if (/klang/.test(l[0])) skripte(l.slice(1), dann); else aufgeben('Skript nicht geladen: ' + l[0]); }; document.head.appendChild(s); }
 
   function laden() {
     if (laedt || tot) return; laedt = true; stilRein();
-    skripte(['../vendor/klang.js', '../vendor/kamera/kamera.js', '../js/kam-daten.js', '../vendor/kampuppen.js', 'kam-webcam.js', 'kam-buehne.js'], function () {
+    skripte(['../vendor/klang.js', '../vendor/kamera/kamera.js', '../js/kam-daten.js', '../vendor/puppenhaus.js', 'kam-buehne.js'], function () {
       if (tot) return;
       /* ohne WebGL wirft schon der Aufbau, nicht erst das Laden */
       try { bauen().catch(function (/** @type {any} */ e) { aufgeben(e && e.message); }); } catch (e) { aufgeben(e && /** @type {any} */ (e).message); }
