@@ -600,8 +600,9 @@ function kofAlleFertig(){
   const s = kofState, da = () => { const f = kofFortschritt(); return !!kofEingabeArt() && !s.steht && f.total > 0 && f.done >= f.total; };
   if (!da()) { clearTimeout(kofFertigTimer); kofFertigTimer = 0; return; }
   if (kofFertigTimer) return;
-  const start = s.start;
-  kofFertigTimer = window.setTimeout(() => { kofFertigTimer = 0; if (kofState === s && s.start === start && da()) kofWeiter(start); }, 1400);
+  // Beim Verhandeln ist das Reden der Spass: auch wenn alle gleich getippt haben, bleiben mindestens zehn Sekunden.
+  const start = s.start, nach = Math.max(1400, kofEingabeArt() === 'debatte' ? s.start + 10000 - Date.now() : 0);
+  kofFertigTimer = window.setTimeout(() => { kofFertigTimer = 0; if (kofState === s && s.start === start && da()) kofWeiter(start); }, nach);
 }
 
 /* ── Siegerehrung und Schau ────────────────────────────────────────────────
