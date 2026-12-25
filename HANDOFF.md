@@ -12,7 +12,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-26 — „Kamera an!“: Videocall-Fenster mit Häkelpuppen in echten Räumen (NUR LOKAL, nicht gepusht)
+## 2026-12-26 — „Kamera an!“: Videocall-Fenster mit Häkelpuppen in echten Räumen (`3b2caff`, NUR LOKAL, nicht gepusht)
 
 **David** der Reihe nach: „ne nicht so“ (Puppenhaus), „das normale video call fenster aber die Puppen sind da“, „bei den Kacheln nur so nen Ausschnitt wie normal … und dann wird reingezoomed“, „ich will die Puppen in einem realistischen Raum haben“, „wie die Gegenstände in den Räumen stehen/liegen gefällt mir nicht“.
 
