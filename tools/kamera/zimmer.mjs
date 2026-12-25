@@ -2,7 +2,7 @@
    Alles Fest-Eingebaute steht hinter der hinteren Reihe (z < -4.0) oder an den Seiten: davor setzt das Spiel die Dinge. */
 import { THREE } from './studio.mjs'; import { V, PI, zf, saat, zz, M, Gr, geo, rbox, dreh, rohr, haut, scheibe } from './form.mjs'; import { H, M_, F, glatt, licht, bildstoff, backe, stoff, REZ, lw, btex, plaste } from './lager.mjs'; import { bodenStoff } from './stoffe.mjs';
 export const RUECK = -4.6, SEITE = 2.6, HOCH = 2.55; export const Z = {};
-export const REIHEN = [...[-1.85, -.64, .64, 1.85].map(x => [x, -3.75, .70, 0]), ...[-1.30, -.44, .44, 1.30].map(x => [x, -2.25, 1, 1])];
+export const REIHEN = [...[-2.05, -.95, .95, 2.05].map(x => [x, -3.75, .70, 0]), ...[-1.36, -.54, .54, 1.36].map(x => [x, -2.25, 1, 1])];
 const text = (g, t, x, y, f, c, al = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = al; g.fillText(t, x, y); }, wand = (f, st = 1) => stoff(backe({ ...REZ.rau(f, st), tiefe: .0011 }), { schmutz: .14, schmutzGr: 1.1 });
 const falt = (f, n = 5) => ({ px: [2048, 2048], m: [1.4, 1.4], tiefe: .016, glsl: `void stoff(vec2 u,out float h,out vec3 c,out float r,out float me){vec2 w=u+(vec2(fbm(u*4.,vec2(4.)),fbm(u*4.+9.,vec2(4.)))-.5)*.35;float a=1.-abs(vn(w*vec2(${n}.,${n + 3}.),vec2(${n}.,${n + 3}.))*2.-1.),b=1.-abs(vn(w*vec2(${n * 2 + 1}.,${n * 2}.)+3.,vec2(${n * 2 + 1}.,${n * 2}.))*2.-1.);h=pow(a,3.)*.6+pow(b,4.)*.28+.02*sin(u.x*2400.)*sin(u.y*2400.);c=${f}*(.80+.22*pow(a,2.));r=.95;me=0.;}` });
 /* ── Bauteile ── */
