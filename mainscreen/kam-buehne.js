@@ -22,7 +22,7 @@
   var F = { creme: '#EDE6D2', gelb: '#F0B93A', rot: '#B23423', gruen: '#3F8F5B', tinte: '#15160F', oliv: '#2B2B22', lcd: '#A9C08A', lcdt: '#1E2816' };
   var SCHRIFT = [['Kam Oswald', 'oswald_v57_TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlWHYg', '200 700'], ['Kam Archivo', 'archivo_v25_k3kPo8UDI-1M0wlSV9XAw6lQkqWY8Q82sLydOxI', '100 900'], ['Kam LCD', 'vt323_v18_pxiKyp0ihIEF2isfFJU', '400']];
   /* Davids Aufnahme vom 25.12.2026: hier beginnt jede Filmzeile, genau statt aus den Pausen geraten. Eine andere Laenge = andere Aufnahme, dann wird gesucht. */
-  var AUFNAHME = { dauer: 52.717, ab: [0, 3, 9.14, 18.61, 23.24, 33.01, 37.94, 43.82, 47.6] };
+  var AUFNAHME = { dauer: 54.516, ab: [0, 3, 9.14, 18.61, 23.24, 33.01, 37.94, 43.82, 47.6] };
   var POSEN = ['sitzt', 'sitzt-zu', 'schreck', 'jubel', 'schiebt', 'kopf'];
   var FILM = ['So. Hallo? Hört man mich?', 'Ich sehe nur mich. Und ich sehe hier niemanden arbeiten.', 'Gut. Kurz zur Technik: Ihre Kameras sind an, aber alles ist unscharf. Das ist Absicht. Das ist Datenschutz.', 'Trotzdem weiß jeder von Ihnen, was da bei ihm im Zimmer steht.', 'Und wenn da etwas steht, das da nicht hingehört, dann schieben Sie es zum Nachbarn. Einfach durch den Bildrand. Machen wir im Vertrieb genauso.', 'Sie können auch bei jemandem etwas mitnehmen. Oder die Tür zuhalten.', 'Aber irgendwann sage ich: Kamera an. Und dann sehe ich alles.', 'Schönes gibt Punkte. Eine Ziege gibt keine Punkte.', 'So, ich bin gleich wieder da. Ich muss kurz jemanden entlassen.'];
   /* Regeln wie im Handy, kurz genug fuer die Leinwand */
