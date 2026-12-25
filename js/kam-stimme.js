@@ -13,14 +13,34 @@
 /** Aufnahme eintragen: 'vendor/stimme/kam-<key>.mp3?v=1', sie beginnt mit Sekunde 0. Leer = keine.
  *  @type {Record<string,string>} */
 const KAM_STIMMEN = {
-  film: '',
-  runde1: '', runde2: '', runde3: '', runde4: '', runde5: '',
-  warte1: '', warte2: '',
-  an1: '', an2: '', an3: '', an4: '',
-  schlimm1: '', schlimm2: '', schlimm3: '', gut1: '', gut2: '',
-  stand: '', finale: '', ehrung: '',
-  hl_start: '', hl_ziege: '', hl_muell: '', hl_dieb: '', hl_tuer: '', hl_finger: '', hl_schoen: '',
-  ende: '',
+  film: 'vendor/stimme/kam-film.mp3?v=1',
+  runde1: 'vendor/stimme/kam-runde1.mp3?v=1',
+  runde2: 'vendor/stimme/kam-runde2.mp3?v=1',
+  runde3: 'vendor/stimme/kam-runde3.mp3?v=1',
+  runde4: 'vendor/stimme/kam-runde4.mp3?v=1',
+  runde5: 'vendor/stimme/kam-runde5.mp3?v=1',
+  warte1: 'vendor/stimme/kam-warte1.mp3?v=1',
+  warte2: 'vendor/stimme/kam-warte2.mp3?v=1',
+  an1: 'vendor/stimme/kam-an1.mp3?v=1',
+  an2: 'vendor/stimme/kam-an2.mp3?v=1',
+  an3: 'vendor/stimme/kam-an3.mp3?v=1',
+  an4: 'vendor/stimme/kam-an4.mp3?v=1',
+  schlimm1: 'vendor/stimme/kam-schlimm1.mp3?v=1',
+  schlimm2: 'vendor/stimme/kam-schlimm2.mp3?v=1',
+  schlimm3: 'vendor/stimme/kam-schlimm3.mp3?v=1',
+  gut1: 'vendor/stimme/kam-gut1.mp3?v=1',
+  gut2: 'vendor/stimme/kam-gut2.mp3?v=1',
+  stand: 'vendor/stimme/kam-stand.mp3?v=1',
+  finale: 'vendor/stimme/kam-finale.mp3?v=1',
+  ehrung: 'vendor/stimme/kam-ehrung.mp3?v=1',
+  hl_start: 'vendor/stimme/kam-hl_start.mp3?v=1',
+  hl_ziege: 'vendor/stimme/kam-hl_ziege.mp3?v=1',
+  hl_muell: 'vendor/stimme/kam-hl_muell.mp3?v=1',
+  hl_dieb: 'vendor/stimme/kam-hl_dieb.mp3?v=1',
+  hl_tuer: 'vendor/stimme/kam-hl_tuer.mp3?v=1',
+  hl_finger: 'vendor/stimme/kam-hl_finger.mp3?v=1',
+  hl_schoen: 'vendor/stimme/kam-hl_schoen.mp3?v=1',
+  ende: 'vendor/stimme/kam-ende.mp3?v=1',
 };
 const KAM_FILM_DAUER = 58;     // s, der Film zum Start
 const KAM_POKAL = 4.6;         // s vom Sieger bis zur ersten Karte
@@ -121,7 +141,7 @@ function kamFilmStart(){
   if (!s.active) return;
   showScreen('kam-screen');
   s.filmStart = Math.max(Date.now(), (s.start || 0) + 1);
-  kamSchritt('film', '', KAM_FILM_DAUER);
+  kamSchritt('film', '', kamStimmen.film ? kamStimmen.film.duration + 3.5 : KAM_FILM_DAUER);
   s.filmStart = s.start;
   kamRender();
   kamStimmeAn('film');

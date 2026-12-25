@@ -37,26 +37,26 @@ const KOF_ERKLAERUNGEN = [
 const KOF_ANSAGEN = {
   film: 'Achtung, eine Durchsage.\nWillkommen am Flughafen. Bitte lassen Sie Ihr Gepäck nie unbeaufsichtigt. Vor allem nicht bei Ihren Freunden.\nUnd so geht\'s: Sie packen einen Koffer. Mit fünf Dingen.\nHeute verboten ist, was auf der Tafel steht. Einpacken dürfen Sie es trotzdem. Sie dürfen sich nur nicht erwischen lassen.\nDanach geht der Koffer durchs Röntgen, und alle anderen suchen.\nWer das Verbotene findet, tippt drauf. Wer nichts findet, winkt durch.\nKommen Sie damit durch, gibt\'s Punkte.\nAber Vorsicht: Auch ein sauberer Koffer bringt Punkte, wenn sich alle blamieren.\nUnd irgendwann packt jemand anderes etwas in Ihren Koffer. Dann viel Spaß.\nDer Dackel in Koffer vier wird gebeten, stillzuhalten.',
   runde1: 'Bitte packen Sie jetzt. Sie haben sechzig Sekunden und hoffentlich ein schlechtes Gewissen.',
-  runde2: 'Neue Vorschrift. Bitte packen Sie noch einmal, diesmal unauffälliger.',
+  runde2: 'Neue Vorschrift. Und bitte packen Sie noch mal, aber diesmal unauffälliger.',
   fremd: 'Achtung. Ab jetzt sind unbeaufsichtigte Koffer im Umlauf. Bitte legen Sie Ihren Freunden etwas hinein.',
-  fremd2: 'Und noch einmal. Wer eben nichts gemerkt hat, merkt auch jetzt nichts.',
+  fremd2: 'Und noch mal. Wer eben nichts gemerkt hat, der merkt jetzt auch nichts.',
   stand1: 'Ein kurzer Blick auf die Punkte. Der Zoll dankt für Ihre Unfähigkeit.',
   stand2: 'Zwischenstand. Wer vorne liegt, wird ab jetzt besonders gründlich kontrolliert.',
-  stand3: 'Die Punkte. Manche von Ihnen sollten lieber Bahn fahren.',
-  finale: 'Letzter Aufruf für alle Passagiere. Im Finale packen Sie sechs Dinge, und jedes, das ankommt, bringt Punkte. Leider ändern sich die Vorschriften gerade. Und zwar durch Sie. Sie stimmen ab, was verboten wird, und es fliegt aus allen Koffern. Auch aus Ihrem. Also reden Sie miteinander. Oder lügen Sie, das geht schneller.',
-  griff: 'Achtung an der Gepäckausgabe. Leider sehen jetzt alle Koffer gleich aus. Greifen Sie bitte zu.',
+  stand3: 'Und die Punkte. Manche von Ihnen sollten wirklich lieber Bahn fahren.',
+  finale: 'Letzter Aufruf für alle Passagiere. Im Finale packen Sie sechs Dinge, und jedes, das ankommt, bringt Punkte. Leider ändern sich die Vorschriften gerade. Und zwar durch Sie. Sie stimmen ab, was verboten wird, und es fliegt aus allen Koffern. Auch aus Ihrem. Also … Reden Sie miteinander. Oder lügen Sie, das geht schneller.',
+  griff: 'Achtung an der Gepäckausgabe. Leider sehen jetzt alle Koffer gleich aus. Greifen Sie zu!',
   letzte: 'Eine allerletzte Vorschrift. Sie gilt für den Koffer, den Sie jetzt in der Hand haben. Pech gehabt.',
   ehrung: 'Die Siegerehrung. Bitte treten Sie hinter die gelbe Linie.',
-  hl_start: 'Bevor Sie das Gebäude verlassen: Der Zoll hat ein paar Beweisfotos aufgehoben.',
-  hl_schmuggel: 'Der beste Schmuggel des Abends. Das lag die ganze Zeit offen da.',
-  hl_blind: 'Und das hier hat wirklich niemand gesehen. Niemand. Es hatte Beine.',
+  hl_start: 'Ach ja, und bevor Sie das Gebäude verlassen: Der Zoll hat ein paar Beweisfotos aufgehoben.',
+  hl_schmuggel: 'Der beste Schmuggel des Abends. Nicht schlecht. Das lag die ganze Zeit offen da.',
+  hl_blind: 'Und das hier hat irgendwie niemand gesehen. Niemand. Das hat Beine.',
   hl_alarm: 'Der peinlichste Fehlalarm. Festgenommen wurde ein Föhn.',
   hl_alarm2: 'Der peinlichste Fehlalarm. Das Ding war völlig harmlos. Im Gegensatz zu Ihnen.',
-  hl_nase: 'Die beste Spürnase. Bewerbungen beim Zoll bitte schriftlich.',
-  hl_unter: 'Der größte Verrat unter Freunden. So etwas legt man niemandem in den Koffer.',
+  hl_nase: 'Das war die beste Spürnase. Bewerbungen beim Zoll dann bitte schriftlich.',
+  hl_unter: 'Der größte Verrat unter Freunden war das. So was legt man nicht in den Koffer. Niemandem.',
   hl_erklaerung: 'Und die schönste Zollerklärung des Abends. Geglaubt hat sie keiner.',
-  ende: 'Der Flughafen schließt jetzt. Nicht abgeholte Freunde werden vernichtet.',
+  ende: 'An alle Passagiere: Der Flughafen schließt jetzt. Nicht abgeholte Freunde werden versteigert.',
 };
 /** Aufnahme eintragen: 'vendor/stimme/kof-<key>.mp3?v=1', sie beginnt mit Sekunde 0. Leer = es bleibt still.
  *  @type {Record<string,string>} */
-const KOF_STIMMEN = Object.fromEntries(Object.keys(KOF_ANSAGEN).map(k => [k, '']));
+const KOF_STIMMEN = Object.fromEntries(Object.keys(KOF_ANSAGEN).map(k => [k, 'vendor/stimme/kof-' + k + '.mp3?v=1']));

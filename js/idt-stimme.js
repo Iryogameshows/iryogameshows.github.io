@@ -15,13 +15,26 @@
 /** Aufnahme eintragen: 'vendor/stimme/idt-<key>.mp3?v=1', sie beginnt mit Sekunde 0. Leer = keine.
  *  @type {Record<string,string>} */
 const IDT_STIMMEN = {
-  film: '',
-  runde1: '', runde2: '', runde3: '',
-  stand1: '', stand2: '', stand3: '',
-  ring: '', ring_tippen: '', ring_kette: '',
-  ehrung: '',
-  hl_start: '', hl_pfusch: '', hl_opfer: '', hl_verkannt: '', hl_original: '', hl_kenner: '', hl_ring: '', hl_faelschung: '',
-  ende: '',
+  film: 'vendor/stimme/idt-film.mp3?v=1',
+  runde1: 'vendor/stimme/idt-runde1.mp3?v=1',
+  runde2: 'vendor/stimme/idt-runde2.mp3?v=1',
+  runde3: 'vendor/stimme/idt-runde3.mp3?v=1',
+  stand1: 'vendor/stimme/idt-stand1.mp3?v=1',
+  stand2: 'vendor/stimme/idt-stand2.mp3?v=1',
+  stand3: 'vendor/stimme/idt-stand3.mp3?v=1',
+  ring: 'vendor/stimme/idt-ring.mp3?v=1',
+  ring_tippen: 'vendor/stimme/idt-ring_tippen.mp3?v=1',
+  ring_kette: 'vendor/stimme/idt-ring_kette.mp3?v=1',
+  ehrung: 'vendor/stimme/idt-ehrung.mp3?v=1',
+  hl_start: 'vendor/stimme/idt-hl_start.mp3?v=1',
+  hl_pfusch: 'vendor/stimme/idt-hl_pfusch.mp3?v=1',
+  hl_opfer: 'vendor/stimme/idt-hl_opfer.mp3?v=1',
+  hl_verkannt: 'vendor/stimme/idt-hl_verkannt.mp3?v=1',
+  hl_original: 'vendor/stimme/idt-hl_original.mp3?v=1',
+  hl_kenner: 'vendor/stimme/idt-hl_kenner.mp3?v=1',
+  hl_ring: 'vendor/stimme/idt-hl_ring.mp3?v=1',
+  hl_faelschung: 'vendor/stimme/idt-hl_faelschung.mp3?v=1',
+  ende: 'vendor/stimme/idt-ende.mp3?v=1',
 };
 const IDT_FILM_DAUER = 70;     // s, der Film zum Start (FILM_DAUER in tools/idt3d/filmtext.mjs)
 const IDT_POKAL = 4.6;         // s vom Sieger bis zur ersten Karte

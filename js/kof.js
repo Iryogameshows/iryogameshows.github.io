@@ -284,7 +284,7 @@ function kofSpaeter(sek, tun){ const s = kofState, start = s.start; kofTimer.pus
 function kofDauer(){
   const s = kofState, art = kofEingabeArt(), a = s.ansage ? s.ansage.dauer : 0;
   if (art) return s.zeiten[art] ? s.zeiten[art] + a : 0;
-  if (s.phase === 'film') return KOF_FILM_DAUER;
+  if (s.phase === 'film') return kofStimmen.film ? kofStimmen.film.duration + 3 : KOF_FILM_DAUER;
   if (s.phase === 'ehrung') return kofEhrungZeiten()[0] + 4.6 + (kofStimmen.hl_start ? kofStimmen.hl_start.duration + .3 : 0);
   const t = /** @type {Record<string,number>} */ (KOF_TAKT)[s.schritt && s.phase !== 'schau' ? s.schritt : s.phase];
   return t ? Math.max(t, a ? a + 1 : 0) : 0;

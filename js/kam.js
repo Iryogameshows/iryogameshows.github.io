@@ -42,8 +42,8 @@ const KAM_REGELN = {
 };
 /** Was der Chef sagt, wenn er etwas sieht. Dieselben Worte wie in den Aufnahmen (js/kam-stimme.js). @type {Record<string,string>} */
 const KAM_SAETZE = {
-  schlimm1: 'Ja, Sie. Was ist DAS?', schlimm2: 'Ich sage jetzt nichts. Das macht gleich die Personalabteilung.', schlimm3: 'Ist das Ihr Ernst, oder ist das Ihr Homeoffice?',
-  gut1: 'Sehr schön. So stelle ich mir das vor. Von wem haben Sie das geklaut?', gut2: 'Vorbildlich. Da könnte ich glatt einziehen.',
+  schlimm1: 'Äh, Entschuldigung? Was ist DAS?', schlimm2: 'Ich sag dazu nichts. Das macht die Personalabteilung.', schlimm3: 'Ist das Ihr Ernst, oder ist das Ihr Homeoffice?',
+  gut1: 'Ah, sehr schön, sehr lobenswert, so will ich das sehen. Von wem haben Sie das geklaut?', gut2: 'Vorbildlich, da könnte ich glatt einziehen.',
 };
 
 /** @typedef {{uid:string,label:string,name:string,avatar:any,color:any,key:string|null,computer:boolean,zimmer:string,aermel:string,wunsch:string,stuhl:number,tasse:number,score:number}} KamSpieler */
