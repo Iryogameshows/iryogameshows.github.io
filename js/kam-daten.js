@@ -87,13 +87,15 @@ function kamKamera(art){
   // @ts-ignore: kommt aus vendor/kamera/kamera.js und darf fehlen
   if (art === 'ding') return typeof KAMERA_DINGE === 'object' ? KAMERA_DINGE : null;
   // @ts-ignore
+  if (art === 'aermel') return typeof KAMERA_AERMEL === 'object' ? KAMERA_AERMEL : null;
+  // @ts-ignore
   return typeof KAMERA_ZIMMER === 'object' ? KAMERA_ZIMMER : null;
 }
 /** Pfad ab der Wurzel der Seite, '' = kein Bild da. @param {'ding'|'zimmer'|'aermel'} art @param {string} id @param {boolean} [klein] */
 function kamBildpfad(art, id, klein){
-  const l = kamKamera(art === 'zimmer' ? 'zimmer' : 'ding');
-  if (!l || (art !== 'aermel' && !l[id])) return '';
-  const e = l[id] || {};
+  const l = kamKamera(art), e = l && l[art === 'aermel' ? id.split('-')[0] : id];   // Aermel heissen „karohemd-schieben"
+  if (!e) return '';
+  if (art === 'aermel') return `vendor/kamera/aermel-${id}${klein ? '-klein' : ''}.webp`;
   return (klein && e.klein) || e.bild || `vendor/kamera/${art === 'ding' ? '' : art + '-'}${id}${klein ? '-klein' : ''}.webp`;
 }
 /** @param {string} zimmer @param {number} i @returns {{x:number,y:number,m:number,ebene:number}} */
