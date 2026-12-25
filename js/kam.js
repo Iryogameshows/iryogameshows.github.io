@@ -28,6 +28,7 @@ const KAM_MIN = 3, KAM_MAX = 10, KAM_ANLAEUFE = 3;
 const KAM_DAUER = { ansage: 15, anlauf: 6, wusch: 4.5, sprung: 3, an: 7, karte: 6, vor: 4, bereit: 3 };
 const KAM_NACHLAUF = 400;          // ms nach dem Gong, damit auch das langsamste Handy noch ankommt
 const KAM_WARTERAUM = 5, KAM_SPAETESTENS = 8, KAM_ANLAUF_ENDE = 6, KAM_RUF_AB = 2;
+const KAM_PRAKTIKANT = '#praktikant';   // mit #, das kann kein Konto heissen (Firebase verbietet es): sonst fiele ein Spieler namens Praktikant mit ihm zusammen
 const KAM_KLICKSPERRE = 700;       // ms nach einem Wechsel zaehlt kein Knopfdruck, er meinte noch das Bild davor
 /** @type {Record<number,{titel:string,text:string}>} */
 const KAM_REGELN = {
@@ -102,7 +103,7 @@ function startKam(){
     runden: zahl('kam-rounds', 5, 3, 6), mitFinale: fieldVal('kam-finale') !== 'aus', zugSek: zahl('kam-t-zug', 12, 8, 40), start: Date.now(),
   });
   // Der Praktikant sitzt auf dem Platz, der uebrig bleibt. Er zaehlt fuer das schoenste Zimmer, aber nicht fuer den Sieg.
-  kamState.players.push({ uid: 'praktikant', label: 'Praktikant', name: 'Praktikant', avatar: '', color: '#8A8577', key: null, computer: true, zimmer: zimmer[people.length % zimmer.length], aermel: '', wunsch: '', stuhl: 3, tasse: 0, score: 0 });
+  kamState.players.push({ uid: KAM_PRAKTIKANT, label: 'Praktikant', name: 'Praktikant', avatar: '', color: '#8A8577', key: null, computer: true, zimmer: zimmer[people.length % zimmer.length], aermel: '', wunsch: '', stuhl: 3, tasse: 0, score: 0 });
   kamAermelVerteilen();
   kamUndoStack.reset();
   kamSaveSettings();
@@ -274,7 +275,7 @@ function kamGenug(){
 /** Neue Plaetze, neue Dinge. */
 function kamAufstellen(){
   const s = kamState, da = kamMenschen().filter(p => !s.pause[p.uid]).map(p => p.uid);
-  if (da.length % 2) da.push('praktikant');
+  if (da.length % 2) da.push(KAM_PRAKTIKANT);
   s.sitz = kamMischen(da, Math.random);
   const pakete = kamAusteilen(da.length, kamRegel(), Math.random);
   s.raeume = Object.fromEntries(s.sitz.map((/** @type {string} */ u, /** @type {number} */ i) => [u, pakete[i]]));

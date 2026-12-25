@@ -74,6 +74,10 @@ const chance = exports.chance = (ich, feld, n, A, o) => { let w = 0; for (let a 
 exports.lernen = (n, A = 500, S = 30) => { let g = [.5, .15, .2, .5, .3, .6]; for (let s = 0; s < S; s++) { const c = g.map(x => Math.min(1, Math.max(0, x + (r() - .5) * .5))); if (chance(klug(c), () => klug(g), n, A) > 1.08) g = c.map((x, i) => (x + g[i]) / 2); } return g; };
 
 if (require.main === module) {
+  { // Dauer mit den Zeiten aus js/kam.js: 12 s je Gong, wenn keiner frueher fertig ist
+    const D = eval('(' + /const KAM_DAUER = (\{[^}]*\})/.exec(fs.readFileSync(path.join(R, 'js/kam.js'), 'utf8'))[1] + ')'), min = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0'), runde = D.ansage + D.vor + 6.5 * (12.4 + D.wusch) + D.an + 3 * D.karte, lauf = D.vor + 4.5 * (12.4 + D.wusch) + D.an + 3 * D.karte, alles = 60 + 5 * (runde + 10) + 2 * D.sprung + D.ansage + 2 * D.anlauf + 3 * lauf + 50;
+    console.log(`Dauer: Runde ${min(runde)}, Finale ${min(D.ansage + 2 * D.anlauf + 3 * lauf)}, Abend mit Film und Schau ${min(alles)}, mit 20 % Troedeln ${min(alles * 1.2)}. Laengste Zeit ohne Eingabe ${D.an + 3 * D.karte + 10 + D.ansage} s (Kamera an, Begehung, Stand, Ansage).`);
+  }
   const f = (x, n = 2) => x.toFixed(n).replace('.', ','), A = +process.env.A || 1500;
   for (const n of [4, 6, 8]) {
     const g = exports.lernen(n), st = leer(); for (let i = 0; i < 600; i++) abend(Array.from({ length: n }, normal), {}, st);
@@ -87,5 +91,9 @@ if (require.main === module) {
     const mit = pool.reduce((a, b) => a + b) / 14, sf = leer(); for (let i = 0; i < 1200; i++) abend(Array.from({ length: n }, normal), { finale: () => S(pick(pool))() }, sf);
     console.log(`  Finale: gelernte Schwelle ${f(mit, 0)}; drei Anläufe bringen: sofort rufen ${f(nutzen(-1e9, 1200), 0)}, ab 60 ${f(nutzen(60, 1200), 0)}, ab 100 ${f(nutzen(100, 1200), 0)}, ab 140 ${f(nutzen(140, 1200), 0)}, nie ${f(nutzen(1e9, 1200), 0)}`);
     console.log(`  Finale: ${f(sf.fgongs / sf.anlaeufe, 1)} Gongs je Anlauf, gerufen in ${f(sf.gerufen / sf.anlaeufe * 100, 0)} %, richtig ${f(sf.richtig / sf.rufer * 100, 0)} %, Führender gewinnt ${f(sf.fuehrender / sf.abende * 100, 0)} %, Letzter ${f(sf.letzter / sf.abende * 100, 0)} %`);
+    /* Der ganze Abend samt Finale: gleich gute Spieler, nur das Rufen ist stur */
+    const rufer = w => { let x = 0; const M = Math.round(A * .8); for (let b = 0; b < M; b++) { const S0 = abend(Array.from({ length: n }, normal), { finale: i => i ? S(pick(pool))() : S(w)() }).slice(0, n), m = Math.max(...S0); if (S0[0] === m) x += 1 / S0.filter(y => y === m).length; } return x / M * n; };
+    console.log(`  Siegchance am ganzen Abend, nur beim Rufen stur: sofort ${f(rufer(-1e9))}, ab 100 ${f(rufer(100))}, ab 160 ${f(rufer(160))}, nie ${f(rufer(1e9))}`);
+    const stumm = chance(DUMM['nichts tun'], normal, n, A); console.log(`  totes Handy: Siegchance ${f(stumm)}`);
   }
 }
