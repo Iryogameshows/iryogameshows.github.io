@@ -127,7 +127,7 @@ fn direkt(F: Fl, v: vec3f, f0: vec3f, kd: vec3f) -> vec3f {
     if (c > 0. && cg > 0.) { let sa = F.m.samt * pow(1. - max(dot(F.n, v), 0.), 3.); b = kd * (1. - F.m.durch) * (1. + sa * 2.) * c / PI; if (F.rau >= .16) { b += glanz(F, v, q.d, f0) * c; } } else if (F.m.durch > 0. && c < 0. && cg < 0.) { b = kd * F.m.durch * -c / PI; }
     b *= q.L; let w = lum(b) + 1e-9; su += w; if (zz() * su < w) { be = q; bw = b; bs = w; } }
   if (bs <= 1e-8) { return vec3f(0.); } let seite = select(-1., 1., dot(F.ng, be.d) > 0.); return bw * (su / bs) * schatten(F.p + F.ng * 2e-4 * seite, be.d, be.t); }
-fn dicht(p: vec3f) -> f32 { let n = fbm(p * 1.4 + vec3f(3., 9., 1.), 4); return u.dunst.x * (.35 + 1.3 * smoothstep(.3, .75, n)); }
+fn dicht(p: vec3f) -> f32 { let n = fbm(p * u.dunst.z + vec3f(3., 9., 1.), 5); let k = smoothstep(.3, .74, n); return u.dunst.x * mix(.35 + 1.3 * k, 2.4 * k * k, u.dunst.w); }
 fn schleier(ro: vec3f, rd: vec3f, t: f32) -> vec3f { let tt = min(t, u.dunst.y); var s = zz() * tt;
   if (zz() < .5) { let c = licht[min(u32(zz() * f32(u.lichter)), u.lichter - 1u)].p - ro; let d = dot(c, rd); let D = max(sqrt(max(dot(c, c) - d * d, 0.)), .02); let a = atan2(-d, D); let b = atan2(tt - d, D); s = clamp(d + D * tan(mix(a, b, zz())), 0., tt); }
   let p = ro + rd * s; var dq = .5 / tt; for (var i = 0u; i < u.lichter; i++) { let c = licht[i].p - ro; let d = dot(c, rd); let D = max(sqrt(max(dot(c, c) - d * d, 0.)), .02); dq += .5 / f32(u.lichter) * D / ((atan2(tt - d, D) - atan2(-d, D)) * (D * D + (s - d) * (s - d))); } var su = 0.; var be: Pr; var bs = 0.;
@@ -140,9 +140,9 @@ fn pfad(ro0: vec3f, rd0: vec3f, aus: ptr<function, array<vec4f, 3>>) {
     let h = trace(ro, rd, 1e4);
     if (b == 0u && u.dunst.x > 0.) { L += schleier(ro, rd, h.t); T *= exp(-u.dunst.x * .9 * min(h.t, u.dunst.y)); }
     if (h.i == 0xffffffffu) { if (b == 0u) { al = select(1., 0., u.nackt == 1u); if (u.nackt == 0u) { L += T * u.himmel.rgb; } } else { let c = T * u.himmel.rgb * (.55 + .45 * rd.y); L += c; if (!merk) { al = select(1., .15, u.nackt == 1u && spiegel); } } break; }
-    let F = flaeche(h, ro, rd, spiegel); let v = -rd; if (!merk) { weg += h.t; }
+    var F = flaeche(h, ro, rd, spiegel); let milch = F.m.brech > 0. && F.m.samt > 0. && zz() < F.m.samt; if (milch) { F.m.durch = .5; F.m.samt = 0.; F.rau = .3; } let v = -rd; if (!merk) { weg += h.t; }
     if (F.glut.x + F.glut.y + F.glut.z > 0. && ((spiegel && !rau) || F.m.gesampelt < .5 || F.m.gesampelt > 2.5)) { var c = T * F.glut; if (b > 0u) { c = min(c, vec3f(u.klemme * 3.)); } L += c; }
-    if (F.m.brech > 0.) { // Glas
+    if (F.m.brech > 0. && !milch) { // Glas, Folie; samt = Anteil milchig streuender Stellen
       let c = max(dot(F.n, v), 0.); let eta = select(1. / F.m.brech, F.m.brech, F.innen); let r0 = pow((1. - F.m.brech) / (1. + F.m.brech), 2.); var fr = r0 + (1. - r0) * pow(1. - c, 5.);
       if (F.m.durch > .5) { fr = 2. * fr / (1. + fr); if (zz() < fr) { rd = reflect(rd, F.n); ro = F.p + F.ng * 2e-4; } else { T *= F.m.farbe; ro = F.p - F.ng * 2e-4; } }
       else { var nn = F.n; if (F.rau > .05) { nn = vndf(F, v); } let rf = refract(rd, nn, eta); if (F.innen && dot(rf, rf) > .5) { let c2 = dot(-rf, F.n) * -1.; fr = r0 + (1. - r0) * pow(1. - abs(c2), 5.); } if (dot(rf, rf) < .5 || zz() < fr) { rd = reflect(rd, nn); if (dot(rd, F.ng) < 0.) { rd = reflect(rd, F.ng); } ro = F.p + F.ng * 2e-4; } else { rd = normalize(rf); ro = F.p - F.ng * 2e-4; if (F.innen) { T *= pow(F.m.farbe, vec3f(max(h.t * F.m.massstab, .1))); } } }
