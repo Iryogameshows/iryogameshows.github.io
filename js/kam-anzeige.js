@@ -17,10 +17,10 @@
 const KAM_WURZEL = new URL('../', (document.currentScript instanceof HTMLScriptElement && document.currentScript.src) || location.href).href;
 /** @param {'ding'|'zimmer'|'aermel'} art @param {string} id */
 function kamBild(art, id){ const p = kamBildpfad(art, id); return p && KAM_WURZEL + p; }
-/** @param {string} id @param {string} zimmer @param {number} platz @param {string} [stil] @param {{x:number,y:number,m:number}} [ort] aus kamEinrichten */
+/** @param {string} id @param {string} zimmer @param {number} platz @param {string} [stil] @param {KamOrt} [ort] aus kamEinrichten, sonst der grobe Platz */
 function kamDingHtml(id, zimmer, platz, stil, ort){
-  const o = ort || kamStandort(zimmer, platz), g = kamMass(id), d = kamDing(id), b = kamBild('ding', id);
-  return `<i class="kam-ding${b ? '' : ' ohne'}" style="--x:${o.x};--y:${o.y};--b:${(g.b * o.m).toFixed(3)};--h:${(g.h * o.m).toFixed(3)};z-index:${10 + Math.round(o.y * 50)};--f:${KAM_SORTEN[d.sorte].farbe};--fd:${KAM_SORTEN[d.sorte].dunkel};${stil || ''}">${b ? `<img src="${b}" alt="">` : `<b>${escapeHtml(d.name)}</b>`}</i>`;
+  const o = kamStandort(zimmer, platz), g = kamMass(id), d = kamDing(id), b = kamBild('ding', id), e = ort && kamEbeneHtml(zimmer, id, ort, KAM_WURZEL), k = ort && ort.kasten;
+  return `<i class="kam-ding${b ? '' : ' ohne'}" style="--x:${ort ? ort.x : o.x};--y:${ort ? ort.y : o.y};--b:${(k ? (k[2] - k[0]) * 16 / 9 : g.b * o.m).toFixed(3)};--h:${(k ? k[3] - k[1] : g.h * o.m).toFixed(3)};z-index:${10 + Math.round(ort ? (ort.tief + 5) * 12 : o.y * 50)};--f:${KAM_SORTEN[d.sorte].farbe};--fd:${KAM_SORTEN[d.sorte].dunkel};${stil || ''}">${e || (b ? `<img src="${b}" alt="">` : `<b>${escapeHtml(d.name)}</b>`)}</i>`;
 }
 /** Ein Zimmer mit allem, was drinsteht. @param {string} zimmer @param {{platz:number,id:string,nr?:number}[]} dinge */
 function kamZimmerHtml(zimmer, dinge){

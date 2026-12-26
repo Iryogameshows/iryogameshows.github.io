@@ -50,7 +50,7 @@
 
   function laden() {
     if (laedt || tot) return; laedt = true; stilRein();
-    skripte(['../vendor/klang.js', '../vendor/kamera/kamera.js', '../js/kam-daten.js', '../vendor/puppenhaus.js', 'kam-buehne.js'], function () {
+    skripte(['../vendor/klang.js', '../vendor/kamera/kamera.js', '../vendor/kamera/ebenen.js', '../js/kam-daten.js', '../vendor/puppenhaus.js', 'kam-buehne.js'], function () {
       if (tot) return;
       /* ohne WebGL wirft schon der Aufbau, nicht erst das Laden */
       try { bauen().catch(function (/** @type {any} */ e) { aufgeben(e && e.message); }); } catch (e) { aufgeben(e && /** @type {any} */ (e).message); }

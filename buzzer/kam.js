@@ -180,14 +180,21 @@ function kamHWahlHtml(a){
 }
 let kamHWunsch = '';
 /** Steht ein Ding auf dem Beistelltisch, rueckt es um dessen Hoehe nach oben. */
-function kamHOrt(o){ return o.tisch ? { ...o, y: o.y - .26 * o.m } : o; }
-function kamHTische(orte){ const g = kamMass('tischchen'); return Object.values(orte).filter(o => o.tisch).map(o => `<span class="kh-tisch" style="left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${(g.b * o.m * 56.25).toFixed(1)}%;height:${(g.h * o.m * 100).toFixed(1)}%"><img src="../vendor/kamera/tischchen.webp" alt=""></span>`).join(''); }
+/** Lage eines Dings im Zimmerbild: Mitte der Unterkante, Breite, Hoehe */
+function kamHOrt(o){ const k = o.kasten; return `left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${((k[2] - k[0]) * 100).toFixed(1)}%;height:${((k[3] - k[1]) * 100).toFixed(1)}%;z-index:${Math.max(1, Math.round((o.tief + 5) * 6))}`; }
+/** Punktzahlen ueber allen Dingen: oben am Ding, wenn es hinten steht, sonst unten. Was sich ueberdeckt, rueckt nach oben oder unten weiter. */
+function kamHZahlen(dinge, orte, weg){
+  const da = [];
+  return dinge.map(d => { const o = orte[d.nr], k = o.kasten, hinten = o.y < .79; return { d, x: Math.min(.93, Math.max(.07, o.x)), y: Math.min(.95, Math.max(.07, hinten ? k[1] + .03 : k[3] - .03)), r: hinten ? 1 : -1 }; }).sort((a, b) => a.y - b.y)
+    .map(z => { for (let i = 0; i < 12; i++) { const q = da.find(q => Math.abs(q.x - z.x) < .125 && Math.abs(q.y - z.y) < .095); if (!q) break; z.y = q.y + (z.r > 0 ? .1 : -.1); if (z.y > .95 || z.y < .07) { z.r = -z.r; z.y = Math.min(.95, Math.max(.07, z.y)); z.x = Math.min(.93, Math.max(.07, z.x + (z.x < .5 ? .13 : -.13))); } } da.push(z); return `<b class="kh-zahl ${z.d.w < 0 ? 'minus' : 'plus'}${z.d.platz === weg ? ' geht' : ''}" data-zahl="${z.d.platz}" style="left:${(z.x * 100).toFixed(1)}%;top:${(z.y * 100).toFixed(1)}%">${kamZahl(z.d.w)}</b>`; }).join('');
+}
+function kamHEbene(zimmer, id, o){ return kamEbeneHtml(zimmer, id, o, '../') || kamHDingBild(id); }
 /** Das eigene Zimmer und die Nachbarn in ihrer Lage. */
 function kamHBrettHtml(a){
   const z = kamHZug && kamHZug.runde === a.round ? kamHZug : null, w = kamWert(a.dinge, a.kombi), frisst = new Set(w.gefressen);
   const nb = r => { const n = a.nachbarn[r]; if (!n) return ''; const quer = r === 'oben' || r === 'unten'; return `<button class="kh-nb ${r}" data-nb="${r}" aria-label="${kamHText(n.name)}, ${r}"><span class="kh-fern"><span class="kh-raum" style="${kamHZimmerStil(n.zimmer)}">${kamHFlecken(n)}</span></span><span class="kh-band">${kamHText(n.name)}</span>${n.offen && a.sicht === 'zug' ? `<span class="kh-offen">${quer ? 'Tür muss offen bleiben' : 'offen'}</span>` : ''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${KAMH_PFEIL[r]}"/></svg></button>`; };
   const weg = z && z.art === 'schieben' ? z.platz : null;
-  const orte = kamEinrichten(a.zimmer, a.dinge), raum = kamHTische(orte) + a.dinge.map(d => { const o = kamHOrt(orte[d.nr]), g = kamMass(d.id); return `<button class="kh-ding${d.platz === weg ? ' geht ' + z.richtung : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}${o.y < .8 ? ' hinten' : ''}" data-platz="${d.platz}" aria-label="${KAM_DINGE[d.id].name}, ${kamZahl(d.w)}" style="left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${(g.b * o.m * 56.25).toFixed(1)}%;height:${(g.h * o.m * 100).toFixed(1)}%;z-index:${Math.round(o.y * 20)}">${kamHDingBild(d.id)}${kamHZahl(d.w)}</button>`; }).join('');
+  const orte = kamEinrichten(a.zimmer, a.dinge), raum = a.dinge.map(d => { const o = orte[d.nr]; return `<button class="kh-ding${d.platz === weg ? ' geht ' + z.richtung : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}" data-platz="${d.platz}" aria-label="${KAM_DINGE[d.id].name}, ${kamZahl(d.w)}" style="${kamHOrt(o)}">${kamHEbene(a.zimmer, d.id, o)}</button>`; }).join('') + kamHZahlen(a.dinge, orte, weg);
   const liste = a.dinge.map((d, i) => `<button class="kh-zettel${d.platz === weg ? ' geht' : ''}${kamHNeu.includes(d.nr) ? ' neu' : ''}${frisst.has(i) ? ' gefressen' : ''}" data-platz="${d.platz}"><span class="kh-klein">${kamHDingBild(d.id)}</span><span>${kamHName(d.id)}</span>${kamHZahl(d.w)}</button>`).join('');
   return `<div class="kh-brett">${KAMH_SEITEN.map(nb).join('')}
     <div class="kh-mein"><div class="kh-raum" style="${kamHZimmerStil(a.zimmer)}">${raum}${z && z.art === 'tuer' ? `<div class="kh-tuer"><span>Tür zu</span></div>` : ''}</div>
@@ -224,7 +231,7 @@ function kamHHandZeigen(){
 function kamHErgebnisHtml(a){
   const e = a.ergebnis, zeile = (t, n) => n ? `<li><span>${t}</span>${kamHZahl(kamHNum(n))}</li>` : '', w = kamWert(a.dinge, a.kombi);
   const dinge = a.dinge.map((d, i) => `<li${w.gefressen.includes(i) ? ' class="gefressen"' : ''}><span>${KAM_DINGE[d.id].name}${w.gefressen.includes(i) ? ' <small>von der Ziege gefressen</small>' : ''}</span>${kamHZahl(d.w)}</li>`).join('') + (w.hof ? `<li class="hof"><span>Bio-Bauernhof</span>${kamHZahl(w.wert - a.dinge.reduce((s, d) => s + d.w, 0))}</li>` : '');
-  const orte = kamEinrichten(a.zimmer, a.dinge), raum = `<div class="kh-raum gross" style="${kamHZimmerStil(a.zimmer)}">${kamHTische(orte)}${a.dinge.map(d => { const o = kamHOrt(orte[d.nr]), g = kamMass(d.id); return `<span class="kh-ding" style="left:${(o.x * 100).toFixed(1)}%;top:${(o.y * 100).toFixed(1)}%;width:${(g.b * o.m * 56.25).toFixed(1)}%;height:${(g.h * o.m * 100).toFixed(1)}%;z-index:${Math.round(o.y * 20)}">${kamHDingBild(d.id)}</span>`; }).join('')}</div>`;
+  const orte = kamEinrichten(a.zimmer, a.dinge), raum = `<div class="kh-raum gross" style="${kamHZimmerStil(a.zimmer)}">${a.dinge.map(d => `<span class="kh-ding" style="${kamHOrt(orte[d.nr])}">${kamHEbene(a.zimmer, d.id, orte[d.nr])}</span>`).join('')}</div>`;
   if (a.sicht === 'stand') return `<div class="kh-ergebnis stand"><h2>${a.platz ? `Du bist ${a.platz}.` : 'Zwischenstand'}</h2><div class="kh-summe"><span>Punkte</span><strong>${kamZahl(a.punkte).replace('+', '')}</strong></div><ul class="kh-posten"><li><span>Diese Runde</span>${kamHZahl(kamHNum(e.gesamt))}</li></ul><p>Gleich geht es weiter.</p></div>`;
   return `<div class="kh-ergebnis">${raum}<h2>${kamHNum(e.rang) === 1 ? 'Das schönste Zimmer!' : kamHNum(e.rang) === kamHNum(e.von) ? 'Das schlimmste Zimmer.' : `Platz ${kamHNum(e.rang)} von ${kamHNum(e.von)}`}</h2>
     <ul class="kh-posten">${dinge}${zeile('Tür und Finger', e.tuer)}${zeile('Schönstes Zimmer', e.best)}${zeile('Selbst gerufen', e.ruf)}</ul>${a.herkunft.length ? `<div class="kh-protokoll"><h3>Aufzeichnung</h3>${a.herkunft.map(t => `<p>${kamHText(t)}</p>`).join('')}</div>` : ''}</div>`;

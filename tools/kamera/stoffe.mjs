@@ -31,7 +31,7 @@ export function backe({ px = [2048, 2048], m = [1, 1], tiefe = .002, glsl, bilde
 const HAUPT = 'vec3 hw(vec3 p){return fract(sin(vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6))))*43758.5453);}float wr(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=mix(mix(mix(hw(i).x,hw(i+vec3(1,0,0)).x,f.x),mix(hw(i+vec3(0,1,0)).x,hw(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(hw(i+vec3(0,0,1)).x,hw(i+vec3(1,0,1)).x,f.x),mix(hw(i+vec3(0,1,1)).x,hw(i+vec3(1,1,1)).x,f.x),f.y),f.z);return a;}';
 /** Material aus gebackenen Bildern. schmutz: Flecken im Raum, damit sich keine Kachel wiederholt. extra: weitere Shaderzeilen nach der Farbe. */
 export function stoff(b, o = {}) {
-  const { schmutz = .25, schmutzGr = 3, umg = 1, extra = '', extraKopf = '', uni = {}, bump = 1, unten = 0, drei = 0, ...rest } = o, m = new THREE.MeshPhysicalMaterial({ map: b.map, normalMap: b.normalMap, roughnessMap: b.roughnessMap, metalnessMap: b.metalnessMap, roughness: 1, metalness: drei ? 0 : 1, envMapIntensity: umg, ...rest });
+  const { schmutz = .25, schmutzGr = 3, umg = 1, extra = '', extraKopf = '', uni = {}, bump = 1, unten = 0, drei = 0, ...rest } = o, m = new THREE.MeshPhysicalMaterial({ map: b.map, normalMap: b.normalMap, roughnessMap: b.roughnessMap, ...(b.metalnessMap ? { metalnessMap: b.metalnessMap } : {}), roughness: 1, metalness: drei ? 0 : 1, envMapIntensity: umg, ...rest });
   m.normalScale.set(bump, bump); m.userData.mittel = b.mittel.clone().multiply(new THREE.Color(rest.color ?? '#fff')); eingriff(m, { schmutz, schmutzGr, extra, extraKopf, uni, unten, drei }); return m;
 }
 /* Normalenmatrix im Fragmentteil: three setzt sie dort nicht, also je Netz nachreichen */

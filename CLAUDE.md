@@ -232,8 +232,11 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
                 vendor/jury3d.js, Rueckfall ist die CSS-Buehne aus js/jury.js
   idt.js        3D-Bühne von „Identitäter", vom Beamer selbst gespielt; lädt vendor/idt3d.js, Rückfall ist die CSS-Bühne aus js/idt.js
   kam.js        Bühne von „Kamera an!“: Videocall-Fenster mit Häkelpuppen; lädt vendor/puppenhaus.js (gebaut mit tools/puppenhaus/baue.mjs,
-                nie von Hand ändern), kam-buehne.js malt Tücher, Schrift und Töne darüber. Zimmerbilder rechnet tools/kamera/raeume.cjs, die Dinge fürs Handy und das
-                Lobbybild rechnet tools/puppenhaus/handybilder.cjs aus denselben Modellen. Geprüft mit tools/shots/kambuehne.js
+                nie von Hand ändern), kam-buehne.js malt Tücher, Schrift und Töne darüber. Zimmer und Gegenstände sind gerechnete Bilder: tools/kamera/ebenen.cjs
+                rechnet je Zimmer das leere Bild, eine Bewegungskarte (leben-*.webp) und jedes Ding an jedem Platz als Ebene mit Licht und Schatten dieses
+                Zimmers (vendor/kamera/e/, Plätze in vendor/kamera/ebenen.js); licht.cjs misst das Licht für die Puppen, dingbilder.cjs rechnet die
+                Einzelbilder und das Lobbybild. Dafür braucht es die Vorlagen von Poly Haven (CC0, tools/kamera/vorlagen.cjs), die nur lokal liegen.
+                Beamer und Handy wählen den Platz mit kamEinrichten (js/kam-daten.js). Geprüft mit tools/shots/kambuehne.js
   kof.js        Bühne von „Nicht mein Koffer!“ (kof-buehne.js Szenen): setzt vorgerechnete Bilder aus vendor/koffer zusammen, Röntgen per WebGL
   orte.js       zehn Designs als echte Räume (T Bahnhof, JM, SM, EL, KO, MU, TH, WS, HB, GH): liest je Bildschirm
                 den Inhalt (`SZENEN`) und gibt ihn an vendor/orte.js (gebaut mit tools/orte/baue.mjs, nie von Hand ändern)
