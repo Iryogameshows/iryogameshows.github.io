@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-26 — „Kamera an!“: echte, lebendige Zimmer, Gegenstände mit eingerechnet (`dd231d3`, NUR LOKAL, nicht gepusht)
+
+**Gemacht:** Alle acht Zimmer neu gebaut, mit abfotografierten Materialien, eingescannten Möbeln und echten Aussichten von Poly Haven (CC0). Jedes der 24 Dinge ist in jedem Zimmer an 2 bis 4 Plätzen mitgerechnet (`tools/kamera/ebenen.cjs`, 711 Ebenen, 31 MB, `vendor/kamera/e/`), mit Licht, Schatten und Spiegelung dieses Zimmers. Beim Schieben wechselt das Bild auf das Licht des neuen Zimmers. Bewegung per Shader (`tools/puppenhaus/ebene.mjs`): Vorhänge, Pflanzen, Laub draußen, Wolken, Staub, Dampf, echte Uhrzeit auf der Wanduhr, Fernseher und Lichterkette im Kinderzimmer, Fische, Wasser, Ziegenkopf, Fliegen über den Müllsäcken. Handy und Ersatzanzeige benutzen dieselben Ebenen, Punktzahlen am Handy liegen jetzt über allem. Einzelbilder und Lobbybild neu (`dingbilder.cjs`), Licht für die Puppen neu gemessen (`licht.cjs`). Testvideo: `Kamera-Figuren/Testlauf-5-Lebendige-Raeume.mp4`.
+
+**Warum so:** David: „die sehen nicht aus als wären die Objekte in den Raum gearbeitet“, dann „Mach den Hintergrund noch echter, lebhafter“. Aufgesetzte Einzelbilder und gehäkelte Dinge wirkten billig, deshalb wird jedes Ding im Zimmer gerechnet und nur der Unterschied zum leeren Zimmer gespeichert. Entfernt: gehäkelte Dinge und Ziege (`tools/puppenhaus/dinge.mjs`, `ziege.mjs`, `handybilder.cjs`), `raeume.cjs`, `vendor/kamera/echt/`, Zimmerbilder mit leerem Stuhl. Stehen noch in `3b2caff`.
+
+**Vorlagen:** 500 Dateien, 518 MB, liegen NUR auf Davids Rechner in `Documents/coding/gameshows/Kamera-Vorlagen` (von ihm freigegeben). Ohne sie rechnen die Zimmer nicht; `tools/kamera/vorlagen.cjs --laden` holt sie wieder.
+
+**Geprüft:** `check.js` samt `--types`. kambuehne: szenen, gong, film, spieler, verrat, kaputt, host ohne Befund. Takt bei zehn Kacheln 9,5 bis 9,8 ms je Bild, Dauerlauf über sechs Durchgänge mit gleich vielen Texturen (157). kam.js: handy 48, layout 4, ansagen 18, ganze Spiele zu 3, 6 und 8 = 96, alle bestanden. spielwelt beamer kam 44 Bilder ohne Befund, idt3d moderator und film ohne Befund. Alle 711 Ebenen aus der Liste sind da, keine leer.
+
+**Offen:** Nichts gepusht, Davids „ja, hochladen“ steht aus (öffentliches Repo, Aufnahmen mit derben Sprüchen). Echter Beamer, echte Handys und Mitspieler ungeprüft. Die Ziege hat keinen Laut. `vendor/` wächst von 61 auf 92 MB.
+
+**Fallstricke:** Zwei Rechenläufe nebeneinander gehen, wenn sie verschiedene Zimmer haben. `Box3.setFromObject` misst in der Welt: für hängende Dinge erst den Ort auf null setzen. Schatten nicht mit Deckung mischen, sondern aus dem leeren Zimmer rückrechnen (`grund`), sonst farbiger Saum. Bilder kommen erst auf Anforderung: Prüfskripte müssen auf `b.haus.offen === 0` warten, sonst sind Zimmer leer. `kam.js` nimmt den Teil als Wort, nicht als `--teil`. Der Teil `spiel` braucht allein 6 bis 9 Minuten.
+
 ## 2026-12-26: „Kamera an!“, Probe: Gegenstände im Zimmer mitgerechnet (Stand `0d6d5cc`)
 
 **Gemacht:** Vier Zimmer (Küche, Arbeitszimmer, Dachboden, Wohnwagen) als Probe MIT Gegenständen gerechnet (`X.raum` in `tools/kamera/werk.mjs`), dazu Kontaktschatten (`verdeckung()` in `studio.mjs`), gemessenes Zimmerlicht für die Puppen (`tools/puppenhaus/licht.mjs`, `beleuchte`), Zimmerbilder unverfälscht (`fertigStoff`). Bürostuhl: Fußkreuz folgt dem Boden (`AUFSICHT`), Schatten unter jeder Rolle (`stuhlSchatten`). Gartenzwerge bunt.
