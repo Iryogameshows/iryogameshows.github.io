@@ -12,7 +12,19 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-26 — „Kamera an!“: echte, lebendige Zimmer, Gegenstände mit eingerechnet (`dd231d3`, auf dem Arbeitszweig, nicht live)
+## 2026-12-26 — Live-Gang: „Kamera an!“, „Nicht mein Koffer!“ und alles seit `2fa30f2` (`5551205`)
+
+**Gemacht:** Nach Davids „Mach alles live“ `master` von `2fa30f2` auf `5551205` vorgezogen (110 Commits, kein Force). Einträge weiter unten, die noch „NUR LOKAL“ oder „nicht gepusht“ sagen, sind damit überholt.
+
+**Warum so:** Ein Push für alles, wie von David gewünscht. Die Seite wächst von 56 auf 129 MB, erlaubt sind bei GitHub Pages 1 GB.
+
+**Geprüft:** `check.js` samt `--types` vor dem Push. Deploy-Lauf für `5551205`: `success`. 1264 geänderte Dateien (75,7 MB) von iryo.party geladen, alle bytegleich mit dem Repo; `index.html` und `mainscreen/index.html` gleich bis auf den Cache-Buster. Host-, Beamer- und Handyseite live im Browser geöffnet, keine Fehler in der Konsole. Kein Spiel live durchgespielt.
+
+**Offen:** Probeabend mit Beamer, Handys und Leuten. Davids Figuren müssen am Host einmal importiert werden. Die Ziege hat keinen Laut, der Koffer keine Musik.
+
+**Fallstricke:** Der Deploy-Lauf ist ohne `gh`-Anmeldung lesbar: `curl https://api.github.com/repos/Iryogameshows/iryogameshows.github.io/actions/runs?branch=master`. Das `curl` hier kennt `--http2` nicht und bricht beim Verbindungsaufbau manchmal mit Fehler 35 ab, das ist kein Fehler der Seite: fehlende Dateien einzeln nachholen.
+
+## 2026-12-26 — „Kamera an!“: echte, lebendige Zimmer, Gegenstände mit eingerechnet (`dd231d3`, live seit 26.12.2026)
 
 **Gemacht:** Alle acht Zimmer neu gebaut, mit abfotografierten Materialien, eingescannten Möbeln und echten Aussichten von Poly Haven (CC0). Jedes der 24 Dinge ist in jedem Zimmer an 2 bis 4 Plätzen mitgerechnet (`tools/kamera/ebenen.cjs`, 711 Ebenen, 31 MB, `vendor/kamera/e/`), mit Licht, Schatten und Spiegelung dieses Zimmers. Beim Schieben wechselt das Bild auf das Licht des neuen Zimmers. Bewegung per Shader (`tools/puppenhaus/ebene.mjs`): Vorhänge, Pflanzen, Laub draußen, Wolken, Staub, Dampf, echte Uhrzeit auf der Wanduhr, Fernseher und Lichterkette im Kinderzimmer, Fische, Wasser, Ziegenkopf, Fliegen über den Müllsäcken. Handy und Ersatzanzeige benutzen dieselben Ebenen, Punktzahlen am Handy liegen jetzt über allem. Einzelbilder und Lobbybild neu (`dingbilder.cjs`), Licht für die Puppen neu gemessen (`licht.cjs`). Testvideo: `Kamera-Figuren/Testlauf-5-Lebendige-Raeume.mp4`.
 
@@ -22,7 +34,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Geprüft:** `check.js` samt `--types`. kambuehne: szenen, gong, film, spieler, verrat, kaputt, host ohne Befund. Takt bei zehn Kacheln 9,5 bis 9,8 ms je Bild, Dauerlauf über sechs Durchgänge mit gleich vielen Texturen (157). kam.js: handy 48, layout 4, ansagen 18, ganze Spiele zu 3, 6 und 8 = 96, alle bestanden. spielwelt beamer kam 44 Bilder ohne Befund, idt3d moderator und film ohne Befund. Alle 711 Ebenen aus der Liste sind da, keine leer.
 
-**Offen:** Am 26.12.2026 mit Davids Ja auf `claude/serene-ramanujan-21ceoo` hochgeladen, samt der Aufnahmen und aller älteren Einträge hier, die noch „NUR LOKAL“ sagen. `master` steht unverändert auf `2fa30f2`, live gehen nur nach eigenem Ja. Echter Beamer, echte Handys und Mitspieler ungeprüft. Die Ziege hat keinen Laut. `vendor/` wächst von 61 auf 92 MB.
+**Offen:** Am 26.12.2026 mit Davids Ja auf `claude/serene-ramanujan-21ceoo` hochgeladen, samt der Aufnahmen und aller älteren Einträge hier, die noch „NUR LOKAL“ sagen. Danach live gegangen, siehe Eintrag darüber. Echter Beamer, echte Handys und Mitspieler ungeprüft. Die Ziege hat keinen Laut. `vendor/` wächst von 61 auf 92 MB.
 
 **Fallstricke:** Zwei Rechenläufe nebeneinander gehen, wenn sie verschiedene Zimmer haben. `Box3.setFromObject` misst in der Welt: für hängende Dinge erst den Ort auf null setzen. Schatten nicht mit Deckung mischen, sondern aus dem leeren Zimmer rückrechnen (`grund`), sonst farbiger Saum. Bilder kommen erst auf Anforderung: Prüfskripte müssen auf `b.haus.offen === 0` warten, sonst sind Zimmer leer. `kam.js` nimmt den Teil als Wort, nicht als `--teil`. Der Teil `spiel` braucht allein 6 bis 9 Minuten.
 
