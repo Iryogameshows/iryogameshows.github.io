@@ -33,7 +33,7 @@ export class Bild {
   constructor(canvas) {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false;
     this.sz = new THREE.Scene(); this.sz.background = new THREE.Color('#020202'); this.k = new THREE.PerspectiveCamera(24, 16 / 9, .5, 40); this.lampen = []; this.t = 0; this.zahl = 0;
-    /* Einstellbar je Bild */ this.w = { belichtung: 1, fokus: 10, blende: .6, nebel: 1, vign: 1, korn: 1, saett: 1, schwarz: 0, glut: 1, dunst: .012 };
+    /* Einstellbar je Bild */ this.w = { belichtung: 1, fokus: 10, blende: .6, nebel: 1, vign: 1, korn: 1, saett: 1, schwarz: 0, glut: 1, dunst: .012, scharf: .4 };
     this.fk = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.fl = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.fl.frustumCulled = false; this.fs = new THREE.Scene(); this.fs.add(this.fl);
   }
   /** Lampe mit Schatten, die im Nebel zu sehen ist. */
@@ -67,9 +67,9 @@ export class Bild {
     this.pE = pass({ F: u(null), px: G.px }, 'varying vec2 u;uniform sampler2D F;uniform vec2 px;void main(){vec3 s=vec3(0.);for(int y=0;y<4;y++)for(int x=0;x<4;x++){vec3 c=texture2D(F,u+(vec2(x,y)-1.5)*px).rgb;s+=c*smoothstep(.55,2.2,max(c.r,max(c.g,c.b)));}gl_FragColor=vec4(min(s/16.,vec3(9.)),1.);}');
     this.pW = pass({ F: u(null), ri: u(new THREE.Vector2()) }, 'varying vec2 u;uniform sampler2D F;uniform vec2 ri;void main(){vec3 s=vec3(0.);float g=0.;for(int i=-8;i<=8;i++){float k=exp(-float(i*i)/22.);s+=texture2D(F,u+ri*float(i)).rgb*k;g+=k;}gl_FragColor=vec4(s/g,1.);}');
     /* Film-Farbe: AgX, Schatten leicht nach Petrol, Lichter warm. */
-    this.pX = pass({ F: u(null), E1: u(this.E[0].texture), E2: u(this.E[2].texture), px: G.px, t: u(0), e: u(1), vi: u(1), ko: u(1), sg: u(1), sw: u(0), gl: u(1) }, `varying vec2 u;uniform sampler2D F,E1,E2;uniform vec2 px;uniform float t,e,vi,ko,sg,sw,gl;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+    this.pX = pass({ F: u(null), E1: u(this.E[0].texture), E2: u(this.E[2].texture), px: G.px, t: u(0), e: u(1), vi: u(1), ko: u(1), sg: u(1), sw: u(0), gl: u(1), sf: u(.4) }, `varying vec2 u;uniform sampler2D F,E1,E2;uniform vec2 px;uniform float t,e,vi,ko,sg,sw,gl,sf;float hs(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       vec3 agx(vec3 c){const mat3 a=mat3(.842479,.0423283,.0423757,.0784336,.878469,.0784336,.0792237,.0791661,.879143),b=mat3(1.19688,-.0528969,-.0529716,-.0980209,1.1519,-.0980434,-.0990297,-.0989612,1.15107);c=a*c;c=clamp(log2(max(c,1e-6)),-12.47393,4.026069);c=(c+12.47393)/16.5;vec3 x=c*c,y=x*x;c=15.5*y*x-40.14*y*c+31.96*y-6.868*x*c+.4298*x+.1191*c-.00232;c=pow(max(c,0.),vec3(1.24));float l=dot(c,vec3(.2126,.7152,.0722));c=l+(c-l)*1.24*sg;c+=vec3(-.010,.004,.008)*(1.-smoothstep(0.,.3,l));return clamp(b*c,0.,1.);}
-      void main(){vec4 mm=texture2D(F,u);vec3 c=mm.rgb;if(mm.a>.01){vec3 q=vec3(0.);float g=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 k=texture2D(F,u+vec2(x,y)*px);float w=k.a+.02;q+=k.rgb*w;g+=w;}c=mix(c,q/g,mm.a);}else{vec3 n=(texture2D(F,u+vec2(px.x,0.)).rgb+texture2D(F,u-vec2(px.x,0.)).rgb+texture2D(F,u+vec2(0.,px.y)).rgb+texture2D(F,u-vec2(0.,px.y)).rgb)*.25;c=clamp(c+(c-n)*.4,c*.7,c*1.35);}
+      void main(){vec4 mm=texture2D(F,u);vec3 c=mm.rgb;if(mm.a>.01){vec3 q=vec3(0.);float g=0.;for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){vec4 k=texture2D(F,u+vec2(x,y)*px);float w=k.a+.02;q+=k.rgb*w;g+=w;}c=mix(c,q/g,mm.a);}else{vec3 n=(texture2D(F,u+vec2(px.x,0.)).rgb+texture2D(F,u-vec2(px.x,0.)).rgb+texture2D(F,u+vec2(0.,px.y)).rgb+texture2D(F,u-vec2(0.,px.y)).rgb)*.25;c=clamp(c+(c-n)*sf,c*.7,c*1.35);}
       c+=(texture2D(E1,u).rgb*.06+texture2D(E2,u).rgb*.10)*gl;vec2 d=u-.5;d.x*=.92;c*=1.-vi*smoothstep(.1,.62,dot(d,d)*1.55)*.85;c=agx(c*e);vec2 k=gl_FragCoord.xy+t*vec2(131.,71.);float r=(hs(k)+hs(floor(k*.5)+9.)-1.)*.5;c+=r*.030*ko*(1.-.5*c);c*=1.-sw;gl_FragColor=vec4(c,1.);}`);
   }
   zug(m, z) { this.fl.material = m; this.r.setRenderTarget(z); this.r.render(this.fs, this.fk); }
@@ -83,6 +83,6 @@ export class Bild {
     this.pB.uniforms.fo.value = w.fokus; this.pB.uniforms.bl.value = w.blende; this.pB.uniforms.du.value = w.dunst; this.zug(this.pB, this.B); this.zug(this.pC, this.C); let q = this.C;
     if (this.S.ruhe) { this.HI.reverse(); this.pH.uniforms.V0.value = this.HI[1].texture; this.pH.uniforms.neu.value = this.frisch ? 1 : 0; this.zug(this.pH, this.HI[0]); q = this.HI[0]; } this.frisch = false; if (this.zwischen) q = this.zwischen(q); /* eigener Durchgang vor Streulicht und Farbe, siehe tools/puppenhaus */
     const E = this.E, X = this.pW.uniforms, weit = (a, b, s) => { X.F.value = a.texture; X.ri.value.set(s / a.width, 0); this.zug(this.pW, b); X.F.value = b.texture; X.ri.value.set(0, s / a.height); this.zug(this.pW, a); }; this.pE.uniforms.F.value = q.texture; this.zug(this.pE, E[0]); weit(E[0], E[1], 1.2); X.F.value = E[0].texture; X.ri.value.set(.3 / E[0].width, 0); this.zug(this.pW, E[2]); weit(E[2], E[3], 1.2);
-    const P = this.pX.uniforms; P.F.value = q.texture; P.t.value = Math.floor(t * 24) % 97; P.e.value = w.belichtung; P.vi.value = w.vign; P.ko.value = w.korn; P.sg.value = w.saett; P.sw.value = w.schwarz; P.gl.value = w.glut; this.zug(this.pX, null);
+    const P = this.pX.uniforms; P.F.value = q.texture; P.t.value = Math.floor(t * 24) % 97; P.e.value = w.belichtung; P.vi.value = w.vign; P.ko.value = w.korn; P.sg.value = w.saett; P.sw.value = w.schwarz; P.gl.value = w.glut; P.sf.value = w.scharf; this.zug(this.pX, null);
   }
 }
