@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-26: „Kamera an!“, Probe: Gegenstände im Zimmer mitgerechnet (Stand `0d6d5cc`)
+
+**Gemacht:** Vier Zimmer (Küche, Arbeitszimmer, Dachboden, Wohnwagen) als Probe MIT Gegenständen gerechnet (`X.raum` in `tools/kamera/werk.mjs`), dazu Kontaktschatten (`verdeckung()` in `studio.mjs`), gemessenes Zimmerlicht für die Puppen (`tools/puppenhaus/licht.mjs`, `beleuchte`), Zimmerbilder unverfälscht (`fertigStoff`). Bürostuhl: Fußkreuz folgt dem Boden (`AUFSICHT`), Schatten unter jeder Rolle (`stuhlSchatten`). Gartenzwerge bunt.
+
+**Warum so:** David: „die sehen nicht aus als wären die Objekte in den Raum gearbeitet“. Verworfen: gehäkelte Dinge im echten Raum, aufgesetzte realistische Bilder (`KAM_ECHT=1`, `vendor/kamera/echt/`, kommt nach dem Einbau weg). Der Stuhl schwebte, weil das Kreuz waagerecht gesehen war, der Boden aber von oben.
+
+**Geprüft:** `check.js` samt `--types`; kambuehne szenen, gong, film, spieler, verrat, kaputt, host ohne Befund; Takt allein gemessen 9,7 bis 9,9 ms bei zehn Kacheln. Die Zimmer mit Gegenständen nur als Standbild angesehen.
+
+**Offen:** Im Spiel stehen noch die gehäkelten Gegenstände. Fehlt: alle 24 Dinge in alle acht Zimmer als Ebenen, leere Zimmer mit Verdeckung neu rechnen (`raeume.cjs`), Schieben und Klauen damit, Handy- und Lobbybild, Handyprüfungen, Identitäter nach Neubau von `vendor/idt3d.js`. Davids Ja zum Aussehen steht aus. Nichts gepusht.
+
+**Fallstricke:** Teile der Prüfung heißen `--teil`, `--nur` wählt Szenen; zwei volle Läufe gleichzeitig ergeben falsche Taktbefunde (19 ms).
+
 ## 2026-12-26 — „Kamera an!“: Videocall-Fenster mit Häkelpuppen in echten Räumen (`3b2caff`, NUR LOKAL, nicht gepusht)
 
 **David** der Reihe nach: „ne nicht so“ (Puppenhaus), „das normale video call fenster aber die Puppen sind da“, „bei den Kacheln nur so nen Ausschnitt wie normal … und dann wird reingezoomed“, „ich will die Puppen in einem realistischen Raum haben“, „wie die Gegenstände in den Räumen stehen/liegen gefällt mir nicht“.
