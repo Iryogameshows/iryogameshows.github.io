@@ -29,9 +29,11 @@ const KOF_MIN = 3, KOF_MAX = 10, KOF_MAX_ERKL = 60;
 const KOF_WERT = { klein: 80, mittel: 110, gross: 140 };   // was ein verbotenes Ding bringt, mal Anteil der Getaeuschten
 const KOF_SAUBER = 140, KOF_RECHT = 25, KOF_TREFFER = 50, KOF_FEHLALARM = -15, KOF_ANKOMMEN = 150;
 /** Sekunden je Schritt, der von selbst laeuft. */
-const KOF_TAKT = { vorschrift: 8, rollt: 4, auf: 11, werauf: 5, stand: 13, erklaerung: 10, schredder: 7, griffauf: 10, letzte: 12, schau: 7 };
+const KOF_TAKT = { vorschrift: 8, rollt: 4, auf: 11, werauf: 5, stand: 13, erklaerung: 10, schredder: 11, griffauf: 10, letzte: 12, schau: 7 };
 /** Zeittafel beim Aufmachen, dieselbe wie in styles.css (.k-auf) und am Beamer: Abdruecke, Lichtkante, Stempel, Punkte. */
 const KOF_AUF = { tipps: .3, kante: 3.4, stempel: 5.4, punkte: 6.6 };
+/** Finale: ab welchem Anteil des Schritts die Leinwand alles gezeigt hat (mainscreen/kof-finale.js). Vorher verraet das Handy nichts. */
+const KOF_FINALE_OFFEN = /** @type {Record<string,number>} */ ({ schredder: .86, griffauf: .74, letzte: .72 });
 /** Sekunde, in der ein Platz geehrt wird, der Sieger zuerst. Je nach Zahl der Stufen. */
 const KOF_EHRUNG = [[1.4], [4.4, 1.4], [7.4, 4.4, 1.4]];
 const KOF_BEINE = ['dackel', 'igel', 'schildkroete', 'hummer'];
@@ -280,6 +282,11 @@ let kofFertigTimer = 0;
 function kofTimerWeg(){ kofTimer.forEach(clearTimeout); kofTimer = []; clearTimeout(kofFertigTimer); kofFertigTimer = 0; }
 /** @param {number} sek @param {() => void} tun */
 function kofSpaeter(sek, tun){ const s = kofState, start = s.start; kofTimer.push(window.setTimeout(() => { if (kofState === s && s.start === start) tun(); }, Math.max(0, sek) * 1000)); }
+/** Sekunden ab jetzt, bis das Handy das Ergebnis dieses Finale-Schritts wissen darf, 0 = gleich. */
+function kofFinaleWartet(){
+  const s = kofState, a = s.phase === 'finale' ? KOF_FINALE_OFFEN[s.schritt] : 0;
+  return a ? Math.max(0, a * kofDauer() - (Date.now() - s.start) / 1000) : 0;
+}
 /** Sekunden dieses Schritts, 0 = wartet auf den Host. */
 function kofDauer(){
   const s = kofState, art = kofEingabeArt(), a = s.ansage ? s.ansage.dauer : 0;
@@ -300,6 +307,7 @@ function kofPhase(phase, schritt){
   const d = kofDauer();
   s.zeitEnde = d ? s.start + Math.round(d * 1000) : 0;
   kofSenden(!bleibt);
+  if (kofFinaleWartet()) kofSpaeter(kofFinaleWartet() + .1, kofAuftragSenden);
   kofRender();
   kofUhrLauf();
   if (s.ansage) kofStimmeAn(s.ansage.key);
@@ -747,7 +755,7 @@ function kofKopf(){
 function kofPerson(uid){ const p = kofByUid(uid); return { uid: uid || '', name: p ? p.label : '?', koffer: p ? p.koffer : 10, avatar: (p && p.avatar) || '', color: (p && p.color) || '' }; }
 /** Was jedes Handy wissen darf. @returns {Record<string,any>} */
 function kofAuftraege(){
-  const s = kofState, k = kofJetzt(), stand = kofStand(), f = s.fin;
+  const s = kofState, k = kofJetzt(), stand = kofStand(), f = s.fin, zu = kofFinaleWartet() > 0;
   const offen = s.phase === 'koffer' && (s.schritt === 'werauf' || (s.schritt === 'auf' && Date.now() >= s.start + KOF_AUF.punkte * 1000));   // erst, wenn die Leinwand alles gezeigt hat
   /** @type {Record<string,any>} */ const l = {};
   kofDabei().forEach(p => {
@@ -772,7 +780,8 @@ function kofAuftraege(){
       a = { art: 'schau', was: s.schritt, wem: kofPerson(x.wem), eigen: x.wem === u, dinge: x.dinge, mit, raus: s.schritt === 'letzte' ? x.raus : [], verbot: s.schritt === 'letzte' ? kofRegelText(f.gewaehlt) : '', plus: s.schritt === 'letzte' ? f.beute[u] : 0 };
     }
     if (s.phase === 'ehrung' || s.phase === 'schau') a = { art: 'schau', was: 'ende' };
-    l[p.key] = { ...a, round: s.round, ich: { koffer: p.koffer, punkte: p.score, platz, leute: s.players.length } };
+    if (zu) a = { art: 'schau', was: 'leinwand' };   // „Schau nach vorn“, ohne Ergebnis, neue Punkte und Platz
+    l[p.key] = { ...a, round: s.round, ich: { koffer: p.koffer, punkte: p.score - (zu && s.schritt === 'letzte' ? f.beute[u] || 0 : 0), platz: zu ? 0 : platz, leute: s.players.length } };
   });
   return l;
 }
@@ -1171,6 +1180,7 @@ function kofFortsetzen(stand){
   // Waehrend des Neuladens abgelaufen: Zeit, damit die Handys wieder da sind.
   if (s.zeitEnde) { s.zeitEnde = Math.max(s.zeitEnde, Date.now() + (kofEingabeArt() ? 15000 : 4000)); s.timeUp = false; }
   if (s.phase === 'koffer' && s.schritt === 'auf') kofSpaeter(KOF_AUF.punkte - (Date.now() - s.start) / 1000, kofAuftragSenden);
+  if (kofFinaleWartet()) kofSpaeter(kofFinaleWartet() + .1, kofAuftragSenden);
   kofSenden(false);
   kofRender();
   kofUhrLauf();
