@@ -880,6 +880,7 @@ function idtInhaltHtml(){
 }
 function idtRender(){
   const s = idtState, b = document.getElementById('idt-buehne');
+  IDT_MUSIK.anwerfen();
   idtSchauUhr();
   setText('idt-runde', s.phase === 'ring' ? (s.schritt === 'erklaerung' ? '' : 'Finale') : ['film', 'intro', 'regel', 'stand', 'ehrung', 'highlight', 'done'].includes(s.phase) ? '' : s.phase === 'fall' ? `Fall ${s.nr + 1} von ${s.faelle.length}` : `Runde ${s.runde + 1} von ${s.runden}`);
   setHtml('idt-buehne', `<div class="idt-wand"><div class="idt-latte">${[200, 190, 180, 170, 160, 150].map(n => `<i><b>${n}</b><b>${n}</b></i>`).join('')}</div></div><div class="idt-boden"></div>
@@ -1174,6 +1175,7 @@ function idtGmControlsHtml(pfx){
   if (s.phase === 'ehrung') b += gold('idtHighlight(0,true)', s.highlights.length ? 'Highlights zeigen' : 'Endstand');
   if (s.phase === 'highlight') b += gold(`idtHighlight(${s.hl + 1},true)`, s.hl + 1 < s.highlights.length ? 'Nächstes Highlight →' : 'Endstand');
   b += hostMitKnopf('idt', pfx);
+  b += grau('idtMusikUmschalten()', '🎵 Musik ' + (IDT_MUSIK.an ? 'aus' : 'an'));
   if (idtUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}idtUndo()">↩ Undo</button>`;
   return b;
 }

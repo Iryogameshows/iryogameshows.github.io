@@ -1036,6 +1036,7 @@ function kofInhaltHtml(){
 let kofZuletzt = '';
 function kofRender(){
   const s = kofState, b = document.getElementById('kof-buehne');
+  KOF_MUSIK.anwerfen();
   if (b){
     const html = kofInhaltHtml(), neu = s.start + html;
     b.className = `kof-buehne k-${s.phase}${s.schritt ? ' k-' + s.schritt : ''}`;
@@ -1248,6 +1249,7 @@ function kofGmControlsHtml(pfx){
   let b = gold(w, text);
   if (p !== 'intro') b += s.steht ? `<button class="gm-btn gm-green" onclick="${pfx}kofAnhalten()">▶ Weiterlaufen lassen</button>` : grau('kofAnhalten()', '⏸ Anhalten');
   if (art && s.zeiten[art]) b += grau('kofMehrZeit()', '⏱ +20 Sek.');
+  b += grau('kofMusikUmschalten()', '🎵 Musik ' + (KOF_MUSIK.an ? 'aus' : 'an'));
   if (p === 'vorschrift' && s.regeln.length > 1) b += grau('kofAndereVorschrift()', 'Andere Vorschrift');
   if (k && !k.gespielt && t !== 'auf' && t !== 'wer') b += grau(`kofKofferWeg(${s.nr})`, 'Koffer überspringen');
   if (kofUndoStack.can()) b += `<button class="gm-btn gm-orange" onclick="${pfx}kofUndo()">↩ Undo</button>`;
