@@ -876,7 +876,8 @@ function idtInhaltHtml(){
       ${h.frage ? `<q>${escapeHtml(h.frage)}</q>` : ''}<p class="${idtLaenge(h.text)}">${escapeHtml(h.text)}</p>${h.frage && p ? `<b>${escapeHtml(p.label)}</b>` : ''}<small>${escapeHtml(h.zusatz)}</small></div></div>`;
   }
   const l = idtStand(), top = l.filter((/** @type {any} */ x) => x.punkte === l[0].punkte);
-  return idtTitelHtml('Fall gelöst', top.length === 1 ? escapeHtml(idtName(top[0].uid)) + ' gewinnt!' : 'Gleichstand!', escapeHtml(s.bericht || (top.length > 1 ? top.map((/** @type {any} */ x) => idtName(x.uid)).join(' & ') : 'Alle anderen dürfen wieder sie selbst sein.'))) + idtRangHtml();
+  return idtTitelHtml('Fall gelöst', top.length === 1 ? escapeHtml(idtName(top[0].uid)) + ' gewinnt!' : 'Gleichstand!', escapeHtml(s.bericht || (top.length > 1 ? top.map((/** @type {any} */ x) => idtName(x.uid)).join(' & ') : 'Alle anderen dürfen wieder sie selbst sein.'))) + idtRangHtml()
+    + '<small class="idt-musik">Musik: Kevin MacLeod (incompetech.com), CC BY 4.0</small>';   // Lizenzpflicht, in 3D steht es auf der Latte am Buehnenrand
 }
 function idtRender(){
   const s = idtState, b = document.getElementById('idt-buehne');
