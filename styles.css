@@ -10484,6 +10484,7 @@ body:has(#idt-screen#idt-screen.active) .logo svg { width: auto; height: clamp(3
 .idt-liste b { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .idt-liste em { font-style: normal; color: #E9C877; font-size: .8em; } .idt-liste strong { font-weight: 900; font-size: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .idt-liste .vorn { background: var(--tafel); color: var(--tafel-fg); } .idt-liste .vorn em { color: inherit; }
+.p-done .idt-musik { position: absolute; left: 0; right: 0; bottom: .5cqh; text-align: center; font-size: clamp(11px, 2.7cqh, 28px); line-height: 1.1; color: var(--creme); }
 .p-done .idt-titel h2 { font-size: calc(9.4cqh * var(--zt, 1)); } .p-done .idt-titel p { font-size: clamp(13px, 2.8cqh, 28px); }
 
 /* ── Siegerehrung: drei Kloetze, jeder Platz zu seiner Sekunde (IDT_EHRUNG) ── */
