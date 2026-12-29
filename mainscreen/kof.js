@@ -53,7 +53,7 @@
 
   function laden() {
     if (laedt || tot) return; laedt = true; stilRein();
-    skripte(['../vendor/klang.js', '../vendor/koffer/dinge.js', '../vendor/koffer/halle/orte.js', '../js/kof-form.js', '../js/kof-roentgen.js', 'kof-buehne.js'], function () {
+    skripte(['../vendor/klang.js', '../vendor/koffer/dinge.js', '../vendor/koffer/halle/orte.js', '../vendor/koffer/halle/finale.js', '../js/kof-form.js', '../js/kof-roentgen.js', 'kof-buehne.js', 'kof-finale.js'], function () {
       if (tot) return;
       /* const in einem klassischen Script haengt nicht am window, ist aber fuer alle Scripte da */
       try { W.eval('KofRoentgen').pfad = new URL('../', hier).href; } catch (e) { aufgeben(e && /** @type {any} */ (e).message); return; }

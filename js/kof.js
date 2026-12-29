@@ -29,7 +29,7 @@ const KOF_MIN = 3, KOF_MAX = 10, KOF_MAX_ERKL = 60;
 const KOF_WERT = { klein: 80, mittel: 110, gross: 140 };   // was ein verbotenes Ding bringt, mal Anteil der Getaeuschten
 const KOF_SAUBER = 140, KOF_RECHT = 25, KOF_TREFFER = 50, KOF_FEHLALARM = -15, KOF_ANKOMMEN = 150;
 /** Sekunden je Schritt, der von selbst laeuft. */
-const KOF_TAKT = { vorschrift: 8, rollt: 4, auf: 11, werauf: 5, stand: 13, erklaerung: 10, schredder: 7, griffauf: 10, letzte: 12, schau: 7 };
+const KOF_TAKT = { vorschrift: 8, rollt: 4, auf: 11, werauf: 5, stand: 13, erklaerung: 10, schredder: 11, griffauf: 10, letzte: 12, schau: 7 };
 /** Zeittafel beim Aufmachen, dieselbe wie in styles.css (.k-auf) und am Beamer: Abdruecke, Lichtkante, Stempel, Punkte. */
 const KOF_AUF = { tipps: .3, kante: 3.4, stempel: 5.4, punkte: 6.6 };
 /** Sekunde, in der ein Platz geehrt wird, der Sieger zuerst. Je nach Zahl der Stufen. */
