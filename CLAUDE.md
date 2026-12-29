@@ -213,6 +213,7 @@ js/
   idt-fragen.js Fragevorschläge und Pflichtwörter dazu
   idt-figur.js  Aussehen der Spieler als Häkelfigur (Schema, SVG, Editor, Import); echte Personen stehen nie im Repo
   idt-ring.js   Finale von Identitäter: Der Ringtausch; idt-stimme.js Ansagen, Intro-Film und Highlight-Schau dazu
+  spiel-musik.js  Musik von Kamera an!, Koffer und Identitäter (ein Laufwerk, Stücke je Phase); geprüft mit tools/shots/musik.js
   kof.js        Nicht mein Koffer! (Ablauf, Wertung, gezeichnete Bühne); kof-daten.js Vorschriften und Texte, kof-form.js Umrisse und Treffer,
                 kof-roentgen.js Zusammensetzer für Röntgen und Echtbild (auch am Handy), kof-stimme.js Durchsagen; geprüft mit tools/shots/kof.js
   kam.js        Kamera an! (Ablauf, Finale); kam-daten.js Dinge und Punkte, kam-regeln.js der Gong als reine Rechnung, kam-anzeige.js Bühne,
@@ -237,7 +238,7 @@ mainscreen/index.html  Zuschauerfenster (bekommt den DOM gespiegelt, führt selb
                 Zimmers (vendor/kamera/e/, Plätze in vendor/kamera/ebenen.js); licht.cjs misst das Licht für die Puppen, dingbilder.cjs rechnet die
                 Einzelbilder und das Lobbybild. Dafür braucht es die Vorlagen von Poly Haven (CC0, tools/kamera/vorlagen.cjs), die nur lokal liegen.
                 Beamer und Handy wählen den Platz mit kamEinrichten (js/kam-daten.js). Geprüft mit tools/shots/kambuehne.js
-  kof.js        Bühne von „Nicht mein Koffer!“ (kof-buehne.js Szenen): setzt vorgerechnete Bilder aus vendor/koffer zusammen, Röntgen per WebGL
+  kof.js        Bühne von „Nicht mein Koffer!“ (kof-buehne.js Unterbau und Film, kof-halle.js Runden, kof-finale.js Finale bis Endstand): setzt vorgerechnete Bilder aus vendor/koffer zusammen, Röntgen per WebGL
   orte.js       zehn Designs als echte Räume (T Bahnhof, JM, SM, EL, KO, MU, TH, WS, HB, GH): liest je Bildschirm
                 den Inhalt (`SZENEN`) und gibt ihn an vendor/orte.js (gebaut mit tools/orte/baue.mjs, nie von Hand ändern)
   welt.js       echtes Material und Licht fuer alle Richtungen (WebGL2): liest aus dem DOM,

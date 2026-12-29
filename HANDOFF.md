@@ -12,6 +12,21 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-29 — „Nicht mein Koffer!“ neu inszeniert, Musik für Koffer und Identitäter (`4b60bc0`, Arbeitszweig, NICHT live)
+
+**Gemacht:** Zwei Agents am selben Spiel (David: „für mehr qualität“), danach gegenseitig gegengelesen. `mainscreen/kof-halle.js`: Runden in einer Abendhalle in Ebenen (Flugzeuge, Fundsachen, Taube, Maskierte beim Unterschieben, Gegenüberstellung mit Gitter, Hebesäulen statt Tabelle). `mainscreen/kof-finale.js`: Raum „Gepäckvernichtung“ mit gerechnetem Schredder, Siegerehrung, Beweisfotos, Endstand. `kof-buehne.js` ist nur noch Unterbau und Film. Bilder: `tools/koffer/halle/{leben,finale}.cjs`, `tools/koffer/dinge/deckel.cjs`, brauchen die Poly-Haven-Vorlagen.
+Musik: `js/spiel-musik.js` ist das gemeinsame Laufwerk für Kamera an!, Koffer und Identitäter, sechs neue Stücke von Kevin MacLeod (CC BY 4.0, von David freigegeben), gebaut mit `tools/klang/baue.mjs --party`. Der Name muss am Endstand stehen bleiben.
+
+**Warum so:** David: „Ja, beide“ auf den Vorschlag, Koffer und Identitäter auf das Niveau von Kamera an! zu bringen. Keine Kästen hinter Schrift: Namen auf Anhängern, Punkte auf Klebestreifen. Der Schredder-Schritt dauert 11 statt 7 s, sonst passen Auszählen, Nahaufnahme und Schreddern nicht nacheinander.
+
+**Unterwegs behoben:** Im Finale bekam das Handy Ergebnis und Punkte schon beim Start der Szene. Jetzt erst nach der Leinwand (`KOF_FINALE_OFFEN` in `js/kof.js`, Anteile des Schritts). Wer Zeiten in `kof-finale.js` verschiebt, zieht dort nach.
+
+**Geprüft:** `check.js` samt `--types`. `kofbuehne.js` szenen, spieler, film, verrat, kaputt, speicher, host ohne Befund, takt höchstens 5,8 ms im Mittel. `kof.js` spiel3, spiel6, spiel8 ohne Fehler. Neu `musik.js` 28 von 28. Testfilm `kofbuehne.js --teil probefilm` (`kofbuehne-film.js`): `Koffer-Ansagen/Testlauf-Koffer-Neu.mp4`.
+
+**Offen:** Davids Urteil. Musik und Geräusche nur gemessen, nicht gehört. Je frisch geladener Seite einmal ein Ruckler von 0,1 bis 0,2 s, Ursache nicht gefunden. Rückfall ohne WebGL sieht aus wie vorher. Identitäter ist in Arbeit (`arbeit/idt-faelle`, `arbeit/idt-schau`).
+
+**Fallstricke:** Beide Agents hatten eine Methode `kamera` angelegt, die zweite überschrieb die erste still. `bereit`, `groesse` und `aufraeumen` werden absichtlich verkettet. `kof-halle.js` benutzt Teile aus `kof-finale.js` (`anhaenger`, `klebeband`, `anzeige` und andere), beide müssen geladen sein. `tools/shots/basis.js` kann jetzt Teilabrufe, sonst springt ein `<audio>` nicht.
+
 ## 2026-12-26 — Live-Gang: „Kamera an!“, „Nicht mein Koffer!“ und alles seit `2fa30f2` (`5551205`)
 
 **Gemacht:** Nach Davids „Mach alles live“ `master` von `2fa30f2` auf `5551205` vorgezogen (110 Commits, kein Force). Einträge weiter unten, die noch „NUR LOKAL“ oder „nicht gepusht“ sagen, sind damit überholt.
