@@ -9,38 +9,15 @@ export const CSS = `
 #idt3d .i-t{position:absolute;left:0;top:0;transition:opacity .45s;opacity:0;visibility:hidden}
 #idt3d .i-t.an{opacity:1;visibility:visible}
 #idt3d .i-schab{font-family:'IDT Schablone','Big Shoulders Stencil Display','Arial Narrow',sans-serif;font-weight:900;letter-spacing:.02em;text-transform:uppercase;line-height:.92}
-#idt3d .i-schatten{text-shadow:0 0 .2em #000,0 .04em .06em #000}
 #idt3d .i-tinte{color:#17110b;transform-origin:0 0;will-change:transform;mix-blend-mode:multiply;transition:opacity .3s}
-#idt3d .i-l.oben::before{content:'';position:absolute;inset:0 0 auto;height:27%;background:linear-gradient(rgba(4,3,2,.86),rgba(4,3,2,.62) 45%,transparent)}
-#idt3d .i-kopf{left:0;right:0;top:calc(var(--e)*2.6);padding:0 calc(var(--e)*9);text-align:center}
-#idt3d .i-wer{display:block;font-size:calc(var(--e)*3.3);color:#ffc37d;margin-bottom:calc(var(--e)*.5)}
-#idt3d .i-frage{display:block;font-size:calc(var(--e)*4.9);text-wrap:balance}
-#idt3d .i-frage.lang{font-size:calc(var(--e)*4.1)}
-#idt3d .i-merk{display:inline-block;margin-top:calc(var(--e)*.5);color:#f3e6c8;font-size:calc(var(--e)*3.8)}
-#idt3d .i-merk b{font-weight:700;color:#ff8a6c}
 #idt3d .i-tafel{box-sizing:border-box;padding:0 calc(var(--e)*1.6) 0 calc(var(--e)*10.6);display:flex;align-items:center}
 #idt3d .i-tafel i{position:absolute;left:calc(var(--e)*1.9);width:calc(var(--e)*7.4);text-align:center;top:50%;translate:0 -52%;font-style:normal;font-size:calc(var(--e)*15);line-height:.8}
 #idt3d .i-tafel span{display:block;overflow-wrap:anywhere;text-wrap:pretty;line-height:1.13;width:100%}
 #idt3d .i-tafel u{text-decoration:none;opacity:0}
-#idt3d .i-name{white-space:nowrap;font-size:calc(var(--e)*3);translate:-50% 0;padding:calc(var(--e)*.3) calc(var(--e)*1.1) calc(var(--e)*.35);background:rgba(10,8,6,.82);color:#f3e6c8;text-align:center;transition:opacity .35s,background .35s,color .35s}
-#idt3d .i-name small{display:block;font-size:.80em;line-height:1.1;color:#e8c48d;font-weight:700}
-#idt3d .i-name.hell{background:#eddcae;color:#1a120b}#idt3d .i-name.hell small{color:#5a2c10}
-#idt3d .i-name.gross{font-size:calc(var(--e)*5);padding:calc(var(--e)*.4) calc(var(--e)*1.8) calc(var(--e)*.55)}#idt3d .i-name.pkt{background:none;text-shadow:0 0 .4em #000,0 0 .15em #000}#idt3d .i-name.pkt b{display:block;font-size:2.1em;line-height:.95;font-family:'IDT Schablone',sans-serif;font-weight:900}#idt3d .i-name.pkt em{display:block;font-style:normal;color:#ffc37d;font-size:1.05em;min-height:1.1em;line-height:1.05}
-#idt3d .i-uhr{color:#17110b;font-family:'IDT Schablone',sans-serif;font-weight:900;text-align:center;transform-origin:0 0;mix-blend-mode:multiply;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;will-change:transform}
-#idt3d .i-uhr b{font-size:calc(var(--e)*13);line-height:.86;font-weight:900}#idt3d .i-uhr small{font-family:'IDT Slab',serif;font-weight:700;font-size:calc(var(--e)*6);line-height:1;margin-top:.12em}
-#idt3d .i-uhr.knapp b{color:#8d1408}
-#idt3d .i-stempel{font-family:'IDT Schablone',sans-serif;font-weight:900;text-transform:uppercase;color:#ff5a42;border:calc(var(--e)*.7) solid currentColor;padding:calc(var(--e)*.6) calc(var(--e)*2) calc(var(--e)*.3);line-height:.95;font-size:calc(var(--e)*7.6);text-align:center;background:rgba(9,6,4,.72);translate:-50% -50%;transition:none;white-space:nowrap;max-width:46vw}
-#idt3d .i-stempel small{display:block;font-family:'IDT Slab',serif;font-size:.40em;text-transform:none;letter-spacing:0;line-height:1.1}
-#idt3d .i-stempel.echt{color:#ffd694}
+#idt3d .i-stempel{font-family:'IDT Schablone',sans-serif;font-weight:900;text-transform:uppercase;color:#a02414;mix-blend-mode:multiply;border:calc(var(--e)*.7) solid currentColor;padding:calc(var(--e)*.6) calc(var(--e)*2) calc(var(--e)*.3);line-height:.95;font-size:calc(var(--e)*7.6);text-align:center;translate:-50% -50%;transition:none;white-space:nowrap;max-width:46vw}
 #idt3d .i-stempel.an{animation:idtStempel .28s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes idtStempel{from{scale:1.9;opacity:0}60%{opacity:1}to{scale:1;opacity:1}}
-#idt3d .i-unten{left:0;right:0;top:auto;bottom:calc(var(--e)*.7);text-align:center;font-size:calc(var(--e)*3.7);padding:0 4vw}
-#idt3d .i-unten span{display:inline-block;margin:calc(var(--e)*.3) calc(var(--e)*.5) 0;padding:calc(var(--e)*.25) calc(var(--e)*1.3);background:rgba(10,8,6,.86)}#idt3d .i-unten b{color:#ffc37d}
 #idt3d .i-titel{left:0;right:0;text-align:center}
-#idt3d .i-zeit{right:calc(var(--e)*4);top:calc(var(--e)*2.6);left:auto;font-family:'IDT Schablone',sans-serif;font-weight:900;font-size:calc(var(--e)*15);line-height:.84;text-align:right}
-#idt3d .i-zeit small{display:block;font-family:'IDT Slab',serif;font-size:calc(var(--e)*3.2);line-height:1.2;color:#f3e6c8}
-#idt3d .i-zeit.knapp{color:#ff6a4e}
-#idt3d .i-stempel.rot{color:#a02414;background:none;mix-blend-mode:multiply}
 #idt3d .i-ut{left:0;right:0;top:auto;bottom:calc(var(--e)*3.2);text-align:center;padding:0 9vw;transition:opacity .18s}
 #idt3d .i-ut{text-wrap:balance;line-height:1}
 #idt3d .i-ut span{font-size:calc(var(--e)*5);line-height:1.16}
