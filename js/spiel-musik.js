@@ -83,8 +83,9 @@ const IDT_MUSIK = spielMusik({
   ziel(){
     const s = idtState;
     if (!s.active || !screenActive('idt-screen')) return 0;
-    if (s.phase === 'film') return .3;
-    if (idtStimmeLaeuft) return s.phase === 'ehrung' ? .16 : .42;
+    /* David spricht: lauter als bei den anderen, rund 13 dB unter ihm. Verdeckt, was von seinem Neffen in der Aufnahme uebrig ist (30.12.2026) */
+    if (s.phase === 'film') return .62;
+    if (idtStimmeLaeuft) return s.phase === 'ehrung' ? .4 : .66;
     if (s.phase === 'ehrung') return .2;
     if (s.phase === 'done') return .6;
     if (s.schritt === 'aufloesung' && (s.phase === 'fall' || s.phase === 'ring')) return .4;   // die Enthuellung bringt ihre eigenen Klaenge mit

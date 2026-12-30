@@ -18,6 +18,8 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Gemacht:** Aus der Rohaufnahme neu gebaut (`vendor/stimme/idt-*.mp3?v=2`). Ein Tor ist nur offen, solange David spricht (Grundton 75 bis 210 Hz, dazu anschließende S- und T-Laute), rund 25 s Störung sind weg. Spielzeugtöne unter der Stimme (367 Hz im Film, acht Linien eines Piepsers im Ringtausch) mit schmalen Kerben. Zwei Stellen von Hand (`HAND` in `sauber.py`).
 
+**Musik darunter** (David: „leg bitte ne Musik drunter dann hörts man vielleicht noch weniger“): in `js/spiel-musik.js` liegt sie bei Identitäter jetzt rund 13 dB unter seiner Stimme statt 17 bis 20 dB (Film .62, Ansagen .66, Ehrung .4). Koffer und Kamera an! unverändert bei .42.
+
 **Warum so:** Kein Entrauschen über alles, das klang früher metallisch. Stereo hilft nicht: beide Kanäle zeigen für David und die Störung dieselbe Richtung, das Aufnahmegerät hat schon selbst entrauscht.
 
 **Geprüft:** Texterkennung vorher und nachher gleichauf, kein Wort fehlt. `idt.js` ansagen 23, `musik.js idt` 10. Film bleibt 70 s, Ringtausch 41 s. Nicht gehört, nur gemessen.

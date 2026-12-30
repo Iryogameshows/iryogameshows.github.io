@@ -17,7 +17,7 @@ const PLAN = {
     const bis = async f => { let l; for (let i = 0; i < 75; i++) { await warte(200); if (f(l = await lage())) break; } return l; };
     let frueher = 0;
     for (const [i, [ph, sch, soll]] of P.schau.entries()) { const l = await an(ph, sch); check(`${k} ${ph}: ${soll}`, l.laeuft && l.stueck && l.stueck.includes(soll) && l.pegel > .5 && l.zeit > 1, `Pegel ${l.pegel.toFixed(2)}, ${l.zeit.toFixed(1)} s`); if (i === 0) { await warte(3000); frueher = (await lage()).zeit; } if (i === 2) check(`${k}: macht weiter, wo es war`, l.zeit > frueher + .3, `${frueher.toFixed(1)} → ${l.zeit.toFixed(1)} s`); }
-    await an(...P.schau[1]); const laut = (await bis(l => l.pegel > .85)).pegel; await p.evaluate(`${k}StimmeLaeuft={q:{stop(){}},g:{gain:{setTargetAtTime(){}}},ctx:{currentTime:0}}`); const leise = (await bis(l => l.pegel < .43)).pegel; check(`${k}: leiser, wenn David spricht`, leise < laut - .2, `${laut.toFixed(2)} → ${leise.toFixed(2)}`); await p.evaluate(`${k}StimmeLaeuft=null`);
+    await an(...P.schau[1]); const laut = (await bis(l => l.pegel > .85)).pegel; await p.evaluate(`${k}StimmeLaeuft={q:{stop(){}},g:{gain:{setTargetAtTime(){}}},ctx:{currentTime:0}}`); const leise = (await bis(l => l.pegel < .69)).pegel; check(`${k}: leiser, wenn David spricht`, leise < laut - .12, `${laut.toFixed(2)} → ${leise.toFixed(2)}`); await p.evaluate(`${k}StimmeLaeuft=null`);
     await p.evaluate(`${P.um}()`); check(`${k}: Schalter aus`, !(await bis(l => !l.laeuft)).laeuft); await p.evaluate(`${P.um}()`); check(`${k}: Schalter an`, (await bis(l => l.laeuft && l.stueck)).laeuft);
     await p.evaluate(`${P.quit}()`); check(`${k}: im Menue still`, !(await bis(l => !l.laeuft)).laeuft); await c.close();
   }));
