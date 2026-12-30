@@ -12,7 +12,17 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2026-12-30 — Identitäter: Kinderstimme und Spielzeug aus Davids 20 Ansagen entfernt (Arbeitszweig)
+## 2026-12-30 — Live-Gang: Koffer neu, Identitäter neu, gereinigte Ansagen, Musik (`8d2832d`)
+
+**Gemacht:** Nach Davids „Stell live“ und „Ja, live“ `master` von `25c3990` auf `8d2832d` vorgezogen, kein Force.
+
+**Geprüft:** Deploy-Lauf 52814466830 erfolgreich, 21:40 UTC. Alle 121 seit `25c3990` geänderten Dateien abgefragt: 110 bytegleich, `index.html` bis auf den Cache-Buster gleich, die übrigen 10 (`CLAUDE.md`, `HANDOFF.md`, `tools/shots/`) liefert der Deploy absichtlich nicht aus. `mainscreen/index.html` ebenfalls gleich. Host-, Leinwand- und Handyseite öffnen live ohne Konsolenfehler.
+
+**Offen:** Kein Spiel live durchgespielt. Davids Ohr und Auge, Probeabend mit Beamer, Handys und Leuten.
+
+**Fallstricke:** GitHub ließ den ersten Lauf (`819336d`) rund vier Stunden in der Warteschlange, ohne Störungsmeldung. Danach lief er von selbst durch. Es war nichts am Repo. Beim Dateivergleich mit 20 Abrufen gleichzeitig fehlen einzelne Dateien durch Verbindungsabbrüche, sie müssen einzeln nachgeholt werden.
+
+## 2026-12-30 — Identitäter: Kinderstimme und Spielzeug aus Davids 20 Ansagen entfernt (`7f7b432`, Musik `8d2832d`, live seit 30.12.)
 
 **David:** „im Hintergrund bei meinen identitäter voicelines sind viel zu viele störende geräusche“ (sein Neffe).
 
@@ -28,7 +38,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Werkzeug:** nur bei David, `Documents/coding/gameshows/Identitaeter-Ansagen/bearbeitung` (`bau5.py`, `sauber.py`, Schnittplan `plan3.py`), Rohaufnahme `Documents/Audioaufzeichnungen/Aufzeichnung (2).m4a`.
 
-## 2026-12-30 — Identitäter neu inszeniert (`4bc24dc`, Arbeitszweig, NICHT live)
+## 2026-12-30 — Identitäter neu inszeniert (`4bc24dc`, live seit 30.12.)
 
 **Gemacht:** Zwei Agents am selben Spiel, danach gegenseitig gegengelesen. `tools/idt3d/regie-faelle.mjs`: Regelblatt, Schreiben, Aussagen, Enthüllung. `tools/idt3d/regie-schau.mjs`: Lobby, Stand, Ehrung, Beweisfoto, Endstand. `tools/idt3d/tafeln.mjs` und `schau-dinge.mjs`: Pappschilder, Klemmbretter, Klappziffern, Stempel, Buchstaben an der Schnur, Pokal. `ring.mjs`: Schilder, die sich bei der Enttarnung drehen, Schlussbild „MIA WAR KAI“. `regie.mjs` ist nur noch Unterbau. Gebaut nach `vendor/idt3d.js`. Musikname auch auf der gezeichneten Ersatzbühne (`js/idt.js`, `styles.css`).
 
@@ -40,7 +50,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Fallstricke:** `einbauenSchau` muss in `regie.mjs` zuletzt stehen, es hängt sich an Methoden der anderen. `regie-faelle.mjs` benutzt `scL` und `scB[0]` aus `regie-schau.mjs`. `vendor/idt3d.js` bei Konflikten nie von Hand lösen, sondern neu bauen. Vier Prüffenster mit 3D gleichzeitig: der Browser stürzt ab („Target crashed“), höchstens drei. `idt.js spiel` war seit Davids Aufnahmen rot, weil es kürzer wartete, als er spricht (Ausweis nach 30 % von 41 s, Kette nach 7 s); auch auf dem Live-Stand, das Spiel war richtig.
 
-## 2026-12-29 — „Nicht mein Koffer!“ neu inszeniert, Musik für Koffer und Identitäter (`4b60bc0`, Arbeitszweig, NICHT live)
+## 2026-12-29 — „Nicht mein Koffer!“ neu inszeniert, Musik für Koffer und Identitäter (`4b60bc0`, live seit 30.12.)
 
 **Gemacht:** Zwei Agents am selben Spiel (David: „für mehr qualität“), danach gegenseitig gegengelesen. `mainscreen/kof-halle.js`: Runden in einer Abendhalle in Ebenen (Flugzeuge, Fundsachen, Taube, Maskierte beim Unterschieben, Gegenüberstellung mit Gitter, Hebesäulen statt Tabelle). `mainscreen/kof-finale.js`: Raum „Gepäckvernichtung“ mit gerechnetem Schredder, Siegerehrung, Beweisfotos, Endstand. `kof-buehne.js` ist nur noch Unterbau und Film. Bilder: `tools/koffer/halle/{leben,finale}.cjs`, `tools/koffer/dinge/deckel.cjs`, brauchen die Poly-Haven-Vorlagen.
 Musik: `js/spiel-musik.js` ist das gemeinsame Laufwerk für Kamera an!, Koffer und Identitäter, sechs neue Stücke von Kevin MacLeod (CC BY 4.0, von David freigegeben), gebaut mit `tools/klang/baue.mjs --party`. Der Name muss am Endstand stehen bleiben.
