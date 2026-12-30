@@ -256,7 +256,7 @@ tools/
   jury3d/       3D-Bühne der Jury: szene.mjs (Puppen, Keller), intro.mjs (Film zum Start, Sprechtext in introtext.mjs), finale.mjs (Rundenschild, Finale, Siegerehrung, Highlights; Text in finaletext.mjs), moderator.mjs (David als Puppe, kommt nur mit Aufnahme), spiel.mjs (Regie je
                 Spielstand), ton.mjs (Klänge), baue.mjs → vendor/jury3d.js;
                 probe.mjs/film.mjs nur für Probefilme
-  idt3d/        3D-Bühne von Identitäter: haekel.mjs (Aussehen), puppe.mjs (Bewegung), enthuellung.mjs, raum.mjs, regie.mjs, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
+  idt3d/        3D-Bühne von Identitäter: haekel.mjs (Aussehen), puppe.mjs (Bewegung), enthuellung.mjs, raum.mjs, regie.mjs (Unterbau), regie-faelle.mjs, regie-schau.mjs, tafeln.mjs (Schilder), ring.mjs, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
   koffer/       Dinge und Halle für Nicht mein Koffer!, gerechnet nach vendor/koffer/
   kulissen/     Hintergründe der Spielwelten, gerechnet nach vendor/welten/
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)

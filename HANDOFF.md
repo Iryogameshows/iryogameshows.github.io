@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-30 — Identitäter neu inszeniert (`4bc24dc`, Arbeitszweig, NICHT live)
+
+**Gemacht:** Zwei Agents am selben Spiel, danach gegenseitig gegengelesen. `tools/idt3d/regie-faelle.mjs`: Regelblatt, Schreiben, Aussagen, Enthüllung. `tools/idt3d/regie-schau.mjs`: Lobby, Stand, Ehrung, Beweisfoto, Endstand. `tools/idt3d/tafeln.mjs` und `schau-dinge.mjs`: Pappschilder, Klemmbretter, Klappziffern, Stempel, Buchstaben an der Schnur, Pokal. `ring.mjs`: Schilder, die sich bei der Enttarnung drehen, Schlussbild „MIA WAR KAI“. `regie.mjs` ist nur noch Unterbau. Gebaut nach `vendor/idt3d.js`. Musikname auch auf der gezeichneten Ersatzbühne (`js/idt.js`, `styles.css`).
+
+**Warum so:** David mag keine Kästen hinter Schrift. Namen, Zahlen und Überschriften sind jetzt Gegenstände im Raum mit Licht und Schatten. Das Grundaussehen der Puppen war abgenommen und blieb.
+
+**Geprüft:** `check.js` samt `--types`. `idt3d.js` phasen, masken, verrat, kaputt, speicher, ring, film, moderator, abend ohne Befund, takt auf ruhigem Rechner unter 16,7 ms. `idt.js` spiel zu 3 (62) und zu 8 (68), ansagen 23, alle ohne Fehler. Koffer auf dem gemeinsamen Endstand allein gemessen: 2,6 bis 9,3 ms. Testfilm: `idt3d-film.js`, `Identitaeter/Testlauf-Identitaeter-Neu.mp4` (mit den Figuren der Freunde, nur lokal).
+
+**Offen:** Davids Urteil. Musik und Geräusche nur gemessen, nicht gehört. Beim Zuordnen mit 10 langen Aussagen ist die kleinste Schrift 30,5 px. Echter Beamer, echte Handys und Menschen ungeprüft.
+
+**Fallstricke:** `einbauenSchau` muss in `regie.mjs` zuletzt stehen, es hängt sich an Methoden der anderen. `regie-faelle.mjs` benutzt `scL` und `scB[0]` aus `regie-schau.mjs`. `vendor/idt3d.js` bei Konflikten nie von Hand lösen, sondern neu bauen. Vier Prüffenster mit 3D gleichzeitig: der Browser stürzt ab („Target crashed“), höchstens drei. `idt.js spiel` war seit Davids Aufnahmen rot, weil es kürzer wartete, als er spricht (Ausweis nach 30 % von 41 s, Kette nach 7 s); auch auf dem Live-Stand, das Spiel war richtig.
+
 ## 2026-12-29 — „Nicht mein Koffer!“ neu inszeniert, Musik für Koffer und Identitäter (`4b60bc0`, Arbeitszweig, NICHT live)
 
 **Gemacht:** Zwei Agents am selben Spiel (David: „für mehr qualität“), danach gegenseitig gegengelesen. `mainscreen/kof-halle.js`: Runden in einer Abendhalle in Ebenen (Flugzeuge, Fundsachen, Taube, Maskierte beim Unterschieben, Gegenüberstellung mit Gitter, Hebesäulen statt Tabelle). `mainscreen/kof-finale.js`: Raum „Gepäckvernichtung“ mit gerechnetem Schredder, Siegerehrung, Beweisfotos, Endstand. `kof-buehne.js` ist nur noch Unterbau und Film. Bilder: `tools/koffer/halle/{leben,finale}.cjs`, `tools/koffer/dinge/deckel.cjs`, brauchen die Poly-Haven-Vorlagen.
@@ -23,7 +35,7 @@ Musik: `js/spiel-musik.js` ist das gemeinsame Laufwerk für Kamera an!, Koffer u
 
 **Geprüft:** `check.js` samt `--types`. `kofbuehne.js` szenen, spieler, film, verrat, kaputt, speicher, host ohne Befund, takt höchstens 5,8 ms im Mittel. `kof.js` spiel3, spiel6, spiel8 ohne Fehler. Neu `musik.js` 28 von 28. Testfilm `kofbuehne.js --teil probefilm` (`kofbuehne-film.js`): `Koffer-Ansagen/Testlauf-Koffer-Neu.mp4`.
 
-**Offen:** Davids Urteil. Musik und Geräusche nur gemessen, nicht gehört. Je frisch geladener Seite einmal ein Ruckler von 0,1 bis 0,2 s, Ursache nicht gefunden. Rückfall ohne WebGL sieht aus wie vorher. Identitäter ist in Arbeit (`arbeit/idt-faelle`, `arbeit/idt-schau`).
+**Offen:** Davids Urteil. Musik und Geräusche nur gemessen, nicht gehört. Je frisch geladener Seite einmal ein Ruckler von 0,1 bis 0,2 s, Ursache nicht gefunden. Rückfall ohne WebGL sieht aus wie vorher. Identitäter: siehe Eintrag darüber.
 
 **Fallstricke:** Beide Agents hatten eine Methode `kamera` angelegt, die zweite überschrieb die erste still. `bereit`, `groesse` und `aufraeumen` werden absichtlich verkettet. `kof-halle.js` benutzt Teile aus `kof-finale.js` (`anhaenger`, `klebeband`, `anzeige` und andere), beide müssen geladen sein. `tools/shots/basis.js` kann jetzt Teilabrufe, sonst springt ein `<audio>` nicht.
 
