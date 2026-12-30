@@ -16,8 +16,8 @@ export const CSS = `
 #idt3d .i-wer{display:block;font-size:calc(var(--e)*3.3);color:#ffc37d;margin-bottom:calc(var(--e)*.5)}
 #idt3d .i-frage{display:block;font-size:calc(var(--e)*4.9);text-wrap:balance}
 #idt3d .i-frage.lang{font-size:calc(var(--e)*4.1)}
-#idt3d .i-merk{display:inline-block;margin-top:calc(var(--e)*1);padding:calc(var(--e)*.35) calc(var(--e)*1.4);background:#f0dfb2;color:#1a120b;font-size:calc(var(--e)*3.2);text-shadow:none}
-#idt3d .i-merk b{font-weight:700;color:#8d1d12}
+#idt3d .i-merk{display:inline-block;margin-top:calc(var(--e)*.5);color:#f3e6c8;font-size:calc(var(--e)*3.8)}
+#idt3d .i-merk b{font-weight:700;color:#ff8a6c}
 #idt3d .i-tafel{box-sizing:border-box;padding:0 calc(var(--e)*1.6) 0 calc(var(--e)*10.6);display:flex;align-items:center}
 #idt3d .i-tafel i{position:absolute;left:calc(var(--e)*1.9);width:calc(var(--e)*7.4);text-align:center;top:50%;translate:0 -52%;font-style:normal;font-size:calc(var(--e)*15);line-height:.8}
 #idt3d .i-tafel span{display:block;overflow-wrap:anywhere;text-wrap:pretty;line-height:1.13;width:100%}
