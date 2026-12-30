@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-30 — Identitäter: Kinderstimme und Spielzeug aus Davids 20 Ansagen entfernt (Arbeitszweig)
+
+**David:** „im Hintergrund bei meinen identitäter voicelines sind viel zu viele störende geräusche“ (sein Neffe).
+
+**Gemacht:** Aus der Rohaufnahme neu gebaut (`vendor/stimme/idt-*.mp3?v=2`). Ein Tor ist nur offen, solange David spricht (Grundton 75 bis 210 Hz, dazu anschließende S- und T-Laute), rund 25 s Störung sind weg. Spielzeugtöne unter der Stimme (367 Hz im Film, acht Linien eines Piepsers im Ringtausch) mit schmalen Kerben. Zwei Stellen von Hand (`HAND` in `sauber.py`).
+
+**Warum so:** Kein Entrauschen über alles, das klang früher metallisch. Stereo hilft nicht: beide Kanäle zeigen für David und die Störung dieselbe Richtung, das Aufnahmegerät hat schon selbst entrauscht.
+
+**Geprüft:** Texterkennung vorher und nachher gleichauf, kein Wort fehlt. `idt.js` ansagen 23, `musik.js idt` 10. Film bleibt 70 s, Ringtausch 41 s. Nicht gehört, nur gemessen.
+
+**Offen:** Davids Ohr. In den Ansagen von Koffer (27 Stellen) und Kamera an! (bis zu 21, darunter wohl eigene Wörter Davids) steckt vermutlich dieselbe Störung, dort nichts geändert.
+
+**Werkzeug:** nur bei David, `Documents/coding/gameshows/Identitaeter-Ansagen/bearbeitung` (`bau5.py`, `sauber.py`, Schnittplan `plan3.py`), Rohaufnahme `Documents/Audioaufzeichnungen/Aufzeichnung (2).m4a`.
+
 ## 2026-12-30 — Identitäter neu inszeniert (`4bc24dc`, Arbeitszweig, NICHT live)
 
 **Gemacht:** Zwei Agents am selben Spiel, danach gegenseitig gegengelesen. `tools/idt3d/regie-faelle.mjs`: Regelblatt, Schreiben, Aussagen, Enthüllung. `tools/idt3d/regie-schau.mjs`: Lobby, Stand, Ehrung, Beweisfoto, Endstand. `tools/idt3d/tafeln.mjs` und `schau-dinge.mjs`: Pappschilder, Klemmbretter, Klappziffern, Stempel, Buchstaben an der Schnur, Pokal. `ring.mjs`: Schilder, die sich bei der Enttarnung drehen, Schlussbild „MIA WAR KAI“. `regie.mjs` ist nur noch Unterbau. Gebaut nach `vendor/idt3d.js`. Musikname auch auf der gezeichneten Ersatzbühne (`js/idt.js`, `styles.css`).
