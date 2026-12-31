@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-31 — Jury: Intro ohne Ton, schwacher Spiel-PC (`fd96ffa`, live)
+
+**David:** „der scheiß ton setzt die ganze Zeit aus“, dann „es ist gar kein sound da“, „du schaust aufm falschen pc ich bin über rc“. Gespielt wird auf einem ANDEREN Rechner als dem, auf dem Claude läuft. Damit kann das Bilderrechnen hier nicht die Ursache des Rückfalls auf 2D gewesen sein (im Eintrag darunter noch so vermutet).
+
+**Gemacht:** `js/jury.js` wartet bis zu 5 s, bis Tonquelle und Stimme bereit sind. `mainscreen/jury.js` beginnt den Film mit Ton von vorn, wenn der Browser ihn erst später freigibt; unter Stufe „hoch“ höchstens 30 Bilder je Sekunde, Auflösung geht schneller und tiefer herunter. `js/core.js`: größerer Tonpuffer, jeder Klick weckt den Ton.
+
+**Warum so:** `los()` in `tools/jury3d/spiel.mjs` plant den Ton beim Start für die ganze Minute ein und gibt auf, wenn die Quelle da noch schläft.
+
+**Geprüft:** `tools/shots/juryintro.js stumm` (Ton 14 s gesperrt): alt den ganzen Film stumm, neu Ton nachgeholt. Normal: Ton sofort da. Drei Live-Dateien bytegleich, nur Chrome.
+
+**Offen:** Davids Spiel-PC und Browser unbekannt, die Ursache dort ist nicht gesehen, nur nachgestellt.
+
 ## 2026-12-31 — Jury: Intro fiel mitten im Film auf die alte 2D-Bühne zurück (`322765d`, live)
 
 **David:** „kam erst gar kein Bild. und danach läuft das Intro nur ein Stückweit und dann kommt die allererste version“, „dann Push es sofort“.
