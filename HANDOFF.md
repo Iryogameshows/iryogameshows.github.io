@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-31 — Jury: Intro fiel mitten im Film auf die alte 2D-Bühne zurück (`322765d`, live)
+
+**David:** „kam erst gar kein Bild. und danach läuft das Intro nur ein Stückweit und dann kommt die allererste version“, „dann Push es sofort“.
+
+**Gemacht:** `mainscreen/jury.js` gibt 3D nicht mehr wegen Langsamkeit auf, sondern rechnet das Bild kleiner. Verlorener Grafikkontext oder ein geplatztes Bild: Bühne baut sich neu auf, bis zu viermal. Die gemerkte Stufe geht beim nächsten Öffnen eine höher. `js/jury.js` wartet beim Start 20 statt 6 s auf die Bühne.
+
+**Warum so:** Die alte Regel schaltete zweimal herunter und gab dann endgültig auf. Auslöser war vermutlich das Bilderrechnen für die neuen Spiele auf derselben Grafikkarte, Davids eigener Start wurde nicht mitgemessen.
+
+**Geprüft:** `tools/shots/juryintro.js`, 90 ms je Bild künstlich: alt 3D nach 16,4 s, weg nach 28 s („zu langsam“); neu bleibt 3D. Kontextverlust nach 8 s: neu aufgebaut, bleibt 3D. Ohne Last bleibt 3D. Zwei Live-Dateien bytegleich.
+
+**Offen:** Dieselbe Regel steht noch in `mainscreen/idt.js`, `kam.js`, `kof.js`. David: „Identitäter geht wann anders“. Firefox nicht geprüft. Unter Last bleibt es bis zum ersten Bild weiter schwarz (künstlich gemessen 16 s, ohne Last 9 s, darin rund 5 s Start des Prüfskripts).
+
 ## 2026-12-31 — Zwei neue Spiele: „Zum Ersten, zum Dümmsten!“ und „Verschlimmbessert!“ (`1d9e3cb`, `66c8105`, NICHT live)
 
 **David:** „3-8 Leute … immer wieder spielen“, „du machst bitte sogar noch 2 games, 1. und 8.“, Kisten mit „Post-its mit Lügen und Wahrheiten“, „der Krimistil is geil“ (nur die Kisten), „2 gefällt mir“ (Klecks-Atelier fürs Malspiel), „Props in eigenen Styles“, „nicht zwingend mit unseren Charakteren“. Live erst nach seinem Ja („Erst zeigen“).
@@ -20,7 +32,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Warum so:** Kisten ohne Zettel gegen Kisten mit Zetteln simuliert (900 bis 3000 Runden je Fall, 3 bis 8 Leute): ohne Zettel bringt Mitdenken nichts, mit „genau einer Lüge“ 158 bis 244 € je Runde. Bei drei Leuten und drei Kisten wäre fast alles sicher zu wissen, deshalb fünf, ab sechs Leuten sechs. Unter 200 € fällt keiner, sonst sitzt man nach einem Fehlkauf herum. Verworfen: Knete und Miniatur als Stil, Undo (Gebote und Bilder haben alle gesehen).
 
-**Geprüft:** `check.js` samt `--types`. `tools/shots/partie.js` spielt mit echten Handyseiten und echtem Beamerfenster: Kisten zu 3 und 8, Malspiel zu 3 und 4 je 12 von 12; Kisten zu 4 und Malspiel zu 8 je 11 von 12 (Einflug bzw. zu breite Zahl beim Podium, danach behoben, zu diesen Zahlen nicht noch einmal gelaufen). Geld und Punkte nachgerechnet, nichts verraten, F5 und Anhalten. `rueckfall.js` 15, `mitspielen.js` alle vier alten Spiele, `spielwelt.js` für beide ohne Fehler, ein Befund (Kisten-Pause am Handy quer 667x375 ragt 4 px heraus).
+**Geprüft:** `check.js`; `--types` zuletzt vor den letzten Kleinigkeiten sauber, danach nicht mehr gelaufen (npm im Prüfordner unvollständig). `tools/shots/partie.js` spielt mit echten Handyseiten und echtem Beamerfenster: Kisten zu 3 und 8, Malspiel zu 3 und 4 je 12 von 12; Kisten zu 4 und Malspiel zu 8 je 11 von 12 (Einflug bzw. zu breite Zahl beim Podium, danach behoben, zu diesen Zahlen nicht noch einmal gelaufen). Geld und Punkte nachgerechnet, nichts verraten, F5 und Anhalten. `rueckfall.js` 15, `mitspielen.js` alle vier alten Spiele, `spielwelt.js` für beide ohne Fehler, ein Befund (Kisten-Pause am Handy quer 667x375 ragt 4 px heraus).
 
 **Offen:** Davids Urteil, Live-Gang. Keine echten Handys, kein echter Beamer, keine Menschen. Ansagen fehlen: Texte und Teleprompter liegen in `Documents/coding/gameshows/Neuvertonung`; Aufnahme als `vendor/stimme/zed-<key>.mp3` ablegen und den Schlüssel in `PARTIE_STIMMEN` eintragen. Kein Intro-Film, nur die Anleitung. Nicht in der Durchgeh-Seite und nicht in `shots.js`.
 
