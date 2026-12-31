@@ -348,7 +348,10 @@ const SFX = (() => {
   let aus = null;
   function ac(){
     if (!ctx){
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });   // groesserer Puffer, sonst Aussetzer auf schwachen Rechnern
+      /* Sperrt der Browser den Ton bis zum ersten Klick, weckt ihn jeder Klick und jede Taste */
+      const wecken = () => { if (ctx && ctx.state !== 'running' && ctx.resume) ctx.resume().catch(() => {}); };
+      window.addEventListener('pointerdown', wecken, true); window.addEventListener('keydown', wecken, true);
       aus = ctx.createDynamicsCompressor();
       // Greift nur ein, wenn mehreres uebereinander liegt.
       aus.threshold.value = -8; aus.knee.value = 8; aus.ratio.value = 4;
