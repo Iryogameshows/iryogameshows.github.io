@@ -12,6 +12,18 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-31 — Jury: Ton im Intro läuft durch (`7e536d4`, live)
+
+**David:** „es ist einmal kurz sound da ja dann ist er wieder aus“, „der sound hat gerade über das Gamemaster fenster gespielt nachdem ich den Mainscreen zuhatte“, „Ja, live“.
+
+**Gemacht:** Musik und Geräusche des Films sind vorgerechnet (`vendor/stimme/jury-intro-keller.mp3`, 1 MB). `mainscreen/jury.js` spielt Stimme und Geräusche als zwei fertige Aufnahmen (`filmStart`, `filmSpielen`) und prüft alle 250 ms, ob sie auf der Zeit sind. `s.start` wird beim Filmstart neu gesetzt.
+
+**Warum so:** `plane()` in `tools/jury3d/ton.mjs` baute den Film aus einzelnen Klängen in Echtzeit; auf Claudes schnellem PC war er nach 27 s noch nicht fertig gerechnet. Außerdem sprang `p_intro` bei über 4 s Verzug ans Ende (`introEnde`, eine halbe Sekunde Geräusch). Das „Ton nachholen“ aus `fd96ffa` löste genau das aus und ist wieder raus.
+
+**Geprüft:** `tools/shots/juryintro.js 76 traege`: Ton gleicht der Aufnahme an derselben Stelle in 152 von 154 Messungen, kein Neustart. Die Prüfung aus `fd96ffa` war falsch, sie sah nur, ob Ton startet.
+
+**Offen:** Davids Spiel-PC (ein anderer Rechner), Firefox. Wer den Film ändert, rechnet die Tondatei neu; ein Werkzeug dafür liegt nicht im Repo.
+
 ## 2026-12-31 — Jury: Intro ohne Ton, schwacher Spiel-PC (`fd96ffa`, live)
 
 **David:** „der scheiß ton setzt die ganze Zeit aus“, dann „es ist gar kein sound da“, „du schaust aufm falschen pc ich bin über rc“. Gespielt wird auf einem ANDEREN Rechner als dem, auf dem Claude läuft. Damit kann das Bilderrechnen hier nicht die Ursache des Rückfalls auf 2D gewesen sein (im Eintrag darunter noch so vermutet).
@@ -20,7 +32,7 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 **Warum so:** `los()` in `tools/jury3d/spiel.mjs` plant den Ton beim Start für die ganze Minute ein und gibt auf, wenn die Quelle da noch schläft.
 
-**Geprüft:** `tools/shots/juryintro.js stumm` (Ton 14 s gesperrt): alt den ganzen Film stumm, neu Ton nachgeholt. Normal: Ton sofort da. Drei Live-Dateien bytegleich, nur Chrome.
+**Geprüft:** `tools/shots/juryintro.js stumm` (Ton 14 s gesperrt): alt den ganzen Film stumm, neu „Ton nachgeholt“ (falsch gemessen, der Ton brach danach ab, siehe Eintrag darüber). Normal: Ton sofort da. Drei Live-Dateien bytegleich, nur Chrome.
 
 **Offen:** Davids Spiel-PC und Browser unbekannt, die Ursache dort ist nicht gesehen, nur nachgestellt.
 
