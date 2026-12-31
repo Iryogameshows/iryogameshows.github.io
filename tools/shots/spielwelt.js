@@ -12,7 +12,7 @@
 'use strict';
 const { start, host, beamer } = require('./basis.js'), fs = require('fs'), path = require('path');
 const OUT = path.join(__dirname, 'out'), arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const ALLE = ['feud', 'jeopardy', 'wwm', 'wwds', 'ddf', 'pih', 'tp', 'jury', 'idt', 'kof', 'kam'], SHOWS = arg('shows', ALLE.join(',')).split(',');
+const ALLE = ['feud', 'jeopardy', 'wwm', 'wwds', 'ddf', 'pih', 'tp', 'jury', 'idt', 'kof', 'kam', 'zed', 'vsb'], SHOWS = arg('shows', ALLE.join(',')).split(',');
 const SETUP = s => s === 'feud' ? 'setup-screen' : s + '-setup-screen', EDIT = s => s === 'feud' ? 'edit-screen' : s + '-edit-screen';
 const TEILE = process.argv.slice(2).filter((a, i, l) => !a.startsWith('--') && !(l[i - 1] || '').startsWith('--')), will = t => !TEILE.length || TEILE.includes(t);
 const LEUTE = ['Anna', 'Bert', 'Carla', 'Dieter', 'Eva', 'Frank', 'Gina', 'Hugo', 'Hannelore-Friederike', 'Ida', 'Jo', 'Karl-Heinz', 'Lotte', 'Max', 'Nina', 'Otto'];
@@ -86,7 +86,7 @@ const T = {
         const unten = await p.evaluate(() => { const d = document.documentElement, r = d.scrollHeight - innerHeight; scrollTo(0, r); return r; }); if (unten > 4) { await p.waitForTimeout(80); await bild(p, `host-${show}-${w}-unten`); await kontrast(p, wo + ' unten', '.screen.active'); }
         console.log(`${wo}: ${k} Texte, schwaechster ${min.toFixed(1)}, ${unten} px zu scrollen`);
       }
-      if (w === 1440) for (const show of SHOWS) { await p.evaluate(id => showScreen(id), EDIT(show)); await p.waitForTimeout(500); await bild(p, `editor-${show}`); await kontrast(p, `editor ${show}`, '.screen.active'); }
+      if (w === 1440) for (const show of SHOWS.filter(s => s !== 'zed' && s !== 'vsb')) {   /* die beiden haben keinen Editor */ await p.evaluate(id => showScreen(id), EDIT(show)); await p.waitForTimeout(500); await bild(p, `editor-${show}`); await kontrast(p, `editor ${show}`, '.screen.active'); }
       if (w > 1000) await bogen(c, 'host-' + w, l, 3, 2400); await c.close();
     }
   },

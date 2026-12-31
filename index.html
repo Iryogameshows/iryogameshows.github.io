@@ -171,6 +171,16 @@ document.write(new URLSearchParams(location.search).has('stumm')
       <div class="menu-card-title">Kamera an!</div>
       <div class="menu-card-sub">Videocall, und bei dir steht eine Ziege</div>
     </div>
+    <div class="menu-card" onclick="showScreen('zed-setup-screen')">
+      <div class="menu-card-icon" data-game="zed"></div>
+      <div class="menu-card-title">Zum Ersten, zum Dümmsten!</div>
+      <div class="menu-card-sub">Kisten ersteigern, Zettel fälschen</div>
+    </div>
+    <div class="menu-card" onclick="showScreen('vsb-setup-screen')">
+      <div class="menu-card-icon" data-game="vsb"></div>
+      <div class="menu-card-title">Verschlimmbessert!</div>
+      <div class="menu-card-sub">Du malst, dein Freund ruiniert es</div>
+    </div>
     <div class="menu-card" onclick="showScreen('tournament-screen')">
       <div class="menu-card-icon" data-game="trophy"></div>
       <div class="menu-card-title">Turnier</div>
@@ -1022,6 +1032,76 @@ document.write(new URLSearchParams(location.search).has('stumm')
   <div class="kam-buehne" id="kam-buehne"></div>
 </div>
 
+<!-- ZUM ERSTEN, ZUM DÜMMSTEN! - SETUP -->
+<div id="zed-setup-screen" class="screen">
+  <div class="wwds-sub">Verschlossene Kisten, gelbe Zettel, und auf jedem zweiten steht eine Lüge. Wer glaubt wem, und wer bietet am meisten?</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Runden</div>
+        <select id="zed-rounds" class="tour-mode-select"><option value="3">3, rund 12 Minuten</option><option value="4" selected>4, rund 17 Minuten</option><option value="5">5, rund 21 Minuten</option></select>
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="zed-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="kam-hinweis">Drei bis acht Leute. In der letzten Runde stehen keine Namen mehr auf den Zetteln, und alles zählt doppelt.</div>
+    <div class="setup-lobby" id="zed-setup-lobby"></div>
+    <div class="kam-hinweis" id="zed-anzahl"></div>
+  </div>
+  <div class="intro-slot" id="zed-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="partieStart('zed')">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="partieAnleitung('zed')">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- ZUM ERSTEN, ZUM DÜMMSTEN! - GAME -->
+<div id="zed-screen" class="screen" onclick="toggleGMBar()">
+  <div class="pt-buehne" id="zed-buehne"></div>
+</div>
+
+<!-- VERSCHLIMMBESSERT! - SETUP -->
+<div id="vsb-setup-screen" class="screen">
+  <div class="wwds-sub">Einer malt, ein Freund versaut es, und alle suchen den echten Titel.</div>
+  <div style="max-width:620px;margin:18px auto;">
+    <div class="setup-row">
+      <div class="team-card">
+        <div class="label">Runden</div>
+        <select id="vsb-rounds" class="tour-mode-select"><option value="auto" selected>Passend zur Zahl der Leute</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+      </div>
+      <div class="team-card">
+        <div class="label">Turnierwertung</div>
+        <select id="vsb-tour-mode" class="tour-mode-select">
+          <option value="team">Team (Summe)</option>
+          <option value="einzel">Einzelspieler (bester zählt)</option>
+        </select>
+      </div>
+    </div>
+    <div class="kam-hinweis">Drei bis acht Leute, rund 20 Minuten. Malen können ist eher ein Nachteil.</div>
+    <div class="setup-lobby" id="vsb-setup-lobby"></div>
+    <div class="kam-hinweis" id="vsb-anzahl"></div>
+  </div>
+  <div class="intro-slot" id="vsb-intro-slot"></div>
+  <div class="setup-actions">
+    <button class="btn btn-primary" onclick="partieStart('vsb')">Spiel starten</button>
+    <button class="btn btn-secondary" onclick="partieAnleitung('vsb')">Tutorial</button>
+    <button class="btn btn-secondary" onclick="openMainscreen()">🖥 Mainscreen öffnen</button>
+    <button class="btn btn-secondary" onclick="showScreen('menu-screen')">Zurück</button>
+  </div>
+</div>
+
+<!-- VERSCHLIMMBESSERT! - GAME -->
+<div id="vsb-screen" class="screen" onclick="toggleGMBar()">
+  <div class="pt-buehne" id="vsb-buehne"></div>
+</div>
+
 <!-- EIGENES INTRO - EDITOR -->
 <div id="intro-edit-screen" class="screen wide-editor">
   <div class="page-title" id="intro-edit-title"><em>Eigenes Intro</em> bearbeiten</div>
@@ -1246,6 +1326,11 @@ document.write(new URLSearchParams(location.search).has('stumm')
 <script src="js/spiel-musik.js"></script>
 <script src="js/kam-musik.js"></script>
 <script src="js/mitspielen.js"></script>
+<script src="js/partie.js"></script>
+<script src="js/zed-daten.js"></script>
+<script src="js/zed.js"></script>
+<script src="js/vsb-daten.js"></script>
+<script src="js/vsb.js"></script>
 <script src="js/spielwelt.js"></script>
 <script src="js/resume.js"></script>
 </body>

@@ -136,6 +136,24 @@ const WELTEN = {
     titel: () => { const band = "font-family:'Archivo Black',sans-serif;color:#1E3A3E;letter-spacing:3px;text-shadow:0 2px 0 rgba(255,255,255,.6),0 -1px 0 rgba(0,0,0,.35);padding:0 6px";
       return `<div style="padding:8px 4px 18px"><div style="position:relative;padding:26px 26px 30px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent 7px),linear-gradient(168deg,#DAD3B8,#BDB596);box-shadow:0 18px 30px rgba(0,0,0,.5),inset 0 -7px 0 rgba(90,80,50,.35)"><div style="display:flex;align-items:center;gap:20px;justify-content:center"><span style="flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFC9BC,#E5301F 46%,#8E1409);box-shadow:0 0 26px rgba(240,60,40,.75),0 0 0 6px #6C6650"></span><span style="${band};font-size:92px">KAMERA</span></div><div style="text-align:right;margin-top:4px"><span style="${band};display:inline-block;font-size:122px;transform:rotate(-2.6deg)">AN!</span></div></div></div>`; },
   },
+  zed: {
+    name: 'Zum Ersten, zum Dümmsten!', schrift: ['permanent-marker_patrick-hand-ace58c.css', 'ibm-plex-mono_big-shoulders-stencil-display-48cc39.css'],
+    grund: 'radial-gradient(ellipse 50% 60% at 60% 46%, #6a6a6a, transparent 74%), linear-gradient(180deg, #1a1a1a, #060606)',
+    handy: 'Bring Geld mit. Und glaub hier niemandem.',
+    beamer: 'Verschlossene Kisten, gelbe Zettel. Auf jedem zweiten steht eine Lüge.',
+    leer: 'Noch keine Bieter. Die Kisten haben Zeit.', rein: 'Scannen und mitbieten',
+    /* Schablone auf Holz, darunter der Zettel, der das Gegenteil behauptet */
+    titel: () => `<div style="position:relative;padding:14px 8px 34px;text-align:center;font-family:'Big Shoulders Stencil Display',sans-serif;font-weight:900;color:#F3F3EE;line-height:.92;text-shadow:0 5px 14px #000,0 0 34px #000"><span style="display:block;font-size:112px">ZUM ERSTEN,</span><span style="display:block;font-size:112px">ZUM</span><span style="display:inline-block;margin-top:4px;padding:16px 26px 20px;transform:rotate(-3.5deg);background:linear-gradient(176deg,#FFE24A,#FBD21C 55%,#E2B007);box-shadow:8px 14px 18px rgba(0,0,0,.6);color:#17130A;text-shadow:none;font-family:'Permanent Marker',cursive;font-weight:400;font-size:88px;line-height:1">Dümmsten!</span></div>`,
+  },
+  vsb: {
+    name: 'Verschlimmbessert!', schrift: ['permanent-marker_patrick-hand-ace58c.css'],
+    grund: 'radial-gradient(circle at 12% 20%, #1f8fd0 0 6%, transparent 6.4%), radial-gradient(circle at 88% 26%, #f06aa6 0 7%, transparent 7.4%), radial-gradient(circle at 84% 80%, #35a853 0 5%, transparent 5.4%), linear-gradient(180deg, #F1EEE7 0 82%, #B99C78 82.4%)',
+    handy: 'Wer nicht malen kann, ist hier im Vorteil.',
+    beamer: 'Du malst etwas Schönes. Dann kommt ein Freund.',
+    leer: 'Die Farbe ist noch nass, die Künstler fehlen.', rein: 'Scannen und Pinsel nehmen',
+    /* Zwei Haende: erst ordentlich, dann hat jemand etwas dazwischengequetscht */
+    titel: () => `<div style="position:relative;padding:26px 0 30px;text-align:center;font-family:'Permanent Marker',cursive;color:#1B1510;line-height:1"><span style="display:block;font-size:96px;transform:rotate(-1.5deg)">Ver<span style="color:#E23B2E;display:inline-block;transform:rotate(-5deg) translateY(-8px)">schlimm</span></span><span style="display:block;font-size:118px;transform:rotate(1deg)">bessert!</span></div>`,
+  },
 };
 
 /** Punkt auf dem Kreis um 100/100, fuer die Tortenstuecke. @param {number} grad @param {number} r */
@@ -199,7 +217,7 @@ function weltSchalterZeichnen() {
 /** Zu welcher Show gehoert ein Screen? '' = zu keiner. @param {string} id */
 function weltVonScreen(id) {
   if (['setup-screen', 'edit-screen', 'game-screen', 'finale-screen'].includes(id)) return 'feud';
-  const m = /^(jeopardy|wwm|wwds|ddf|pih|tp|jury|idt|kof|kam)-/.exec(id);
+  const m = /^(jeopardy|wwm|wwds|ddf|pih|tp|jury|idt|kof|kam|zed|vsb)-/.exec(id);
   return m ? m[1] : '';
 }
 

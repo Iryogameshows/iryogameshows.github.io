@@ -139,6 +139,10 @@ const TOURNAMENT_GAMES = {
   'Kamera an!':          { setup:'kam-setup-screen',      start:'startKam',     lobby:null, roster:true,
                            import:'importKam',
                            info:() => `${Object.keys(KAM_DINGE).length} Dinge${Object.keys(kamData.werte).length ? ' · Punkte geändert' : ''}` },
+  'Zum Ersten, zum Dümmsten!': { setup:'zed-setup-screen', start:'zedStart',    lobby:null, roster:true,
+                           info:() => `${Object.keys(ZED_DINGE).length} Dinge` },
+  'Verschlimmbessert!':  { setup:'vsb-setup-screen',      start:'vsbStart',     lobby:null, roster:true,
+                           info:() => `${VSB_WER.length * VSB_LAGE.length} Malaufträge` },
   'Trivial Pursuit':     { setup:'tp-setup-screen',       start:'startTp',      lobby:'tp',
                            import:'importTp',
                            info:() => `${tpData.categories.length} Kategorien · ${tpData.categories.reduce((n,c)=>n+c.questions.length,0)} Fragen` },
@@ -179,6 +183,8 @@ function tournamentGameIcon(name){
   if (name === 'Identitäter') return '🕵️';
   if (name === 'Nicht mein Koffer!') return '🧳';
   if (name === 'Kamera an!') return '📹';
+  if (name === 'Zum Ersten, zum Dümmsten!') return '📦';
+  if (name === 'Verschlimmbessert!') return '🎨';
   if (name === 'Trivial Pursuit') return '🥧';
   return '🎮';
 }
@@ -477,7 +483,7 @@ function tournamentCreate(){
 // Gewichtungsfeld übernommen (kann vor dem Hinzufügen noch manuell geändert werden).
 const TOURNAMENT_DEFAULT_WEIGHTS = {
   'Family Feud': 1, 'Jeopardy': 2, 'Wer wird Millionär': 1, 'Wer weiß denn sowas': 1,
-  'Der Dümmste fliegt': 1, 'Der Preis ist heiß': 1, 'Trivial Pursuit': 2, 'Die Jury spinnt': 1, 'Identitäter': 1, 'Nicht mein Koffer!': 1, 'Kamera an!': 1, 'Sonstiges': 1,
+  'Der Dümmste fliegt': 1, 'Der Preis ist heiß': 1, 'Trivial Pursuit': 2, 'Die Jury spinnt': 1, 'Identitäter': 1, 'Nicht mein Koffer!': 1, 'Kamera an!': 1, 'Zum Ersten, zum Dümmsten!': 1, 'Verschlimmbessert!': 1, 'Sonstiges': 1,
 };
 function tournamentGameTypeChanged(){
   const type = fieldVal('tour-game-type');

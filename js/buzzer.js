@@ -89,7 +89,7 @@ function lockBuzzerJoins(buzzer){
    Deshalb schliessen das erste Verbinden einer Lobby und jeder Spielstart
    alle mit (seit 2026-12 auch buzzer/jury/kopf, buzzer/idt/kopf, buzzer/kof/kopf und buzzer/kam/kopf). Jede Show oeffnet ihre Runde danach ohnehin frisch. */
 const RUNDEN_ZU = { 'tpspin/active': false, 'ddfvote/active': false, 'estimate/active': false,
-  'jury/kopf/active': false, 'idt/kopf/active': false, 'kof/kopf/active': false, 'kam/kopf/active': false, 'strahl/active': false };
+  'jury/kopf/active': false, 'idt/kopf/active': false, 'kof/kopf/active': false, 'kam/kopf/active': false, 'zed/kopf/active': false, 'vsb/kopf/active': false, 'strahl/active': false };
 
 /* Was das erste Verbinden einer Lobby schreibt: Sperre los, offene Runden zu,
    und lobbyReset neu. An lobbyReset erkennt das Handy, dass eine neue Show
@@ -787,6 +787,7 @@ const GM_REMOTE_ALLOWED_FNS = new Set([
   'idtFilmWeiter','idtRingAuf','idtOhneFinale','idtRingSchreiben','idtRingAndereFrage','idtRingSammeln','idtRingVorlesen','idtRingKarte','idtRingZuordnen','idtRingAufloesen','idtRingSchritt','idtRingEhrung',
   'idtRingZensieren','idtRingHostFuer','idtRingHostTipp',
   // Kamera an!
+  'partieWeiter','partieHalt','partiePause','partieMusik',
   'kamWeiter','kamHalt','kamJetztAn','kamRundeAuf','kamFinaleAuf','kamOhneFinale','kamPause','kamHighlight','kamUndo','kamQuit',
   // Trivial Pursuit
   'tpSpin','tpShowAnswer','tpJudge','tpStealAward','tpStealNobody','tpQuit',

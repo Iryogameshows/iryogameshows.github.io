@@ -18,6 +18,8 @@ const ROSTERS = {
   idt: { lobby: 'idt-setup-lobby', inputs: 'idt-player-inputs', screen: 'idt-setup-screen' },
   kof: { lobby: 'kof-setup-lobby', inputs: 'kof-player-inputs', screen: 'kof-setup-screen' },   // auch ohne Gaeste: gepackt wird am Handy
   kam: { lobby: 'kam-setup-lobby', inputs: 'kam-player-inputs', screen: 'kam-setup-screen' },   // ohne Gaeste wie idt
+  zed: { lobby: 'zed-setup-lobby', inputs: 'zed-player-inputs', screen: 'zed-setup-screen' },
+  vsb: { lobby: 'vsb-setup-lobby', inputs: 'vsb-player-inputs', screen: 'vsb-setup-screen' },
 };
 
 // Zustand pro Spiel, beim ersten Zugriff angelegt.
@@ -101,7 +103,7 @@ function renderRosterLobby(game) {
           ${teamBtns(p)}
         </div>`;
       }).join('')
-    : `<div class="pr-empty">Noch keine Spieler-Accounts angelegt — QR-Code scannen${game === 'idt' || game === 'kof' || game === 'kam' ? '' : ' oder Gäste eintragen'}</div>`;
+    : `<div class="pr-empty">Noch keine Spieler-Accounts angelegt — QR-Code scannen${['idt', 'kof', 'kam', 'zed', 'vsb'].includes(game) ? '' : ' oder Gäste eintragen'}</div>`;
 
   /* Die Aufstellung als eine Zeile. Untereinander stand bisher nur, WER
      mitspielt - wer in welchem Team ist, musste man sich aus den Knoepfen
@@ -128,6 +130,7 @@ function renderRosterLobby(game) {
       ${r.selected.size ? zufallsTeamsKnopf(game) : ''}
     </div>`;
   if (game === 'kam' && typeof renderKamAnzahl === 'function') renderKamAnzahl();
+  if (game === 'zed' || game === 'vsb') PARTIEN[game].anzahl();
   if (game === 'idt' && typeof renderIdtFiguren === 'function') renderIdtFiguren();   // die Figuren darunter folgen der Auswahl
   if (game === 'kof' && typeof kofAnzahlZeigen === 'function') kofAnzahlZeigen();
 }

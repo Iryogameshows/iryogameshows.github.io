@@ -550,6 +550,12 @@ function logoIconMarkup(icon) {
       return `<path fill-rule="evenodd" fill="url(#goldGrad)" d="M4,8 H37 V37 H4 Z M9,13 V32 H32 V13 Z M43,8 H76 V37 H43 Z M48,13 V32 H71 V13 Z M4,43 H37 V72 H4 Z M9,48 V67 H32 V48 Z M43,43 H76 V72 H43 Z M48,48 V67 H71 V48 Z"/>
         <path d="M14,67 L14,58 Q14,53 20,53 L37,53 L40,46 Q41,42 37,39 Q44,39 46,44 L55,49 Q57,51 54,53 L47,54 L45,62 L42,64 L42,72 L38,72 L38,65 L22,65 L22,72 L18,72 L18,64 Z" fill="url(#goldGrad)" stroke="#0b0e2c" stroke-width="2.4" stroke-linejoin="round"/>
         <circle cx="46.5" cy="47.6" r="1.7" fill="#0b0e2c"/><path d="M50,54 L49,60" stroke="url(#goldGrad)" stroke-width="2.6" stroke-linecap="round"/>`;
+    case 'zed': // Kiste mit angeklebtem Zettel und Fragezeichen (Zum Ersten, zum Duemmsten!)
+      return `<path fill-rule="evenodd" fill="url(#goldGrad)" d="M3,20 H77 V74 H3 Z M11,28 V38 H69 V28 Z M11,42 V52 H69 V42 Z M11,56 V66 H69 V56 Z"/><path d="M27,24 L58,20 L61,55 L31,59 Z" fill="#0b0e2c"/><path d="M30,27 L55,23.6 L58,52 L33.5,55.4 Z" fill="url(#goldGrad)"/>
+        <path d="M38.5,35 Q39,29.5 44,29.4 Q49.4,29.5 49,34.6 Q48.6,37.6 45.4,39.6 L45.4,43.4" fill="none" stroke="#0b0e2c" stroke-width="3.4" stroke-linecap="round"/><circle cx="45.7" cy="48.6" r="2.2" fill="#0b0e2c"/><path d="M8,8 H72 V14 H8 Z" fill="url(#goldGrad)"/>`;
+    case 'vsb': // Bilderrahmen mit Strichmaennchen, darueber ein Klecks (Verschlimmbessert!)
+      return `<path fill-rule="evenodd" fill="url(#goldGrad)" d="M3,14 H77 V74 H3 Z M11,22 V66 H69 V22 Z"/><circle cx="30" cy="36" r="6" fill="none" stroke="url(#goldGrad)" stroke-width="3.2"/><path d="M30,42 V53 M30,46 L21,42 M30,46 L39,43 M30,53 L24,62 M30,53 L36,62" fill="none" stroke="url(#goldGrad)" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M58,4 Q63,10 71,8 Q70,15 77,20 Q70,24 71,32 Q66,31 64,34 L64,50 Q61,54 58,50 L58,37 L54,36 L54,42 Q51,46 48.6,42 L49,31 Q43,31 40,25 Q46,21 44,13 Q52,14 58,4 Z" fill="url(#goldGrad)" stroke="#0b0e2c" stroke-width="2.6" stroke-linejoin="round"/>`;
     case 'trophy': // Rangliste - Stern über absteigenden Balken, Gesamtwertung (Turnier)
       return `<path d="M40,5 L43.2,13.6 L52.4,14 L45.2,19.7 L47.6,28.5 L40,23.5 L32.4,28.5 L34.8,19.7 L27.6,14 L36.8,13.6 Z" fill="url(#goldGrad)"/>
         <rect x="14" y="40" width="52" height="10" rx="2.5" fill="url(#goldGrad)"/>
@@ -913,6 +919,7 @@ function showScreen(id) {
   if (id === 'kof-setup-screen') { kofLoadSettings(); ensureRosterConnected('kof'); }
   if (id === 'kam-edit-screen') renderKamEditor();
   if (id === 'kam-setup-screen') { kamLoadSettings(); ensureRosterConnected('kam'); }
+  if (id === 'zed-setup-screen' || id === 'vsb-setup-screen') { const g = id.slice(0, 3); PARTIEN[g].einstellungen(); ensureRosterConnected(g); PARTIEN[g].anzahl(); }
   if (id === 'tp-edit-screen') { tpLoadSettings(); renderTpEditor(); }
   if (id === 'tp-setup-screen') { tpLoadSettings(); tpToggleTeam3(); renderTpCatPreview(); ensureTpLobbyConnected(); }
   /* Zeigt das Zuschauerfenster gerade einen Screen, der fuers Publikum
@@ -962,12 +969,14 @@ function showScreen(id) {
   else if (id.startsWith('idt-')) renderLogo('IDENTITÄTER', null, null, 'idt');
   else if (id.startsWith('kof-')) renderLogo('NICHT MEIN', 'KOFFER!', 34, 'kof');
   else if (id.startsWith('kam-')) renderLogo('KAMERA AN!', null, null, 'kam');
+  else if (id.startsWith('zed-')) renderLogo('ZUM ERSTEN, ZUM DÜMMSTEN!', null, null, 'zed');
+  else if (id.startsWith('vsb-')) renderLogo('VERSCHLIMMBESSERT!', null, null, 'vsb');
   else if (id.startsWith('tp-')) renderLogo('TRIVIAL', 'PURSUIT', 22, 'tp');
   else renderLogo('FAMILY', 'FEUD');
   // WWDS-, DDF- und Turnier-Logo etwas größer und ein Stück tiefer.
   const logoBox = /** @type {HTMLElement|null} */ (document.querySelector('.logo'));
   const logoSvg = /** @type {SVGSVGElement|null} */ (document.querySelector('#main-logo svg'));
-  const bigLogo = ['wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','kof-setup-screen','kof-edit-screen','kam-setup-screen','kam-edit-screen','tournament-screen'].includes(id);
+  const bigLogo = ['zed-setup-screen','vsb-setup-screen','wwm-setup-screen','wwm-edit-screen','wwds-setup-screen','wwds-edit-screen','ddf-setup-screen','ddf-edit-screen','pih-setup-screen','pih-edit-screen','tp-setup-screen','tp-edit-screen','jury-setup-screen','jury-edit-screen','idt-setup-screen','idt-edit-screen','kof-setup-screen','kof-edit-screen','kam-setup-screen','kam-edit-screen','tournament-screen'].includes(id);
   if (logoBox) logoBox.style.marginTop = bigLogo ? '44px' : '';
   if (logoSvg) logoSvg.style.width = bigLogo ? 'min(600px, 92vw)' : '';
   // Vor dem Spielstart traegt die Show ihre eigene Welt (js/spielwelt.js) - nach dem Logo, das sie ersetzt.

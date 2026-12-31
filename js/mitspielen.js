@@ -99,7 +99,7 @@ const HOST_MIT = {
     fertig: () => { const s = kamState; if (s.schritt !== 'zug') return ''; const l = kamDabei().filter(p => !p.computer); return `${l.filter(p => kamFertig(p)).length} von ${l.length} fertig`; },
   },
 };
-/** Welches der vier Spiele steht gerade auf dem Schirm? */
+/** Welches der Spiele steht gerade auf dem Schirm? */
 function hostMitSpiel(){ return Object.keys(HOST_MIT).find(g => screenActive(g + '-screen') && HOST_MIT[g].an()) || ''; }
 
 function hostMitTick(){
@@ -126,9 +126,10 @@ function hostMitHaupt(g){
 /** Zusaetzlicher Knopf; Koffer und Kamera haben ihren eigenen. @param {string} g @param {string} pfx */
 function hostMitKnopf(g, pfx){ return hostMitAn && !HOST_MIT[g].gehalten ? `<button class="gm-btn ${hostMitHalt ? 'gm-green' : 'gm-gray'}" onclick="${pfx}hostMitAnhalten()">${hostMitHalt ? '▶ Von selbst weiterlaufen' : '⏸ Anhalten'}</button>` : ''; }
 
-/* Schalter in die vier Einrichtungen, direkt unter die Teilnehmer */
-Object.keys(HOST_MIT).forEach(g => {
+/* Schalter in die Einrichtungen, direkt unter die Teilnehmer; js/partie.js ruft ihn fuer seine Spiele selbst. @param {string} g */
+function hostMitSchalterEinbauen(g){
   const l = document.getElementById(g + '-setup-lobby');
   if (l) l.insertAdjacentHTML('afterend', `<label class="host-mit"><input type="checkbox" onchange="hostMitSetzen(this.checked)"><span><b>Ich spiele mit</b>Dein Steuerfenster verrät dann nichts und alles läuft von selbst. Melde dich mit deinem Handy an wie alle anderen.</span></label>`);
-});
-hostMitSchalterZeigen();
+  hostMitSchalterZeigen();
+}
+Object.keys(HOST_MIT).forEach(hostMitSchalterEinbauen);

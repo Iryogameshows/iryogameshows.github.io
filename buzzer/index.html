@@ -32,6 +32,9 @@
 <script src="../js/kam-daten.js?v=1"></script>
 <script src="kam.js?v=2"></script>
 <link rel="stylesheet" href="kam.css?v=2">
+<script src="../js/vsb-daten.js?v=1"></script>
+<script src="partie.js?v=1"></script>
+<link rel="stylesheet" href="partie.css?v=1">
 <!-- Aussehen der Lobby je Show (WELTEN: Titel, Satz, Schriften). -->
 <script src="../js/spielwelt.js"></script>
 <style>
@@ -883,6 +886,8 @@
   html[data-welt="kof"] :is(#screen-wait,#screen-blocked) .lobby-sub{background:linear-gradient(#EADBB6cc,#EADBB6cc),var(--st-papier) center/480px #EADBB6;border-top:4px solid #A9884E;}
   html[data-welt="kof"] .lobby-karte{padding-top:44px;clip-path:polygon(0 30px,30px 0,calc(100% - 30px) 0,100% 30px,100% 100%,0 100%);} html[data-welt="kof"] .me-row b{font-family:var(--wd);text-transform:uppercase;letter-spacing:.4px;}
   /* Kamera an: Gehaeuse der Konferenzanlage, Name auf Praegeband */
+  html[data-welt="zed"]{--wb:'IBM Plex Mono',monospace;--wd:'Big Shoulders Stencil Display',sans-serif;--tinte:#17130A;--blatt:linear-gradient(176deg,#FFE24A,#FBD21C 60%,#E2B007);} html[data-welt="zed"] .lobby-title{color:#F3F3EE;font:800 clamp(1.6rem,4.4vh,2.2rem)/1 var(--wd);text-shadow:0 2px 6px #000,0 0 18px #000;} html[data-welt="zed"] .me-row b{font-family:'Permanent Marker',cursive;font-weight:400;}
+  html[data-welt="vsb"]{--wb:'Patrick Hand',sans-serif;--wd:'Permanent Marker',cursive;--tinte:#1B1510;--blatt:linear-gradient(#FDFCF6,#F7F4EA);} html[data-welt="vsb"] .lobby-title{color:#1B1510;font:400 clamp(1.3rem,3.8vh,1.8rem)/1.1 var(--wd);text-shadow:0 0 10px #fff,0 0 20px #fff;} html[data-welt="vsb"] .me-row b{font-family:var(--wd);font-weight:400;color:#17709F;}
   html[data-welt="kam"] .lobby-title{background:#A9BE92;color:#14200F;font:400 clamp(1.6rem,4.2vh,2.1rem)/1 'VT323',monospace;padding:.28em .7em;border-radius:5px;box-shadow:0 0 0 5px #C9C2A4,inset 0 2px 6px rgba(20,34,12,.45),0 8px 14px rgba(0,0,0,.45);}
   html[data-welt="kam"] .lobby-rahmen{padding:12px 12px 26px;border-radius:16px;background:radial-gradient(circle at calc(100% - 24px) calc(100% - 13px),#FFB3A4 0 2px,#E5301F 2.5px 5px,transparent 6px),linear-gradient(180deg,rgba(255,255,255,.6),transparent 5px),linear-gradient(168deg,#DED8BF,#BDB596);}
   html[data-welt="kam"] .lobby-karte{border-radius:16px;} html[data-welt="kam"] .me-row b{color:#1E3A3E;}
@@ -1109,6 +1114,9 @@
 
   <!-- NICHT MEIN KOFFER!: baut buzzer/kof.js selbst auf -->
   <div id="screen-kof" class="screen"></div>
+
+  <!-- ZUM ERSTEN, ZUM DUEMMSTEN! und VERSCHLIMMBESSERT!: baut buzzer/partie.js selbst auf -->
+  <div id="screen-partie" class="screen"></div>
 
   <!-- IDENTITAETER. Das Textfeld steht fest im Markup und wird nie neu gebaut:
        beim Kartenwechsel bliebe sonst die Tastatur nicht offen. -->
@@ -1359,7 +1367,7 @@
   function logout(){
     if (!confirm('Wirklich abmelden?')) return;
     try { if (presenceRef) { presenceRef.onDisconnect().cancel(); presenceRef.remove(); } } catch {}
-    try { localStorage.removeItem('buzzAccount'); sessionStorage.removeItem('idtEntwurf'); sessionStorage.removeItem('kofEntwurf'); } catch {}
+    try { localStorage.removeItem('buzzAccount'); sessionStorage.removeItem('idtEntwurf'); sessionStorage.removeItem('kofEntwurf'); sessionStorage.removeItem('partieMalen'); } catch {}
     location.reload();
   }
 
@@ -1648,6 +1656,7 @@
     if (idtDran()) { showIdt(); return; }
     if (typeof kofDran === 'function' && kofDran()) { showKof(); return; }   // buzzer/kof.js laedt danach
     if (kamDran()) { showKam(); return; }
+    if (partieDran()) { showPartie(); return; }
     // Rad drehen: nur das Team am Zug. Die anderen warten in der Lobby -
     // ein Knopf, der nichts tut, ist schlimmer als kein Knopf.
     if (myTeamSpins()) { showTpSpin(); return; }
@@ -2864,6 +2873,7 @@
   }
 
   kamHStart(ref);
+  partieHStart(ref);
 
   // ── Auto-Login aus localStorage ──
   (function(){

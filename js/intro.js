@@ -2059,6 +2059,8 @@ const INTRO_SLOTS = {
   'idt-setup-screen':      'idt-intro-slot',
   'kof-setup-screen':      'kof-intro-slot',
   'kam-setup-screen':      'kam-intro-slot',
+  'zed-setup-screen':      'zed-intro-slot',
+  'vsb-setup-screen':      'vsb-intro-slot',
   'tournament-screen':     'tournament-intro-slot',
 };
 
