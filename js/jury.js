@@ -1140,7 +1140,7 @@ function juryStimmeBuffer(){ return juryStimmeDa; }
 /** Steht die 3D-Buehne? Sie laedt noch, wenn das Beamerfenster gerade erst aufging.
  *  @param {(da:boolean) => void} weiter */
 function juryIntroBereit(weiter){
-  const bis = Date.now() + 6000;
+  const bis = Date.now() + 20000;   // unter Last braucht der Aufbau laenger; vorher kamen nach 6 s die Anleitungstafeln
   (function warte(){
     /** @type {any} */ let w = null;
     try { w = boardWin && !boardWin.closed ? boardWin : null; } catch { /* Fenster zu */ }
