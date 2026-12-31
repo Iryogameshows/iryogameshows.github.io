@@ -45,7 +45,7 @@
   }
   function tonquelle() { try { return window.opener && window.opener.juryTonquelle ? window.opener.juryTonquelle() : null; } catch (e) { return null; } }
   function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, 1920 / w) * faktor; return [Math.round(w * f), Math.round(h * f)]; }
-  function groesse() { if (!spiel) return; var m = mass(); spiel.b.guete(stufe, m[0], m[1]); breit(); zeiten = []; ab = performance.now() + 1500; }
+  function groesse() { if (!spiel) return; var m = mass(); spiel.b.guete(stufe, m[0], m[1]); breit(); zeiten = []; ab = performance.now() + 500; }
   /* Schmaler als 16:9: Bildwinkel aufziehen, sonst fehlen links und rechts Puppen. */
   function breit() { var k = spiel.b.k, a = innerWidth / innerHeight; spiel.zoom = a < 16 / 9 ? a / (16 / 9) : 1; k.zoom = spiel.zoom; k.updateProjectionMatrix(); }
 
@@ -90,20 +90,30 @@
     if (wrap.parentNode !== b) b.appendChild(wrap);
     html.classList.add('jury3d'); window.jury3dAn = true;
     if (b.dataset.spiel !== stand) { stand = b.dataset.spiel; try { var s = JSON.parse(stand); spiel.setze(s); if (s.phase === 'entlarvung' && s.weg) verdecken(b); } catch (e) { neuAuf(e && e.stack); return; } }
-    if (!laeuft) { laeuft = true; letzt = 0; ab = performance.now() + 1500; zeiten = []; requestAnimationFrame(bild); }
+    if (!laeuft) { laeuft = true; letzt = 0; ab = performance.now() + 900; zeiten = []; requestAnimationFrame(bild); }
   }
   /* Die Regel erst zeigen, wenn die Puppe weg ist (1,3 s, p_entlarvung in spiel.mjs). */
   function verdecken(b) { b.querySelectorAll('.jury-blatt > :not(.jury-klein)').forEach(function (e) { e.animate([{ opacity: 0 }, { opacity: 0, offset: .99 }, { opacity: 1 }], 1350); }); }
+  /* Der Film lief stumm an, jetzt gibt der Browser den Ton frei: einmal von vorn, mit Ton. */
+  var nachgeholt = 0;
+  function tonNachholen(t) {
+    if (t - nachgeholt < 1000) return; nachgeholt = t; var s = spiel.s; if (!s || s.phase !== 'intro' || spiel.klang) return;
+    var c = tonquelle(); if (c && c.state === 'running') { spiel.alt = null; stand = ''; schau(); }
+  }
   function bild(t) {
     if (!spiel || !html.classList.contains('jury3d')) { laeuft = false; return; }
     requestAnimationFrame(bild);
+    /* Schwacher Rechner: hoechstens 30 Bilder je Sekunde. Ohne Luft dazwischen setzt der Ton aus (David, 31.12.2026) */
+    if (stufe !== 'hoch' && letzt && t - letzt < 30) return;
     var d = letzt ? t - letzt : 16; letzt = t;
     try { spiel.bild(Math.min(d, 116) / 1000); } catch (e) { laeuft = false; neuAuf(e && e.stack); return; }
+    tonNachholen(t);
     if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
-    zeiten.push(d); if (zeiten.length < 60 && t < ab + 4000) return;
+    zeiten.push(d); if (zeiten.length < 24 && t < ab + 1200) return;
     var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.indexOf(stufe); zeiten = []; ab = t;
-    if (mitte > 24 && i < 2) { stufe = STUFEN[i + 1]; merk(stufe); groesse(); }
-    else if (mitte > 40 && i === 2 && faktor > .45) { faktor *= .75; console.warn('Jury-Buehne rechnet kleiner,', Math.round(1000 / mitte), 'Bilder je Sekunde'); groesse(); }
+    if (mitte > 60 && i < 2) { stufe = 'spar'; merk(stufe); faktor = .6; groesse(); }   // weit weg von fluessig: nicht erst Stufe fuer Stufe
+    else if (mitte > (stufe === 'hoch' ? 24 : 42) && i < 2) { stufe = STUFEN[i + 1]; merk(stufe); groesse(); }
+    else if (mitte > 42 && i === 2 && faktor > .3) { faktor *= mitte > 80 ? .6 : .75; console.warn('Jury-Buehne rechnet kleiner,', Math.round(1000 / mitte), 'Bilder je Sekunde'); groesse(); }
   }
   var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
 

@@ -1125,6 +1125,10 @@ function juryIntroThenGame(){
 const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=4';
 /** @type {AudioBuffer|null} */
 let juryStimmeDa = null;
+let juryStimmeFehlt = false;
+/** Kann der Film mit Ton anfangen? Er plant ihn beim Start fuer die ganze Minute ein: war die Quelle da noch nicht wach
+ *  oder die Stimme noch nicht geladen, blieb alles stumm (David, 31.12.2026). */
+function juryTonBereit(){ const c = SFX.ctx(); return !c || (c.state === 'running' && (!JURY_INTRO_STIMME || !!juryStimmeDa || juryStimmeFehlt)); }
 function juryStimmeLaden(){
   const ctx = SFX.ctx();
   if (ctx) Object.keys(JURY_STIMMEN).forEach(k => {
@@ -1132,20 +1136,22 @@ function juryStimmeLaden(){
       .then(b => { juryStimmen[k] = b; }).catch(e => console.warn('Ansage ' + k + ':', e.message));
   });
   if (!JURY_INTRO_STIMME || juryStimmeDa || !ctx) return;
+  juryStimmeFehlt = false;
   fetch(JURY_INTRO_STIMME).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('HTTP ' + r.status))).then(b => ctx.decodeAudioData(b))
-    .then(b => { juryStimmeDa = b; }).catch(e => console.warn('Stimme zum Jury-Intro:', e.message));
+    .then(b => { juryStimmeDa = b; }).catch(e => { juryStimmeFehlt = true; console.warn('Stimme zum Jury-Intro:', e.message); });
 }
 /** Holt sich der Beamer (mainscreen/jury.js), damit Stimme und Geraeusche auf einer Uhr laufen. */
 function juryStimmeBuffer(){ return juryStimmeDa; }
 /** Steht die 3D-Buehne? Sie laedt noch, wenn das Beamerfenster gerade erst aufging.
  *  @param {(da:boolean) => void} weiter */
 function juryIntroBereit(weiter){
+  let daSeit = 0;
   const bis = Date.now() + 20000;   // unter Last braucht der Aufbau laenger; vorher kamen nach 6 s die Anleitungstafeln
   (function warte(){
     /** @type {any} */ let w = null;
     try { w = boardWin && !boardWin.closed ? boardWin : null; } catch { /* Fenster zu */ }
     const st = w ? w.jury3dStatus : 'aus';
-    if (st === 'da') return weiter(true);
+    if (st === 'da' && (juryTonBereit() || Date.now() > (daSeit = daSeit || Date.now()) + 5000)) return weiter(true);   // danach holt mainscreen/jury.js den Ton nach
     if (st === 'aus' || Date.now() > bis) return weiter(false);
     setTimeout(warte, 120);
   })();
