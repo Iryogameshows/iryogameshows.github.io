@@ -23,7 +23,7 @@ const ZED_DINGE = {
 const ZED_HERKUNFT = {
   schatz: [[' von Elvis', 900], [' von Kleopatra', 1900], [' aus dem Bernsteinzimmer', 2200], [' aus purem Gold', 1700], [' von Napoleon', 1300], [' von der Titanic', 1500], [' von Goethe', 1000], [' vom Mond', 1800], [' aus dem Buckingham Palace', 1200],
     [', signiert von Mozart', 1400], [' mit Diamanten', 2000], [' aus der Schatzkammer', 1600], [' von Kaiser Nero', 1100], [', weltweit einmalig', 1000]],
-  geht: [[' vom Flohmarkt', 50], [', fast neu', 150], [' aus einer WG', 0], [' mit Brandspuren', 50], [' aus dem Fundbüro', 100], [' von der Schwiegermutter', 100], [' aus einem Kegelverein', 100], [', leicht feucht', 0], [' mit Bedienungsanleitung', 200], [' aus dem Bordbistro', 50], [' von einem Zahnarzt', 250], [', handgeschnitzt', 300], [' aus der Raststätte', 50]],
+  geht: [[' vom Flohmarkt', 50], [', fast neu', 150], [' aus einer WG', 0], [' mit Brandspuren', 50], [' aus dem Fundbüro', 100], [' von der Schwiegermutter', 100], [' aus einem Kegelverein', 100], [', leicht feucht', 0], [' mit Garantieschein', 200], [' aus dem Bordbistro', 50], [' von einem Zahnarzt', 250], [', handgeschnitzt', 300], [' aus der Raststätte', 50]],
   niete: [[', verflucht', -500], [' voller Wespen', -400], [', tickt verdächtig', -700], [' aus einem Mordfall', -800], [', noch nicht abbezahlt', -600], [', gehört der Mafia', -1000], [', vom Zoll gesucht', -500], [' mit Schimmel', -300], [', radioaktiv', -900], [', riecht nach Fisch', -200], [', bewohnt', -400], [' mit Strafzettel', -300], [', von Oma zurückgefordert', -400]],
 };
 /** Ausschnitt der offenen Kiste in Buehnenpunkten, dieselben Zahlen wie in tools/kulissen/szenen/krimi-ding.mjs. */

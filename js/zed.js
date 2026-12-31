@@ -14,7 +14,7 @@
    Bild: schwarz-weiss wie ein alter Krimi, Farbe haben nur die Zettel. Raeume und Dinge: tools/kulissen (krimi.mjs, krimi-ding.mjs).
    ════════════════════════════════════════════════════════════════════════ */
 
-const ZED_START = 1000, ZED_NACHSCHLAG = 400, ZED_SCHRITT = 50, ZED_PRAEMIE = 100, ZED_TEXT = 44;
+const ZED_START = 1000, ZED_NACHSCHLAG = 400, ZED_BODEN = 200, ZED_SCHRITT = 50, ZED_PRAEMIE = 100, ZED_TEXT = 44;
 const ZED_ZEIT = { kleben: 80, markt: 45, auktion: 12, gebot: 6, hoechstens: 60, auf: 10, stand: 9, ehrung: 13, schau: 7 };
 
 const zed = partie({
@@ -116,12 +116,12 @@ function zedAuktion(nr){
   s.nr = nr; s.gebot = null; s.schluss = Date.now() + ZED_ZEIT.hoechstens * 1000;
   zed.schritt('auktion', ZED_ZEIT.auktion);
 }
-/** Zum Dritten. Bezahlt wird sofort, der Wert kommt sofort dazu; unter null faellt keiner. */
+/** Zum Dritten. Bezahlt wird sofort, der Wert kommt sofort dazu. Unter ZED_BODEN faellt keiner: wer bei null steht, saesse den Rest der Runde nur noch herum. */
 function zedZuschlag(){
   const s = zed.s, k = s.folge[s.nr], wert = zedWert(s, k), g = s.gebot, kaeufer = g && s.players.find((/** @type {any} */ p) => p.uid === g.uid);
   const v = { kiste: k, inhalt: s.kisten[k], wert, uid: kaeufer ? g.uid : '', preis: kaeufer ? g.wert : 0, praemie: /** @type {string[]} */ ([]), runde: s.runde, zettel: s.zettel.filter((/** @type {any} */ z) => z.kiste === k) };
   if (kaeufer){
-    kaeufer.score = Math.max(0, kaeufer.score - v.preis + wert);
+    kaeufer.score = Math.max(ZED_BODEN, kaeufer.score - v.preis + wert);
     if (wert < v.preis) v.zettel.filter((/** @type {any} */ z) => !z.wahr && z.uid !== v.uid).forEach((/** @type {any} */ z) => { v.praemie.push(z.uid); const p = s.players.find((/** @type {any} */ x) => x.uid === z.uid); if (p) p.score += ZED_PRAEMIE; });
   }
   s.verkauf.push(v); s.archiv.push(v);
@@ -159,7 +159,7 @@ function zedLager(n){ const x = (/** @type {number} */ m) => 960 + m * 360; retu
 function zedBild(datei){ return `${WELT_BASIS}vendor/zed/${datei}.webp?v=1`; }
 /** Ein Zettel. gr = Kantenlaenge. @param {any} z @param {number} x @param {number} y @param {number} gr @param {string} [kl] @param {string} [stil] */
 function zedZettelHtml(z, x, y, gr, kl = '', stil = ''){
-  const l = Math.min(13, Math.max(...z.text.split(' ').map((/** @type {string} */ w) => w.length), 7)), n = z.text.length, f = Math.min(gr * .9 / (l * .61), gr * (n < 16 ? .19 : n < 28 ? .16 : .138));
+  const l = Math.min(16, Math.max(...z.text.split(' ').map((/** @type {string} */ w) => w.length), 7)), n = z.text.length, f = Math.min(gr * .9 / (l * .61), gr * (n < 16 ? .19 : n < 28 ? .16 : .138));
   return `<div class="zed-zettel ${kl}" style="left:${partiePx(x)};top:${partiePx(y)};width:${partiePx(gr)};height:${partiePx(gr)};--s:${z.schief}deg;font-size:${partiePx(f)};${stil}"><p lang="de">${escapeHtml(z.text)}</p>${zed.s.runde === zed.s.runden && !kl.includes('auf') ? '' : `<i>${escapeHtml(zed.name_(z.uid))}</i>`}${kl.includes('auf') ? `<b class="${z.wahr ? 'wahr' : 'luege'}">${z.wahr ? 'Stimmt' : 'Lüge'}</b>` : ''}</div>`;
 }
 /** @param {any} s @param {string} titel @param {string} text @param {boolean} uhr */
@@ -209,7 +209,7 @@ function zedAnleitung(){
   return [
     `<div class="tut-big tut-gold" style="font-size:2.8rem;">Zum Ersten, zum Dümmsten!</div><div class="tut-sub">Wir versteigern verschlossene Kisten. In manchen liegt ein Vermögen, in manchen etwas, das die Mafia sucht.</div>`,
     `<div class="zed-tut">${zettel('Föhn von Elvis', 'Anna', -4)}${zettel('Ziege, verflucht', 'Anna', 3)}</div>${titel('Eine Wahrheit, eine Lüge')}<div class="tut-sub">Du schaust heimlich in <b>zwei</b> Kisten und klebst auf jede einen Zettel.<br>Auf einem steht, was wirklich drin ist. Der andere ist gelogen.</div>`,
-    `${titel('Dann wird geboten')}<div class="tut-sub">Jeder startet mit ${zedGeld(ZED_START)}. Wer den Zuschlag bekommt, zahlt sein Gebot und bekommt den Wert.<br>Fällt jemand auf deine Lüge rein und macht Verlust, bekommst du ${zedGeld(ZED_PRAEMIE)}.</div>`,
+    `${titel('Dann wird geboten')}<div class="tut-sub">Jeder startet mit ${zedGeld(ZED_START)}. Wer den Zuschlag bekommt, zahlt sein Gebot und bekommt den Wert.<br>Fällt jemand auf deine Lüge rein und macht Verlust, bekommst du ${zedGeld(ZED_PRAEMIE)}. Unter ${zedGeld(ZED_BODEN)} fällt niemand.</div>`,
     `${titel('Der Trick')}<div class="tut-sub">Von zwei Zetteln, die derselbe geschrieben hat, ist <b>genau einer</b> gelogen.<br>Erwischst du ihn beim einen, stimmt der andere.<br>In der letzten Runde stehen keine Namen mehr drauf, und alles zählt doppelt.</div>`,
   ];
 }

@@ -219,6 +219,10 @@ js/
   kam.js        Kamera an! (Ablauf, Finale); kam-daten.js Dinge und Punkte, kam-regeln.js der Gong als reine Rechnung, kam-anzeige.js Bühne,
                 kam-stimme.js Ansagen; geprüft mit tools/shots/kam.js
                 kam-musik.js Musik je Phase (Kevin MacLeod, CC BY 4.0: sein Name steht beim Endstand am Beamer und muss dort bleiben)
+  partie.js     gemeinsamer Unterbau der zwei Spiele darunter (Schritte mit Uhr, Handy-Kanal, Anhalten, F5, Pause, Steuerfenster, Ansagen in PARTIE_STIMMEN);
+                Handyseite buzzer/partie.js + partie.css; geprüft mit tools/shots/partie.js zed|vsb [3|4|8], Film mit partie-film.js
+  zed.js        Zum Ersten, zum Dümmsten! (Kisten, eine Wahrheit und eine Lüge je Kopf); zed-daten.js Inhalte und Werte. Krimi: alles schwarz-weiß, nur Zettel gelb
+  vsb.js        Verschlimmbessert! (malen, versauen, Titel raten); vsb-daten.js Aufträge und Zeichnungen, lädt auch das Handy. Atelier voller Farbkleckse
   mitspielen.js Schalter „Ich spiele mit“ (Steuerfenster ohne Geheimnisse, wartende Schritte laufen von selbst); geprüft mit tools/shots/mitspielen.js
   spielwelt.js  eigenes Aussehen jeder Show VOR dem Start (Einrichtung, Beamer-Lobby, Handy); geprüft mit tools/shots/spielwelt.js
   tournament.js Turnier-Modus
@@ -259,6 +263,7 @@ tools/
   idt3d/        3D-Bühne von Identitäter: haekel.mjs (Aussehen), puppe.mjs (Bewegung), enthuellung.mjs, raum.mjs, regie.mjs (Unterbau), regie-faelle.mjs, regie-schau.mjs, tafeln.mjs (Schilder), ring.mjs, baue.mjs → vendor/idt3d.js; probe.html spielt die Zustände durch
   koffer/       Dinge und Halle für Nicht mein Koffer!, gerechnet nach vendor/koffer/
   kulissen/     Hintergründe der Spielwelten, gerechnet nach vendor/welten/
+                dazu krimi.mjs, krimi-ding.mjs (vendor/zed) und klecks.mjs (vendor/vsb); formenholen.cjs zieht vorher die 3D-Formen aus kamera/ und koffer/
   shots/        Screenshot-Prüfung aller Design-Richtungen (siehe unten)
   klang/        baue.mjs: Aufnahmen holen, schneiden, nach vendor/klang.js und vendor/musik/ (braucht ffmpeg)
   fonts/        hol.js: Google-Schriften nach vendor/fonts/ spiegeln und Adressen umstellen
