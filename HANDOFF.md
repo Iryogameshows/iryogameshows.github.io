@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2026-12-31 — Zwei neue Spiele: „Zum Ersten, zum Dümmsten!“ und „Verschlimmbessert!“ (`1d9e3cb`, `66c8105`, NICHT live)
+
+**David:** „3-8 Leute … immer wieder spielen“, „du machst bitte sogar noch 2 games, 1. und 8.“, Kisten mit „Post-its mit Lügen und Wahrheiten“, „der Krimistil is geil“ (nur die Kisten), „2 gefällt mir“ (Klecks-Atelier fürs Malspiel), „Props in eigenen Styles“, „nicht zwingend mit unseren Charakteren“. Live erst nach seinem Ja („Erst zeigen“).
+
+**Gemacht:** `js/partie.js` ist der gemeinsame Unterbau. `js/zed.js`: jeder schaut in zwei Kisten, klebt eine Wahrheit und eine Lüge, dann wird live am Handy geboten; letzte Runde ohne Namen und doppelt. `js/vsb.js`: malen, ein Freund versaut es, falsche Titel, raten, Lieblingsbild. Handy: `buzzer/partie.js`. Räume und 53 Dinge gerechnet mit `tools/kulissen` (`krimi.mjs`, `krimi-ding.mjs`, `klecks.mjs`, Formen über `formenholen.cjs`). Lobby, Turnier, „Ich spiele mit“, F5 und Datenschutz sind angemeldet. Musik: vorhandene Stücke von Kevin MacLeod, Name steht am Endstand.
+
+**Warum so:** Kisten ohne Zettel gegen Kisten mit Zetteln simuliert (900 bis 3000 Runden je Fall, 3 bis 8 Leute): ohne Zettel bringt Mitdenken nichts, mit „genau einer Lüge“ 158 bis 244 € je Runde. Bei drei Leuten und drei Kisten wäre fast alles sicher zu wissen, deshalb fünf, ab sechs Leuten sechs. Unter 200 € fällt keiner, sonst sitzt man nach einem Fehlkauf herum. Verworfen: Knete und Miniatur als Stil, Undo (Gebote und Bilder haben alle gesehen).
+
+**Geprüft:** `check.js` samt `--types`. `tools/shots/partie.js` spielt mit echten Handyseiten und echtem Beamerfenster: Kisten zu 3 und 8, Malspiel zu 3 und 4 je 12 von 12; Kisten zu 4 und Malspiel zu 8 je 11 von 12 (Einflug bzw. zu breite Zahl beim Podium, danach behoben, zu diesen Zahlen nicht noch einmal gelaufen). Geld und Punkte nachgerechnet, nichts verraten, F5 und Anhalten. `rueckfall.js` 15, `mitspielen.js` alle vier alten Spiele, `spielwelt.js` für beide ohne Fehler, ein Befund (Kisten-Pause am Handy quer 667x375 ragt 4 px heraus).
+
+**Offen:** Davids Urteil, Live-Gang. Keine echten Handys, kein echter Beamer, keine Menschen. Ansagen fehlen: Texte und Teleprompter liegen in `Documents/coding/gameshows/Neuvertonung`; Aufnahme als `vendor/stimme/zed-<key>.mp3` ablegen und den Schlüssel in `PARTIE_STIMMEN` eintragen. Kein Intro-Film, nur die Anleitung. Nicht in der Durchgeh-Seite und nicht in `shots.js`.
+
+**Fallstricke:** Prozentwerte bei `padding` rechnen gegen den Rahmen darüber, bei den Zetteln waren das 1920 Punkte. Die Leinwand liegt in `mainscreen/`, Bilder brauchen `WELT_BASIS`. Während `mache.cjs` rechnet, stürzen Prüfbrowser ab („Target crashed“): erst rechnen, dann prüfen. Die Kontrastkurve liegt nicht in der Szene, sondern im Umwandeln: `curves=all='0/0 0.18/0.075 0.45/0.33 0.75/0.8 1/1'` auf alle Bilder in `vendor/zed`.
+
 ## 2026-12-30 — Live-Gang: Koffer neu, Identitäter neu, gereinigte Ansagen, Musik (`8d2832d`)
 
 **Gemacht:** Nach Davids „Stell live“ und „Ja, live“ `master` von `25c3990` auf `8d2832d` vorgezogen, kein Force.
