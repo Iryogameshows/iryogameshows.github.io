@@ -5,18 +5,19 @@
    Der Ton laeuft im AudioContext des Hauptfensters, denn nur dort hat jemand geklickt.
 
    Rueckfall ist die gezeichnete Halle aus js/kof.js, die der Spiegel ohnehin mitbringt. Sie bleibt stehen,
-   wenn es kein WebGL gibt, „Bewegung reduzieren" an ist oder der Rechner nicht mitkommt. Die Klasse kof3d
+   wenn es kein WebGL gibt, „Bewegung reduzieren" an ist oder der Grafikkontext verloren geht. Die Klasse kof3d
    am <html> schaltet um; die Regeln dazu stehen hier unten.
 
    Stufe: rechnet mit bis zu 1920 Punkten Breite und geht herunter, bis es fluessig ist; gemerkt in
-   localStorage.kof3dStufe. „fest:1280" haelt eine Breite fest, „aus" schaltet die Buehne ab.
+   localStorage.kof3dStufe. Untergrenze (David, 01.01.2027: „dass es die Auflösung massivst auseinander nimmt“): nie unter 1280 Punkte Breite. Gemessen bringt Kleinerrechnen darunter fast nichts,
+   der groesste Teil der Arbeit haengt nicht an der Aufloesung. „fest:1280" haelt eine Breite fest, „aus" schaltet die Buehne ab.
 
    Verrat: hier steht nichts, was nicht auch in data-spiel steht, und dort steht die Loesung erst ab 'auf'. */
 (function () {
   'use strict';
-  var html = document.documentElement, STUFEN = [1920, 1440, 1120], hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
+  var html = document.documentElement, STUFEN = [1920, 1600, 1280], hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
   /** @type {any} */ var buehne = null; /** @type {HTMLElement|null} */ var wrap = null;
-  var laedt = false, tot = false, stand = '', stufe = 1920, fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false;
+  var laedt = false, tot = false, stand = '', stufe = 1920, fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false, lahm = 0;
   /** @type {number[]} */ var zeiten = [];
 
   /** @param {string} [v] @returns {string} */
@@ -28,7 +29,7 @@
   if (g === 'aus' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   melde('laedt', false);
   if (g.indexOf('fest:') === 0) { fest = true; g = g.slice(5); }
-  if (+g >= 320) stufe = +g;
+  if (+g >= 320) stufe = fest ? +g : STUFEN.filter(function (x) { return x > +g; }).pop() || 1920;   // eine Stufe hoeher als gemerkt
 
   /* Die gezeichnete Halle bleibt im Dokument (der Spiegel braucht sie), nur zu sehen ist sie nicht. */
   var CSS = 'html.kof3d #kof-screen#kof-screen#kof-screen.active{position:fixed;inset:0;z-index:60;max-width:none;width:auto;height:auto;padding:0;margin:0;background:#000;display:block}'
@@ -87,10 +88,11 @@
     var d = letzt ? t - letzt : 16; letzt = t;
     try { buehne.bild(Math.min(d, 116) / 1000); } catch (e) { aufgeben(e && /** @type {any} */ (e).stack); return; }
     if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
-    zeiten.push(d); if (zeiten.length < 60 && t < ab + 4000) return;
+    zeiten.push(d); if (zeiten.length < 40 && t < ab + 2000) return;
     var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.findIndex(function (x) { return x < stufe; }); zeiten = []; ab = t;
-    if (mitte > 24 && i > 0) { stufe = STUFEN[i]; merk(String(stufe)); groesse(); }
-    else if (mitte > 70 && i < 0) aufgeben('zu langsam, ' + Math.round(1000 / mitte) + ' Bilder je Sekunde');
+    if (mitte <= 24) { lahm = 0; return; }
+    if (++lahm < 2) return; lahm = 0;   // ein einzelner Haenger zaehlt nicht
+    if (i > 0) { stufe = STUFEN[mitte > 50 ? STUFEN.length - 1 : i]; merk(String(stufe)); groesse(); }   // auf der kleinsten Stufe bleibt es dabei: lieber weniger Bilder als Matsch oder die gezeichnete Buehne
   }
   /** @type {any} */ var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
 

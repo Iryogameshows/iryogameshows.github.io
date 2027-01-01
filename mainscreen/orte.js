@@ -120,7 +120,7 @@
     if (!da || !ort || !el) return null; var z = ort.ziele || {}, p = el.id === 'winner-text' ? z.sieger : el.id === 'pih-price' ? z.preis : el.classList.contains('wwm-amt') ? z.stufe : el.classList.contains('jeopardy-dd-banner') ? z.doppel : null; if (!p) return null;
     var a = ort.punkt(p[0], p[1], p[2]), b = ort.punkt(p[0], p[1] + p[3], p[2]); return { x: a[0] * innerWidth, y: a[1] * innerHeight, h: Math.abs(a[1] - b[1]) * innerHeight };
   };
-  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2) * faktor, w = Math.min(1920, Math.round(innerWidth * px)); return [w, Math.round(w * innerHeight / innerWidth)]; }
+  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2) * faktor, w = Math.min(1920, /* nie unter 1280 Punkten, sonst zerfaellt das Bild */ Math.max(Math.min(1280, innerWidth), Math.round(innerWidth * px))); return [w, Math.round(w * innerHeight / innerWidth)]; }
   function aufgeben(g) { console.warn('Ort aus:', g); tot = true; ende(); }
   function ende() { zeigen(false); da = false; html.classList.remove('ort-an', 'ort-szene', 'ort-bild'); if (ort) { try { ort.weg(); } catch (e) {} } ort = window.__ort = null; key = ''; if (wrap) wrap.remove(); wrap = canvas = null; }
   function start(k) {
@@ -135,7 +135,7 @@
     if (!ort) return; requestAnimationFrame(bild); if (document.getElementById('kg-overlay')) return; try { pruefeSzene(n); } catch (e) { return aufgeben(e && e.message); } if (!da) return;
     var still = ort.neu < 0 && ort.misch >= 1 && !ort.klappert && !ort.fahrt; if (still && n - letzt < 30) return; var dt = n - letzt; letzt = n; /* Bremse fuer schwache Rechner. Die ersten Sekunden zaehlen nicht: da baut der Ort Texturen, und ein
        einzelner Haenger ist kein langsamer Rechner - sonst sank die Aufloesung schon beim Laden. */
-    if (!seit) seit = n; if (dt < 1000 && n - seit > 4000 && !window.__weltFest) { lang = lang * .96 + Math.min(dt, 200) * .04; if (lang > 55) { if (faktor <= .5) return aufgeben('zu langsam'); faktor *= .75; lang = 30; seit = n; var m = mass(); ort.groesse(m[0], m[1]); } } /* Luft genug: Standbild schneller fertig */ ort.proJeBild = lang < 22 ? 3 : lang < 35 ? 2 : 1;
+    if (!seit) seit = n; if (dt < 1000 && n - seit > 4000 && !window.__weltFest) { lang = lang * .96 + Math.min(dt, 200) * .04; if (lang > (faktor <= .5 ? 120 : 55)) { if (faktor <= .5) return aufgeben('zu langsam'); faktor *= .75; lang = 30; seit = n; var m = mass(); ort.groesse(m[0], m[1]); } } /* Luft genug: Standbild schneller fertig */ ort.proJeBild = lang < 22 ? 3 : lang < 35 ? 2 : 1;
     try { rad(); ort.bild(n / 1000); } catch (e) { aufgeben(e && e.message); }
   }
   /* Schriften der Leinwaende (Handschrift, Leuchtkasten, Klappen) muessen da sein, bevor gemalt wird. Als FontFace,

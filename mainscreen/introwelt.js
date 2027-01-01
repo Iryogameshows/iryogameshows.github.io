@@ -38,7 +38,7 @@
 
   function ende() { html.classList.remove('introwelt-an'); html.removeAttribute('data-kulisse'); [hinten, vorn].forEach(function (l) { if (l) l.c.remove(); }); akt = null; }
   function zeit() { return typeof window.__introZeit === 'number' ? window.__introZeit : (performance.now() - akt.t0) / 1000; }
-  function male() { if (!akt || !akt.an) return; var px = Math.min(window.devicePixelRatio || 1, 1.5), f = window.__weltFest ? 1 : faktor * px, w = Math.min(1920, Math.round(innerWidth * f)), h = Math.round(w * innerHeight / innerWidth), a = innerWidth / innerHeight, t = zeit(); hinten.male(akt.q.h, w, h, t, a); if (akt.q.v) vorn.male(akt.q.v, Math.round(innerWidth * Math.min(px, 1)), Math.round(innerHeight * Math.min(px, 1)), t, a); }
+  function male() { if (!akt || !akt.an) return; var px = Math.min(window.devicePixelRatio || 1, 1.5), f = window.__weltFest ? 1 : faktor * px, w = Math.min(1920, /* nie unter 1280 Punkten, sonst zerfaellt das Bild */ Math.max(Math.min(1280, innerWidth), Math.round(innerWidth * f))), h = Math.round(w * innerHeight / innerWidth), a = innerWidth / innerHeight, t = zeit(); hinten.male(akt.q.h, w, h, t, a); if (akt.q.v) vorn.male(akt.q.v, Math.round(innerWidth * Math.min(px, 1)), Math.round(innerHeight * Math.min(px, 1)), t, a); }
   var letzt = 0, lang = 16;
   function bild(n) {
     if (!akt) { lauf = false; return; } requestAnimationFrame(bild);
