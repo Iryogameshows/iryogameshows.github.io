@@ -12,9 +12,9 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2027-01-01 — Bühnen bleiben auf langsamen Rechnern scharf (`c22e7f4`, für live `bfaf6a7` auf `fix/jury-3d`, NICHT live)
+## 2027-01-01 — Bühnen bleiben auf langsamen Rechnern scharf (`c22e7f4`, live als `bfaf6a7`)
 
-**David:** „die games werden alle immer live gerendert oder?“, „das Problem ist dass es die Auflösung massivst auseinander nimmt. das müssen wir ändern“.
+**David:** „die games werden alle immer live gerendert oder?“, „das Problem ist dass es sie Auflösung massivst außeinander nimmt. dass müssen wir ändern“, „Ja, live“. Acht Live-Dateien bytegleich.
 
 **Gemacht:** Untergrenze 1280 Punkte Breite in `mainscreen/jury.js`, `idt.js`, `kam.js`, `kof.js`, `welt.js`, `orte.js`, `introwelt.js`. Die vier Spiele fallen nicht mehr wegen Langsamkeit auf die gezeichnete 2D-Bühne. Bei Kamera an! bleibt die Schrift in voller Auflösung, nur das 3D-Bild darunter wird kleiner (`groesse(w, h, tief)` in `kam-buehne.js`). Erst zwei langsame Messfenster hintereinander schalten herunter, beim nächsten Öffnen geht es eine Stufe höher los. Neue Prüfung `tools/shots/schaerfe.js` stellt einen langsamen Rechner nach.
 
