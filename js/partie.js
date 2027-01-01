@@ -26,7 +26,8 @@ const PARTIEN = {};
 function partiePx(n){ return `calc(var(--u)*${Math.round(n * 10) / 10})`; }
 /** Davids Ansagen, die es schon gibt: vendor/stimme/<spiel>-<key>.mp3. Texte dazu: Documents/coding/gameshows/Neuvertonung.
  *  Fehlt eine, bleibt es still. @type {Record<string,string[]>} */
-const PARTIE_STIMMEN = { zed: [], vsb: [] };
+const PARTIE_STIMMEN = { zed: 'willkommen runde1 runde finale markt1 markt2 markt_finale auktion stand1 stand2 ehrung hl_verpasst hl_dumm hl_luegner hl_schnapp ende'.split(' '),
+  vsb: 'willkommen runde1 runde finale versauen1 versauen2 titel1 titel2 bild stand1 stand2 wahl ehrung ende'.split(' ') };
 /** @type {HTMLAudioElement|null} */ let partieStimme = null;
 function partieStimmeAus(){ if (partieStimme) partieStimme.pause(); partieStimme = null; }
 function partieSpricht(){ return !!partieStimme && !partieStimme.paused && !partieStimme.ended; }
