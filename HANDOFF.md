@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2027-01-01 — Bühnen bleiben auf langsamen Rechnern scharf (`c22e7f4`, für live `bfaf6a7` auf `fix/jury-3d`, NICHT live)
+
+**David:** „die games werden alle immer live gerendert oder?“, „das Problem ist dass es die Auflösung massivst auseinander nimmt. das müssen wir ändern“.
+
+**Gemacht:** Untergrenze 1280 Punkte Breite in `mainscreen/jury.js`, `idt.js`, `kam.js`, `kof.js`, `welt.js`, `orte.js`, `introwelt.js`. Die vier Spiele fallen nicht mehr wegen Langsamkeit auf die gezeichnete 2D-Bühne. Bei Kamera an! bleibt die Schrift in voller Auflösung, nur das 3D-Bild darunter wird kleiner (`groesse(w, h, tief)` in `kam-buehne.js`). Erst zwei langsame Messfenster hintereinander schalten herunter, beim nächsten Öffnen geht es eine Stufe höher los. Neue Prüfung `tools/shots/schaerfe.js` stellt einen langsamen Rechner nach.
+
+**Warum so:** Die Jury rechnete seit `fd96ffa` (mein Eilfix) bis auf 274 Punkte herunter. Das bringt fast nichts: gemessen auf der RTX 3060 16,4 ms bei 1920 gegen 9,5 ms bei 502 Punkten, auf der Sparstufe 11,4 ms bei 1267 gegen 11,6 ms bei 1440. Der feste Rest sind die Einzelteile der Szene (882 Zeichenaufträge, 2,1 Mio. Dreiecke je Bild). Verworfen, weil ohne messbaren Gewinn: Schatten nur jedes zweite Bild, halbes Fell, kein MSAA. Die gebauten Dateien in `vendor/` sind unberührt; die Abschläge aus `guete()` werden in den Steuerdateien herausgerechnet (`KLEIN`).
+
+**Geprüft:** `schaerfe.js`, Bremse 3 bis 6, alt gegen neu: Jury 274 gegen 1280, Identitäter und Kamera an! alt nach 18 bis 20 s auf 2D, neu 3D mit 1280, Koffer 1120 gegen 1280. `juryintro.js 76 traege`: bleibt 3D, Ton 149 von 151. `rueckfall.js` 15 OK, `check.js` und tsc 5.9.3 sauber.
+
+**Offen:** Schärfer heißt auf einem sehr schwachen Rechner weniger Bilder (Jury gebremst 6,8 statt 12 je Sekunde). Davids Spiel-PC nicht gemessen. Firefox nicht geprüft. Nächster Hebel: Intros als fertiges Video oder weniger Einzelteile in der Jury-Szene.
+
+**Fallstricke:** Gebremste Grafikkarten takten herunter, Zeiten schwanken um 3 ms und mehr; kleine Ersparnisse sind so nicht zu messen. `check.js --types` scheitert hier am unvollständigen npm, tsc aus dem npx-Zwischenspeicher direkt aufrufen.
+
 ## 2026-12-31 — Jury: Ton im Intro läuft durch (`7e536d4`, live)
 
 **David:** „es ist einmal kurz sound da ja dann ist er wieder aus“, „der sound hat gerade über das Gamemaster fenster gespielt nachdem ich den Mainscreen zuhatte“, „Ja, live“.
