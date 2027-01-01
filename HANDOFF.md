@@ -12,6 +12,20 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
+## 2027-01-01 — Alle sechs Spiele neu eingesprochen (`18442f0`, `1aab36d`, für live `8fa5a9a` auf `fix/jury-3d`, NICHT live)
+
+**David:** „ich werd alles nochmal neu vertonen, anders Mikro das sich besser anhört“, Jury und Identitäter: „Passt so“. Kisten-Schluss mit „Fick dich, Mark“: „Drin lassen“. Koffer, Kamera an!, Kisten, Verschlimmbessert!: Hörproben verschickt, noch kein Urteil.
+
+**Gemacht:** 93 Dateien in `vendor/stimme/` getauscht (Jury 24, Identitäter 20, Koffer 21, Kamera an! 28), Versionsnummern hochgezählt. Auf dem Arbeitszweig dazu 16 `zed-` und 14 `vsb-`Ansagen, eingetragen in `PARTIE_STIMMEN` (`js/partie.js`). `AUFNAHME` in `mainscreen/kof-buehne.js` und `kam-buehne.js` steht auf den neuen Satzanfängen.
+
+**Warum so:** Die Filme von Jury, Identitäter und Ringtausch haben feste Zeiten, die Stimme ist Satz für Satz darauf gelegt. Koffer-Spürnase ist vorläufig „Sie waren die beste“, die andere Fassung liegt bei David.
+
+**Geprüft:** im echten Spiel laden 93 von 93. Satzanfänge in allen Filmen auf rund 0,3 s an der Szene. `juryintro.js 74`: Ton 245 von 247. `idt.js ansagen` 23 OK, `kam.js ansagen` 18, `musik.js` 28. `kof.js drumherum` 6 OK, 1 Fehler („Jeder Knopf im GM-Panel darf vom Gamepad kommen“), der auch im alten Stand da ist. `partie.js` ohne Grafikkarte: Kisten zu 3 11 von 11. Verschlimmbessert! zu 3 9 von 12: „Auftrag auf der Leinwand“ ist ein Messfehler des langsamen Laufs (jeder Schritt einzeln geprüft, 18 geheime Schritte ohne Auftrag), „ragt hinaus“ bei Wahl und Ehrung und „nicht versaut“ vermutlich ebenso, mit Grafikkarte noch zu wiederholen.
+
+**Offen:** Davids Ohr und sein Ja. Einmal kam bei Kamera an! im Hauptfenster „Cannot read properties of undefined (reading 'classList')“, in vier weiteren Läufen nicht wieder, Ursache unbekannt.
+
+**Fallstricke:** Eine neue Filmaufnahme mit gleicher Länge nimmt bei Koffer und Kamera an! weiter die alten Schnitte aus `AUFNAHME`. Auf Claudes PC spielt David mit, dann stürzen Prüfbrowser ab und Zeitmessungen taugen nichts.
+
 ## 2027-01-01 — Bühnen bleiben auf langsamen Rechnern scharf (`c22e7f4`, live als `bfaf6a7`)
 
 **David:** „die games werden alle immer live gerendert oder?“, „das Problem ist dass es sie Auflösung massivst außeinander nimmt. dass müssen wir ändern“, „Ja, live“. Acht Live-Dateien bytegleich.
