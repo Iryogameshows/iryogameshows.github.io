@@ -272,29 +272,29 @@ function juryPhase(phase){
    dort steht schon genug zu lesen. */
 /** @type {Record<string,string>} */
 const JURY_STIMMEN = {
-  runde1:'vendor/stimme/runde1.mp3?v=1',
-  runde2:'vendor/stimme/runde2.mp3?v=1',
-  runde3:'vendor/stimme/runde3.mp3?v=1',
-  letzter:'vendor/stimme/letzter.mp3?v=1',
-  finale:'vendor/stimme/finale.mp3?v=1',
-  ehrung:'vendor/stimme/ehrung.mp3?v=1',
-  ende:'vendor/stimme/ende.mp3?v=1',
-  stand1:'vendor/stimme/stand1.mp3?v=1',
-  stand2:'vendor/stimme/stand2.mp3?v=1',
-  stand3:'vendor/stimme/stand3.mp3?v=1',
-  stand4:'vendor/stimme/stand4.mp3?v=1',
-  stand5:'vendor/stimme/stand5.mp3?v=1',
-  aufloesung:'vendor/stimme/aufloesung.mp3?v=1',
-  aufloesung2:'vendor/stimme/aufloesung2.mp3?v=1',
-  hl_start:'vendor/stimme/hl_start.mp3?v=1',
-  hl_pfui:'vendor/stimme/hl_pfui.mp3?v=1',
-  hl_schluss:'vendor/stimme/hl_schluss.mp3?v=1',
-  hl_holz:'vendor/stimme/hl_holz.mp3?v=1',
-  hl_roman:'vendor/stimme/hl_roman.mp3?v=1',
-  hl_nase:'vendor/stimme/hl_nase.mp3?v=1',
-  hl_jury:'vendor/stimme/hl_jury.mp3?v=1',
-  hl_herz:'vendor/stimme/hl_herz.mp3?v=1',
-  hl_spitze:'vendor/stimme/hl_spitze.mp3?v=1',
+  runde1:'vendor/stimme/runde1.mp3?v=2',
+  runde2:'vendor/stimme/runde2.mp3?v=2',
+  runde3:'vendor/stimme/runde3.mp3?v=2',
+  letzter:'vendor/stimme/letzter.mp3?v=2',
+  finale:'vendor/stimme/finale.mp3?v=2',
+  ehrung:'vendor/stimme/ehrung.mp3?v=2',
+  ende:'vendor/stimme/ende.mp3?v=2',
+  stand1:'vendor/stimme/stand1.mp3?v=2',
+  stand2:'vendor/stimme/stand2.mp3?v=2',
+  stand3:'vendor/stimme/stand3.mp3?v=2',
+  stand4:'vendor/stimme/stand4.mp3?v=2',
+  stand5:'vendor/stimme/stand5.mp3?v=2',
+  aufloesung:'vendor/stimme/aufloesung.mp3?v=2',
+  aufloesung2:'vendor/stimme/aufloesung2.mp3?v=2',
+  hl_start:'vendor/stimme/hl_start.mp3?v=2',
+  hl_pfui:'vendor/stimme/hl_pfui.mp3?v=2',
+  hl_schluss:'vendor/stimme/hl_schluss.mp3?v=2',
+  hl_holz:'vendor/stimme/hl_holz.mp3?v=2',
+  hl_roman:'vendor/stimme/hl_roman.mp3?v=2',
+  hl_nase:'vendor/stimme/hl_nase.mp3?v=2',
+  hl_jury:'vendor/stimme/hl_jury.mp3?v=2',
+  hl_herz:'vendor/stimme/hl_herz.mp3?v=2',
+  hl_spitze:'vendor/stimme/hl_spitze.mp3?v=2',
   mikro:'vendor/stimme/mikro.mp3',
 };
 /** @type {Record<string,string>} */
@@ -1122,7 +1122,7 @@ function juryIntroThenGame(){
 
    Stimme: Datei nach vendor/stimme/ legen und hier eintragen, Laenge wie das Intro, ab
    Sekunde 0 mitlaufend. Leer = Untertitel am Beamer. */
-const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=4';
+const JURY_INTRO_STIMME = 'vendor/stimme/jury-intro.mp3?v=5';
 /** @type {AudioBuffer|null} */
 let juryStimmeDa = null;
 let juryStimmeFehlt = false;

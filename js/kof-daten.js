@@ -59,4 +59,4 @@ const KOF_ANSAGEN = {
 };
 /** Aufnahme eintragen: 'vendor/stimme/kof-<key>.mp3?v=1', sie beginnt mit Sekunde 0. Leer = es bleibt still.
  *  @type {Record<string,string>} */
-const KOF_STIMMEN = Object.fromEntries(Object.keys(KOF_ANSAGEN).map(k => [k, 'vendor/stimme/kof-' + k + '.mp3?v=1']));
+const KOF_STIMMEN = Object.fromEntries(Object.keys(KOF_ANSAGEN).map(k => [k, 'vendor/stimme/kof-' + k + '.mp3?v=2']));
