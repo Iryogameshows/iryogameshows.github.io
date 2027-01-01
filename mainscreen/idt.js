@@ -7,20 +7,23 @@
 
    Rueckfall ist die gezeichnete Buehne aus js/idt.js, die der Spiegel ohnehin
    mitbringt. Sie bleibt stehen, wenn es kein WebGL gibt, „Bewegung reduzieren"
-   an ist oder der Rechner auch auf der kleinsten Stufe nicht mitkommt. Die
+   an ist oder der Grafikkontext verloren geht. Die
    Klasse idt3d am <html> schaltet um; die Regeln dazu stehen hier unten.
 
    Stufe: startet auf „hoch" und geht herunter, bis es fluessig ist; gemerkt in
-   localStorage.idt3dStufe. „fest:mittel" haelt eine Stufe fest, „aus" schaltet
+   localStorage.idt3dStufe, beim naechsten Oeffnen geht es eine Stufe hoeher los. „fest:mittel" haelt eine Stufe fest, „aus" schaltet
    die 3D-Buehne ab.
+
+   BREIT: so viele Punkte rechnet jede Stufe an einem 1920er Beamer. Untergrenze (David, 01.01.2027: „dass es die Auflösung massivst auseinander nimmt“): nie unter 1280 Punkte Breite. Gemessen bringt Kleinerrechnen darunter fast nichts,
+   der groesste Teil der Arbeit haengt nicht an der Aufloesung.
 
    Verrat: hier steht nichts, was nicht auch in data-spiel steht, und dort steht
    die Loesung erst mit der Aufloesung. */
 (function () {
   'use strict';
-  var html = document.documentElement, STUFEN = ['hoch', 'mittel', 'spar'], hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
+  var html = document.documentElement, STUFEN = ['hoch', 'mittel', 'spar'], BREIT = /** @type {Record<string,number>} */ ({ hoch: 1920, mittel: 1632, spar: 1440 }), KLEIN = /** @type {Record<string,number>} */ ({ hoch: 1, mittel: .8, spar: .62 }) /* STUFEN.f in tools/idt3d/bild.mjs */, hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
   /** @type {any} */ var buehne = null; /** @type {HTMLElement|null} */ var wrap = null;
-  var laedt = false, tot = false, stand = '', stufe = 'hoch', fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false;
+  var laedt = false, tot = false, stand = '', stufe = 'hoch', fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false, knapp = false, lahm = 0;
   /** @type {number[]} */ var zeiten = [];
 
   /** @param {string} [v] @returns {string} */
@@ -31,7 +34,7 @@
   if (g === 'aus' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   W.idt3dStatus = 'laedt';
   if (g.indexOf('fest:') === 0) { fest = true; g = g.slice(5); }
-  if (STUFEN.indexOf(g) >= 0) stufe = g;
+  if (STUFEN.indexOf(g) >= 0) stufe = fest ? g : STUFEN[Math.max(0, STUFEN.indexOf(g) - 1)];
 
   /* Die gezeichnete Buehne bleibt im Dokument (der Spiegel braucht sie), nur zu sehen ist sie nicht. */
   var CSS = 'html.idt3d #idt-screen#idt-screen#idt-screen.active{position:fixed;inset:0;z-index:60;max-width:none;width:auto;padding:0;margin:0;background:#000}'
@@ -52,7 +55,7 @@
   /** Moderator: Huellkurve und Klang einer Aufnahme aus dem Hauptfenster. Ohne Aufnahme null, dann kommt er nicht.
    *  @param {string} was @param {string} key */
   function vomHost(was, key) { try { var o = /** @type {any} */ (window.opener); return o && o[was] ? o[was](key) : null; } catch (e) { return null; } }
-  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, 1920 / w); return [Math.round(w * f), Math.round(h * f)]; }
+  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, (knapp ? 1280 : BREIT[stufe]) / w) / KLEIN[stufe]; return [Math.round(w * f), Math.round(h * f)]; }
   function groesse() { if (!buehne) return; var m = mass(); buehne.stufe(stufe, m[0], m[1]); zeiten = []; ab = performance.now() + 1500; }
   /** @param {string} datei @param {() => void} dann @param {() => void} [sonst] */
   function skript(datei, dann, sonst) { var s = document.createElement('script'); s.src = new URL(datei, hier).href; s.onload = dann; s.onerror = sonst || dann; document.head.appendChild(s); }
@@ -97,10 +100,12 @@
     var d = letzt ? t - letzt : 16; letzt = t;
     try { buehne.bild(Math.min(d, 116) / 1000); } catch (e) { aufgeben(e && /** @type {any} */ (e).stack); return; }
     if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
-    zeiten.push(d); if (zeiten.length < 60 && t < ab + 4000) return;
+    zeiten.push(d); if (zeiten.length < 40 && t < ab + 2000) return;
     var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.indexOf(stufe); zeiten = []; ab = t;
-    if (mitte > 24 && i < 2) { stufe = STUFEN[i + 1]; merk(stufe); groesse(); }
-    else if (mitte > 60 && i === 2) aufgeben('zu langsam, ' + Math.round(1000 / mitte) + ' Bilder je Sekunde');
+    if (mitte <= (i < 2 ? 24 : 42)) { lahm = 0; return; }
+    if (++lahm < 2) return; lahm = 0;   // ein einzelner Haenger zaehlt nicht
+    if (i < 2) { stufe = mitte > 50 ? 'spar' : STUFEN[i + 1]; merk(stufe); groesse(); }
+    else if (!knapp) { knapp = true; groesse(); }   // danach bleibt es dabei: lieber weniger Bilder als Matsch oder die gezeichnete Buehne
   }
   /** @type {any} */ var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
 

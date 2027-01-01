@@ -16,11 +16,13 @@
    „aus" schaltet die 3D-Buehne ab. Beim naechsten Oeffnen geht es eine Stufe hoeher los: eine Last von gestern
    soll nicht fuer immer das Bild verschlechtern.
    Zu langsam ist kein Grund mehr, auf die gezeichnete Buehne zu fallen (David, 31.12.2026: mitten im Intro stand ploetzlich die alte
-   2D-Fassung). Auf der kleinsten Stufe wird das Bild kleiner gerechnet und bleibt in 3D; geht der Grafikkontext verloren, baut sich die Buehne neu auf. */
+   2D-Fassung). Geht der Grafikkontext verloren, baut sich die Buehne neu auf.
+   BREIT: so viele Punkte rechnet jede Stufe an einem 1920er Beamer. Untergrenze (David, 01.01.2027: „dass es die Auflösung massivst auseinander nimmt“): nie unter 1280 Punkte Breite. Gemessen bringt Kleinerrechnen darunter fast nichts,
+   der groesste Teil der Arbeit haengt nicht an der Aufloesung. */
 (function () {
   'use strict';
-  var html = document.documentElement, STUFEN = ['hoch', 'mittel', 'spar'], hier = document.currentScript.src;
-  var spiel = null, wrap = null, canvas = null, laedt = false, tot = false, stand = '', stufe = 'hoch', fest = false, letzt = 0, zeiten = [], ab = 0, laeuft = false, faktor = 1, versuche = 0, zuletztNeu = 0;
+  var html = document.documentElement, STUFEN = ['hoch', 'mittel', 'spar'], BREIT = { hoch: 1920, mittel: 1632, spar: 1440 }, KLEIN = { hoch: 1, mittel: .8, spar: .66 } /* so viel nimmt guete() in tools/jury3d/szene.mjs selbst weg */, hier = document.currentScript.src;
+  var spiel = null, wrap = null, canvas = null, laedt = false, tot = false, stand = '', stufe = 'hoch', fest = false, letzt = 0, zeiten = [], ab = 0, laeuft = false, knapp = false, lahm = 0, versuche = 0, zuletztNeu = 0;
 
   function merk(v) { try { if (v === undefined) return localStorage.getItem('jury3dStufe') || ''; localStorage.setItem('jury3dStufe', v); } catch (e) {} return ''; }
   var g = merk();
@@ -44,7 +46,7 @@
     setTimeout(bauen, 400 * versuche);
   }
   function tonquelle() { try { return window.opener && window.opener.juryTonquelle ? window.opener.juryTonquelle() : null; } catch (e) { return null; } }
-  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, 1920 / w) * faktor; return [Math.round(w * f), Math.round(h * f)]; }
+  function mass() { var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(320, innerWidth), h = Math.max(180, innerHeight), f = Math.min(px, (knapp ? 1280 : BREIT[stufe]) / w) / KLEIN[stufe]; return [Math.round(w * f), Math.round(h * f)]; }
   function groesse() { if (!spiel) return; var m = mass(); spiel.b.guete(stufe, m[0], m[1]); breit(); zeiten = []; ab = performance.now() + 500; }
   /* Schmaler als 16:9: Bildwinkel aufziehen, sonst fehlen links und rechts Puppen. */
   function breit() { var k = spiel.b.k, a = innerWidth / innerHeight; spiel.zoom = a < 16 / 9 ? a / (16 / 9) : 1; k.zoom = spiel.zoom; k.updateProjectionMatrix(); }
@@ -126,9 +128,10 @@
     if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
     zeiten.push(d); if (zeiten.length < 24 && t < ab + 1200) return;
     var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.indexOf(stufe); zeiten = []; ab = t;
-    if (mitte > 60 && i < 2) { stufe = 'spar'; merk(stufe); faktor = .6; groesse(); }   // weit weg von fluessig: nicht erst Stufe fuer Stufe
-    else if (mitte > (stufe === 'hoch' ? 24 : 42) && i < 2) { stufe = STUFEN[i + 1]; merk(stufe); groesse(); }
-    else if (mitte > 42 && i === 2 && faktor > .3) { faktor *= mitte > 80 ? .6 : .75; console.warn('Jury-Buehne rechnet kleiner,', Math.round(1000 / mitte), 'Bilder je Sekunde'); groesse(); }
+    if (mitte <= (stufe === 'hoch' ? 24 : 42)) { lahm = 0; return; }
+    if (++lahm < 2) return; lahm = 0;   // ein einzelner Haenger (Nachladen, neue Szene) zaehlt nicht
+    if (i < 2) { stufe = mitte > 60 ? 'spar' : STUFEN[i + 1]; merk(stufe); groesse(); }
+    else if (!knapp) { knapp = true; console.warn('Jury-Buehne rechnet mit 1280 Punkten,', Math.round(1000 / mitte), 'Bilder je Sekunde'); groesse(); }
   }
   var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
 

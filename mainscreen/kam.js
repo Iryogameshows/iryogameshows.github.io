@@ -5,15 +5,16 @@
    AudioContext des Hauptfensters, denn nur dort hat jemand geklickt.
 
    Rueckfall ist die gezeichnete Buehne aus js/kam-anzeige.js, die der Spiegel ohnehin mitbringt. Sie bleibt stehen, wenn es kein
-   WebGL2 gibt, „Bewegung reduzieren" an ist oder der Rechner nicht mitkommt. Die Klasse kam3d am <html> schaltet um.
+   WebGL2 gibt, „Bewegung reduzieren" an ist oder der Grafikkontext verloren geht. Die Klasse kam3d am <html> schaltet um.
 
-   Stufe: rechnet mit bis zu 1920 Punkten Breite und geht herunter, bis es fluessig ist; gemerkt in localStorage.kam3dStufe.
+   Stufe: rechnet mit bis zu 1920 Punkten Breite und geht herunter, bis es fluessig ist; gemerkt in localStorage.kam3dStufe. Untergrenze (David, 01.01.2027: „dass es die Auflösung massivst auseinander nimmt“): nie unter 1280 Punkte Breite. Gemessen bringt Kleinerrechnen darunter fast nichts,
+   der groesste Teil der Arbeit haengt nicht an der Aufloesung.
    „fest:1280" haelt eine Breite fest, „aus" schaltet die Buehne ab. */
 (function () {
   'use strict';
-  var html = document.documentElement, STUFEN = [1920, 1440, 1120], hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
+  var html = document.documentElement, STUFEN = [1920, 1600, 1280], hier = /** @type {HTMLScriptElement} */ (document.currentScript).src, W = /** @type {any} */ (window);
   /** @type {any} */ var buehne = null; /** @type {HTMLElement|null} */ var wrap = null;
-  var laedt = false, tot = false, stand = '', stufe = 1920, fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false;
+  var laedt = false, tot = false, stand = '', stufe = 1920, fest = false, letzt = 0, ab = 0, laeuft = false, zieht = false, lahm = 0;
   /** @type {number[]} */ var zeiten = [];
 
   /** @param {string} [v] @returns {string} */
@@ -25,7 +26,7 @@
   if (g === 'aus' || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   melde('laedt', false);
   if (g.indexOf('fest:') === 0) { fest = true; g = g.slice(5); }
-  if (+g >= 320) stufe = +g;
+  if (+g >= 320) stufe = fest ? +g : STUFEN.filter(function (x) { return x > +g; }).pop() || 1920;   // eine Stufe hoeher als gemerkt
 
   /* Die gezeichnete Halle bleibt im Dokument (der Spiegel braucht sie), nur zu sehen ist sie nicht. */
   var CSS = 'html.kam3d #kam-screen#kam-screen#kam-screen.active{position:fixed;inset:0;z-index:60;max-width:none;width:auto;height:auto;padding:0;margin:0;background:#000;display:block}'
@@ -44,7 +45,7 @@
     if (wrap) wrap.remove(); if (buehne) { try { buehne.aufraeumen(); } catch (e) { /* Kontext schon weg */ } } buehne = null; W.kamBuehne = null;
   }
   function vomHaupt(/** @type {string} */ name, /** @type {any[]} */ args) { try { var o = /** @type {any} */ (window.opener); return o && o[name] ? o[name].apply(o, args) : null; } catch (e) { return null; } }
-  function groesse() { if (!buehne) return; var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.min(innerWidth, innerHeight * 16 / 9), b = Math.max(320, Math.min(Math.round(w * px), stufe)); buehne.groesse(b, b * 9 / 16); zeiten = []; ab = performance.now() + 1500; }
+  function groesse() { if (!buehne) return; var px = Math.min(window.devicePixelRatio || 1, 2), w = Math.min(innerWidth, innerHeight * 16 / 9), b = Math.max(320, Math.min(Math.round(w * px), stufe)); var voll = Math.max(320, Math.min(Math.round(w * px), 1920)); buehne.groesse(voll, voll * 9 / 16, b); zeiten = []; ab = performance.now() + 1500; }
   /** @param {string[]} l @param {() => void} dann */
   function skripte(l, dann) { if (!l.length) { dann(); return; } var s = document.createElement('script'); s.src = new URL(l[0], hier).href; s.onload = function () { skripte(l.slice(1), dann); }; s.onerror = function () { if (/klang/.test(l[0])) skripte(l.slice(1), dann); else aufgeben('Skript nicht geladen: ' + l[0]); }; document.head.appendChild(s); }
 
@@ -83,10 +84,11 @@
     var d = letzt ? t - letzt : 16; letzt = t;
     try { buehne.bild(Math.min(d, 116) / 1000); } catch (e) { aufgeben(e && /** @type {any} */ (e).stack); return; }
     if (fest || t < ab || d > 1000) return;   // d > 1000: Fenster war verdeckt
-    zeiten.push(d); if (zeiten.length < 60 && t < ab + 4000) return;
+    zeiten.push(d); if (zeiten.length < 40 && t < ab + 2000) return;
     var s = zeiten.slice().sort(function (x, y) { return x - y; }), mitte = s[s.length >> 1], i = STUFEN.findIndex(function (x) { return x < stufe; }); zeiten = []; ab = t;
-    if (mitte > 24 && i > 0) { stufe = STUFEN[i]; merk(String(stufe)); groesse(); }
-    else if (mitte > 70 && i < 0) aufgeben('zu langsam, ' + Math.round(1000 / mitte) + ' Bilder je Sekunde');
+    if (mitte <= 24) { lahm = 0; return; }
+    if (++lahm < 2) return; lahm = 0;   // ein einzelner Haenger zaehlt nicht
+    if (i > 0) { stufe = STUFEN[mitte > 50 ? STUFEN.length - 1 : i]; merk(String(stufe)); groesse(); }   // auf der kleinsten Stufe bleibt es dabei: lieber weniger Bilder als Matsch oder die gezeichnete Buehne
   }
   /** @type {any} */ var gr; window.addEventListener('resize', function () { clearTimeout(gr); gr = setTimeout(groesse, 250); });
 
