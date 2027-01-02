@@ -12,9 +12,9 @@ Erst `git fetch origin && git status -sb`, dann lesen.
 
 ---
 
-## 2027-01-01 — Alle sechs Spiele neu eingesprochen (`18442f0`, `1aab36d`, für live `8fa5a9a` auf `fix/jury-3d`, NICHT live)
+## 2027-01-01 — Alle sechs Spiele neu eingesprochen (`18442f0`, `1aab36d`, die vier alten Spiele live als `8fa5a9a`, Kisten und Verschlimmbessert! NICHT live)
 
-**David:** „ich werd alles nochmal neu vertonen, anders Mikro das sich besser anhört“, Jury und Identitäter: „Passt so“. Kisten-Schluss mit „Fick dich, Mark“: „Drin lassen“. Koffer, Kamera an!, Kisten, Verschlimmbessert!: Hörproben verschickt, noch kein Urteil.
+**David:** „ich werd alles nochmal neu vertonen, anders Mikro das sich besser anhört“, Jury und Identitäter: „Passt so“. Kisten-Schluss mit „Fick dich, Mark“: „Drin lassen“. Koffer, Kamera an!, Kisten, Verschlimmbessert!: Hörproben verschickt, noch kein Urteil zum Klang, aber „Ja, live“ für die vier alten Spiele. Am 02.01.2027 gegen 2:20 Uhr online, alle 99 ausgelieferten Dateien bytegleich.
 
 **Gemacht:** 93 Dateien in `vendor/stimme/` getauscht (Jury 24, Identitäter 20, Koffer 21, Kamera an! 28), Versionsnummern hochgezählt. Auf dem Arbeitszweig dazu 16 `zed-` und 14 `vsb-`Ansagen, eingetragen in `PARTIE_STIMMEN` (`js/partie.js`). `AUFNAHME` in `mainscreen/kof-buehne.js` und `kam-buehne.js` steht auf den neuen Satzanfängen.
 
